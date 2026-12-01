@@ -37,14 +37,12 @@
 use crate::error::{Error, invalid, overflow};
 use crate::pd::{MAX_CROSSINGS, PdCode};
 
-/// Columns of the colouring matrix: one per edge, the most a diagram holds.
 const MAX_EDGES: usize = 2 * MAX_CROSSINGS;
-
-/// Sentinel: this edge has not been given an arc yet.
 const NO_ARC: u8 = u8::MAX;
-
-/// `p` must be strictly below this (`2^16`).
 const PRIME_LIMIT: u32 = 1 << 16;
+
+/// The colouring matrix: 64 rows by 128 columns of `u16` (16384 bytes).
+type Matrix = [[u16; MAX_EDGES]; MAX_CROSSINGS];
 
 /// The number of Fox `p`-colourings of `pd`.
 ///
@@ -104,7 +102,7 @@ fn nullity(pd: &PdCode, p: u32) -> usize {
         return 1;
     }
     let (owner, width) = arc_columns(pd);
-    let mut matrix = [[0_u16; MAX_EDGES]; MAX_CROSSINGS];
+    let mut matrix = [[0_u16; MAX_EDGES]; MAX_CROSSINGS]; // 16384 bytes: the stack limit
     write_rows(pd, &owner, &mut matrix, p);
     let found = matrix_rank(&mut matrix, height, width, p);
     width.saturating_sub(found)
