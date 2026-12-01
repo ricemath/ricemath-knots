@@ -96,7 +96,8 @@ fn mirror_variable(poly: &Poly2) -> Poly2 {
             let coeff = poly.coefficient(v, z);
             if coeff != 0 {
                 let sign = if v & 1 == 0 { 1 } else { -1 };
-                out.add_term(coeff.checked_mul(sign).unwrap(), -v, z).unwrap();
+                out.add_term(coeff.checked_mul(sign).unwrap(), -v, z)
+                    .unwrap();
             }
         }
     }
@@ -185,7 +186,10 @@ fn mirror_image_substitutes_variable() {
 fn twenty_one_crossings_are_rejected() {
     let letters = [1_i8; 21];
     let pd = closure(2, &letters);
-    assert_eq!(pd.crossing_count(), MAX_HOMFLY_CROSSINGS.checked_add(1).unwrap());
+    assert_eq!(
+        pd.crossing_count(),
+        MAX_HOMFLY_CROSSINGS.checked_add(1).unwrap()
+    );
     let err = homfly_polynomial(&pd).unwrap_err();
     assert!(matches!(err, Error::InvalidInput { name: "pd", .. }));
 }

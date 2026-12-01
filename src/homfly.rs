@@ -91,10 +91,7 @@ struct Incoming {
 /// ```
 pub fn homfly_polynomial(pd: &PdCode) -> Result<Poly2, Error> {
     if pd.crossing_count() > MAX_HOMFLY_CROSSINGS {
-        return Err(invalid(
-            "pd",
-            "more than MAX_HOMFLY_CROSSINGS crossings",
-        ));
+        return Err(invalid("pd", "more than MAX_HOMFLY_CROSSINGS crossings"));
     }
     let mut acc = Poly2::zero();
     descend(
