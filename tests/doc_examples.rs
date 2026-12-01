@@ -17,27 +17,23 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_knots::Error> {
     Ok::<(), Error>(())
 }
 
+/// Counts the Rust blocks of `page`, and checks that each body is in this file.
+fn tested_blocks(page: &str) -> usize {
+    let tests = include_str!("doc_examples.rs");
+    let blocks = page.split("```rust\n").skip(1);
+    blocks
+        .map(|after| {
+            let (body, _) = after.split_once("```").unwrap();
+            let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
+            assert!(tests.contains(&indented), "example has no matching test");
+        })
+        .count()
+}
+
 #[test]
 fn readme_rust_blocks_match_executable_examples() {
     // Given README Rust blocks, when compared with this file, then every body is tested.
-    let readme = include_str!("../README.md");
-    let tests = include_str!("doc_examples.rs");
-    let mut count = 0;
-    for after in readme.split("```rust\n").skip(1) {
-        let (body, _) = after.split_once("```").unwrap();
-        let mut indented = String::new();
-        for line in body.lines() {
-            indented.push_str("    ");
-            indented.push_str(line);
-            indented.push('\n');
-        }
-        assert!(
-            tests.contains(&indented),
-            "README example has no matching test"
-        );
-        count += 1;
-    }
-    assert_eq!(count, 1);
+    assert_eq!(tested_blocks(include_str!("../README.md")), 1);
 }
 
 #[test]
@@ -72,16 +68,8 @@ fn alexander_conway_polynomials_and_knot_determinant_block_1() -> Result<(), ric
     let delta = alexander_polynomial(&trefoil)?;
     let nabla = conway_polynomial(&trefoil)?;
     let det = knot_determinant(&trefoil)?;
-    println!(
-        "Alexander from t^{:?}: {:?}",
-        delta.low_exponent(),
-        delta.coefficients()
-    );
-    println!(
-        "Conway from z^{:?}: {:?}",
-        nabla.low_exponent(),
-        nabla.coefficients()
-    );
+    println!("t^{:?}: {:?}", delta.low_exponent(), delta.coefficients());
+    println!("z^{:?}: {:?}", nabla.low_exponent(), nabla.coefficients());
     println!("determinant {det}");
     // Delta = t^-1 - 1 + t and nabla = 1 + z^2.
     assert_eq!(delta.coefficients(), &[1, -1, 1]);
@@ -156,13 +144,8 @@ fn kauffman_bracket_and_jones_polynomial_block_1() -> Result<(), ricemath_knots:
     let trefoil = PdCode::new(&[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]])?;
     let bracket = kauffman_bracket(&trefoil)?;
     let jones = jones_polynomial(&trefoil)?;
-    for (name, p) in [("bracket in A", &bracket), ("Jones in s", &jones)] {
-        println!(
-            "{name}: lowest exponent {:?}, coefficients {:?}",
-            p.low_exponent(),
-            p.coefficients()
-        );
-    }
+    println!("A^{:?}: {:?}", bracket.low_exponent(), bracket.coefficients());
+    println!("s^{:?}: {:?}", jones.low_exponent(), jones.coefficients());
     // V = t + t^3 - t^4, stored in s = t^(1/2).
     assert_eq!(
         [
@@ -186,7 +169,6 @@ fn kauffman_bracket_and_jones_polynomial_block_1() -> Result<(), ricemath_knots:
 #[test]
 fn guide_rust_blocks_match_executable_examples() {
     // Given guide pages, when compared with this file, then every Rust body is tested.
-    let tests = include_str!("doc_examples.rs");
     let pages = [
         include_str!("../docs/guide/alexander-conway-polynomials-and-knot-determinant.md"),
         include_str!("../docs/guide/braid-word-problem-and-dehornoy-order.md"),
@@ -195,21 +177,6 @@ fn guide_rust_blocks_match_executable_examples() {
         include_str!("../docs/guide/kauffman-bracket-and-jones-polynomial.md"),
     ];
     for page in pages {
-        let mut count = 0;
-        for after in page.split("```rust\n").skip(1) {
-            let (body, _) = after.split_once("```").unwrap();
-            let mut indented = String::new();
-            for line in body.lines() {
-                indented.push_str("    ");
-                indented.push_str(line);
-                indented.push('\n');
-            }
-            assert!(
-                tests.contains(&indented),
-                "guide example has no matching test"
-            );
-            count += 1;
-        }
-        assert_eq!(count, 1);
+        assert_eq!(tested_blocks(page), 1);
     }
 }
