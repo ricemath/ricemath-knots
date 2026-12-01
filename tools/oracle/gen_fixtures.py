@@ -301,6 +301,31 @@ INVALID = invalid_cases()
 OVER = big_closure(5, MAX_CROSSINGS + 1)
 
 
+def dense_diagrams(density: int) -> None:
+    """Fill the discrete braid input space without advancing the baseline random stream."""
+    rng = random.Random(20261202)
+    seen = {(d.braid[0], tuple(d.braid[1])) for d in DIAGRAMS if d.braid}
+    target = (density - 1) * len(DIAGRAMS)
+    added = 0
+    while added < target:
+        n = 3 + added % 3
+        length = 6 + (added * 5) % 9
+        w = random_word(n, length, rng)
+        key = (n, tuple(w))
+        if key in seen or len({abs(v) for v in w}) != n - 1:
+            continue
+        seen.add(key)
+        crs = F.closure(n, w)
+        try:
+            again = F.validate([F.tuple_of(c) for c in crs])
+        except F.InvalidError:
+            continue
+        case = f"dense{added:05}"
+        check("closure_signs", case, [c[4] for c in crs], [c[4] for c in again])
+        DIAGRAMS.append(Diagram(case, crs, (n, w), None))
+        added += 1
+
+
 def pd_errors(fn: str, ints: str = "-") -> None:
     """The rows of the PD codes that PdCode::new refuses."""
     for case, t in INVALID:
@@ -502,7 +527,7 @@ def move_rows() -> None:
 # ---------------------------------------------------------------- Dehornoy
 
 
-def braid_words() -> list:
+def braid_words(density: int = 1) -> list:
     """(case, strands, word) of the word problem rows."""
     out = [("empty3", 3, []), ("free", 3, [1, -1]), ("t23", 2, [1, 1, 1]),
            ("relation", 3, [1, 2, 1, -2, -1, -2]), ("relation_b", 3, [2, 1, 2, -1, -2, -1]),
@@ -522,6 +547,22 @@ def braid_words() -> list:
         v = random_word(4, 5)
         out.append((f"conj{k}", 4, u + v + F.inverse_word(u)))
         out.append((f"triv{k}", 4, u + v + F.inverse_word(v) + F.inverse_word(u)))
+    rng = random.Random(20261203)
+    seen = {(n, tuple(w)) for _, n, w in out}
+    target = len(out) * density
+    k = 0
+    while len(out) < target:
+        n = 2 + k % 5
+        length = 4 + (k * 7) % 21
+        w = random_word(n, length, rng)
+        if k % 3 == 0:
+            u = w[: length // 2]
+            w = u + F.inverse_word(u)
+        k += 1
+        key = (n, tuple(w))
+        if key not in seen:
+            seen.add(key)
+            out.append((f"dense{k:05}", n, w))
     return out
 
 
@@ -537,9 +578,9 @@ def long_word() -> tuple:
     return w, r
 
 
-def dehornoy_rows() -> None:
+def dehornoy_rows(density: int = 1) -> None:
     """handle_reduce, is_trivial_braid, braids_equal and sigma_compare."""
-    words = braid_words()
+    words = braid_words(density)
     for case, n, w in words:
         bt = braid_text(n, w)
         r = F.handle_reduce(w, cap=WORK_CAP)
@@ -644,9 +685,11 @@ def main() -> int:
     if args.density > 1 and (out == FIX.resolve() or FIX.resolve() in out.parents):
         ap.error("dense output must be outside tests/fixtures/")
     date = args.date
+    dense_diagrams(args.density)
     for f in (diagram_rows, braid_rows, bracket_rows, alexander_rows, homfly_rows,
-              coloring_rows, move_rows, dehornoy_rows):
+              coloring_rows, move_rows):
         f()
+    dehornoy_rows(args.density)
     out.mkdir(parents=True, exist_ok=True)
     path = write(date, out, args.density)
     manifest = [("# sha256 of each fixture file and of the generator sources; rows = data rows "
