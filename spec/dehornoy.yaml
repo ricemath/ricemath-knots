@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: dehornoy
 module: dehornoy
-status: planned
+status: implemented
 row: DEHORNOY-HANDLE-REDUCTION
 functions: [handle_reduce, is_trivial_braid, braids_equal, sigma_compare]
 signatures: |
