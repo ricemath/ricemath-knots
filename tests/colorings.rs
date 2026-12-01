@@ -40,8 +40,8 @@ fn unknot_has_p_colourings() {
     assert!(!is_tricolorable(&pd));
 }
 
-/// Route P: the trefoil (closure of sigma_1^3) has 9 colourings for `p` = 3 and 5 for `p` = 5.
-/// The figure-eight knot (closure of (sigma_1 sigma_2^-1)^2) has 25 colourings for `p` = 5.
+/// Route P: the trefoil (closure of `sigma_1^3`) has 9 colourings for `p` = 3 and 5 for `p` = 5.
+/// The figure-eight knot (closure of `(sigma_1 sigma_2^{-1})^2`) has 25 colourings for `p` = 5.
 #[test]
 fn trefoil_and_figure_eight() {
     let trefoil = closure(2, &[1, 1, 1]);
@@ -53,8 +53,8 @@ fn trefoil_and_figure_eight() {
     assert!(!is_tricolorable(&figure_eight));
 }
 
-/// Route P: the closure of sigma_1^k for k = 3, 5, 7 (determinant k) has k^2 colourings for
-/// `p` = k and `p` colourings for the other primes from 2 to 13.
+/// Route P: the closure of `sigma_1^k` for k = 3, 5, 7 (determinant k) has `k^2` colourings
+/// for `p` = k and `p` colourings for the other primes from 2 to 13.
 #[test]
 fn torus_knots_by_determinant() {
     let primes = [2_u32, 3, 5, 7, 11, 13];
@@ -72,8 +72,8 @@ fn torus_knots_by_determinant() {
     }
 }
 
-/// Route P: the closure of sigma_1^3 sigma_3^3 on 4 strands is a split union, so its colouring
-/// count is the product of the counts of its two trefoils.
+/// Route P: the closure of `sigma_1^3 sigma_3^3` on 4 strands is a split union, so its
+/// colouring count is the product of the counts of its two trefoils.
 #[test]
 fn split_union_multiplies() {
     let part = closure(2, &[1, 1, 1]);
