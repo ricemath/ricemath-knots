@@ -26,8 +26,33 @@ fn readme_rust_blocks_match_executable_examples() {
     for after in readme.split("```rust\n").skip(1) {
         let (body, _) = after.split_once("```").unwrap();
         let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
-        assert!(tests.contains(&indented), "README example has no matching test");
+        assert!(
+            tests.contains(&indented),
+            "README example has no matching test"
+        );
         count += 1;
     }
     assert_eq!(count, 1);
+}
+
+#[test]
+fn readme_indexes_every_root_function() {
+    // Given root re-exports, when reading the index, then each free function has one row.
+    let root = include_str!("../src/lib.rs");
+    let readme = include_str!("../README.md");
+    let mut functions = 0;
+    for export in root.split("pub use ").skip(1) {
+        let (statement, _) = export.split_once(';').unwrap();
+        let Some((_, items)) = statement.split_once("::{") else {
+            continue;
+        };
+        for item in items.trim_end_matches('}').split(',').map(str::trim) {
+            if item.starts_with(char::is_lowercase) {
+                let row = format!("| `{item}` |");
+                assert_eq!(readme.matches(&row).count(), 1, "index row for {item}");
+                functions += 1;
+            }
+        }
+    }
+    assert!(functions > 0);
 }
