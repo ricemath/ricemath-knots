@@ -17,7 +17,7 @@
 )]
 mod common;
 
-use std::io::Write as _;
+use std::io::Write;
 use std::process::ExitCode;
 
 use common::{Row, Table};
