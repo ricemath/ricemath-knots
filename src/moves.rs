@@ -20,15 +20,26 @@ const MAX_LABEL: usize = 2 * MAX_CROSSINGS;
 /// Each crossing is the result of [`PdCode::switched`]. Any [`PdCode`] is accepted, including
 /// the unknot code, which is its own mirror.
 ///
-/// # Example
+/// # Usage
+///
+/// Use to change every crossing of any valid diagram (at most 64 crossings).
+/// Use [`PdCode::switched`] to change just one zero-based crossing instead.
+/// The operation keeps edge labels and orientation; it does not reverse a component.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_knots::PdCode;
+/// use ricemath_knots::{PdCode, mirror};
 /// let trefoil = PdCode::new(&[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]]).unwrap();
-/// let image = ricemath_knots::moves::mirror(&trefoil);
+/// let image = mirror(&trefoil);
 /// assert_eq!(image.crossings(), &[[1, 4, 2, 5], [5, 2, 6, 3], [3, 6, 4, 1]]);
 /// assert_eq!(ricemath_knots::writhe(&image), -3);
 /// ```
+///
+/// # See also
+///
+/// [`PdCode::switched`] changes one crossing;
+/// [`crate::writhe`] gives the signed sum that mirroring negates.
 #[must_use]
 pub fn mirror(pd: &PdCode) -> PdCode {
     let mut out = *pd;
@@ -46,13 +57,25 @@ pub fn mirror(pd: &PdCode) -> PdCode {
 /// the labels `1..=2n`, joining `under_in` with `over_out` and `over_in` with `under_out`
 /// ([`PdCode::roles`]). Any [`PdCode`] is accepted. The unknot code gives 1.
 ///
-/// # Example
+/// # Usage
+///
+/// Use to count circles after smoothing every crossing of a valid diagram
+/// (at most 64 crossings). The empty code gives one circle.
+/// These circles need not be the original link components; use
+/// [`crate::component_count`] to count those instead.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_knots::{BraidWord, braid_closure};
+/// use ricemath_knots::{BraidWord, braid_closure, seifert_circle_count};
 /// let hopf = braid_closure(&BraidWord::new(2, &[1, 1]).unwrap()).unwrap();
-/// assert_eq!(ricemath_knots::moves::seifert_circle_count(&hopf), 2);
+/// assert_eq!(seifert_circle_count(&hopf), 2);
 /// ```
+///
+/// # See also
+///
+/// [`PdCode::smoothed`] smooths one crossing and returns the resulting diagram;
+/// [`crate::component_count`] counts the original components.
 #[must_use]
 pub fn seifert_circle_count(pd: &PdCode) -> usize {
     let crossings = pd.crossing_count();
@@ -79,14 +102,26 @@ pub fn seifert_circle_count(pd: &PdCode) -> usize {
 /// True when every edge has one end at an under position (`a` or `c`) and the other end at an
 /// over position (`b` or `d`). Any [`PdCode`] is accepted. The unknot code gives true.
 ///
-/// # Example
+/// # Usage
+///
+/// Use to test the given diagram (at most 64 crossings) for alternating under/over passes.
+/// The empty unknot code is alternating. This tests the supplied diagram, not whether
+/// the same link admits some other alternating diagram.
+/// Use [`PdCode::roles`] to inspect individual under/over passes instead.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_knots::PdCode;
+/// use ricemath_knots::{PdCode, is_alternating};
 /// let trefoil = PdCode::new(&[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]]).unwrap();
-/// assert!(ricemath_knots::moves::is_alternating(&trefoil));
-/// assert!(ricemath_knots::moves::is_alternating(&PdCode::new(&[]).unwrap()));
+/// assert!(is_alternating(&trefoil));
+/// assert!(is_alternating(&PdCode::new(&[]).unwrap()));
 /// ```
+///
+/// # See also
+///
+/// [`PdCode::roles`] exposes the oriented strands of one crossing;
+/// [`mirror`] changes all crossings and preserves alternation.
 #[must_use]
 pub fn is_alternating(pd: &PdCode) -> bool {
     let mut under = [0_u8; MAX_LABEL + 1];
