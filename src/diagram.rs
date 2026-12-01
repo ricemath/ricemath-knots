@@ -8,13 +8,24 @@ use crate::pd::PdCode;
 
 /// The number of components of the diagram (1 for the unknot code).
 ///
-/// # Example
+/// # Usage
+///
+/// Use for the number of link components in any valid diagram (at most 64 crossings).
+/// The empty code is one unknot, not a link with zero components.
+/// Use [`crate::seifert_circle_count`] for circles after oriented smoothing instead.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_knots::{PdCode, component_count};
 /// let hopf = PdCode::new(&[[3, 2, 4, 1], [2, 3, 1, 4]]).unwrap();
 /// assert_eq!(component_count(&hopf), 2);
 /// ```
+///
+/// # See also
+///
+/// [`PdCode::component_of`] identifies the component of an edge;
+/// [`linking_number`] measures linking between two distinct components.
 #[must_use]
 pub fn component_count(pd: &PdCode) -> usize {
     pd.component_count()
@@ -22,13 +33,24 @@ pub fn component_count(pd: &PdCode) -> usize {
 
 /// The writhe: the sum of the signs of all crossings.
 ///
-/// # Example
+/// # Usage
+///
+/// Use for the signed crossing sum of any valid diagram (at most 64 crossings).
+/// This counts signs, not crossings; opposite signs cancel.
+/// Use [`linking_number`] when only crossings between two components should contribute.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_knots::{PdCode, writhe};
 /// let trefoil = PdCode::new(&[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]]).unwrap();
 /// assert_eq!(writhe(&trefoil), 3);
 /// ```
+///
+/// # See also
+///
+/// [`PdCode::sign`] gives one crossing's sign;
+/// [`crate::mirror`] changes every sign.
 #[must_use]
 pub fn writhe(pd: &PdCode) -> i32 {
     (0..pd.crossing_count()).filter_map(|x| pd.sign(x)).sum()
@@ -37,18 +59,30 @@ pub fn writhe(pd: &PdCode) -> i32 {
 /// The linking number of the components `i` and `j`: half the sum of the signs of the
 /// crossings where one strand is of component `i` and the other of component `j`.
 ///
+/// # Usage
+///
+/// Use for the integer linking number of two oriented components of a valid diagram
+/// (at most 64 crossings). Component indices are zero-based, below the component count,
+/// and must differ. Use [`writhe`] for the signed sum over all crossings instead.
+/// A knot has only one component, so it has no valid pair of indices.
+///
 /// # Errors
 ///
 /// `Error::InvalidInput` (`i`) when `i` is not below the component count;
 /// `Error::InvalidInput` (`j`) when `j` is not below the component count or `j == i`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_knots::{PdCode, linking_number};
 /// let hopf = PdCode::new(&[[3, 2, 4, 1], [2, 3, 1, 4]]).unwrap();
-/// assert_eq!(linking_number(&hopf, 0, 1), Ok(1));
+/// assert_eq!(linking_number(&hopf, 0, 1).unwrap(), 1);
 /// ```
+///
+/// # See also
+///
+/// [`component_count`] bounds the component indices;
+/// [`PdCode::component_of`] maps an edge label to its component.
 pub fn linking_number(pd: &PdCode, i: usize, j: usize) -> Result<i32, Error> {
     let c = pd.component_count();
     if i >= c {

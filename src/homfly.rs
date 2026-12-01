@@ -73,22 +73,35 @@ struct Incoming {
 /// The input rule: [`PdCode::crossing_count`](PdCode::crossing_count) is at most
 /// [`MAX_HOMFLY_CROSSINGS`].
 ///
+/// # Usage
+///
+/// Use for a two-variable invariant of a knot or link with at most 20 crossings.
+/// The variables `v` and `z` are formal, with integer exponents and exact `i64` coefficients;
+/// the stored windows are `v` in `-32..=31` and `z` in `-12..=19`.
+/// Use [`crate::jones_polynomial`] for the one-variable Jones invariant instead.
+/// Do not exchange the variables or assume that link polynomials have no negative powers.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`pd`) when `pd` has more than [`MAX_HOMFLY_CROSSINGS`] crossings.
 /// [`Error::NoValue`] when a coefficient overflows or an exponent is outside the window of
 /// [`Poly2`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_knots::{BraidWord, braid_closure};
+/// use ricemath_knots::{BraidWord, braid_closure, homfly_polynomial};
 /// let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1]).unwrap()).unwrap();
-/// let p = ricemath_knots::homfly::homfly_polynomial(&trefoil).unwrap();
+/// let p = homfly_polynomial(&trefoil).unwrap();
 /// assert_eq!(p.coefficient(2, 0), 2);
 /// assert_eq!(p.coefficient(2, 2), 1);
 /// assert_eq!(p.coefficient(4, 0), -1);
 /// ```
+///
+/// # See also
+///
+/// [`crate::jones_polynomial`] returns the Jones polynomial in `s = t^(1/2)`;
+/// [`crate::conway_polynomial`] returns the Conway polynomial for knots only.
 pub fn homfly_polynomial(pd: &PdCode) -> Result<Poly2, Error> {
     if pd.crossing_count() > MAX_HOMFLY_CROSSINGS {
         return Err(invalid("pd", "more than MAX_HOMFLY_CROSSINGS crossings"));
