@@ -1,0 +1,24 @@
+{
+  "functions": {
+    "alexander_polynomial": {"equal_o": 37, "error_rows": 35, "rows": 72, "x_rows": 37},
+    "braid_closure": {"equal_o": 61, "error_rows": 8, "rows": 69, "x_rows": 0},
+    "braids_equal": {"equal_o": 37, "error_rows": 22, "rows": 59, "x_rows": 0},
+    "component_count": {"equal_o": 66, "error_rows": 6, "rows": 72, "x_rows": 0},
+    "conway_polynomial": {"equal_o": 37, "error_rows": 35, "rows": 72, "x_rows": 0},
+    "exponent_sum": {"equal_o": 64, "error_rows": 5, "rows": 69, "x_rows": 0},
+    "fox_coloring_count": {"equal_o": 394, "error_rows": 12, "rows": 406, "x_rows": 388},
+    "handle_reduce": {"equal_o": 59, "error_rows": 2, "rows": 61, "x_rows": 0},
+    "homfly_polynomial": {"equal_o": 63, "error_rows": 9, "rows": 72, "x_rows": 0},
+    "is_alternating": {"equal_o": 66, "error_rows": 6, "rows": 72, "x_rows": 0},
+    "is_tricolorable": {"equal_o": 65, "error_rows": 6, "rows": 71, "x_rows": 0},
+    "is_trivial_braid": {"equal_o": 60, "error_rows": 1, "rows": 61, "x_rows": 0},
+    "jones_polynomial": {"equal_o": 63, "error_rows": 8, "rows": 71, "x_rows": 0},
+    "kauffman_bracket": {"equal_o": 63, "error_rows": 8, "rows": 71, "x_rows": 0},
+    "knot_determinant": {"equal_o": 37, "error_rows": 35, "rows": 72, "x_rows": 0},
+    "linking_number": {"equal_o": 124, "error_rows": 84, "rows": 208, "x_rows": 0},
+    "mirror": {"equal_o": 66, "error_rows": 6, "rows": 72, "x_rows": 0},
+    "seifert_circle_count": {"equal_o": 66, "error_rows": 6, "rows": 72, "x_rows": 0},
+    "sigma_compare": {"equal_o": 37, "error_rows": 22, "rows": 59, "x_rows": 0},
+    "writhe": {"equal_o": 66, "error_rows": 6, "rows": 72, "x_rows": 0}
+  }
+}
