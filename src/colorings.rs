@@ -95,7 +95,6 @@ pub fn is_tricolorable(pd: &PdCode) -> bool {
     nullity(pd, 3) >= 2
 }
 
-/// `arcs - rank` of the colouring matrix over `GF(p)`. The unknot has nullity 1 (`p^1 = p`).
 fn nullity(pd: &PdCode, p: u32) -> usize {
     let height = pd.crossing_count();
     if height == 0 {
@@ -108,7 +107,6 @@ fn nullity(pd: &PdCode, p: u32) -> usize {
     width.saturating_sub(found)
 }
 
-/// The arc of each edge (`NO_ARC` at index 0) and the number of arcs.
 fn arc_columns(pd: &PdCode) -> ([u8; MAX_EDGES + 1], usize) {
     let mut owner = [NO_ARC; MAX_EDGES + 1];
     let mut opens = [false; MAX_EDGES + 1];
@@ -125,7 +123,6 @@ fn arc_columns(pd: &PdCode) -> ([u8; MAX_EDGES + 1], usize) {
     (owner, paint_free(pd, &mut owner, count))
 }
 
-/// Marks every outgoing under edge: each one opens an arc.
 fn mark_opens(pd: &PdCode, opens: &mut [bool]) {
     for index in 0..pd.crossing_count() {
         if let Some(roles) = pd.roles(index) {
@@ -136,7 +133,6 @@ fn mark_opens(pd: &PdCode, opens: &mut [bool]) {
     }
 }
 
-/// Writes `id` on the edges from `edge` up to, not including, the next arc opening.
 fn paint(pd: &PdCode, opens: &[bool], owner: &mut [u8], mut edge: u8, id: u8) {
     for _ in 0..MAX_EDGES {
         let at = usize::from(edge);
@@ -156,7 +152,6 @@ fn paint(pd: &PdCode, opens: &[bool], owner: &mut [u8], mut edge: u8, id: u8) {
     }
 }
 
-/// One arc for each component that has no under pass. Returns the new arc count.
 fn paint_free(pd: &PdCode, owner: &mut [u8], mut count: usize) -> usize {
     for start in 1..=pd.edge_count() {
         if owner.get(start).is_some_and(|arc| *arc != NO_ARC) {
@@ -182,8 +177,7 @@ fn paint_free(pd: &PdCode, owner: &mut [u8], mut count: usize) -> usize {
     count
 }
 
-/// Fills one row per crossing: `2` on the over arc, `-1` on each under arc.
-fn write_rows(pd: &PdCode, owner: &[u8], matrix: &mut [[u16; MAX_EDGES]; MAX_CROSSINGS], p: u32) {
+fn write_rows(pd: &PdCode, owner: &[u8], matrix: &mut Matrix, p: u32) {
     let minus = p - 1;
     for index in 0..pd.crossing_count() {
         let Some(roles) = pd.roles(index) else {
@@ -195,15 +189,7 @@ fn write_rows(pd: &PdCode, owner: &[u8], matrix: &mut [[u16; MAX_EDGES]; MAX_CRO
     }
 }
 
-/// Adds `add` (mod `p`) into the column of the arc of `edge`.
-fn add_coeff(
-    matrix: &mut [[u16; MAX_EDGES]; MAX_CROSSINGS],
-    owner: &[u8],
-    index: usize,
-    edge: u8,
-    add: u32,
-    p: u32,
-) {
+fn add_coeff(matrix: &mut Matrix, owner: &[u8], index: usize, edge: u8, add: u32, p: u32) {
     let Some(&arc) = owner.get(usize::from(edge)) else {
         return;
     };
@@ -219,13 +205,7 @@ fn add_coeff(
     *slot = mod_u16(u32::from(*slot) + add, p);
 }
 
-/// Rank of `matrix` over `GF(p)` (`height` rows, `width` columns).
-fn matrix_rank(
-    matrix: &mut [[u16; MAX_EDGES]; MAX_CROSSINGS],
-    height: usize,
-    width: usize,
-    p: u32,
-) -> usize {
+fn matrix_rank(matrix: &mut Matrix, height: usize, width: usize, p: u32) -> usize {
     let mut found = 0_usize;
     for column in 0..width {
         let Some(pivot_at) = (found..height).find(|&row| cell(matrix, row, column) != 0) else {
@@ -239,8 +219,7 @@ fn matrix_rank(
     found
 }
 
-/// The entry at `row`, `column`, or 0 when that place is outside the matrix.
-fn cell(matrix: &[[u16; MAX_EDGES]; MAX_CROSSINGS], row: usize, column: usize) -> u16 {
+fn cell(matrix: &Matrix, row: usize, column: usize) -> u16 {
     matrix
         .get(row)
         .and_then(|line| line.get(column))
@@ -248,14 +227,7 @@ fn cell(matrix: &[[u16; MAX_EDGES]; MAX_CROSSINGS], row: usize, column: usize) -
         .unwrap_or(0)
 }
 
-/// Scales the pivot row so its pivot entry becomes 1. The inverse is `pivot^(p-2) mod p`.
-fn scale_row(
-    matrix: &mut [[u16; MAX_EDGES]; MAX_CROSSINGS],
-    index: usize,
-    width: usize,
-    column: usize,
-    p: u32,
-) {
+fn scale_row(matrix: &mut Matrix, index: usize, width: usize, column: usize, p: u32) {
     let Some(row) = matrix.get_mut(index) else {
         return;
     };
@@ -269,9 +241,8 @@ fn scale_row(
     }
 }
 
-/// Subtracts multiples of the pivot row so every other entry of `column` is 0.
 fn clear_column(
-    matrix: &mut [[u16; MAX_EDGES]; MAX_CROSSINGS],
+    matrix: &mut Matrix,
     pivot_at: usize,
     height: usize,
     width: usize,
@@ -299,13 +270,10 @@ fn clear_column(
     }
 }
 
-/// `value mod p` as a residue. `p` is a prime below `2^16`, so the residue fits in `u16`.
 fn mod_u16(value: u32, p: u32) -> u16 {
     u16::try_from(value % p).unwrap_or_default()
 }
 
-/// `base^exp mod modulus` by squaring. Each product fits in `u32` because both factors are
-/// residues below `2^16`.
 fn mod_pow(mut base: u32, mut exp: u32, modulus: u32) -> u32 {
     let mut acc = 1_u32;
     while exp > 0 {
@@ -320,7 +288,6 @@ fn mod_pow(mut base: u32, mut exp: u32, modulus: u32) -> u32 {
     acc
 }
 
-/// `base^exp` in `u128`. An overflow is [`Error::NoValue`].
 fn checked_pow(base: u32, mut exp: u32) -> Result<u128, Error> {
     let mut acc = 1_u128;
     let mut factor = u128::from(base);
@@ -337,7 +304,6 @@ fn checked_pow(base: u32, mut exp: u32) -> Result<u128, Error> {
     Ok(acc)
 }
 
-/// Trial division: `p` is a prime and `p < 2^16`.
 fn prime_below_limit(p: u32) -> bool {
     if !(2..PRIME_LIMIT).contains(&p) {
         return false;
