@@ -26,11 +26,30 @@ pub struct BraidWord {
 impl BraidWord {
     /// Checks a braid word.
     ///
+    /// # Usage
+    ///
+    /// Use this to validate and store Artin generators: 2..=16 strands and
+    /// 0..=64 letters. A letter is a signed generator index with
+    /// `1 <= |letter| < strands`; zero is invalid. Empty input stores identity.
+    /// Use `inverse` on an existing word to reverse its braid action.
+    ///
     /// # Errors
     ///
     /// `Error::InvalidInput` (`strands`) when `strands` is not in `2..=MAX_STRANDS`;
     /// `Error::InvalidInput` (`letters`) when there are more than [`MAX_LETTERS`] letters, or
     /// a letter is 0 or its absolute value is not below `strands`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::BraidWord;
+    /// let b = BraidWord::new(3, &[1, -2]).unwrap();
+    /// assert_eq!(b.letters(), &[1, -2]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::inverse`] reverses the braid action; [`Self::letters`] borrows the stored generators.
     pub fn new(strands: usize, letters: &[i8]) -> Result<Self, Error> {
         if !(2..=MAX_STRANDS).contains(&strands) {
             return Err(invalid("strands", "must be in 2..=MAX_STRANDS"));
@@ -54,30 +73,124 @@ impl BraidWord {
     }
 
     /// The number of strands.
+    ///
+    /// # Usage
+    ///
+    /// Use this for the strand count (2..=16), including strands untouched
+    /// by letters. An empty word still has strands. Use `len` for the letter count.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::BraidWord;
+    /// let b = BraidWord::new(3, &[]).unwrap();
+    /// assert_eq!(b.strands(), 3);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::len`] counts letters; [`Self::new`] validates the strand count.
     #[must_use]
     pub fn strands(&self) -> usize {
         usize::from(self.strands)
     }
 
     /// The letters.
+    ///
+    /// # Usage
+    ///
+    /// Use this to borrow the 0..=64 signed generator indices in input order.
+    /// Each has `1 <= |letter| < strands`, with sign indicating crossing sign.
+    /// An empty slice denotes the stored empty word. Use `inverse` to reverse
+    /// the action; reversing this slice alone does not negate its letters.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::BraidWord;
+    /// let b = BraidWord::new(3, &[1, -2]).unwrap();
+    /// assert_eq!(b.letters(), &[1, -2]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::inverse`] reverses and negates letters; [`Self::len`] counts them.
     #[must_use]
     pub fn letters(&self) -> &[i8] {
         self.letters.get(..self.len).unwrap_or(&[])
     }
 
     /// The number of letters.
+    ///
+    /// # Usage
+    ///
+    /// Use this for the stored letter count (0..=64), not a minimal braid
+    /// length. Cancellation can make a nonempty word represent identity.
+    /// Use `is_empty` for a stored-length check or `is_trivial_braid` for identity.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::BraidWord;
+    /// let b = BraidWord::new(2, &[1, -1]).unwrap();
+    /// assert_eq!(b.len(), 2);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::is_empty`] checks zero length;
+    /// [`crate::is_trivial_braid`] checks algebraic identity.
     #[must_use]
     pub const fn len(&self) -> usize {
         self.len
     }
 
     /// True for the empty word (the identity braid).
+    ///
+    /// # Usage
+    ///
+    /// Use this to check whether there are zero stored letters (length range
+    /// 0..=64). False does not prove a nonidentity braid: letters may cancel.
+    /// Use `is_trivial_braid` to decide algebraic identity.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::BraidWord;
+    /// let b = BraidWord::new(3, &[]).unwrap();
+    /// assert!(b.is_empty());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::len`] returns the stored count;
+    /// [`crate::is_trivial_braid`] decides algebraic identity.
     #[must_use]
     pub const fn is_empty(&self) -> bool {
         self.len == 0
     }
 
     /// The inverse word: the letters in reverse order, each negated.
+    ///
+    /// # Usage
+    ///
+    /// Use this to undo a validated braid word (2..=16 strands, 0..=64 letters).
+    /// It preserves the strand and letter counts; an empty word stays empty.
+    /// Negating without reversing letter order is not generally an inverse.
+    /// Use `letters` to inspect the word without transforming it.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::BraidWord;
+    /// let b = BraidWord::new(3, &[1, -2]).unwrap();
+    /// assert_eq!(b.inverse().letters(), &[2, -1]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::letters`] borrows the original word;
+    /// [`crate::braids_equal`] compares braid elements.
     #[must_use]
     pub fn inverse(&self) -> Self {
         let mut w = *self;
