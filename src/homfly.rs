@@ -1,11 +1,8 @@
 //! The HOMFLY-PT polynomial.
 //!
-//! Status: planned. Row `HOMFLY-PT-POLYNOMIAL` writes this module and its test file
-//! `tests/homfly.rs`, and sets `status: implemented` in `spec/homfly.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented. Spec `spec/homfly.yaml`.
 //!
-//! Functions to write (keep the signatures exactly; the spec file holds the formula, the
-//! citations and the routes):
+//! The function (the spec file holds the formula, the citations and the routes):
 //!
 //! ```text
 //! pub const MAX_HOMFLY_CROSSINGS: usize = 20;
