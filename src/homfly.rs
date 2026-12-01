@@ -115,8 +115,11 @@ fn descend(pd: &PdCode, term: Monomial, extra: usize, acc: &mut Poly2) -> Result
         return add_unlink(term, pd.component_count(), extra, acc);
     };
     let positive = pd.roles(crossing).ok_or_else(overflow)?.positive;
-    let switched = pd.switched(crossing)?;
-    descend(&switched, shift_v(term, if positive { 2 } else { -2 })?, extra, acc)?;
+    {
+        let switched = pd.switched(crossing)?;
+        let delta = if positive { 2 } else { -2 };
+        descend(&switched, shift_v(term, delta)?, extra, acc)?;
+    }
     let (smoothed, circles) = pd.smoothed(crossing)?;
     let smooth_term = if positive {
         shift_vz(term, 1, 1, false)?
