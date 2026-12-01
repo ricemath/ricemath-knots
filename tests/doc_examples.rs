@@ -41,6 +41,9 @@ fn readme_indexes_every_root_function() {
     // Given root re-exports, when reading the index, then each free function has one row.
     let root = include_str!("../src/lib.rs");
     let readme = include_str!("../README.md");
+    let index =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/guide/index.md"))
+            .unwrap();
     let mut functions = 0;
     for export in root.split("pub use ").skip(1) {
         let (statement, _) = export.split_once(';').unwrap();
@@ -51,6 +54,7 @@ fn readme_indexes_every_root_function() {
             if item.starts_with(char::is_lowercase) {
                 let row = format!("| `{item}` |");
                 assert_eq!(readme.matches(&row).count(), 1, "index row for {item}");
+                assert!(index.contains(&format!("`{item}`")), "guide map for {item}");
                 functions += 1;
             }
         }
@@ -173,15 +177,16 @@ fn kauffman_bracket_and_jones_polynomial_block_1() -> Result<(), ricemath_knots:
 #[test]
 fn guide_rust_blocks_match_executable_examples() {
     // Given guide pages, when compared with this file, then every Rust body is tested.
-    let pages = [
-        include_str!("../docs/guide/alexander-conway-polynomials-and-knot-determinant.md"),
-        include_str!("../docs/guide/braid-word-problem-and-dehornoy-order.md"),
-        include_str!("../docs/guide/component-count-writhe-and-linking-number.md"),
-        include_str!("../docs/guide/homfly-pt-polynomial.md"),
-        include_str!("../docs/guide/kauffman-bracket-and-jones-polynomial.md"),
-    ];
-    for page in pages {
-        assert_eq!(tested_blocks(page), 1);
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
+    for entry in std::fs::read_dir(folder).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            let text = std::fs::read_to_string(&path).unwrap();
+            let count = tested_blocks(&text);
+            if path.file_name().unwrap() != "index.md" {
+                assert!(count > 0, "no example in {}", path.display());
+            }
+        }
     }
 }
 
@@ -191,10 +196,19 @@ fn readme_task_groups_have_indexed_guides() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
     assert!(index.contains("## Which function do I need?"));
-    for after in include_str!("../README.md").split("](docs/guide/").skip(1) {
+    let groups = include_str!("../README.md")
+        .lines()
+        .filter(|line| line.starts_with("- ["));
+    for group in groups {
+        let Some((_, after)) = group.split_once("](docs/guide/") else {
+            continue;
+        };
         let (page, _) = after.split_once(')').unwrap();
         assert!(root.join("docs/guide").join(page).is_file(), "{page}");
-        assert!(index.contains(&format!("]({page})")), "index entry for {page}");
+        assert!(
+            index.contains(&format!("]({page})")),
+            "index entry for {page}"
+        );
     }
 }
 
@@ -221,10 +235,54 @@ fn readme_and_guide_links_resolve_inside_repository() {
             } else {
                 page.parent().unwrap().join(path)
             };
-            let resolved = resolved.canonicalize().unwrap_or_else(|error| {
-                panic!("{}: {target}: {error}", page.display())
-            });
+            let resolved = resolved
+                .canonicalize()
+                .unwrap_or_else(|error| panic!("{}: {target}: {error}", page.display()));
             assert!(resolved.starts_with(&root), "outside repository: {target}");
         }
     }
+}
+
+#[test]
+fn fox_colourings_and_tricolourability_block_1() -> Result<(), ricemath_knots::Error> {
+    use ricemath_knots::{
+        BraidWord, Error, PdCode, braid_closure, fox_coloring_count, is_tricolorable,
+    };
+    let word = BraidWord::new(2, &[1, 1, 1])?;
+    let knot = braid_closure(&word)?;
+    let p = 3;
+    let count = fox_coloring_count(&knot, p)?;
+    println!("Fox {p}-colourings, including constant ones: {count}");
+    assert!(count > u128::from(p));
+    assert!(is_tricolorable(&knot));
+    let unknot = PdCode::unknot();
+    assert_eq!(fox_coloring_count(&unknot, p)?, u128::from(p));
+    assert!(!is_tricolorable(&unknot));
+    assert!(matches!(
+        fox_coloring_count(&knot, 4),
+        Err(Error::InvalidInput { name: "p", .. })
+    ));
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn mirror_seifert_circles_and_alternating_diagrams_block_1() -> Result<(), ricemath_knots::Error> {
+    use ricemath_knots::{
+        BraidWord, Error, PdCode, braid_closure, is_alternating, mirror, seifert_circle_count,
+        writhe,
+    };
+    let word = BraidWord::new(2, &[1, 1, 1])?;
+    let knot = braid_closure(&word)?;
+    let image = mirror(&knot);
+    println!("Seifert circles: {}", seifert_circle_count(&knot));
+    assert_eq!(seifert_circle_count(&knot), word.strands());
+    assert_eq!(writhe(&image), -writhe(&knot));
+    assert_eq!(mirror(&image).crossings(), knot.crossings());
+    assert!(is_alternating(&knot));
+    assert!(is_alternating(&image));
+    let unknot = PdCode::unknot();
+    assert_eq!(seifert_circle_count(&unknot), 1);
+    assert!(is_alternating(&unknot));
+    assert_eq!(mirror(&unknot).crossings(), unknot.crossings());
+    Ok::<(), Error>(())
 }
