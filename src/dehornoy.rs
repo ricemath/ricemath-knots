@@ -1,10 +1,8 @@
 //! The braid word problem and the Dehornoy order by handle reduction.
 //!
-//! Status: planned. Row `DEHORNOY-HANDLE-REDUCTION` writes this module and its test file
-//! `tests/dehornoy.rs`, and sets `status: implemented` in `spec/dehornoy.yaml`. Nothing else
-//! is in this file yet.
+//! Status: implemented. Spec `spec/dehornoy.yaml`. The test file is `tests/dehornoy.rs`.
 //!
-//! Functions to write (keep the signatures exactly; the spec file holds the formula, the
+//! Functions (keep the signatures exactly; the spec file holds the formula, the
 //! citations and the routes):
 //!
 //! ```text
