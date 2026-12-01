@@ -341,7 +341,7 @@ fn checked_pow(base: u32, mut exp: u32) -> Result<u128, Error> {
 
 /// Trial division: `p` is a prime and `p < 2^16`.
 fn prime_below_limit(p: u32) -> bool {
-    if p < 2 || p >= PRIME_LIMIT {
+    if !(2..PRIME_LIMIT).contains(&p) {
         return false;
     }
     if p == 2 {
