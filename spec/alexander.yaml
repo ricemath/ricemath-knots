@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: alexander
 module: alexander
-status: planned
+status: implemented
 row: ALEXANDER-AND-CONWAY
 functions: [alexander_polynomial, conway_polynomial, knot_determinant]
 signatures: |
