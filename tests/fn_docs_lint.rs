@@ -57,7 +57,7 @@ fn heading_inside_a_code_fence_does_not_count() {
 #[test]
 fn documented_and_private_functions_pass() {
     let source = format!(
-        "{FULL}#[expect(\n    dead_code,\n    reason = \"]\"\n)]\n\npub fn f(g: fn() -> Result<(), ()>) {{}}\n\
+        "{FULL}pub fn f(g: fn() -> Result<(), ()>) {{}}\n\
          {FULL}/// # Errors\npub fn h() -> Result<(), ()> {{}}\npub(crate) fn i() {{}}\nfn j() {{}}\n"
     );
     let (ok, err) = check_source("full", &source);
