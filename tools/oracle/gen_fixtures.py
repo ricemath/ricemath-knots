@@ -20,8 +20,7 @@ import random
 import sys
 import types
 from dataclasses import dataclass
-
-import sympy
+from typing import NoReturn
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -73,7 +72,7 @@ ROWS: list = []
 COUNT = {"s": 0, "x": 0, "p": 0}
 
 
-def fail(msg: str) -> None:
+def fail(msg: str) -> NoReturn:
     """Stop the generator."""
     raise SystemExit(msg)
 
@@ -144,9 +143,9 @@ def torus(p: int, q: int) -> tuple:
     return p, [s * i for i in range(1, p)] * abs(q)
 
 
-def random_word(n: int, length: int) -> list:
+def random_word(n: int, length: int, rng: random.Random = RNG) -> list:
     """A seeded random braid word."""
-    return [RNG.choice([1, -1]) * RNG.randint(1, n - 1) for _ in range(length)]
+    return [rng.choice([1, -1]) * rng.randint(1, n - 1) for _ in range(length)]
 
 
 def braid_cases() -> list:
@@ -190,7 +189,7 @@ def invalid_cases() -> list:
     """(case, tuples) of PD codes that PdCode::new must refuse, found by a search."""
     out = [("range", [[1, 2, 3, 4]]), ("thrice", [[1, 1, 1, 2]])]
     crs = F.closure(2, [1, 1, 1])
-    t = [list(F.tuple_of(c)) for c in crs]
+    t: list[list[int]] = [list(F.tuple_of(c)) for c in crs]
     swapped = [[{2: 4, 4: 2}.get(v, v) for v in c] for c in t]
     out.append(("labels", swapped))
     want = {"not planar": "nonplanar",
@@ -299,6 +298,48 @@ def diagrams() -> list:
 DIAGRAMS = diagrams()
 INVALID = invalid_cases()
 OVER = big_closure(5, MAX_CROSSINGS + 1)
+
+
+def dense_diagrams(density: int) -> None:
+    """Fill the discrete braid input space without advancing the baseline random stream."""
+    rng = random.Random(20261202)
+    seen = {(d.braid[0], tuple(d.braid[1])) for d in DIAGRAMS if d.braid}
+    target = (density - 1) * len(DIAGRAMS)
+    added = 0
+    for p, qs in ((2, (3, 5, 7, 9, 11, -3, -5, 2, -2, 4, 6)),
+                  (3, (4, 5, 7, -4, 3))):
+        missing = [q for q in range(min(qs), max(qs) + 1) if q and q not in qs]
+        for q in missing[:(density - 1) * len(qs)]:
+            n, w = torus(p, q)
+            crs = F.closure(n, w)
+            try:
+                again = F.validate([F.tuple_of(c) for c in crs])
+            except F.InvalidError:
+                continue
+            case = f"t{p}_{q}".replace("-", "m")
+            check("closure_signs", case, [c[4] for c in crs], [c[4] for c in again])
+            # The closed-form helper requires distinct numerator exponents (q > 1).
+            tq = (p, q) if q > 1 and q % p else None
+            DIAGRAMS.append(Diagram(case, crs, (n, w), tq))
+            seen.add((n, tuple(w)))
+            added += 1
+    while added < target:
+        n = 3 + added % 3
+        length = 6 + (added * 5) % 9
+        w = random_word(n, length, rng)
+        key = (n, tuple(w))
+        if key in seen or len({abs(v) for v in w}) != n - 1:
+            continue
+        seen.add(key)
+        crs = F.closure(n, w)
+        try:
+            again = F.validate([F.tuple_of(c) for c in crs])
+        except F.InvalidError:
+            continue
+        case = f"dense{added:05}"
+        check("closure_signs", case, [c[4] for c in crs], [c[4] for c in again])
+        DIAGRAMS.append(Diagram(case, crs, (n, w), None))
+        added += 1
 
 
 def pd_errors(fn: str, ints: str = "-") -> None:
@@ -502,7 +543,7 @@ def move_rows() -> None:
 # ---------------------------------------------------------------- Dehornoy
 
 
-def braid_words() -> list:
+def braid_words(density: int = 1) -> list:
     """(case, strands, word) of the word problem rows."""
     out = [("empty3", 3, []), ("free", 3, [1, -1]), ("t23", 2, [1, 1, 1]),
            ("relation", 3, [1, 2, 1, -2, -1, -2]), ("relation_b", 3, [2, 1, 2, -1, -2, -1]),
@@ -522,6 +563,22 @@ def braid_words() -> list:
         v = random_word(4, 5)
         out.append((f"conj{k}", 4, u + v + F.inverse_word(u)))
         out.append((f"triv{k}", 4, u + v + F.inverse_word(v) + F.inverse_word(u)))
+    rng = random.Random(20261203)
+    seen = {(n, tuple(w)) for _, n, w in out}
+    target = len(out) * density
+    k = 0
+    while len(out) < target:
+        n = 2 + k % 5
+        length = 4 + (k * 7) % 21
+        w = random_word(n, length, rng)
+        if k % 3 == 0:
+            u = w[: length // 2]
+            w = u + F.inverse_word(u)
+        k += 1
+        key = (n, tuple(w))
+        if key not in seen:
+            seen.add(key)
+            out.append((f"dense{k:05}", n, w))
     return out
 
 
@@ -537,9 +594,9 @@ def long_word() -> tuple:
     return w, r
 
 
-def dehornoy_rows() -> None:
+def dehornoy_rows(density: int = 1) -> None:
     """handle_reduce, is_trivial_braid, braids_equal and sigma_compare."""
-    words = braid_words()
+    words = braid_words(density)
     for case, n, w in words:
         bt = braid_text(n, w)
         r = F.handle_reduce(w, cap=WORK_CAP)
@@ -597,11 +654,11 @@ def sha(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def write(date: str) -> pathlib.Path:
+def write(date: str, out: pathlib.Path = FIX, density: int = 1) -> pathlib.Path:
     """Write exact.tsv."""
     lines = [
         (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python "
-         f"{platform.python_version()}; sympy {sympy.__version__}; date {date}"),
+         f"{platform.python_version()}; sympy {F.sympy.__version__}; date {date}"),
         f"# file: exact values of every function of the plan; {len(ROWS)} rows",
         ("# pd: the PD code a,b,c,d;a,b,c,d ('-': no crossing, the unknot); braid: strands:"
          "letters ('|' between two braids; '-': none); ints: the integer arguments (';' between "
@@ -618,11 +675,13 @@ def write(date: str) -> pathlib.Path:
          "DomainMatrix rank over GF(p) ('-': none); it equals o"),
         "\t".join(COLUMNS),
     ]
+    if density > 1:
+        lines.insert(2, f"# density: {density}; discrete braid samples; exact equality unchanged")
     for r in ROWS:
         o = ";".join(str(v) for v in r.o) if r.o else "-"
         x = ";".join(str(v) for v in r.x) if r.x else "-"
         lines.append("\t".join([r.fn, r.case, r.pd, r.braid, r.ints, r.error, o, x]))
-    path = FIX / "exact.tsv"
+    path = out / "exact.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
 
@@ -631,18 +690,31 @@ def main() -> int:
     """Generate the fixtures."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
-    date = ap.parse_args().date
+    ap.add_argument("--density", type=int, default=1)
+    ap.add_argument("--out", type=pathlib.Path)
+    args = ap.parse_args()
+    if args.density < 1:
+        ap.error("--density must be a positive integer")
+    if args.density > 1 and args.out is None:
+        ap.error("--out is required when --density is greater than 1")
+    out = (args.out or FIX).resolve()
+    if args.density > 1 and (out == FIX.resolve() or FIX.resolve() in out.parents):
+        ap.error("dense output must be outside tests/fixtures/")
+    date = args.date
+    dense_diagrams(args.density)
     for f in (diagram_rows, braid_rows, bracket_rows, alexander_rows, homfly_rows,
-              coloring_rows, move_rows, dehornoy_rows):
+              coloring_rows, move_rows):
         f()
-    FIX.mkdir(parents=True, exist_ok=True)
-    path = write(date)
+    dehornoy_rows(args.density)
+    out.mkdir(parents=True, exist_ok=True)
+    path = write(date, out, args.density)
     manifest = [("# sha256 of each fixture file and of the generator sources; rows = data rows "
                  "(0 for a source file). Written by tools/oracle/gen_fixtures.py; checked by "
                  "tools/check_fixtures.py.")]
-    manifest.append(f"{sha(path)}  {len(ROWS)}  tests/fixtures/{path.name}")
+    fixture_name = f"tests/fixtures/{path.name}" if out == FIX.resolve() else str(path)
+    manifest.append(f"{sha(path)}  {len(ROWS)}  {fixture_name}")
     manifest += [f"{sha(ROOT / s)}  0  {s}" for s in SOURCES]
-    (FIX / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
+    (out / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
     per: dict = {}
     for r in ROWS:
         per[r.fn] = per.get(r.fn, 0) + 1

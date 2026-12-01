@@ -15,5 +15,8 @@ nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
 python3 -I tools/check_fixtures.py
 ```
 
+Use `--density K` (a positive integer, default `1`) to retain the original inputs and add distinct seeded braid samples across the existing discrete strand and length ranges, with K times the diagram and word sample counts and the same oracle checks.
+For `K > 1`, supply `--out DIR` (for example, `--density 10 --out target/dense-fixtures`): output includes a density header and must be outside `tests/fixtures/`; density `1` keeps the default output unchanged.
+
 A change of `formulas.py` or `gen_fixtures.py` changes their sha256 in `MANIFEST`, so the gate fails
 until the generator is run again. Function rows do not run it and do not edit this directory.
