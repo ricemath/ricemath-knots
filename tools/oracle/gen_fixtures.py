@@ -20,8 +20,7 @@ import random
 import sys
 import types
 from dataclasses import dataclass
-
-import sympy
+from typing import NoReturn
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -73,7 +72,7 @@ ROWS: list = []
 COUNT = {"s": 0, "x": 0, "p": 0}
 
 
-def fail(msg: str) -> None:
+def fail(msg: str) -> NoReturn:
     """Stop the generator."""
     raise SystemExit(msg)
 
@@ -190,7 +189,7 @@ def invalid_cases() -> list:
     """(case, tuples) of PD codes that PdCode::new must refuse, found by a search."""
     out = [("range", [[1, 2, 3, 4]]), ("thrice", [[1, 1, 1, 2]])]
     crs = F.closure(2, [1, 1, 1])
-    t = [list(F.tuple_of(c)) for c in crs]
+    t: list[list[int]] = [list(F.tuple_of(c)) for c in crs]
     swapped = [[{2: 4, 4: 2}.get(v, v) for v in c] for c in t]
     out.append(("labels", swapped))
     want = {"not planar": "nonplanar",
@@ -659,7 +658,7 @@ def write(date: str, out: pathlib.Path = FIX, density: int = 1) -> pathlib.Path:
     """Write exact.tsv."""
     lines = [
         (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python "
-         f"{platform.python_version()}; sympy {sympy.__version__}; date {date}"),
+         f"{platform.python_version()}; sympy {F.sympy.__version__}; date {date}"),
         f"# file: exact values of every function of the plan; {len(ROWS)} rows",
         ("# pd: the PD code a,b,c,d;a,b,c,d ('-': no crossing, the unknot); braid: strands:"
          "letters ('|' between two braids; '-': none); ints: the integer arguments (';' between "
