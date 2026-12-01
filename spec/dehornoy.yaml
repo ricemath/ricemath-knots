@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: dehornoy
+module: dehornoy
+status: planned
+row: DEHORNOY-HANDLE-REDUCTION
+functions: [handle_reduce, is_trivial_braid, braids_equal, sigma_compare]
+signatures: |
+  pub fn handle_reduce(b: &BraidWord) -> Result<BraidWord, Error>
+  pub fn is_trivial_braid(b: &BraidWord) -> Result<bool, Error>
+  pub fn braids_equal(a: &BraidWord, b: &BraidWord) -> Result<bool, Error>
+  pub fn sigma_compare(a: &BraidWord, b: &BraidWord) -> Result<core::cmp::Ordering, Error>
+summary: "the reduced word of a braid by handle reduction, the word problem, and the Dehornoy order"
+fixture: exact.tsv handle_reduce
+formula: "reduce the handle that ends first, sigma_i^e u sigma_i^-e -> u with each sigma_(i+1)^d replaced by sigma_(i+1)^-e sigma_i^d sigma_(i+1)^e, until no handle is left; the empty word is the identity; else the letters of the smallest index have one sign"
+range_note: "every BraidWord; the work stops with NoValue above 4096 letters; handle_reduce gives NoValue when its result has more than 64 letters"
+citations:
+  - source: "Dehornoy, P., A fast method for comparing braids (1997) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Dehornoy, P., Dynnikov, I., Rolfsen, D. and Wiest, B., Ordering Braids (book) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Artin, E., Theory of braids (1947) (not read in the seed session)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python: the same strategy (route S: another strategy, the handle that starts last, gives the same sign; the Artin action of the braid on the free group F_n (faithful) decides triviality and equality and equals the action of the reduced word), exact.tsv"
+    test: tests/dehornoy.rs
+  - route: X
+    what: "none: no braid library is installed on the machine of the seed; route S and P take its place"
+    test: tests/dehornoy.rs
+  - route: P
+    what: "a word times its inverse is trivial; the braid relations sigma_i sigma_(i+1) sigma_i = sigma_(i+1) sigma_i sigma_(i+1) and far commutation hold; sigma_compare(a, b) is the reverse of sigma_compare(b, a); a positive word is above the identity; the reduced word has no handle"
+    test: tests/dehornoy.rs
+types: [i8, bool]

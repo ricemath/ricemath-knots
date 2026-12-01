@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: moves
+module: moves
+status: planned
+row: MIRROR-SEIFERT-ALTERNATING
+functions: [mirror, seifert_circle_count, is_alternating]
+signatures: |
+  pub fn mirror(pd: &PdCode) -> PdCode
+  pub fn seifert_circle_count(pd: &PdCode) -> usize
+  pub fn is_alternating(pd: &PdCode) -> bool
+summary: "the mirror image, the number of Seifert circles, and the test that a diagram is alternating"
+fixture: exact.tsv mirror
+formula: "mirror: every crossing changed; Seifert circles: the circles of the oriented smoothing of every crossing; alternating: every edge has one under end and one over end"
+range_note: "every valid PdCode"
+citations:
+  - source: "Seifert, H., Ueber das Geschlecht von Knoten (1935) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Lickorish, W. B. R., An Introduction to Knot Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python: the same definitions written again (route S: the closure of the mirror word for the closure diagrams; the strand count of a closed braid for its Seifert circles; a walk along each component for the alternating test), exact.tsv"
+    test: tests/moves.rs
+  - route: X
+    what: "none: no knot library is installed on the machine of the seed; route S and P take its place"
+    test: tests/moves.rs
+  - route: P
+    what: "mirror twice gives the diagram back; the mirror negates the writhe and gives the Jones polynomial in t^-1; a closed braid on n strands has n Seifert circles; the closure of (sigma_1 sigma_2^-1)^k is alternating"
+    test: tests/moves.rs
+types: [usize, bool]

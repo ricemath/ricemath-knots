@@ -1,0 +1,601 @@
+//! The diagram type [`PdCode`] (a planar diagram code with its orientation and crossing signs)
+//! and the oriented crossing [`Roles`].
+//!
+//! Design point C2 (`PLAN.md`). The rules of a PD code are on [`PdCode::new`]. A diagram is
+//! `Copy` and needs no allocation; edits ([`PdCode::switched`], [`PdCode::smoothed`]) give a
+//! new value.
+
+use crate::error::{Error, invalid};
+
+/// The most crossings that a [`PdCode`] holds.
+pub const MAX_CROSSINGS: usize = 64;
+
+const MAX_EDGES: usize = 2 * MAX_CROSSINGS;
+const NONE: u16 = u16::MAX;
+
+/// One oriented crossing: its four edges by role, and its sign.
+///
+/// The over strand goes from `over_in` to `over_out`, the under strand from `under_in` to
+/// `under_out`. The crossing is positive when, seen from above, the over strand turns
+/// counterclockwise onto the under strand (the right-hand rule: the cross product of the
+/// over direction and the under direction points up).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Roles {
+    /// The incoming under edge (position `a` of the PD tuple).
+    pub under_in: u8,
+    /// The outgoing under edge (position `c`).
+    pub under_out: u8,
+    /// The incoming over edge (position `d` when positive, `b` when negative).
+    pub over_in: u8,
+    /// The outgoing over edge (position `b` when positive, `d` when negative).
+    pub over_out: u8,
+    /// True for a positive crossing (sign +1).
+    pub positive: bool,
+}
+
+impl Roles {
+    /// The PD tuple `[a, b, c, d]`: `[under_in, over_out, under_out, over_in]` when positive,
+    /// `[under_in, over_in, under_out, over_out]` when negative.
+    #[must_use]
+    pub const fn tuple(&self) -> [u8; 4] {
+        if self.positive {
+            [self.under_in, self.over_out, self.under_out, self.over_in]
+        } else {
+            [self.under_in, self.over_in, self.under_out, self.over_out]
+        }
+    }
+
+    /// The crossing change: the over strand goes under, and the sign changes.
+    #[must_use]
+    pub const fn switched(&self) -> Self {
+        Self {
+            under_in: self.over_in,
+            under_out: self.over_out,
+            over_in: self.under_in,
+            over_out: self.under_out,
+            positive: !self.positive,
+        }
+    }
+}
+
+/// An oriented knot or link diagram given by a PD code of at most [`MAX_CROSSINGS`]
+/// crossings.
+///
+/// Each crossing is `[a, b, c, d]`: the edge labels around it, counterclockwise, from the
+/// incoming under edge `a`; `c` is the outgoing under edge. The labels are `1..=2n` for `n`
+/// crossings. Along each component the labels are consecutive and grow in the direction of
+/// the orientation (after the largest label of a component comes its smallest). A crossing is
+/// positive when its over strand goes from `d` to `b`. The code with no crossing is the
+/// unknot. The components are numbered from 0 in the order of their smallest labels.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PdCode {
+    crossings: [[u8; 4]; MAX_CROSSINGS],
+    count: usize,
+    positive: u64,
+    starts: u128,
+}
+
+type Occ = [[u16; 2]; MAX_EDGES + 1];
+
+fn bad(reason: &'static str) -> Error {
+    invalid("crossings", reason)
+}
+
+fn dart(x: usize, p: usize) -> u16 {
+    u16::try_from(4 * x + p).unwrap_or(NONE)
+}
+
+fn label_at(cr: &[[u8; 4]], d: u16) -> usize {
+    let (x, p) = (usize::from(d / 4), usize::from(d % 4));
+    cr.get(x)
+        .and_then(|t| t.get(p))
+        .map_or(0, |e| usize::from(*e))
+}
+
+fn other(occ: &Occ, e: usize, d: u16) -> u16 {
+    match occ.get(e) {
+        Some([a, b]) if *a == d => *b,
+        Some([a, _]) => *a,
+        None => NONE,
+    }
+}
+
+/// The two occurrences (darts) of each label; checks the label range and the count.
+fn occurrences(cr: &[[u8; 4]]) -> Result<Occ, Error> {
+    let edges = 2 * cr.len();
+    let mut occ: Occ = [[NONE; 2]; MAX_EDGES + 1];
+    for (x, t) in cr.iter().enumerate() {
+        for (p, e) in t.iter().enumerate() {
+            let e = usize::from(*e);
+            if e == 0 || e > edges {
+                return Err(bad("a label is outside 1..=2n"));
+            }
+            match occ.get_mut(e) {
+                Some([a, _]) if *a == NONE => *a = dart(x, p),
+                Some([_, b]) if *b == NONE => *b = dart(x, p),
+                _ => return Err(bad("a label appears more than twice")),
+            }
+        }
+    }
+    let missing = occ.iter().skip(1).take(edges).any(|[_, b]| *b == NONE);
+    if missing {
+        return Err(bad("a label appears once"));
+    }
+    Ok(occ)
+}
+
+/// The number of faces of the rotation system.
+fn faces(cr: &[[u8; 4]], occ: &Occ) -> usize {
+    let mut seen = [false; 4 * MAX_CROSSINGS];
+    let mut count = 0;
+    for d0 in 0..4 * cr.len() {
+        if seen.get(d0).copied().unwrap_or(true) {
+            continue;
+        }
+        count += 1;
+        let mut d = u16::try_from(d0).unwrap_or(NONE);
+        while let Some(s) = seen.get_mut(usize::from(d)) {
+            if *s {
+                break;
+            }
+            *s = true;
+            let o = other(occ, label_at(cr, d), d);
+            d = (o / 4) * 4 + (o % 4 + 1) % 4;
+        }
+    }
+    count
+}
+
+/// The number of connected pieces of the diagram graph (union-find on the crossings).
+fn pieces(cr: &[[u8; 4]], occ: &Occ) -> usize {
+    let mut parent = [0_u8; MAX_CROSSINGS];
+    for (i, p) in parent.iter_mut().enumerate() {
+        *p = u8::try_from(i).unwrap_or(0);
+    }
+    let find = |parent: &[u8; MAX_CROSSINGS], mut a: usize| {
+        while let Some(&p) = parent.get(a) {
+            if usize::from(p) == a {
+                break;
+            }
+            a = usize::from(p);
+        }
+        a
+    };
+    for [a, b] in occ.iter().skip(1).take(2 * cr.len()) {
+        let (ra, rb) = (
+            find(&parent, usize::from(*a / 4)),
+            find(&parent, usize::from(*b / 4)),
+        );
+        if let Some(p) = parent.get_mut(ra) {
+            *p = u8::try_from(rb).unwrap_or(0);
+        }
+    }
+    (0..cr.len()).filter(|x| find(&parent, *x) == *x).count()
+}
+
+/// The number of edges of the component walked from edge `m` with its head at `h0`, when that
+/// direction follows the label rule and the under passes; `None` when it does not.
+fn direction(cr: &[[u8; 4]], occ: &Occ, m: usize, h0: u16) -> Result<Option<usize>, Error> {
+    let (mut e, mut h, mut k) = (m, h0, 1);
+    loop {
+        let tail = other(occ, e, h);
+        if h % 4 == 2 || tail % 4 == 0 {
+            return Ok(None);
+        }
+        let next_tail = (h / 4) * 4 + (h % 4 + 2) % 4;
+        let e2 = label_at(cr, next_tail);
+        let h2 = other(occ, e2, next_tail);
+        if e2 == m {
+            if k == 1 {
+                return Err(bad("a component has one edge"));
+            }
+            return Ok((h2 == h0).then_some(k));
+        }
+        if e2 != e + 1 || k > 2 * cr.len() {
+            return Ok(None);
+        }
+        (e, h, k) = (e2, h2, k + 1);
+    }
+}
+
+/// Sets the head dart of each edge of the component of `m` (head of `m` at `h0`).
+fn assign(cr: &[[u8; 4]], occ: &Occ, head: &mut [u16; MAX_EDGES + 1], m: usize, h0: u16) {
+    let (mut e, mut h) = (m, h0);
+    while let Some(slot) = head.get_mut(e) {
+        if *slot != NONE {
+            break;
+        }
+        *slot = h;
+        let next_tail = (h / 4) * 4 + (h % 4 + 2) % 4;
+        e = label_at(cr, next_tail);
+        h = other(occ, e, next_tail);
+    }
+}
+
+/// The head dart of every edge and the component start bits, by the orientation rules.
+fn orient(cr: &[[u8; 4]], occ: &Occ) -> Result<([u16; MAX_EDGES + 1], u128), Error> {
+    let mut head = [NONE; MAX_EDGES + 1];
+    let mut starts = 0_u128;
+    for m in 1..=2 * cr.len() {
+        if head.get(m).is_none_or(|h| *h != NONE) {
+            continue;
+        }
+        starts |= 1 << (m - 1);
+        let [o1, o2] = occ.get(m).copied().unwrap_or([NONE; 2]);
+        match (direction(cr, occ, m, o1)?, direction(cr, occ, m, o2)?) {
+            (Some(_), None) => assign(cr, occ, &mut head, m, o1),
+            (None, Some(_)) => assign(cr, occ, &mut head, m, o2),
+            _ => {
+                return Err(bad(
+                    "the orientation of a component is not defined by the labels and the under passes",
+                ));
+            }
+        }
+    }
+    Ok((head, starts))
+}
+
+/// Checks that the rotation system is planar: faces = n + 2 * pieces.
+fn check_planar(cr: &[[u8; 4]], occ: &Occ) -> bool {
+    cr.is_empty() || faces(cr, occ) == cr.len() + 2 * pieces(cr, occ)
+}
+
+impl PdCode {
+    /// The unknot: the code with no crossing.
+    #[must_use]
+    pub const fn unknot() -> Self {
+        Self {
+            crossings: [[0; 4]; MAX_CROSSINGS],
+            count: 0,
+            positive: 0,
+            starts: 0,
+        }
+    }
+
+    /// Checks a PD code and finds its orientation and crossing signs.
+    ///
+    /// Rules: at most [`MAX_CROSSINGS`] crossings; each label of `1..=2n` appears exactly
+    /// twice; the code is planar (the faces of its rotation system number `n + 2k` for `k`
+    /// connected pieces); in each component the labels are consecutive and grow along exactly
+    /// one direction, in which every under pass goes from `a` to `c`. A component of two
+    /// edges with no under pass has no defined orientation and is refused (give such a
+    /// diagram with [`PdCode::from_oriented`]).
+    ///
+    /// # Errors
+    ///
+    /// `Error::InvalidInput` (`crossings`) when a rule is broken.
+    pub fn new(crossings: &[[u8; 4]]) -> Result<Self, Error> {
+        if crossings.len() > MAX_CROSSINGS {
+            return Err(bad("more than MAX_CROSSINGS crossings"));
+        }
+        let occ = occurrences(crossings)?;
+        if !check_planar(crossings, &occ) {
+            return Err(bad("the diagram is not planar"));
+        }
+        let (head, starts) = orient(crossings, &occ)?;
+        let mut pd = Self::unknot();
+        for (x, (slot, t)) in pd.crossings.iter_mut().zip(crossings).enumerate() {
+            *slot = *t;
+            let [_, _, _, d] = *t;
+            if head.get(usize::from(d)) == Some(&dart(x, 3)) {
+                pd.positive |= 1 << x;
+            }
+        }
+        pd.count = crossings.len();
+        pd.starts = starts;
+        Ok(pd)
+    }
+
+    /// Builds a diagram from oriented crossings with any edge ids `1..=255`, and gives it the
+    /// labels of the crate: the components in the order of their smallest id, each labelled
+    /// from its smallest id along the orientation, from 1 up.
+    ///
+    /// # Errors
+    ///
+    /// `Error::InvalidInput` (`roles`) when there are more than [`MAX_CROSSINGS`] crossings,
+    /// an id is 0, an id is not once incoming and once outgoing, or the result is not planar.
+    pub fn from_oriented(roles: &[Roles]) -> Result<Self, Error> {
+        let bad_roles = |r| invalid("roles", r);
+        if roles.len() > MAX_CROSSINGS {
+            return Err(bad_roles("more than MAX_CROSSINGS crossings"));
+        }
+        let next = successors(roles)
+            .ok_or_else(|| bad_roles("each id must be nonzero, once incoming and once outgoing"))?;
+        let (new, starts) = relabel(&next);
+        let mut pd = Self::unknot();
+        for (x, (slot, r)) in pd.crossings.iter_mut().zip(roles).enumerate() {
+            let map = |e: u8| new.get(usize::from(e)).copied().unwrap_or(0);
+            let relabelled = Roles {
+                under_in: map(r.under_in),
+                under_out: map(r.under_out),
+                over_in: map(r.over_in),
+                over_out: map(r.over_out),
+                positive: r.positive,
+            };
+            *slot = relabelled.tuple();
+            if r.positive {
+                pd.positive |= 1 << x;
+            }
+        }
+        pd.count = roles.len();
+        pd.starts = starts;
+        let occ = occurrences(pd.crossings()).map_err(|_| bad_roles("labels"))?;
+        if !check_planar(pd.crossings(), &occ) {
+            return Err(bad_roles("the diagram is not planar"));
+        }
+        Ok(pd)
+    }
+
+    /// The crossings `[a, b, c, d]`.
+    #[must_use]
+    pub fn crossings(&self) -> &[[u8; 4]] {
+        self.crossings.get(..self.count).unwrap_or(&[])
+    }
+
+    /// The number of crossings `n`.
+    #[must_use]
+    pub const fn crossing_count(&self) -> usize {
+        self.count
+    }
+
+    /// The number of edges, `2n`.
+    #[must_use]
+    pub const fn edge_count(&self) -> usize {
+        2 * self.count
+    }
+
+    /// The number of components (1 for the code with no crossing).
+    #[must_use]
+    pub fn component_count(&self) -> usize {
+        if self.count == 0 {
+            1
+        } else {
+            usize::try_from(self.starts.count_ones()).unwrap_or(0)
+        }
+    }
+
+    /// The component (from 0) of the edge `edge`; `None` outside `1..=2n`.
+    #[must_use]
+    pub fn component_of(&self, edge: u8) -> Option<usize> {
+        let e = u32::from(edge);
+        if e == 0 || usize::from(edge) > self.edge_count() {
+            return None;
+        }
+        let below = self.starts & (u128::MAX >> (128 - e));
+        usize::try_from(below.count_ones()).ok()?.checked_sub(1)
+    }
+
+    /// The edge after `edge` along the orientation; `None` outside `1..=2n`.
+    #[must_use]
+    pub fn next_edge(&self, edge: u8) -> Option<u8> {
+        let e = usize::from(edge);
+        if e == 0 || e > self.edge_count() {
+            return None;
+        }
+        let starts_next = e == self.edge_count() || self.starts & (1 << e) != 0;
+        if !starts_next {
+            return edge.checked_add(1);
+        }
+        let below = self.starts & (u128::MAX >> (128 - e));
+        let first = below.checked_ilog2()?;
+        u8::try_from(first + 1).ok()
+    }
+
+    /// The oriented crossing `crossing` (from 0); `None` when out of range.
+    #[must_use]
+    pub fn roles(&self, crossing: usize) -> Option<Roles> {
+        let [a, b, c, d] = *self.crossings().get(crossing)?;
+        let positive = self.positive & (1 << crossing) != 0;
+        let (over_in, over_out) = if positive { (d, b) } else { (b, d) };
+        Some(Roles {
+            under_in: a,
+            under_out: c,
+            over_in,
+            over_out,
+            positive,
+        })
+    }
+
+    /// The sign (+1 or -1) of the crossing `crossing`; `None` when out of range.
+    #[must_use]
+    pub fn sign(&self, crossing: usize) -> Option<i32> {
+        self.roles(crossing)
+            .map(|r| if r.positive { 1 } else { -1 })
+    }
+
+    /// The diagram with the crossing `crossing` changed (over and under swap; the sign
+    /// changes; the labels stay).
+    ///
+    /// # Errors
+    ///
+    /// `Error::InvalidInput` (`crossing`) when `crossing >= n`.
+    pub fn switched(&self, crossing: usize) -> Result<Self, Error> {
+        let r = self
+            .roles(crossing)
+            .ok_or_else(|| invalid("crossing", "must be below the crossing count"))?;
+        let mut pd = *self;
+        if let Some(slot) = pd.crossings.get_mut(crossing) {
+            *slot = r.switched().tuple();
+        }
+        pd.positive ^= 1 << crossing;
+        Ok(pd)
+    }
+
+    /// The oriented smoothing of the crossing `crossing`: the incoming under edge joins the
+    /// outgoing over edge and the incoming over edge joins the outgoing under edge.
+    ///
+    /// Returns the diagram of the other crossings (labelled as [`PdCode::from_oriented`]
+    /// does) and the number of extra circles with no crossing. When no crossing is left, the
+    /// diagram is the unknot code and the count is the number of circles less one.
+    ///
+    /// # Errors
+    ///
+    /// `Error::InvalidInput` (`crossing`) when `crossing >= n`.
+    pub fn smoothed(&self, crossing: usize) -> Result<(Self, usize), Error> {
+        let r = self
+            .roles(crossing)
+            .ok_or_else(|| invalid("crossing", "must be below the crossing count"))?;
+        let mut rest = [Roles::default(); MAX_CROSSINGS];
+        let mut m = 0;
+        for x in (0..self.count).filter(|x| *x != crossing) {
+            if let (Some(slot), Some(rx)) = (rest.get_mut(m), self.roles(x)) {
+                *slot = rx;
+                m += 1;
+            }
+        }
+        let rest = rest.get_mut(..m).unwrap_or(&mut []);
+        let (mut oi, mut uo) = (r.over_in, r.under_out);
+        let mut loops = 0_usize;
+        if r.under_in == r.over_out {
+            loops += 1;
+        } else {
+            substitute(rest, r.over_out, r.under_in);
+            oi = if oi == r.over_out { r.under_in } else { oi };
+            uo = if uo == r.over_out { r.under_in } else { uo };
+        }
+        if oi == uo {
+            loops += 1;
+        } else {
+            substitute(rest, uo, oi);
+        }
+        if rest.is_empty() {
+            return Ok((Self::unknot(), loops.saturating_sub(1)));
+        }
+        Ok((Self::from_oriented(rest)?, loops))
+    }
+}
+
+impl Default for PdCode {
+    fn default() -> Self {
+        Self::unknot()
+    }
+}
+
+/// Replaces the edge id `old` by `new` in every crossing.
+fn substitute(roles: &mut [Roles], old: u8, new: u8) {
+    for r in roles {
+        for e in [
+            &mut r.under_in,
+            &mut r.under_out,
+            &mut r.over_in,
+            &mut r.over_out,
+        ] {
+            if *e == old {
+                *e = new;
+            }
+        }
+    }
+}
+
+/// The successor of each incoming id along its strand, or `None` when an id is 0 or not once
+/// incoming and once outgoing.
+fn successors(roles: &[Roles]) -> Option<[u8; 256]> {
+    let mut next = [0_u8; 256];
+    let mut outs = [false; 256];
+    for r in roles {
+        for (i, o) in [(r.under_in, r.under_out), (r.over_in, r.over_out)] {
+            let slot = next.get_mut(usize::from(i))?;
+            if i == 0 || o == 0 || *slot != 0 {
+                return None;
+            }
+            *slot = o;
+            let seen = outs.get_mut(usize::from(o))?;
+            if *seen {
+                return None;
+            }
+            *seen = true;
+        }
+    }
+    let same = next.iter().zip(&outs).all(|(n, o)| (*n != 0) == *o);
+    same.then_some(next)
+}
+
+/// The new label of each id and the component start bits.
+fn relabel(next: &[u8; 256]) -> ([u8; 256], u128) {
+    let mut new = [0_u8; 256];
+    let mut label = 1_u8;
+    let mut starts = 0_u128;
+    for id in 1..256 {
+        if next.get(id).is_none_or(|n| *n == 0) || new.get(id).is_some_and(|l| *l != 0) {
+            continue;
+        }
+        starts |= 1 << (label - 1);
+        let mut e = id;
+        while let Some(slot) = new.get_mut(e) {
+            if *slot != 0 {
+                break;
+            }
+            *slot = label;
+            label = label.saturating_add(1);
+            e = usize::from(next.get(e).copied().unwrap_or(0));
+        }
+    }
+    (new, starts)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{PdCode, Roles};
+    use crate::Error;
+
+    const TREFOIL: [[u8; 4]; 3] = [[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]];
+
+    #[test]
+    fn trefoil() {
+        let pd = PdCode::new(&TREFOIL).unwrap();
+        assert_eq!(pd.crossing_count(), 3);
+        assert_eq!(pd.component_count(), 1);
+        assert_eq!((0..3).map(|x| pd.sign(x).unwrap()).sum::<i32>(), 3);
+        assert_eq!(pd.next_edge(6), Some(1));
+        assert_eq!(pd.next_edge(2), Some(3));
+        assert_eq!(pd.component_of(6), Some(0));
+        assert_eq!(pd.component_of(7), None);
+        let r = pd.roles(0).unwrap();
+        assert_eq!(r.tuple(), TREFOIL[0]);
+        assert_eq!(r.switched().switched(), r);
+        assert_eq!(PdCode::from_oriented(&[r; 0]).unwrap().crossing_count(), 0);
+    }
+
+    #[test]
+    fn edits() {
+        let pd = PdCode::new(&TREFOIL).unwrap();
+        let sw = pd.switched(1).unwrap();
+        assert_eq!(sw.sign(1), Some(-1));
+        assert_eq!(sw.switched(1).unwrap(), pd);
+        let (sm, extra) = pd.smoothed(0).unwrap();
+        assert_eq!(
+            (sm.crossing_count(), sm.component_count(), extra),
+            (2, 2, 0)
+        );
+        let kink = PdCode::new(&[[1, 1, 2, 2]]).unwrap();
+        assert_eq!(kink.sign(0), Some(1));
+        assert_eq!(kink.smoothed(0).unwrap(), (PdCode::unknot(), 1));
+        assert!(pd.switched(3).is_err() && pd.smoothed(3).is_err());
+    }
+
+    #[test]
+    fn refusals() {
+        let bad = |c: &[[u8; 4]]| {
+            matches!(
+                PdCode::new(c),
+                Err(Error::InvalidInput {
+                    name: "crossings",
+                    ..
+                })
+            )
+        };
+        assert!(bad(&[[1, 2, 3, 4]]));
+        assert!(bad(&[[1, 1, 1, 2]]));
+        assert!(bad(&[[2, 4, 5, 1], [4, 6, 3, 5], [6, 2, 1, 3]]));
+        assert!(bad(&[[0, 1, 1, 2]]));
+        let r = Roles {
+            under_in: 1,
+            under_out: 1,
+            over_in: 2,
+            over_out: 3,
+            positive: true,
+        };
+        assert!(PdCode::from_oriented(&[r]).is_err());
+        assert_eq!(PdCode::default(), PdCode::unknot());
+    }
+}

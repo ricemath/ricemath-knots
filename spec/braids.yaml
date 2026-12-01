@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: braids
+module: braids
+status: implemented
+row: seed
+functions: [braid_closure, exponent_sum]
+signatures: |
+  pub fn braid_closure(b: &BraidWord) -> Result<PdCode, Error>
+  pub fn exponent_sum(b: &BraidWord) -> i32
+summary: "the closure of a braid word as a PD code with the labels of the crate, and the exponent sum"
+fixture: exact.tsv braid_closure
+formula: "the strands go up; letter +i: the strand from position i goes over (a positive crossing); the closure joins the last edge at each position to the first; PdCode::from_oriented gives the labels"
+range_note: "every BraidWord (at most 16 strands, at most 64 letters) whose letters touch every strand position"
+citations:
+  - source: "Artin, E., Theorie der Zoepfe (1925) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Birman, J. S., Braids, Links, and Mapping Class Groups (book) (not read in the seed session)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python: the same construction written again in tools/oracle/formulas.py (route S: the signs found again from the bare PD tuples by the rules of PdCode::new; the closure of the mirror word equals the mirror image of the closure), exact.tsv"
+    test: tests/braids.rs
+  - route: X
+    what: "none: no braid library is installed on the machine of the seed; route S and P take its place"
+    test: tests/braids.rs
+  - route: P
+    what: "the writhe of the closure is the exponent sum; the components are the cycles of the braid permutation; the closure of the mirror word has every crossing changed; a conjugate word keeps the writhe and the components"
+    test: tests/braids.rs
+types: [i32, u8]

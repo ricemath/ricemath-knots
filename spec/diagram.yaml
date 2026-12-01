@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: diagram
+module: diagram
+status: implemented
+row: seed
+functions: [component_count, writhe, linking_number]
+signatures: |
+  pub fn component_count(pd: &PdCode) -> usize
+  pub fn writhe(pd: &PdCode) -> i32
+  pub fn linking_number(pd: &PdCode, i: usize, j: usize) -> Result<i32, Error>
+summary: "the component count, the writhe (sum of the crossing signs) and the linking number of two components"
+fixture: exact.tsv component_count
+formula: "writhe = sum of the signs; lk(i, j) = (sum of the signs of the crossings between components i and j) / 2"
+range_note: "every valid PdCode (at most 64 crossings); linking_number: i and j below the component count, j != i"
+citations:
+  - source: "Rolfsen, D., Knots and Links (book) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Lickorish, W. B. R., An Introduction to Knot Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the signs from the orientation rules of PdCode::new written again in tools/oracle/formulas.py (route S: the closure diagrams carry the signs of their construction, compared with the signs found from the bare PD tuples; the component count of a closure equals the cycles of the braid permutation; the writhe of a closure equals the exponent sum; lk(i, j) = lk(j, i)), exact.tsv"
+    test: tests/diagram.rs
+  - route: X
+    what: "none: no knot library is installed on the machine of the seed (SnapPy is GPL and is not read); route S and P take its place"
+    test: tests/diagram.rs
+  - route: P
+    what: "a crossing change moves the writhe by twice the old sign; the mirror image negates the writhe and every linking number; T(2, 2k) has linking number k; an oriented smoothing changes the circle count by one; relabelling a code that follows the rules gives the same code"
+    test: tests/diagram.rs
+types: [i32, usize]
