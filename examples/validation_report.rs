@@ -177,30 +177,69 @@ fn report(entries: &[(&str, Counts)]) -> String {
     )
 }
 
-fn main() -> ExitCode {
-    let table = Table::read_file("exact.tsv");
+/// Checks every row of the table: the report text, or the failed rows.
+fn validate(table: &Table) -> Result<String, Vec<String>> {
     let mut failures = Vec::new();
     let entries: Vec<(&str, Counts)> = FUNCTIONS
         .iter()
-        .map(|(name, call)| (*name, run(&table, name, *call, &mut failures)))
+        .map(|(name, call)| (*name, run(table, name, *call, &mut failures)))
         .collect();
     // A fixture function that the list above does not call would be missing from the report.
     for fields in &table.rows {
-        let name = field(&table, fields, "function");
+        let name = field(table, fields, "function");
         if !FUNCTIONS.iter().any(|(known, _)| *known == name) {
             failures.push(format!("row of an unknown function: {name}"));
         }
     }
-    if !failures.is_empty() {
-        let mut err = std::io::stderr().lock();
-        for failure in &failures {
-            // The exit code reports the failure even if standard error is closed.
-            let _ = writeln!(err, "{failure}");
+    if failures.is_empty() {
+        Ok(report(&entries))
+    } else {
+        Err(failures)
+    }
+}
+
+/// Writes the report and gives exit code 0, or writes the failed rows and gives exit code 1.
+fn emit(table: &Table, out: &mut impl Write, err: &mut impl Write) -> u8 {
+    match validate(table) {
+        Ok(text) => u8::from(out.write_all(text.as_bytes()).is_err()),
+        Err(failures) => {
+            for failure in &failures {
+                // The exit code reports the failure even if standard error is closed.
+                let _ = writeln!(err, "{failure}");
+            }
+            1
         }
-        return ExitCode::FAILURE;
     }
-    match std::io::stdout().write_all(report(&entries).as_bytes()) {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(_) => ExitCode::FAILURE,
-    }
+}
+
+fn main() -> ExitCode {
+    let table = Table::read_file("exact.tsv");
+    ExitCode::from(emit(
+        &table,
+        &mut std::io::stdout().lock(),
+        &mut std::io::stderr().lock(),
+    ))
+}
+
+/// Run with `cargo test --example validation_report`: a copy of the table in memory with one
+/// changed value in the column `o` gives exit code 1 and prints the row.
+#[test]
+fn a_changed_o_value_gives_exit_code_1() {
+    let mut table = Table::read_file("exact.tsv");
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    assert_eq!(emit(&table, &mut out, &mut err), 0);
+    let (error, o) = (table.col("error"), table.col("o"));
+    let row = table
+        .rows
+        .iter_mut()
+        .find(|r| r.get(error).is_some_and(|e| e == "-"))
+        .unwrap();
+    // One more integer: no value of the row can equal the changed field.
+    let value = row.get_mut(o).unwrap();
+    *value = format!("{value};{value}");
+    let changed = row.join("\t");
+    out.clear();
+    assert_eq!(emit(&table, &mut out, &mut err), 1);
+    assert!(out.is_empty());
+    assert!(String::from_utf8(err).unwrap().contains(&changed));
 }
