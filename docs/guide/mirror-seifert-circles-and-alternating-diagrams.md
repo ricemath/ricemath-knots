@@ -8,8 +8,8 @@ Run this body in a function returning `Result<(), ricemath_knots::Error>`.
 
 ```rust
 use ricemath_knots::{
-    BraidWord, Error, PdCode, braid_closure, is_alternating, mirror,
-    seifert_circle_count, writhe,
+    BraidWord, Error, PdCode, braid_closure, is_alternating, mirror, seifert_circle_count,
+    writhe,
 };
 let word = BraidWord::new(2, &[1, 1, 1])?;
 let knot = braid_closure(&word)?;
