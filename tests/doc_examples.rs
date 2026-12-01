@@ -63,7 +63,8 @@ fn readme_indexes_every_root_function() {
 }
 
 #[test]
-fn alexander_conway_polynomials_and_knot_determinant_block_1() -> Result<(), ricemath_knots::Error> {
+fn alexander_conway_polynomials_and_knot_determinant_block_1() -> Result<(), ricemath_knots::Error>
+{
     use ricemath_knots::{
         Error, PdCode, alexander_polynomial, conway_polynomial, knot_determinant,
     };
@@ -71,8 +72,16 @@ fn alexander_conway_polynomials_and_knot_determinant_block_1() -> Result<(), ric
     let delta = alexander_polynomial(&trefoil)?;
     let nabla = conway_polynomial(&trefoil)?;
     let det = knot_determinant(&trefoil)?;
-    println!("Alexander from t^{:?}: {:?}", delta.low_exponent(), delta.coefficients());
-    println!("Conway from z^{:?}: {:?}", nabla.low_exponent(), nabla.coefficients());
+    println!(
+        "Alexander from t^{:?}: {:?}",
+        delta.low_exponent(),
+        delta.coefficients()
+    );
+    println!(
+        "Conway from z^{:?}: {:?}",
+        nabla.low_exponent(),
+        nabla.coefficients()
+    );
     println!("determinant {det}");
     // Delta = t^-1 - 1 + t and nabla = 1 + z^2.
     assert_eq!(delta.coefficients(), &[1, -1, 1]);
@@ -91,7 +100,11 @@ fn braid_word_problem_and_dehornoy_order_block_1() -> Result<(), ricemath_knots:
     let a = BraidWord::new(3, &[1, 2, 1])?;
     let b = BraidWord::new(3, &[2, 1, 2])?;
     let reduced = handle_reduce(&BraidWord::new(3, &[1, 2, -1])?)?;
-    println!("equal {}, order {:?}", braids_equal(&a, &b)?, sigma_compare(&a, &b)?);
+    println!(
+        "equal {}, order {:?}",
+        braids_equal(&a, &b)?,
+        sigma_compare(&a, &b)?
+    );
     println!("reduced {:?}", reduced.letters());
     assert!(braids_equal(&a, &b)?);
     assert_eq!(reduced.letters(), &[-2, 1, 2]);
@@ -121,9 +134,17 @@ fn homfly_pt_polynomial_block_1() -> Result<(), ricemath_knots::Error> {
     use ricemath_knots::{Error, PdCode, homfly_polynomial};
     let trefoil = PdCode::new(&[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]])?;
     let p = homfly_polynomial(&trefoil)?;
-    println!("v exponents {:?}, z exponents {:?}", p.v_range(), p.z_range());
+    println!(
+        "v exponents {:?}, z exponents {:?}",
+        p.v_range(),
+        p.z_range()
+    );
     // P = 2 v^2 - v^4 + v^2 z^2; arguments are (v exponent, z exponent).
-    let terms = [p.coefficient(2, 0), p.coefficient(4, 0), p.coefficient(2, 2)];
+    let terms = [
+        p.coefficient(2, 0),
+        p.coefficient(4, 0),
+        p.coefficient(2, 2),
+    ];
     println!("coefficients {terms:?}");
     assert_eq!(terms, [2, -1, 1]);
     Ok::<(), Error>(())
@@ -136,10 +157,28 @@ fn kauffman_bracket_and_jones_polynomial_block_1() -> Result<(), ricemath_knots:
     let bracket = kauffman_bracket(&trefoil)?;
     let jones = jones_polynomial(&trefoil)?;
     for (name, p) in [("bracket in A", &bracket), ("Jones in s", &jones)] {
-        println!("{name}: lowest exponent {:?}, coefficients {:?}", p.low_exponent(), p.coefficients());
+        println!(
+            "{name}: lowest exponent {:?}, coefficients {:?}",
+            p.low_exponent(),
+            p.coefficients()
+        );
     }
     // V = t + t^3 - t^4, stored in s = t^(1/2).
-    assert_eq!([jones.coefficient(2), jones.coefficient(6), jones.coefficient(8)], [1, 1, -1]);
-    assert_eq!([bracket.coefficient(-7), bracket.coefficient(-3), bracket.coefficient(5)], [1, -1, -1]);
+    assert_eq!(
+        [
+            jones.coefficient(2),
+            jones.coefficient(6),
+            jones.coefficient(8)
+        ],
+        [1, 1, -1]
+    );
+    assert_eq!(
+        [
+            bracket.coefficient(-7),
+            bracket.coefficient(-3),
+            bracket.coefficient(5)
+        ],
+        [1, -1, -1]
+    );
     Ok::<(), Error>(())
 }
