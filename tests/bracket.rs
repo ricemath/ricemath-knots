@@ -46,9 +46,12 @@ fn torus_closed_form() {
         let low = i32::from((p - 1) * (q - 1));
         let mut expected = LaurentPoly::zero();
         for (i, c) in quotient.into_iter().enumerate() {
-            expected = expected.checked_add(&LaurentPoly::monomial(
-                c, low + 2 * i32::try_from(i).unwrap(),
-            )).unwrap();
+            expected = expected
+                .checked_add(&LaurentPoly::monomial(
+                    c,
+                    low + 2 * i32::try_from(i).unwrap(),
+                ))
+                .unwrap();
         }
         assert_eq!(jones_polynomial(&pd).unwrap(), expected);
     }
@@ -57,8 +60,11 @@ fn torus_closed_form() {
 #[test]
 fn mirror_and_value_at_one() {
     let cases: [(usize, &[i8]); 5] = [
-        (2, &[1, 1, 1]), (2, &[1, 1]), (3, &[1, 1, 2, 2]),
-        (3, &[1, -2, 1, -2]), (4, &[1, 2, 3, 1, 2, 3]),
+        (2, &[1, 1, 1]),
+        (2, &[1, 1]),
+        (3, &[1, 1, 2, 2]),
+        (3, &[1, -2, 1, -2]),
+        (4, &[1, 2, 3, 1, 2, 3]),
     ];
     for (n, word) in cases {
         let pd = closure(n, word);
@@ -71,20 +77,32 @@ fn mirror_and_value_at_one() {
         let mut expected = LaurentPoly::zero();
         for (i, c) in original.coefficients().iter().enumerate() {
             let e = original.low_exponent().unwrap() + i32::try_from(i).unwrap();
-            expected = expected.checked_add(&LaurentPoly::monomial(*c, -e)).unwrap();
+            expected = expected
+                .checked_add(&LaurentPoly::monomial(*c, -e))
+                .unwrap();
         }
         assert_eq!(mirrored, expected);
-        assert_eq!(original.evaluate(1).unwrap(),
-            (-2_i128).pow(u32::try_from(pd.component_count() - 1).unwrap()));
+        assert_eq!(
+            original.evaluate(1).unwrap(),
+            (-2_i128).pow(u32::try_from(pd.component_count() - 1).unwrap())
+        );
     }
-    assert_eq!(jones_polynomial(&PdCode::unknot()).unwrap(), LaurentPoly::one());
-    assert_eq!(kauffman_bracket(&PdCode::unknot()).unwrap(), LaurentPoly::one());
+    assert_eq!(
+        jones_polynomial(&PdCode::unknot()).unwrap(),
+        LaurentPoly::one()
+    );
+    assert_eq!(
+        kauffman_bracket(&PdCode::unknot()).unwrap(),
+        LaurentPoly::one()
+    );
 }
 
 #[test]
 fn markov_stabilization() {
     let cases: [(usize, &[i8]); 4] = [
-        (2, &[1]), (2, &[1, 1, 1]), (3, &[1, -2, 1, -2]),
+        (2, &[1]),
+        (2, &[1, 1, 1]),
+        (3, &[1, -2, 1, -2]),
         (3, &[1, 1, 2, 2]),
     ];
     for (n, word) in cases {
@@ -92,7 +110,10 @@ fn markov_stabilization() {
         for sign in [-1, 1] {
             let mut stabilized = word.to_vec();
             stabilized.push(sign * i8::try_from(n).unwrap());
-            assert_eq!(jones_polynomial(&closure(n + 1, &stabilized)).unwrap(), expected);
+            assert_eq!(
+                jones_polynomial(&closure(n + 1, &stabilized)).unwrap(),
+                expected
+            );
         }
     }
 }
@@ -102,6 +123,9 @@ fn crossing_limit() {
     assert_eq!(MAX_BRACKET_CROSSINGS, 24);
     let pd = closure(2, &[1; 25]);
     for result in [kauffman_bracket(&pd), jones_polynomial(&pd)] {
-        assert!(matches!(result, Err(Error::InvalidInput { name: "pd", .. })));
+        assert!(matches!(
+            result,
+            Err(Error::InvalidInput { name: "pd", .. })
+        ));
     }
 }

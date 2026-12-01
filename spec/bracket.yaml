@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: bracket
 module: bracket
-status: planned
+status: implemented
 row: KAUFFMAN-BRACKET-AND-JONES
 functions: [kauffman_bracket, jones_polynomial]
 signatures: |
