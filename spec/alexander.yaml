@@ -1,0 +1,41 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: alexander
+module: alexander
+status: planned
+row: ALEXANDER-AND-CONWAY
+functions: [alexander_polynomial, conway_polynomial, knot_determinant]
+signatures: |
+  pub fn alexander_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
+  pub fn conway_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
+  pub fn knot_determinant(pd: &PdCode) -> Result<u64, Error>
+summary: "the Alexander polynomial (symmetric, value 1 at t = 1), the Conway polynomial and the determinant of a knot"
+fixture: exact.tsv alexander_polynomial
+formula: "the determinant of a minor of the Alexander matrix (rows: crossings; over arc 1 - t, under arcs t and -1 by the sign), normalized; nabla(t^(1/2) - t^(-1/2)) = Delta(t); det = |Delta(-1)|"
+range_note: "knots (one component) of at most 20 crossings"
+citations:
+  - source: "Alexander, J. W., Topological invariants of knots and links (1928) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Conway, J. H., An enumeration of knots and links, and some of their algebraic properties (1970) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Burau, W., Ueber Zopfgruppen und gleichsinnig verdrillte Verkettungen (1936) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Lickorish, W. B. R., An Introduction to Knot Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause), a value source of the generator"
+    locator: "routes S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: fraction-free Bareiss elimination over Z[t] of the minor (route S: det(I - reduced Burau matrix) (1 - t) / (1 - t^n) from the unreduced Burau matrix of the braid word, by sympy; the determinant also from the colouring matrix by fractions), exact.tsv"
+    test: tests/alexander.rs
+  - route: X
+    what: "sympy 1.14.0 Matrix.det(method='berkowitz') of the same minor (BSD-3-Clause)"
+    test: tests/alexander.rs
+  - route: P
+    what: "the torus knots T(p, q) give (t^pq - 1)(t - 1) / ((t^p - 1)(t^q - 1)); Delta(1) = 1 and Delta(t) = Delta(t^-1); the Conway polynomial equals the HOMFLY-PT polynomial at v = 1; the determinant equals |V(-1)| of the Jones polynomial"
+    test: tests/alexander.rs
+types: [i64, u64]

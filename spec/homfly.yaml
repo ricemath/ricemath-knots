@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: homfly
+module: homfly
+status: planned
+row: HOMFLY-PT-POLYNOMIAL
+functions: [homfly_polynomial]
+signatures: |
+  pub fn homfly_polynomial(pd: &PdCode) -> Result<Poly2, Error>
+summary: "the HOMFLY-PT polynomial P(v, z) with v^-1 P(L+) - v P(L-) = z P(L0), P(unknot) = 1"
+fixture: exact.tsv homfly_polynomial
+formula: "the skein recursion on descending diagrams: P(D) = v^2 P(D switched) + v z P(D smoothed) at the first bad positive crossing, v^-2 P(switched) - v^-1 z P(smoothed) at a negative one; an unlink of c circles gives ((v^-1 - v) / z)^(c - 1)"
+range_note: "at most 20 crossings (at most 2^n leaves); the fixture diagrams have at most 15"
+citations:
+  - source: "Freyd, P., Yetter, D., Hoste, J., Lickorish, W. B. R., Millett, K. and Ocneanu, A., A new polynomial invariant of knots and links (1985) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Przytycki, J. H. and Traczyk, P., Invariants of links of Conway type (1987) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Jones, V. F. R., Hecke algebra representations of braid groups and link polynomials (1987) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Lickorish, W. B. R., An Introduction to Knot Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the skein recursion on descending diagrams (route S: the Hecke algebra of the braid word, g_i^2 = z g_i + 1, with the Ocneanu trace tr(x g_(n-1) y) = tau tr(x y), tau = z / (1 - v^2), and P = ((1 - v^2) / (v z))^(n-1) v^e tr, for the closure diagrams of at most 5 strands), exact.tsv"
+    test: tests/homfly.rs
+  - route: X
+    what: "none: no knot library is installed on the machine of the seed; route S and P take its place"
+    test: tests/homfly.rs
+  - route: P
+    what: "P(v = t, z = t^(1/2) - t^(-1/2)) is the Jones polynomial and P(v = 1, z) the Conway polynomial (checked by the generator for every row); a split union multiplies by (v^-1 - v) / z; the mirror image gives P(-v^-1, z)"
+    test: tests/homfly.rs
+types: [i64, i32]

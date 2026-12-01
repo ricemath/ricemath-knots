@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: bracket
+module: bracket
+status: planned
+row: KAUFFMAN-BRACKET-AND-JONES
+functions: [kauffman_bracket, jones_polynomial]
+signatures: |
+  pub fn kauffman_bracket(pd: &PdCode) -> Result<LaurentPoly, Error>
+  pub fn jones_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
+summary: "the Kauffman bracket in A and the Jones polynomial in t^(1/2)"
+fixture: exact.tsv kauffman_bracket
+formula: "<D> = sum over states A^(#A - #B) delta^(loops - 1), delta = -A^2 - A^-2; V = (-A^3)^(-w) <D> with A^k -> t^(-k/4)"
+range_note: "at most 24 crossings (the state sum has 2^n states); the fixture diagrams have at most 15"
+citations:
+  - source: "Kauffman, L. H., State models and the Jones polynomial (1987) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Jones, V. F. R., A polynomial invariant for knots via von Neumann algebras (1985) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Lickorish, W. B. R., An Introduction to Knot Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the state sum (route S: the Temperley-Lieb algebra on the braid word with sigma_i = A + A^-1 e_i and the trace closure, for every closure diagram), exact.tsv"
+    test: tests/bracket.rs
+  - route: X
+    what: "none: no knot library is installed on the machine of the seed; route S and P take its place"
+    test: tests/bracket.rs
+  - route: P
+    what: "the torus knots T(p, q) give t^((p-1)(q-1)/2) (1 - t^(p+1) - t^(q+1) + t^(p+q)) / (1 - t^2) (checked by the generator and in the tests); the mirror image gives V(t^-1); V(1) = (-2)^(c-1); |V(-1)| is the determinant of a knot; the HOMFLY-PT polynomial at v = t, z = t^(1/2) - t^(-1/2) gives V"
+    test: tests/bracket.rs
+types: [i64, i32]

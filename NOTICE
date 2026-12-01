@@ -1,0 +1,16 @@
+ricemath-knots
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematical definitions. No knot table
+(KnotInfo, Knot Atlas or other) is in this repository.
+
+1. The formulas are the definitions of knot and braid invariants as the textbooks and papers
+   give them (the Kauffman bracket state sum, the Alexander matrix, the HOMFLY-PT skein
+   relation, Fox colourings, Dehornoy handle reduction). No text source was read for the
+   seed: the sources are cited in spec/*.yaml as not read.
+
+2. sympy (Python package), version 1.14.0, BSD-3-Clause
+   Used only by the generator, for route S and route X values (determinants, characteristic
+   polynomials, ranks over GF(p)). No code of it is in this repository.

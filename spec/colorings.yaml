@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: colorings
+module: colorings
+status: planned
+row: FOX-COLORINGS
+functions: [fox_coloring_count, is_tricolorable]
+signatures: |
+  pub fn fox_coloring_count(pd: &PdCode, p: u32) -> Result<u128, Error>
+  pub fn is_tricolorable(pd: &PdCode) -> bool
+summary: "the number of Fox p-colourings (p prime) and tricolourability"
+fixture: exact.tsv fox_coloring_count
+formula: "count = p^(arcs - rank over GF(p) of the colouring matrix), rows 2 (over arc) - (under in arc) - (under out arc)"
+range_note: "every valid PdCode; p a prime below 2^16; NoValue when the count passes u128"
+citations:
+  - source: "Fox, R. H., A quick trip through knot theory (1962) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Przytycki, J. H., 3-coloring and other elementary invariants of knots (1998) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause), a value source of the generator"
+    locator: "routes S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: Gaussian elimination modulo p (route S: a count of every colouring for small cases, p^arcs <= 20000), exact.tsv"
+    test: tests/colorings.rs
+  - route: X
+    what: "sympy 1.14.0 DomainMatrix rank over GF(p) (BSD-3-Clause)"
+    test: tests/colorings.rs
+  - route: P
+    what: "the unknot has p colourings; the trefoil has 9 for p = 3; a knot has more than p colourings exactly when p divides its determinant; a split union multiplies the counts; a connected sum multiplies them and divides by p"
+    test: tests/colorings.rs
+types: [u128, u32, bool]
