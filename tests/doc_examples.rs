@@ -24,7 +24,7 @@ fn tested_blocks(page: &str) -> usize {
     blocks
         .map(|after| {
             let (body, _) = after.split_once("```").unwrap();
-            let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
+            let indented: String = body.lines().flat_map(|l| ["    ", l, "\n"]).collect();
             assert!(tests.contains(&indented), "example has no matching test");
         })
         .count()
