@@ -13,7 +13,11 @@ use ricemath_knots::{
 let a = BraidWord::new(3, &[1, 2, 1])?;
 let b = BraidWord::new(3, &[2, 1, 2])?;
 let reduced = handle_reduce(&BraidWord::new(3, &[1, 2, -1])?)?;
-println!("equal {}, order {:?}", braids_equal(&a, &b)?, sigma_compare(&a, &b)?);
+println!(
+    "equal {}, order {:?}",
+    braids_equal(&a, &b)?,
+    sigma_compare(&a, &b)?
+);
 println!("reduced {:?}", reduced.letters());
 assert!(braids_equal(&a, &b)?);
 assert_eq!(reduced.letters(), &[-2, 1, 2]);

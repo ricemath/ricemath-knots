@@ -8,9 +8,17 @@ Compute the HOMFLY-PT polynomial `P(v, z)`, a two-variable invariant of knots an
 use ricemath_knots::{Error, PdCode, homfly_polynomial};
 let trefoil = PdCode::new(&[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]])?;
 let p = homfly_polynomial(&trefoil)?;
-println!("v exponents {:?}, z exponents {:?}", p.v_range(), p.z_range());
+println!(
+    "v exponents {:?}, z exponents {:?}",
+    p.v_range(),
+    p.z_range()
+);
 // P = 2 v^2 - v^4 + v^2 z^2; arguments are (v exponent, z exponent).
-let terms = [p.coefficient(2, 0), p.coefficient(4, 0), p.coefficient(2, 2)];
+let terms = [
+    p.coefficient(2, 0),
+    p.coefficient(4, 0),
+    p.coefficient(2, 2),
+];
 println!("coefficients {terms:?}");
 assert_eq!(terms, [2, -1, 1]);
 Ok::<(), Error>(())

@@ -10,11 +10,29 @@ let trefoil = PdCode::new(&[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]])?;
 let bracket = kauffman_bracket(&trefoil)?;
 let jones = jones_polynomial(&trefoil)?;
 for (name, p) in [("bracket in A", &bracket), ("Jones in s", &jones)] {
-    println!("{name}: lowest exponent {:?}, coefficients {:?}", p.low_exponent(), p.coefficients());
+    println!(
+        "{name}: lowest exponent {:?}, coefficients {:?}",
+        p.low_exponent(),
+        p.coefficients()
+    );
 }
 // V = t + t^3 - t^4, stored in s = t^(1/2).
-assert_eq!([jones.coefficient(2), jones.coefficient(6), jones.coefficient(8)], [1, 1, -1]);
-assert_eq!([bracket.coefficient(-7), bracket.coefficient(-3), bracket.coefficient(5)], [1, -1, -1]);
+assert_eq!(
+    [
+        jones.coefficient(2),
+        jones.coefficient(6),
+        jones.coefficient(8)
+    ],
+    [1, 1, -1]
+);
+assert_eq!(
+    [
+        bracket.coefficient(-7),
+        bracket.coefficient(-3),
+        bracket.coefficient(5)
+    ],
+    [1, -1, -1]
+);
 Ok::<(), Error>(())
 ```
 
