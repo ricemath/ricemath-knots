@@ -161,17 +161,32 @@ fn sample(pd: &PdCode, arcs: &[usize; 41], t: i128) -> Result<i128, Error> {
 /// The symmetric Alexander polynomial `Delta(t)`, normalized by `Delta(1) = 1`.
 /// Accepts one-component diagrams with at most [`MAX_ALEXANDER_CROSSINGS`] crossings.
 ///
-/// # Errors
-/// Returns `Error::InvalidInput` (`pd`) for a link or too many crossings, and
-/// `Error::NoValue` if checked integer arithmetic overflows.
+/// # Usage
 ///
-/// # Example
+/// Use this for the exact knot polynomial in `t`.
+/// Pass a validated `PdCode` with one component and 0..=20 crossings;
+/// the crossing-free code represents the unknot. Links are not accepted.
+/// Use `conway_polynomial` for coefficients in `z`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`pd`) for a link or more than 20 crossings.
+/// [`Error::NoValue`] if checked arithmetic overflows, the Alexander minor
+/// cannot be normalized, or an elimination division is not exact.
+///
+/// # Examples
+///
 /// ```
-/// let pd = ricemath_knots::PdCode::unknot();
-/// assert_eq!(ricemath_knots::alexander::alexander_polynomial(&pd)?,
-///            ricemath_knots::LaurentPoly::one());
-/// # Ok::<(), ricemath_knots::Error>(())
+/// use ricemath_knots::{PdCode, alexander_polynomial};
+/// fn main() -> Result<(), ricemath_knots::Error> {
+///     assert_eq!(alexander_polynomial(&PdCode::unknot())?, ricemath_knots::LaurentPoly::one());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`conway_polynomial`] uses `z`; [`knot_determinant`] returns only `|Delta(-1)|`.
 pub fn alexander_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
     if pd.component_count() != 1 {
         return Err(invalid("pd", "the diagram must be a knot"));
@@ -251,17 +266,33 @@ fn normalize(coefficients: &[i128]) -> Result<LaurentPoly, Error> {
 /// The Conway polynomial `nabla(z)`, where `Delta(t) = nabla(t^(1/2) - t^(-1/2))`.
 /// Accepts knots with at most [`MAX_ALEXANDER_CROSSINGS`] crossings.
 ///
-/// # Errors
-/// Returns `Error::InvalidInput` (`pd`) for a link or too many crossings, and
-/// `Error::NoValue` on integer overflow.
+/// # Usage
 ///
-/// # Example
+/// Use this for the exact knot polynomial in `z = t^(1/2) - t^(-1/2)`.
+/// Pass a validated `PdCode` with one component and 0..=20 crossings;
+/// the crossing-free code represents the unknot. Links are not accepted.
+/// Use `alexander_polynomial` for coefficients in `t`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`pd`) for a link or more than 20 crossings.
+/// [`Error::NoValue`] if checked arithmetic overflows, the Alexander minor
+/// cannot be normalized, or an elimination division is not exact.
+/// Also returns `NoValue` if the polynomial exceeds its fixed storage.
+///
+/// # Examples
+///
 /// ```
-/// let pd = ricemath_knots::PdCode::unknot();
-/// assert_eq!(ricemath_knots::alexander::conway_polynomial(&pd)?,
-///            ricemath_knots::LaurentPoly::one());
-/// # Ok::<(), ricemath_knots::Error>(())
+/// use ricemath_knots::{PdCode, conway_polynomial};
+/// fn main() -> Result<(), ricemath_knots::Error> {
+///     assert_eq!(conway_polynomial(&PdCode::unknot())?, ricemath_knots::LaurentPoly::one());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`alexander_polynomial`] uses `t`; [`knot_determinant`] returns an integer invariant.
 pub fn conway_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
     let delta = alexander_polynomial(pd)?;
     let u = LaurentPoly::from_coefficients(0, &[2, 0, 1])?;
@@ -280,16 +311,34 @@ pub fn conway_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
 /// The knot determinant `|Delta(-1)|` as an exact unsigned integer.
 /// Accepts knots with at most [`MAX_ALEXANDER_CROSSINGS`] crossings.
 ///
-/// # Errors
-/// Returns `Error::InvalidInput` (`pd`) for a link or too many crossings, and
-/// `Error::NoValue` on integer overflow or a determinant outside `u64`.
+/// # Usage
 ///
-/// # Example
+/// Use this for an exact integer knot invariant.
+/// Pass a validated `PdCode` with one component and 0..=20 crossings;
+/// the crossing-free code represents the unknot. Links are not accepted.
+/// Use `alexander_polynomial` when you need its coefficients.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`pd`) for a link or more than 20 crossings.
+/// [`Error::NoValue`] if checked arithmetic overflows, the Alexander minor
+/// cannot be normalized, or an elimination division is not exact.
+/// Also returns `NoValue` if evaluation overflows or the determinant does not fit `u64`.
+///
+/// # Examples
+///
 /// ```
-/// let pd = ricemath_knots::PdCode::unknot();
-/// assert_eq!(ricemath_knots::alexander::knot_determinant(&pd)?, 1);
-/// # Ok::<(), ricemath_knots::Error>(())
+/// use ricemath_knots::{PdCode, knot_determinant};
+/// fn main() -> Result<(), ricemath_knots::Error> {
+///     assert_eq!(knot_determinant(&PdCode::unknot())?, 1);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`alexander_polynomial`] returns the full polynomial;
+/// [`crate::fox_coloring_count`] counts colourings modulo a prime.
 pub fn knot_determinant(pd: &PdCode) -> Result<u64, Error> {
     let value = alexander_polynomial(pd)?.evaluate(-1)?;
     u64::try_from(value.checked_abs().ok_or_else(overflow)?).map_err(|_| overflow())
