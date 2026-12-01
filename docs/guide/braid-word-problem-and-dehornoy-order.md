@@ -56,7 +56,8 @@ Results are exact. [The validation report](../validation-report.json) records ex
 | `braid_closure` | 69 | 61 | 8 |
 | `exponent_sum` | 69 | 64 | 5 |
 
-See the [reduction](../../spec/dehornoy.yaml) and [closure](../../spec/braids.yaml) specifications. The method is that of Dehornoy, *A fast method for comparing braids* (1997), not read for the implementation.
+See the [reduction](../../spec/dehornoy.yaml) and [closure](../../spec/braids.yaml) specifications.
+The method is that of Dehornoy, *A fast method for comparing braids* (1997), not read for the implementation.
 
 ## Avoid these pitfalls
 
