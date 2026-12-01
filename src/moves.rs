@@ -1,22 +1,130 @@
 //! The mirror image, the Seifert circles and the alternating test.
 //!
-//! Status: planned. Row `MIRROR-SEIFERT-ALTERNATING` writes this module and its test file
-//! `tests/moves.rs`, and sets `status: implemented` in `spec/moves.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented. Spec `spec/moves.yaml`.
 //!
-//! Functions to write (keep the signatures exactly; the spec file holds the formula, the
-//! citations and the routes):
-//!
-//! ```text
-//! pub fn mirror(pd: &PdCode) -> PdCode
-//! pub fn seifert_circle_count(pd: &PdCode) -> usize
-//! pub fn is_alternating(pd: &PdCode) -> bool
-//! ```
-//!
-//! - `mirror`: every crossing changed (`PdCode::switched` for each crossing); the labels stay.
-//! - `seifert_circle_count`: the circles of the oriented smoothing of every crossing:
-//!   union-find on the labels `1..=2n`, joining `under_in` with `over_out` and `over_in` with
-//!   `under_out` at each crossing (`PdCode::roles`); the number of classes. The unknot code
+//! - `mirror`: every crossing changed ([`PdCode::switched`] for each crossing); the labels stay.
+//! - `seifert_circle_count`: the circles of the oriented smoothing of every crossing.
+//!   Union-find on the labels `1..=2n`, joining `under_in` with `over_out` and `over_in` with
+//!   `under_out` at each crossing ([`PdCode::roles`]); the number of classes. The unknot code
 //!   gives 1.
 //! - `is_alternating`: true when every edge has one end at an under position (`a` or `c`) and
-//!   the other end at an over position (`b` or `d`); the unknot code gives true.
+//!   the other end at an over position (`b` or `d`). The unknot code gives true.
+
+use crate::pd::{MAX_CROSSINGS, PdCode};
+
+/// The largest edge label a diagram can use (`2 * MAX_CROSSINGS`).
+const MAX_LABEL: usize = 2 * MAX_CROSSINGS;
+
+/// The mirror image of `pd`: every crossing changed, and the labels stay.
+///
+/// Each crossing is the result of [`PdCode::switched`]. Any [`PdCode`] is accepted, including
+/// the unknot code, which is its own mirror.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_knots::PdCode;
+/// let trefoil = PdCode::new(&[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]]).unwrap();
+/// let image = ricemath_knots::moves::mirror(&trefoil);
+/// assert_eq!(image.crossings(), &[[1, 4, 2, 5], [5, 2, 6, 3], [3, 6, 4, 1]]);
+/// assert_eq!(ricemath_knots::writhe(&image), -3);
+/// ```
+#[must_use]
+pub fn mirror(pd: &PdCode) -> PdCode {
+    let mut out = *pd;
+    for x in 0..out.crossing_count() {
+        if let Ok(changed) = out.switched(x) {
+            out = changed;
+        }
+    }
+    out
+}
+
+/// The number of Seifert circles of `pd`.
+///
+/// The circles are the components of the oriented smoothing of every crossing: union-find on
+/// the labels `1..=2n`, joining `under_in` with `over_out` and `over_in` with `under_out`
+/// ([`PdCode::roles`]). Any [`PdCode`] is accepted. The unknot code gives 1.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_knots::{BraidWord, braid_closure};
+/// let hopf = braid_closure(&BraidWord::new(2, &[1, 1]).unwrap()).unwrap();
+/// assert_eq!(ricemath_knots::moves::seifert_circle_count(&hopf), 2);
+/// ```
+#[must_use]
+pub fn seifert_circle_count(pd: &PdCode) -> usize {
+    let crossings = pd.crossing_count();
+    if crossings == 0 {
+        return 1;
+    }
+    let mut parent = [0_u8; MAX_LABEL + 1];
+    for (i, slot) in parent.iter_mut().enumerate() {
+        *slot = u8::try_from(i).unwrap_or(0);
+    }
+    for x in 0..crossings {
+        if let Some(roles) = pd.roles(x) {
+            unite(&mut parent, roles.under_in, roles.over_out);
+            unite(&mut parent, roles.over_in, roles.under_out);
+        }
+    }
+    (1..=pd.edge_count())
+        .filter(|label| find(&parent, *label) == *label)
+        .count()
+}
+
+/// Whether `pd` is alternating.
+///
+/// True when every edge has one end at an under position (`a` or `c`) and the other end at an
+/// over position (`b` or `d`). Any [`PdCode`] is accepted. The unknot code gives true.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_knots::PdCode;
+/// let trefoil = PdCode::new(&[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]]).unwrap();
+/// assert!(ricemath_knots::moves::is_alternating(&trefoil));
+/// assert!(ricemath_knots::moves::is_alternating(&PdCode::new(&[]).unwrap()));
+/// ```
+#[must_use]
+pub fn is_alternating(pd: &PdCode) -> bool {
+    let mut under = [0_u8; MAX_LABEL + 1];
+    let mut over = [0_u8; MAX_LABEL + 1];
+    for crossing in pd.crossings() {
+        let [a, b, c, d] = *crossing;
+        mark(&mut under, a);
+        mark(&mut over, b);
+        mark(&mut under, c);
+        mark(&mut over, d);
+    }
+    (1..=pd.edge_count())
+        .all(|edge| under.get(edge).copied() == Some(1) && over.get(edge).copied() == Some(1))
+}
+
+/// The root of `label` in the union-find table `parent`.
+fn find(parent: &[u8], mut label: usize) -> usize {
+    while let Some(&parent_of) = parent.get(label) {
+        if usize::from(parent_of) == label {
+            return label;
+        }
+        label = usize::from(parent_of);
+    }
+    label
+}
+
+/// Joins the classes of the edge labels `left` and `right`.
+fn unite(parent: &mut [u8], left: u8, right: u8) {
+    let root_left = find(parent, usize::from(left));
+    let root_right = find(parent, usize::from(right));
+    if let (Ok(root), Some(slot)) = (u8::try_from(root_right), parent.get_mut(root_left)) {
+        *slot = root;
+    }
+}
+
+/// Records one end of the edge `edge`.
+fn mark(ends: &mut [u8], edge: u8) {
+    if let Some(slot) = ends.get_mut(usize::from(edge)) {
+        *slot = slot.saturating_add(1);
+    }
+}
