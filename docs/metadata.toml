@@ -1,0 +1,28 @@
+description = "Compute exact knot and braid invariants from planar diagram codes and braid words in Rust: Jones, Alexander, Conway and HOMFLY-PT polynomials, the Kauffman bracket, knot determinants, Fox colorings and Dehornoy order. Dependency-free, allocation-free and no_std, with checked integer arithmetic and fixed input limits."
+topics = [
+    "knot-theory", "braid-groups", "knot-invariants", "jones-polynomial",
+    "alexander-polynomial", "conway-polynomial", "homfly-pt", "kauffman-bracket",
+    "fox-colorings", "knot-determinant", "dehornoy-order", "handle-reduction",
+    "planar-diagram", "linking-number", "seifert-circles", "exact-arithmetic",
+    "rust", "no-std", "mathematics", "topology",
+]
+search_phrases = [
+    "compute Jones polynomial Rust",
+    "Kauffman bracket state sum",
+    "Alexander polynomial from planar diagram",
+    "Conway polynomial of a knot",
+    "HOMFLY-PT polynomial skein recursion",
+    "knot determinant exact integer",
+    "Fox coloring count modulo prime",
+    "Fox colourings and tricolourability",
+    "braid word problem Rust",
+    "Dehornoy order handle reduction",
+    "Artin braid word closure",
+    "linking number from PD code",
+    "writhe and component count",
+    "Seifert circle count oriented smoothing",
+    "mirror image of knot diagram",
+    "test alternating knot diagram",
+    "no_std knot invariants without allocation",
+    "exact knot polynomials Rust",
+]
