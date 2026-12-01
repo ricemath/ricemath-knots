@@ -89,6 +89,11 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() {
-        assert!(super::VERSION.contains('.'));
+        assert_eq!(super::VERSION, "0.1.0");
+        let lock = include_str!("../Cargo.lock");
+        assert!(lock.contains("name = \"ricemath-knots\"\nversion = \"0.1.0\"\n"));
+        assert!(include_str!("../CITATION.cff").contains("\nversion: 0.1.0\n"));
+        // The owner removes this line together with the guard (docs/release-checklist-0.1.md).
+        assert!(include_str!("../Cargo.toml").contains("\npublish = false\n"));
     }
 }
