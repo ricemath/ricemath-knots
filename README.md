@@ -4,7 +4,7 @@ Compute exact knot and braid invariants in Rust for engineering and scientific w
 
 ## What you can compute
 
-These guide paths are planned for the next documentation rows; the function index below covers the implemented API.
+Browse the [guide index](docs/guide/index.md) for task pages and a “Which function do I need?” map.
 
 - [Count components, writhe and linking numbers](docs/guide/component-count-writhe-and-linking-number.md) from planar diagram (PD) codes.
 - [Compute the Kauffman bracket and Jones polynomial](docs/guide/kauffman-bracket-and-jones-polynomial.md) by a state sum.
