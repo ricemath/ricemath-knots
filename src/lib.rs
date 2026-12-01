@@ -5,14 +5,15 @@
 //! of a [`BraidWord`]. Polynomial invariants come back as [`LaurentPoly`] (one variable) and
 //! [`Poly2`] (two variables), with `i64` coefficients and checked arithmetic.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`diagram`] (the component count, the writhe, the linking number) and
-//! [`braids`] (the closure of a braid word, the exponent sum) are written. Each other function
-//! module holds the description of the functions that a row writes (the Kauffman bracket and
-//! the Jones polynomial, the Alexander and Conway polynomials, the HOMFLY-PT polynomial, the
-//! braid word problem by handle reduction, Fox colourings, the mirror image and Seifert
-//! circles); functions are called by their module path, for example
-//! `ricemath_knots::diagram::writhe`.
+//! The functions are in the modules [`diagram`] (the component count, the writhe, the linking
+//! number), [`braids`] (the closure of a braid word, the exponent sum), [`bracket`] (the
+//! Kauffman bracket and the Jones polynomial), [`alexander`] (the Alexander and Conway
+//! polynomials, the knot determinant), [`homfly`] (the HOMFLY-PT polynomial), [`dehornoy`]
+//! (the braid word problem and the Dehornoy order by handle reduction), [`colorings`] (Fox
+//! colourings) and [`moves`] (the mirror image, Seifert circles, the alternating test). Every
+//! public function and constant of these modules is also exported at the crate root, for
+//! example `ricemath_knots::writhe`. `docs/validation-report.json` in the repository counts
+//! the reference rows that each function equals.
 //!
 //! The crate holds no knot table: every value is computed from the diagram that the caller
 //! gives. It is `no_std` without the default feature `std`, it allocates nothing, and it has
@@ -25,6 +26,23 @@
 //! assert_eq!(linking_number(&hopf, 0, 1), Ok(1));
 //! let figure_eight = braid_closure(&BraidWord::new(3, &[1, -2, 1, -2]).unwrap()).unwrap();
 //! assert_eq!(writhe(&figure_eight), 0);
+//! ```
+//!
+//! One function of each other function module, through the root path:
+//!
+//! ```
+//! use ricemath_knots::{
+//!     BraidWord, braid_closure, fox_coloring_count, homfly_polynomial, is_trivial_braid,
+//!     jones_polynomial, knot_determinant, seifert_circle_count,
+//! };
+//! let word = BraidWord::new(2, &[1, 1, 1]).unwrap();
+//! let trefoil = braid_closure(&word).unwrap();
+//! assert!(!jones_polynomial(&trefoil).unwrap().is_zero());
+//! assert_eq!(knot_determinant(&trefoil).unwrap(), 3);
+//! assert!(!homfly_polynomial(&trefoil).unwrap().is_zero());
+//! assert!(!is_trivial_braid(&word).unwrap());
+//! assert_eq!(fox_coloring_count(&trefoil, 3).unwrap(), 9);
+//! assert_eq!(seifert_circle_count(&trefoil), 2);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
@@ -50,10 +68,19 @@ pub use poly::{
     LAURENT_TERMS, LaurentPoly, POLY2_V_MAX, POLY2_V_MIN, POLY2_Z_MAX, POLY2_Z_MIN, Poly2,
 };
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of the public functions and constants of the function modules.
+pub use alexander::{
+    MAX_ALEXANDER_CROSSINGS, alexander_polynomial, conway_polynomial, knot_determinant,
+};
+pub use bracket::{MAX_BRACKET_CROSSINGS, jones_polynomial, kauffman_bracket};
 pub use braids::{braid_closure, exponent_sum};
+pub use colorings::{fox_coloring_count, is_tricolorable};
+pub use dehornoy::{
+    MAX_WORK_LETTERS, braids_equal, handle_reduce, is_trivial_braid, sigma_compare,
+};
 pub use diagram::{component_count, linking_number, writhe};
+pub use homfly::{MAX_HOMFLY_CROSSINGS, homfly_polynomial};
+pub use moves::{is_alternating, mirror, seifert_circle_count};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
