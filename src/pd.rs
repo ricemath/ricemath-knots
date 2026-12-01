@@ -261,9 +261,32 @@ impl PdCode {
     /// edges with no under pass has no defined orientation and is refused (give such a
     /// diagram with [`PdCode::from_oriented`]).
     ///
+    /// # Usage
+    ///
+    /// Use for caller-supplied PD tuples with at most 64 crossings and labels `1..=2n`.
+    /// Each label must occur twice; labels must define a unique orientation as described above.
+    /// The empty slice denotes one unknot, not an empty link.
+    /// Use [`Self::from_oriented`] if edge ids are arbitrary or orientation is explicit.
+    ///
     /// # Errors
     ///
-    /// `Error::InvalidInput` (`crossings`) when a rule is broken.
+    /// [`Error::InvalidInput`] (`crossings`) for more than 64 crossings, a label outside
+    /// `1..=2n`, a label not appearing exactly twice, or a nonplanar code.
+    /// It also rejects a one-edge component, nonconsecutive component labels, or labels and
+    /// under passes that do not define exactly one orientation for each component.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::PdCode;
+    /// let pd = PdCode::new(&[[1, 1, 2, 2]]).unwrap();
+    /// assert_eq!(pd.crossing_count(), 1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::from_oriented`] accepts explicit strand roles;
+    /// [`Self::crossings`] returns the checked tuples.
     pub fn new(crossings: &[[u8; 4]]) -> Result<Self, Error> {
         if crossings.len() > MAX_CROSSINGS {
             return Err(bad("more than MAX_CROSSINGS crossings"));
@@ -290,10 +313,34 @@ impl PdCode {
     /// labels of the crate: the components in the order of their smallest id, each labelled
     /// from its smallest id along the orientation, from 1 up.
     ///
+    /// # Usage
+    ///
+    /// Use for at most 64 oriented crossings with nonzero edge ids in `1..=255`.
+    /// Every id must occur once incoming and once outgoing; crossing signs select tuple positions.
+    /// Ids need not be consecutive: the result is relabelled. Empty input denotes one unknot.
+    /// Use [`Self::new`] when the tuples already encode their orientation.
+    ///
     /// # Errors
     ///
-    /// `Error::InvalidInput` (`roles`) when there are more than [`MAX_CROSSINGS`] crossings,
-    /// an id is 0, an id is not once incoming and once outgoing, or the result is not planar.
+    /// [`Error::InvalidInput`] (`roles`) for more than 64 crossings, a zero id,
+    /// an id not occurring once incoming and once outgoing, or a nonplanar result.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::PdCode;
+    /// use ricemath_knots::Roles;
+    /// let crossing = Roles {
+    ///     under_in: 10, under_out: 20, over_in: 20, over_out: 10, positive: true,
+    /// };
+    /// let pd = PdCode::from_oriented(&[crossing]).unwrap();
+    /// assert_eq!(pd.crossings(), &[[1, 1, 2, 2]]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::new`] infers orientation from PD labels;
+    /// [`Self::roles`] retrieves the relabelled oriented crossing.
     pub fn from_oriented(roles: &[Roles]) -> Result<Self, Error> {
         let bad_roles = |r| invalid("roles", r);
         if roles.len() > MAX_CROSSINGS {
@@ -327,6 +374,25 @@ impl PdCode {
     }
 
     /// The crossings `[a, b, c, d]`.
+    ///
+    /// # Usage
+    ///
+    /// Use to borrow the `n` PD tuples, where `n` is in `0..=64`, with edge labels `1..=2n`.
+    /// Tuple positions are geometric positions, not all incoming/outgoing strand roles;
+    /// use [`Self::roles`] for that interpretation. The unknot has an empty slice.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::PdCode;
+    /// let pd = PdCode::new(&[[1, 1, 2, 2]]).unwrap();
+    /// assert_eq!(pd.crossings(), &[[1, 1, 2, 2]]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::roles`] returns oriented strands and a sign;
+    /// [`Self::crossing_count`] gives the slice length.
     #[must_use]
     pub fn crossings(&self) -> &[[u8; 4]] {
         self.crossings.get(..self.count).unwrap_or(&[])
@@ -345,6 +411,25 @@ impl PdCode {
     }
 
     /// The number of components (1 for the code with no crossing).
+    ///
+    /// # Usage
+    ///
+    /// Use to count the oriented components of any valid diagram (at most 64 crossings).
+    /// The empty code represents one unknot, so its count is one.
+    /// Use [`crate::seifert_circle_count`] for the circles after smoothing instead.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::PdCode;
+    /// let pd = PdCode::new(&[[3, 2, 4, 1], [2, 3, 1, 4]]).unwrap();
+    /// assert_eq!(pd.component_count(), 2);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::component_of`] identifies an edge's component;
+    /// [`crate::linking_number`] measures linking between distinct components.
     #[must_use]
     pub fn component_count(&self) -> usize {
         if self.count == 0 {
@@ -355,6 +440,31 @@ impl PdCode {
     }
 
     /// The component (from 0) of the edge `edge`; `None` outside `1..=2n`.
+    ///
+    /// # Usage
+    ///
+    /// Use to assign an edge label in `1..=2n` to its zero-based component.
+    /// Component order follows smallest labels; edge labels themselves start at one.
+    /// Use [`Self::component_count`] when only the total is needed.
+    /// The unknot has one component but no valid edge label.
+    ///
+    /// # Errors
+    ///
+    /// Returns `None` for `edge == 0` or `edge > 2n`, including every edge of the empty code.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::PdCode;
+    /// let pd = PdCode::new(&[[1, 1, 2, 2]]).unwrap();
+    /// assert_eq!(pd.component_of(1), Some(0));
+    /// assert_eq!(pd.component_of(0), None);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::component_count`] bounds returned indices;
+    /// [`Self::next_edge`] follows the same component's orientation.
     #[must_use]
     pub fn component_of(&self, edge: u8) -> Option<usize> {
         let e = u32::from(edge);
@@ -366,6 +476,31 @@ impl PdCode {
     }
 
     /// The edge after `edge` along the orientation; `None` outside `1..=2n`.
+    ///
+    /// # Usage
+    ///
+    /// Use to walk a component from an edge label in `1..=2n` along its orientation.
+    /// The final label wraps to that component's first label, not to the next component.
+    /// Use [`Self::roles`] for the strands at a crossing instead.
+    /// The unknot has no edges to walk.
+    ///
+    /// # Errors
+    ///
+    /// Returns `None` for `edge == 0` or `edge > 2n`, including every edge of the empty code.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::PdCode;
+    /// let pd = PdCode::new(&[[1, 1, 2, 2]]).unwrap();
+    /// assert_eq!(pd.next_edge(1), Some(2));
+    /// assert_eq!(pd.next_edge(2), Some(1));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::component_of`] identifies the component being walked;
+    /// [`Self::edge_count`] gives the largest valid label.
     #[must_use]
     pub fn next_edge(&self, edge: u8) -> Option<u8> {
         let e = usize::from(edge);
@@ -382,6 +517,31 @@ impl PdCode {
     }
 
     /// The oriented crossing `crossing` (from 0); `None` when out of range.
+    ///
+    /// # Usage
+    ///
+    /// Use to inspect incoming/outgoing strand labels and sign at a zero-based crossing
+    /// index below `n` (at most 64 crossings). Edge labels start at one; crossing indices do not.
+    /// Use [`Self::crossings`] for raw tuples or [`Self::sign`] for just the sign.
+    ///
+    /// # Errors
+    ///
+    /// Returns `None` when `crossing >= n`, including every index for the empty code.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::PdCode;
+    /// let pd = PdCode::new(&[[1, 1, 2, 2]]).unwrap();
+    /// let roles = pd.roles(0).unwrap();
+    /// assert_eq!(roles.under_in, 1);
+    /// assert_eq!(roles.under_out, 2);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::sign`] returns only the sign;
+    /// [`Self::from_oriented`] builds a diagram from strand roles.
     #[must_use]
     pub fn roles(&self, crossing: usize) -> Option<Roles> {
         let [a, b, c, d] = *self.crossings().get(crossing)?;
@@ -397,6 +557,30 @@ impl PdCode {
     }
 
     /// The sign (+1 or -1) of the crossing `crossing`; `None` when out of range.
+    ///
+    /// # Usage
+    ///
+    /// Use for the sign `+1` or `-1` at a zero-based crossing index below `n`
+    /// (at most 64 crossings). Do not pass an edge label as a crossing index.
+    /// Use [`crate::writhe`] to sum all signs or [`Self::roles`] to inspect the strands.
+    ///
+    /// # Errors
+    ///
+    /// Returns `None` when `crossing >= n`, including every index for the empty code.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::PdCode;
+    /// let pd = PdCode::new(&[[1, 1, 2, 2]]).unwrap();
+    /// assert_eq!(pd.sign(0), Some(1));
+    /// assert_eq!(pd.sign(1), None);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`crate::writhe`] sums crossing signs;
+    /// [`Self::switched`] negates one crossing's sign.
     #[must_use]
     pub fn sign(&self, crossing: usize) -> Option<i32> {
         self.roles(crossing)
@@ -406,9 +590,29 @@ impl PdCode {
     /// The diagram with the crossing `crossing` changed (over and under swap; the sign
     /// changes; the labels stay).
     ///
+    /// # Usage
+    ///
+    /// Use to change one crossing at a zero-based index below `n` (at most 64 crossings).
+    /// Edge labels and the crossing count stay the same; use [`crate::mirror`] to change all
+    /// crossings instead. The empty code has no valid crossing index.
+    ///
     /// # Errors
     ///
-    /// `Error::InvalidInput` (`crossing`) when `crossing >= n`.
+    /// [`Error::InvalidInput`] (`crossing`) when `crossing >= n`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::PdCode;
+    /// let pd = PdCode::new(&[[1, 1, 2, 2]]).unwrap();
+    /// let changed = pd.switched(0).unwrap();
+    /// assert_eq!(changed.sign(0), pd.sign(0).map(|sign| -sign));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`crate::mirror`] changes every crossing;
+    /// [`Self::smoothed`] removes a crossing by oriented smoothing.
     pub fn switched(&self, crossing: usize) -> Result<Self, Error> {
         let r = self
             .roles(crossing)
@@ -428,9 +632,31 @@ impl PdCode {
     /// does) and the number of extra circles with no crossing. When no crossing is left, the
     /// diagram is the unknot code and the count is the number of circles less one.
     ///
+    /// # Usage
+    ///
+    /// Use for oriented smoothing at a zero-based crossing index below `n`
+    /// (at most 64 crossings). Use [`Self::switched`] to keep the crossing instead.
+    /// Retain the returned extra-circle count: the diagram alone omits those circles.
+    /// The empty code has no valid crossing index.
+    ///
     /// # Errors
     ///
-    /// `Error::InvalidInput` (`crossing`) when `crossing >= n`.
+    /// [`Error::InvalidInput`] (`crossing`) when `crossing >= n`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::PdCode;
+    /// let pd = PdCode::new(&[[1, 1, 2, 2]]).unwrap();
+    /// let (smoothed, extra) = pd.smoothed(0).unwrap();
+    /// assert_eq!(smoothed, PdCode::unknot());
+    /// assert_eq!(extra, 1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::switched`] changes a crossing without removing it;
+    /// [`crate::seifert_circle_count`] counts circles after smoothing all crossings.
     pub fn smoothed(&self, crossing: usize) -> Result<(Self, usize), Error> {
         let r = self
             .roles(crossing)
