@@ -9,3 +9,4 @@ Added repository search metadata and shortened the Cargo description; using the 
 The executable README example and exact-body check pass. Added an index-completeness test derived from src/lib.rs re-exports; checking formatting, metadata bounds and the full gate next.
 Metadata bounds pass (200/318 description characters, 20 topics, 18 phrases). Gate caught a format_collect lint in the new example check; replaced it with direct string appends and rerun the gate.
 Gate now passes fixture integrity, spec consistency, formatting and all lint checks; the Rust suite is running. No implementation, fixture, dependency or publishing controls were changed.
+Complete: all four documentation tests pass in std and no_std modes, metadata limits pass, and tools/gate.sh ended GATE GREEN including rustdoc and the microcontroller build. Guide links remain explicitly planned for the following documentation rows.
