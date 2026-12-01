@@ -36,6 +36,22 @@ pub struct Roles {
 impl Roles {
     /// The PD tuple `[a, b, c, d]`: `[under_in, over_out, under_out, over_in]` when positive,
     /// `[under_in, over_in, under_out, over_out]` when negative.
+    ///
+    /// # Usage
+    ///
+    /// Use to write one oriented crossing as a PD tuple; the labels are not checked.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::Roles;
+    /// let r = Roles { under_in: 1, under_out: 2, over_in: 3, over_out: 4, positive: true };
+    /// assert_eq!(r.tuple(), [1, 4, 2, 3]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`crate::PdCode::from_oriented`] builds a diagram from roles.
     #[must_use]
     pub const fn tuple(&self) -> [u8; 4] {
         if self.positive {
@@ -46,6 +62,24 @@ impl Roles {
     }
 
     /// The crossing change: the over strand goes under, and the sign changes.
+    ///
+    /// # Usage
+    ///
+    /// Use to change one oriented crossing; two changes give the first value again.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::Roles;
+    /// let r = Roles { under_in: 1, under_out: 2, over_in: 3, over_out: 4, positive: true };
+    /// assert_eq!(r.switched().under_in, 3);
+    /// assert!(!r.switched().positive);
+    /// assert_eq!(r.switched().switched(), r);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`crate::PdCode::switched`] changes a crossing of a whole diagram.
     #[must_use]
     pub const fn switched(&self) -> Self {
         Self {
@@ -242,6 +276,23 @@ fn check_planar(cr: &[[u8; 4]], occ: &Occ) -> bool {
 
 impl PdCode {
     /// The unknot: the code with no crossing.
+    ///
+    /// # Usage
+    ///
+    /// Use for the diagram of one circle without crossings.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::PdCode;
+    /// let pd = PdCode::unknot();
+    /// assert_eq!(pd.crossing_count(), 0);
+    /// assert_eq!(pd.component_count(), 1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::new`] checks a PD code with crossings.
     #[must_use]
     pub const fn unknot() -> Self {
         Self {
@@ -399,12 +450,44 @@ impl PdCode {
     }
 
     /// The number of crossings `n`.
+    ///
+    /// # Usage
+    ///
+    /// Use as the upper bound of the zero-based crossing indices.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::PdCode;
+    /// let pd = PdCode::new(&[[3, 2, 4, 1], [2, 3, 1, 4]]).unwrap();
+    /// assert_eq!(pd.crossing_count(), 2);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::crossings`] gives the tuples; [`Self::edge_count`] counts the edges.
     #[must_use]
     pub const fn crossing_count(&self) -> usize {
         self.count
     }
 
     /// The number of edges, `2n`.
+    ///
+    /// # Usage
+    ///
+    /// Use as the largest edge label of the diagram (0 for the code with no crossing).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::PdCode;
+    /// let pd = PdCode::new(&[[3, 2, 4, 1], [2, 3, 1, 4]]).unwrap();
+    /// assert_eq!(pd.edge_count(), 4);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::crossing_count`] counts the crossings; [`Self::next_edge`] follows an edge.
     #[must_use]
     pub const fn edge_count(&self) -> usize {
         2 * self.count
