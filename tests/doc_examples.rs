@@ -25,7 +25,12 @@ fn readme_rust_blocks_match_executable_examples() {
     let mut count = 0;
     for after in readme.split("```rust\n").skip(1) {
         let (body, _) = after.split_once("```").unwrap();
-        let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
+        let mut indented = String::new();
+        for line in body.lines() {
+            indented.push_str("    ");
+            indented.push_str(line);
+            indented.push('\n');
+        }
         assert!(
             tests.contains(&indented),
             "README example has no matching test"
