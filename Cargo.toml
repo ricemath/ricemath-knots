@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-knots"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Knot and braid invariants from caller-given PD codes and braid words, in exact integers: the Kauffman bracket and the Jones, Alexander, Conway and HOMFLY-PT polynomials, Fox colourings, the braid word problem and the Dehornoy order by handle reduction; no_std, no allocation, no dependency."

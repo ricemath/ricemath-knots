@@ -1,11 +1,7 @@
 # PLAN: ricemath-knots
 
-Status 2026-12-01: repository seeded (shared API: the diagram type `PdCode` with its checks,
-orientation, signs, crossing change, oriented smoothing and relabelling; the braid word type
-`BraidWord`; the exact result types `LaurentPoly` and `Poly2`; the error type; the component
-count, the writhe, the linking number, the closure of a braid word and the exponent sum with tests;
-oracle and fixtures of every planned function; stubs and specs; lint standard v1; gate). The rows
-below are drafted for the SkyBuild project of this repository; a row key is written here by its tail
+Status 2026-12-01: 0.1.0 ready for the owner's publish (`docs/release-checklist-0.1.md`). The rows
+below belong to the SkyBuild project of this repository; a row key is written here by its tail
 (the service adds the project prefix `KNOTS-`). Nothing is published. Plan source: the owner's
 `ricemathplan` directory (domains/disc-discrete-esoteric.md row DISC-6; 08-owner-decisions.md;
 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
@@ -113,17 +109,17 @@ owner then decides on a new generator run.
 
 ## Rows
 
-| Row (key tail) | Content | Depends on |
-|---|---|---|
-| seed | Shared API, `diagram` (3 functions), `braids` (2), oracle, fixtures, stubs, specs, lint standard v1, gate | - |
-| KAUFFMAN-BRACKET-AND-JONES | `bracket`: 2 functions | - |
-| ALEXANDER-AND-CONWAY | `alexander`: 3 functions | - |
-| HOMFLY-PT-POLYNOMIAL | `homfly`: 1 function | - |
-| DEHORNOY-HANDLE-REDUCTION | `dehornoy`: 4 functions | - |
-| FOX-COLORINGS | `colorings`: 2 functions | - |
-| MIRROR-SEIFERT-ALTERNATING | `moves`: 3 functions | - |
-| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
-| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| Row (key tail) | Content | Depends on | State |
+|---|---|---|---|
+| seed | Shared API, `diagram` (3 functions), `braids` (2), oracle, fixtures, stubs, specs, lint standard v1, gate | - | done |
+| KAUFFMAN-BRACKET-AND-JONES | `bracket`: 2 functions | - | done |
+| ALEXANDER-AND-CONWAY | `alexander`: 3 functions | - | done |
+| HOMFLY-PT-POLYNOMIAL | `homfly`: 1 function | - | done |
+| DEHORNOY-HANDLE-REDUCTION | `dehornoy`: 4 functions | - | done |
+| FOX-COLORINGS | `colorings`: 2 functions | - | done |
+| MIRROR-SEIFERT-ALTERNATING | `moves`: 3 functions | - | done |
+| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so
 the six rows run in parallel with disjoint file sets. They call only the public API and the seed
