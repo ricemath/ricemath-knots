@@ -1,12 +1,26 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
+
+Functions by module:
+
+- `diagram`: `component_count`, `writhe`, `linking_number`.
+- `braids`: `braid_closure`, `exponent_sum`.
+- `bracket`: `kauffman_bracket`, `jones_polynomial`.
+- `alexander`: `alexander_polynomial`, `conway_polynomial`, `knot_determinant`.
+- `homfly`: `homfly_polynomial`.
+- `dehornoy`: `handle_reduce`, `is_trivial_braid`, `braids_equal`, `sigma_compare`.
+- `colorings`: `fox_coloring_count`, `is_tricolorable`.
+- `moves`: `mirror`, `seifert_circle_count`, `is_alternating`.
+
+Other entries:
 
 - Repository seeded (gate, rules, licences, lint standard v1 from the first commit).
 - Shared API: `PdCode` (checks, planarity, orientation and signs from the labels, `switched`,
   `smoothed`, `from_oriented`), `Roles`, `BraidWord`, the exact result types `LaurentPoly` and
   `Poly2`, `Error`.
-- `diagram` (`component_count`, `writhe`, `linking_number`) and `braids` (`braid_closure`,
-  `exponent_sum`). Unit tests and the replay of every fixture row.
-- Stub modules and specs for the other 15 functions; fixtures for all 20 functions in `exact.tsv`;
-  fixture, spec and lint checks in the gate.
+- Every public function and constant of the function modules is exported at the crate root.
+- Unit tests and the replay of every fixture row; specs for all functions; fixtures for all 20
+  functions in `exact.tsv`; fixture, spec and lint checks in the gate.
+- Validation report `docs/validation-report.json` (made by `examples/validation_report.rs`), checked
+  by a gate step.
