@@ -1,8 +1,7 @@
 //! The Kauffman bracket and the Jones polynomial.
 //!
-//! Status: planned. Row `KAUFFMAN-BRACKET-AND-JONES` writes this module and its test file
-//! `tests/bracket.rs`, and sets `status: implemented` in `spec/bracket.yaml`. Nothing else is
-//! in this file yet.
+//! Status: implemented. Row `KAUFFMAN-BRACKET-AND-JONES` writes this module and its test file
+//! `tests/bracket.rs`, and sets `status: implemented` in `spec/bracket.yaml`.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formula, the
 //! citations and the routes):
@@ -43,3 +42,150 @@
 //!
 //! Cost: `2^n` states times `O(n)` union-find steps; 24 crossings take some seconds in a
 //! release build. The fixture diagrams have at most 15 crossings.
+
+use crate::error::{invalid, no_value, overflow};
+use crate::{Error, LaurentPoly, PdCode};
+
+/// The largest supported crossing count for the exponential bracket state sum.
+pub const MAX_BRACKET_CROSSINGS: usize = 24;
+const LABELS: usize = 2 * MAX_BRACKET_CROSSINGS + 1;
+
+fn internal() -> Error {
+    no_value("the bracket state or polynomial exceeds its storage")
+}
+
+fn root(parent: &[usize; LABELS], mut edge: usize) -> Result<usize, Error> {
+    loop {
+        let next = *parent.get(edge).ok_or_else(internal)?;
+        if next == edge {
+            return Ok(edge);
+        }
+        edge = next;
+    }
+}
+
+fn join(parent: &mut [usize; LABELS], a: u8, b: u8) -> Result<usize, Error> {
+    let a = root(parent, usize::from(a))?;
+    let b = root(parent, usize::from(b))?;
+    if a == b {
+        return Ok(0);
+    }
+    // Always attach the larger root to the smaller root, keeping the forest acyclic.
+    *parent.get_mut(a.max(b)).ok_or_else(internal)? = a.min(b);
+    Ok(1)
+}
+
+/// The Kauffman bracket in `A`, with one circle equal to 1 and
+/// `delta = -A^2 - A^-2`, computed by the smoothing state sum.
+/// The input must have at most [`MAX_BRACKET_CROSSINGS`] crossings.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `pd` above the crossing limit, or
+/// [`Error::NoValue`] on integer overflow or insufficient polynomial storage.
+///
+/// # Example
+/// ```
+/// use ricemath_knots::{LaurentPoly, PdCode};
+/// assert_eq!(ricemath_knots::bracket::kauffman_bracket(&PdCode::unknot())?,
+///            LaurentPoly::one());
+/// # Ok::<(), ricemath_knots::Error>(())
+/// ```
+pub fn kauffman_bracket(pd: &PdCode) -> Result<LaurentPoly, Error> {
+    let n = pd.crossing_count();
+    if n > MAX_BRACKET_CROSSINGS {
+        return Err(invalid(
+            "pd",
+            "too many crossings for the bracket state sum",
+        ));
+    }
+    if n == 0 {
+        return Ok(LaurentPoly::one());
+    }
+    let mut counts = [[0_u64; MAX_BRACKET_CROSSINGS + 1]; LABELS];
+    let mut most_loops = 0;
+    for state in 0..(1_u32 << n) {
+        let mut parent = core::array::from_fn(|i| i);
+        let mut loops = 2 * n;
+        let mut a_count = 0;
+        for (x, &[a, b, c, d]) in pd.crossings().iter().enumerate() {
+            let pairs = if state & (1 << x) == 0 {
+                a_count += 1;
+                [(a, b), (c, d)]
+            } else {
+                [(a, d), (b, c)]
+            };
+            for (u, v) in pairs {
+                loops -= join(&mut parent, u, v)?;
+            }
+        }
+        let count = counts
+            .get_mut(loops)
+            .and_then(|r| r.get_mut(a_count))
+            .ok_or_else(internal)?;
+        *count = count.checked_add(1).ok_or_else(overflow)?;
+        most_loops = most_loops.max(loops);
+    }
+    let delta = LaurentPoly::from_coefficients(-2, &[-1, 0, 0, 0, -1])?;
+    let mut power = LaurentPoly::one();
+    let mut out = LaurentPoly::zero();
+    // Advance delta once per loop count, reusing each power for all A counts.
+    for loops in 1..=most_loops {
+        let row = counts.get(loops).ok_or_else(internal)?;
+        for (a_count, count) in row.iter().enumerate().filter(|(_, c)| **c != 0) {
+            let exponent = 2 * i32::try_from(a_count).map_err(|_| internal())?
+                - i32::try_from(n).map_err(|_| internal())?;
+            let term = power
+                .checked_scale(i64::try_from(*count).map_err(|_| overflow())?)?
+                .shifted(exponent)?;
+            out = out.checked_add(&term)?;
+        }
+        if loops < most_loops {
+            power = power.checked_mul(&delta)?;
+        }
+    }
+    Ok(out)
+}
+
+/// The Jones polynomial in `s = t^(1/2)`, obtained from the bracket by
+/// `V = (-A^3)^(-w) <D>` and `A^k = s^(-k/2)`.
+/// The input must have at most [`MAX_BRACKET_CROSSINGS`] crossings.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `pd` above the crossing limit, or
+/// [`Error::NoValue`] on overflow or insufficient polynomial storage.
+///
+/// # Example
+/// ```
+/// use ricemath_knots::{BraidWord, LaurentPoly, braid_closure};
+/// let pd = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+/// assert_eq!(ricemath_knots::bracket::jones_polynomial(&pd)?,
+///            LaurentPoly::from_coefficients(2, &[1, 0, 0, 0, 1, 0, -1])?);
+/// # Ok::<(), ricemath_knots::Error>(())
+/// ```
+pub fn jones_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
+    let bracket = kauffman_bracket(pd)?;
+    let w = crate::diagram::writhe(pd);
+    let low = bracket.low_exponent().ok_or_else(internal)?;
+    let high = bracket.high_exponent().ok_or_else(internal)?;
+    let start = (3 * w - high) / 2;
+    let mut coefficients = [0_i64; crate::poly::LAURENT_TERMS];
+    for (i, c) in bracket
+        .coefficients()
+        .iter()
+        .enumerate()
+        .filter(|(_, c)| **c != 0)
+    {
+        let k = low + i32::try_from(i).map_err(|_| internal())? - 3 * w;
+        if k % 2 != 0 {
+            return Err(internal());
+        }
+        let at = usize::try_from(-k / 2 - start).map_err(|_| internal())?;
+        let slot = coefficients.get_mut(at).ok_or_else(internal)?;
+        *slot = if w % 2 == 0 {
+            *c
+        } else {
+            c.checked_neg().ok_or_else(overflow)?
+        };
+    }
+    LaurentPoly::from_coefficients(start, &coefficients).map_err(|_| internal())
+}
