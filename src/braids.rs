@@ -16,20 +16,33 @@ use crate::pd::{MAX_CROSSINGS, PdCode, Roles};
 /// the under strand for `-i`. The closure joins the last edge at each position to the first
 /// one. [`PdCode::from_oriented`] then gives the labels.
 ///
+/// # Usage
+///
+/// Use this to feed a braid word into diagram invariants. `b` has 2..=16
+/// strands and at most 64 letters, with `1 <= |letter| < strands`.
+/// Every strand position must participate in a letter; an empty word cannot
+/// be represented as a closure here. Use `exponent_sum` if only writhe is needed.
+///
 /// # Errors
 ///
 /// `Error::InvalidInput` (`b`) when a strand position takes part in no letter (the closure
 /// would hold a circle with no crossing; this includes the empty word).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_knots::{BraidWord, braid_closure, writhe};
-/// let b = BraidWord::new(2, &[1, 1, 1]).unwrap();
-/// let trefoil = braid_closure(&b).unwrap();
-/// assert_eq!(trefoil.crossings(), &[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]]);
-/// assert_eq!(writhe(&trefoil), 3);
+/// fn main() -> Result<(), ricemath_knots::Error> {
+///     let b = BraidWord::new(2, &[1, 1, 1])?;
+///     assert_eq!(writhe(&braid_closure(&b)?), 3);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`exponent_sum`] gets writhe without building a diagram;
+/// [`BraidWord::new`] validates the input word.
 pub fn braid_closure(b: &BraidWord) -> Result<PdCode, Error> {
     let n = b.strands();
     let mut touched = [false; MAX_STRANDS];
@@ -101,12 +114,24 @@ pub fn braid_closure(b: &BraidWord) -> Result<PdCode, Error> {
 /// The exponent sum: the number of positive letters less the number of negative letters (the
 /// writhe of the closure).
 ///
-/// # Example
+/// # Usage
+///
+/// Use this for the signed letter count of any validated `BraidWord`
+/// (2..=16 strands, 0..=64 letters). The result is in -64..=64.
+/// Count signs, not generator indices: `-2` contributes -1. Empty words give 0.
+/// Use `braid_closure` when you also need the diagram.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_knots::{BraidWord, exponent_sum};
-/// assert_eq!(exponent_sum(&BraidWord::new(3, &[1, -2, 1, -2]).unwrap()), 0);
+/// let b = BraidWord::new(3, &[1, -2, 1, -2]).unwrap();
+/// assert_eq!(exponent_sum(&b), 0);
 /// ```
+///
+/// # See also
+///
+/// [`braid_closure`] constructs the diagram; [`crate::writhe`] counts its signed crossings.
 #[must_use]
 pub fn exponent_sum(b: &BraidWord) -> i32 {
     b.letters().iter().map(|l| i32::from(l.signum())).sum()

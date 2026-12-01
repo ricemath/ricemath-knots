@@ -123,19 +123,33 @@ fn reduce_pair(x: &[i8], y: &[i8]) -> Result<([i8; MAX_WORK_LETTERS], usize), Er
 ///
 /// The result has the strands of `b`.
 ///
+/// # Usage
+///
+/// Use this when you need a handle-reduced word with the same strand count.
+/// Input is any validated `BraidWord` (2..=16 strands, 0..=64 letters).
+/// Work may grow to 4096 letters; the returned word must fit 64 letters.
+/// A reduced word is not a canonical equality key: use `braids_equal` to compare braids.
+///
 /// # Errors
 ///
 /// `Error::NoValue` when the work passes [`MAX_WORK_LETTERS`] letters or the result has more
 /// than `MAX_LETTERS` letters.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_knots::BraidWord;
-/// let b = BraidWord::new(3, &[1, 2, -1]).unwrap();
-/// let r = ricemath_knots::dehornoy::handle_reduce(&b).unwrap();
-/// assert_eq!(r.letters(), &[-2, 1, 2]);
+/// use ricemath_knots::{BraidWord, handle_reduce};
+/// fn main() -> Result<(), ricemath_knots::Error> {
+///     let b = BraidWord::new(3, &[1, 2, -1])?;
+///     assert_eq!(handle_reduce(&b)?.letters(), &[-2, 1, 2]);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`is_trivial_braid`] checks identity without returning a word;
+/// [`braids_equal`] compares braid elements rather than letter slices.
 pub fn handle_reduce(b: &BraidWord) -> Result<BraidWord, Error> {
     let (buf, n) = reduce_pair(b.letters(), &[])?;
     let word = buf.get(..n).ok_or_else(|| no_value("internal index"))?;
@@ -149,17 +163,31 @@ pub fn handle_reduce(b: &BraidWord) -> Result<BraidWord, Error> {
 
 /// True when the reduced word of `b` is empty.
 ///
+/// # Usage
+///
+/// Use this to decide whether a validated `BraidWord` represents identity
+/// (2..=16 strands, 0..=64 input letters; at most 4096 work letters).
+/// A nonempty word can represent identity; `BraidWord::is_empty` only checks
+/// stored length. Use `handle_reduce` if you also need the reduced word.
+///
 /// # Errors
 ///
 /// `Error::NoValue` when the work passes [`MAX_WORK_LETTERS`] letters.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_knots::BraidWord;
-/// let b = BraidWord::new(3, &[1, 2, -2, -1]).unwrap();
-/// assert!(ricemath_knots::dehornoy::is_trivial_braid(&b).unwrap());
+/// use ricemath_knots::{BraidWord, is_trivial_braid};
+/// fn main() -> Result<(), ricemath_knots::Error> {
+///     let b = BraidWord::new(3, &[1, 2, -2, -1])?;
+///     assert!(is_trivial_braid(&b)?);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`handle_reduce`] returns a reduced word; [`BraidWord::is_empty`] checks stored length.
 pub fn is_trivial_braid(b: &BraidWord) -> Result<bool, Error> {
     let (_, n) = reduce_pair(b.letters(), &[])?;
     Ok(n == 0)
@@ -175,19 +203,33 @@ fn quotient(a: &BraidWord, b: &BraidWord) -> Result<([i8; MAX_WORK_LETTERS], usi
 
 /// True when `a` and `b` are the same braid: the reduced word of `a^-1 b` is empty.
 ///
+/// # Usage
+///
+/// Use this to compare braid elements rather than their written words.
+/// Both inputs are validated words on the same 2..=16 strands, each with
+/// 0..=64 letters; reduction allows up to 4096 work letters. Different
+/// strand counts are an error, not false. Use `sigma_compare` for ordering.
+///
 /// # Errors
 ///
 /// `Error::InvalidInput` (`b`) when the strands differ; `Error::NoValue` when the work passes
 /// [`MAX_WORK_LETTERS`] letters.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_knots::BraidWord;
-/// let a = BraidWord::new(3, &[1, 2, 1]).unwrap();
-/// let b = BraidWord::new(3, &[2, 1, 2]).unwrap();
-/// assert!(ricemath_knots::dehornoy::braids_equal(&a, &b).unwrap());
+/// use ricemath_knots::{BraidWord, braids_equal};
+/// fn main() -> Result<(), ricemath_knots::Error> {
+///     let a = BraidWord::new(3, &[1, 2, 1])?;
+///     let b = BraidWord::new(3, &[2, 1, 2])?;
+///     assert!(braids_equal(&a, &b)?);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`sigma_compare`] orders the elements; [`is_trivial_braid`] compares with identity.
 pub fn braids_equal(a: &BraidWord, b: &BraidWord) -> Result<bool, Error> {
     let (_, n) = quotient(a, b)?;
     Ok(n == 0)
@@ -196,20 +238,33 @@ pub fn braids_equal(a: &BraidWord, b: &BraidWord) -> Result<bool, Error> {
 /// The Dehornoy order of `a` and `b`: `Less` when the reduced `a^-1 b` has positive letters
 /// of smallest index, `Greater` when negative, `Equal` when it is empty.
 ///
+/// # Usage
+///
+/// Use this for the Dehornoy order on braid elements, not lexicographic
+/// letter order. Both inputs have the same 2..=16 strands and 0..=64
+/// letters each; reduction allows up to 4096 work letters. Different strand
+/// counts are an error. Use `braids_equal` if only equality is needed.
+///
 /// # Errors
 ///
 /// `Error::InvalidInput` (`b`) when the strands differ; `Error::NoValue` when the work passes
 /// [`MAX_WORK_LETTERS`] letters.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use core::cmp::Ordering;
-/// use ricemath_knots::BraidWord;
-/// let e = BraidWord::new(3, &[]).unwrap();
-/// let p = BraidWord::new(3, &[1]).unwrap();
-/// assert_eq!(ricemath_knots::dehornoy::sigma_compare(&e, &p).unwrap(), Ordering::Less);
+/// use ricemath_knots::{BraidWord, sigma_compare};
+/// fn main() -> Result<(), ricemath_knots::Error> {
+///     let e = BraidWord::new(3, &[])?;
+///     let p = BraidWord::new(3, &[1])?;
+///     assert_eq!(sigma_compare(&e, &p)?, core::cmp::Ordering::Less);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`braids_equal`] checks equality only; [`handle_reduce`] exposes a reduced word.
 pub fn sigma_compare(a: &BraidWord, b: &BraidWord) -> Result<Ordering, Error> {
     let (buf, n) = quotient(a, b)?;
     let word = buf.get(..n).ok_or_else(|| no_value("internal index"))?;
