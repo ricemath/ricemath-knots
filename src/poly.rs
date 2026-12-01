@@ -755,12 +755,46 @@ impl Poly2 {
     }
 
     /// True for the zero polynomial.
+    ///
+    /// # Usage
+    ///
+    /// Use to test whether every coefficient is zero, for example after cancellation.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::Poly2;
+    /// assert!(Poly2::zero().is_zero());
+    /// assert!(!Poly2::one().is_zero());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::coefficient`] reads one term; [`Self::zero`] constructs the zero polynomial.
     #[must_use]
     pub fn is_zero(&self) -> bool {
         self.coeffs.iter().flatten().all(|c| *c == 0)
     }
 
     /// The lowest and the highest `v` exponent with a nonzero coefficient (`None` for zero).
+    ///
+    /// # Usage
+    ///
+    /// Use to bound a loop over the `v` powers that occur.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::Poly2;
+    /// let mut p = Poly2::one();
+    /// p.add_term(2, -1, 1).unwrap();
+    /// assert_eq!(p.v_range(), Some((-1, 0)));
+    /// assert_eq!(Poly2::zero().v_range(), None);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::z_range`] bounds the `z` powers; [`Self::coefficient`] reads a term.
     #[must_use]
     pub fn v_range(&self) -> Option<(i32, i32)> {
         let used = |row: &[i64; Z_TERMS]| row.iter().any(|c| *c != 0);
@@ -770,6 +804,24 @@ impl Poly2 {
     }
 
     /// The lowest and the highest `z` exponent with a nonzero coefficient (`None` for zero).
+    ///
+    /// # Usage
+    ///
+    /// Use to bound a loop over the `z` powers that occur.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::Poly2;
+    /// let mut p = Poly2::one();
+    /// p.add_term(2, -1, 1).unwrap();
+    /// assert_eq!(p.z_range(), Some((0, 1)));
+    /// assert_eq!(Poly2::zero().z_range(), None);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::v_range`] bounds the `v` powers; [`Self::coefficient`] reads a term.
     #[must_use]
     pub fn z_range(&self) -> Option<(i32, i32)> {
         let used = |j: &usize| {
