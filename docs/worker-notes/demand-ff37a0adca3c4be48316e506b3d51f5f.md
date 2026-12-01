@@ -1,4 +1,4 @@
-# Worker notes: demand-ff37a0adca3c4be48316e506b3d51f5f
-
-- 2026-12-01T09:43:38Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T09:44:38Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-ff37a0adca3c4be48316e506b3d51f5f.md.
+Implement the Alexander row within its three assigned code/spec/test paths.
+Read the plan, provenance, stub and shared APIs; begin with failing replay tests.
+Use checked integer determinants and interpolation, then prove route P properties.
+Run the focused tests and project gate; record outcomes here for the launcher.
