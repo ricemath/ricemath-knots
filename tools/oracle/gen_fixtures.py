@@ -144,9 +144,9 @@ def torus(p: int, q: int) -> tuple:
     return p, [s * i for i in range(1, p)] * abs(q)
 
 
-def random_word(n: int, length: int) -> list:
+def random_word(n: int, length: int, rng: random.Random = RNG) -> list:
     """A seeded random braid word."""
-    return [RNG.choice([1, -1]) * RNG.randint(1, n - 1) for _ in range(length)]
+    return [rng.choice([1, -1]) * rng.randint(1, n - 1) for _ in range(length)]
 
 
 def braid_cases() -> list:
@@ -597,7 +597,7 @@ def sha(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def write(date: str) -> pathlib.Path:
+def write(date: str, out: pathlib.Path = FIX, density: int = 1) -> pathlib.Path:
     """Write exact.tsv."""
     lines = [
         (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python "
@@ -618,11 +618,13 @@ def write(date: str) -> pathlib.Path:
          "DomainMatrix rank over GF(p) ('-': none); it equals o"),
         "\t".join(COLUMNS),
     ]
+    if density > 1:
+        lines.insert(2, f"# density: {density}; discrete braid samples; exact equality unchanged")
     for r in ROWS:
         o = ";".join(str(v) for v in r.o) if r.o else "-"
         x = ";".join(str(v) for v in r.x) if r.x else "-"
         lines.append("\t".join([r.fn, r.case, r.pd, r.braid, r.ints, r.error, o, x]))
-    path = FIX / "exact.tsv"
+    path = out / "exact.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
 
@@ -631,18 +633,29 @@ def main() -> int:
     """Generate the fixtures."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
-    date = ap.parse_args().date
+    ap.add_argument("--density", type=int, default=1)
+    ap.add_argument("--out", type=pathlib.Path)
+    args = ap.parse_args()
+    if args.density < 1:
+        ap.error("--density must be a positive integer")
+    if args.density > 1 and args.out is None:
+        ap.error("--out is required when --density is greater than 1")
+    out = (args.out or FIX).resolve()
+    if args.density > 1 and (out == FIX.resolve() or FIX.resolve() in out.parents):
+        ap.error("dense output must be outside tests/fixtures/")
+    date = args.date
     for f in (diagram_rows, braid_rows, bracket_rows, alexander_rows, homfly_rows,
               coloring_rows, move_rows, dehornoy_rows):
         f()
-    FIX.mkdir(parents=True, exist_ok=True)
-    path = write(date)
+    out.mkdir(parents=True, exist_ok=True)
+    path = write(date, out, args.density)
     manifest = [("# sha256 of each fixture file and of the generator sources; rows = data rows "
                  "(0 for a source file). Written by tools/oracle/gen_fixtures.py; checked by "
                  "tools/check_fixtures.py.")]
-    manifest.append(f"{sha(path)}  {len(ROWS)}  tests/fixtures/{path.name}")
+    fixture_name = f"tests/fixtures/{path.name}" if out == FIX.resolve() else str(path)
+    manifest.append(f"{sha(path)}  {len(ROWS)}  {fixture_name}")
     manifest += [f"{sha(ROOT / s)}  0  {s}" for s in SOURCES]
-    (FIX / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
+    (out / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
     per: dict = {}
     for r in ROWS:
         per[r.fn] = per.get(r.fn, 0) + 1
