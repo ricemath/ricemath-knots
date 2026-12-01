@@ -150,10 +150,7 @@ fn run(table: &Table, name: &str, call: Call, failures: &mut Vec<String>) -> Cou
             false
         };
         if !ok {
-            failures.push(format!(
-                "failed row: {}\ngot {got:?}",
-                fields.join("\t")
-            ));
+            failures.push(format!("failed row: {}\ngot {got:?}", fields.join("\t")));
         }
     }
     if counts.rows == 0 {
@@ -174,7 +171,10 @@ fn report(entries: &[(&str, Counts)]) -> String {
             )
         })
         .collect();
-    format!("{{\n  \"functions\": {{\n{}\n  }}\n}}\n", functions.join(",\n"))
+    format!(
+        "{{\n  \"functions\": {{\n{}\n  }}\n}}\n",
+        functions.join(",\n")
+    )
 }
 
 fn main() -> ExitCode {
