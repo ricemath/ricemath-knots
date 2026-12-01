@@ -307,6 +307,22 @@ def dense_diagrams(density: int) -> None:
     seen = {(d.braid[0], tuple(d.braid[1])) for d in DIAGRAMS if d.braid}
     target = (density - 1) * len(DIAGRAMS)
     added = 0
+    for p, qs in ((2, (3, 5, 7, 9, 11, -3, -5, 2, -2, 4, 6)),
+                  (3, (4, 5, 7, -4, 3))):
+        missing = [q for q in range(min(qs), max(qs) + 1) if q and q not in qs]
+        for q in missing[:(density - 1) * len(qs)]:
+            n, w = torus(p, q)
+            crs = F.closure(n, w)
+            try:
+                again = F.validate([F.tuple_of(c) for c in crs])
+            except F.InvalidError:
+                continue
+            case = f"t{p}_{q}".replace("-", "m")
+            check("closure_signs", case, [c[4] for c in crs], [c[4] for c in again])
+            tq = (p, q) if q > 0 and q % p else None
+            DIAGRAMS.append(Diagram(case, crs, (n, w), tq))
+            seen.add((n, tuple(w)))
+            added += 1
     while added < target:
         n = 3 + added % 3
         length = 6 + (added * 5) % 9
