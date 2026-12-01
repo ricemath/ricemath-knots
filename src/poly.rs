@@ -41,6 +41,24 @@ pub struct LaurentPoly {
 
 impl LaurentPoly {
     /// The zero polynomial.
+    ///
+    /// # Usage
+    ///
+    /// Use as an additive identity or an empty accumulator. Use [`Self::one`] for
+    /// a multiplicative identity. Zero has no exponent bounds and no coefficients;
+    /// it is not stored as a single zero coefficient.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::LaurentPoly;
+    /// assert!(LaurentPoly::zero().is_zero());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::one`]: the multiplicative identity.
+    /// - [`Self::is_zero`]: test an existing polynomial.
     #[must_use]
     pub const fn zero() -> Self {
         Self {
@@ -51,12 +69,50 @@ impl LaurentPoly {
     }
 
     /// The constant 1.
+    ///
+    /// # Usage
+    ///
+    /// Use as a multiplicative identity. Use [`Self::zero`] for an additive
+    /// identity or [`Self::monomial`] for another coefficient or exponent.
+    /// This constant has exponent zero, not exponent one.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::LaurentPoly;
+    /// assert_eq!(LaurentPoly::one().coefficient(0), 1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::zero`]: the additive identity.
+    /// - [`Self::monomial`]: choose a coefficient and exponent.
     #[must_use]
     pub fn one() -> Self {
         Self::monomial(1, 0)
     }
 
     /// The monomial `coefficient x^exponent` (zero when `coefficient` is 0).
+    ///
+    /// # Usage
+    ///
+    /// Use for a single term; use [`Self::from_coefficients`] for several powers.
+    /// The coefficient accepts any `i64` and the dimensionless exponent any `i32`,
+    /// including negative powers. A zero coefficient discards the exponent.
+    /// The variable has the meaning assigned by the invariant that uses it.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::LaurentPoly;
+    /// let term = LaurentPoly::monomial(3, -2);
+    /// assert_eq!(term.coefficient(-2), 3);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::from_coefficients`]: construct consecutive powers.
+    /// - [`Self::one`]: construct the constant one.
     #[must_use]
     pub fn monomial(coefficient: i64, exponent: i32) -> Self {
         let mut p = Self::zero();
@@ -70,28 +126,109 @@ impl LaurentPoly {
 
     /// The polynomial `sum_i coefficients[i] x^(low + i)`; zeros at both ends are dropped.
     ///
+    /// # Usage
+    ///
+    /// Use for coefficients ordered by increasing power; use [`Self::monomial`]
+    /// for one term. `low` is an `i32` dimensionless exponent and each coefficient
+    /// is an `i64`. After trimming, the exponent span must fit [`LAURENT_TERMS`]
+    /// slots and every remaining exponent must fit `i32`. Interior zeros occupy
+    /// slots; an empty or all-zero slice gives zero with no exponent bounds.
+    ///
     /// # Errors
     ///
-    /// `Error::InvalidInput` (`coefficients`) when more than [`LAURENT_TERMS`] terms are left
-    /// after the zeros at both ends are dropped, or when an exponent does not fit `i32`.
+    /// [`Error::InvalidInput`] (`coefficients`) when more than [`LAURENT_TERMS`]
+    /// slots remain after trimming, or a remaining exponent does not fit `i32`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::LaurentPoly;
+    /// let p = LaurentPoly::from_coefficients(-2, &[0, 3, 0, 2, 0]).unwrap();
+    /// assert_eq!(p.low_exponent(), Some(-1));
+    /// assert_eq!(p.coefficients(), &[3, 0, 2]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::monomial`]: construct a single term.
+    /// - [`Self::coefficients`]: read the trimmed coefficient slice.
     pub fn from_coefficients(low: i32, coefficients: &[i64]) -> Result<Self, Error> {
         build(i64::from(low), coefficients)
             .map_err(|_| invalid("coefficients", "too many terms or an exponent above i32"))
     }
 
     /// True for the zero polynomial.
+    ///
+    /// # Usage
+    ///
+    /// Use to test whether every coefficient is zero. Use [`Self::coefficient`]
+    /// to inspect one power: a missing term alone does not make a polynomial zero.
+    /// This accepts any stored polynomial, including the empty zero polynomial.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::LaurentPoly;
+    /// assert!(LaurentPoly::monomial(0, -2).is_zero());
+    /// assert!(!LaurentPoly::one().is_zero());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::zero`]: construct zero.
+    /// - [`Self::coefficient`]: inspect one exponent.
     #[must_use]
     pub const fn is_zero(&self) -> bool {
         self.len == 0
     }
 
     /// The lowest exponent with a nonzero coefficient (`None` for zero).
+    ///
+    /// # Usage
+    ///
+    /// Use to locate the first entry of [`Self::coefficients`]; use
+    /// [`Self::high_exponent`] for the other bound. The returned dimensionless
+    /// power is an `i32` and may be negative. Zero returns `None`, not `Some(0)`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::LaurentPoly;
+    /// let p = LaurentPoly::from_coefficients(-2, &[0, 3, 2]).unwrap();
+    /// assert_eq!(p.low_exponent(), Some(-1));
+    /// assert_eq!(LaurentPoly::zero().low_exponent(), None);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::high_exponent`]: the highest nonzero power.
+    /// - [`Self::coefficients`]: coefficients starting at this power.
     #[must_use]
     pub fn low_exponent(&self) -> Option<i32> {
         (self.len > 0).then_some(self.low)
     }
 
     /// The highest exponent with a nonzero coefficient (`None` for zero).
+    ///
+    /// # Usage
+    ///
+    /// Use for the upper exponent bound; use [`Self::low_exponent`] for the lower
+    /// bound. The returned dimensionless power is an `i32`, possibly negative.
+    /// It is not the coefficient count, and zero returns `None`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::LaurentPoly;
+    /// let p = LaurentPoly::from_coefficients(-2, &[3, 2, 0]).unwrap();
+    /// assert_eq!(p.high_exponent(), Some(-1));
+    /// assert_eq!(LaurentPoly::zero().high_exponent(), None);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::low_exponent`]: the lowest nonzero power.
+    /// - [`Self::coefficients`]: the stored exponent span.
     #[must_use]
     pub fn high_exponent(&self) -> Option<i32> {
         let span = i32::try_from(self.len).ok()?;
@@ -99,12 +236,54 @@ impl LaurentPoly {
     }
 
     /// The coefficients from the lowest to the highest exponent (empty for zero).
+    ///
+    /// # Usage
+    ///
+    /// Use to borrow all stored `i64` coefficients, in increasing exponent order;
+    /// use [`Self::coefficient`] for a specific power. The slice has at most
+    /// [`LAURENT_TERMS`] entries and retains interior zeros. Its first entry is
+    /// at [`Self::low_exponent`], which need not be zero; zero gives an empty slice.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::LaurentPoly;
+    /// let p = LaurentPoly::from_coefficients(-1, &[3, 0, 2]).unwrap();
+    /// assert_eq!(p.coefficients(), &[3, 0, 2]);
+    /// assert!(LaurentPoly::zero().coefficients().is_empty());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::coefficient`]: query by exponent rather than slice index.
+    /// - [`Self::low_exponent`]: locate the slice's first coefficient.
     #[must_use]
     pub fn coefficients(&self) -> &[i64] {
         self.coeffs.get(..self.len).unwrap_or(&[])
     }
 
     /// The coefficient of `x^exponent`.
+    ///
+    /// # Usage
+    ///
+    /// Use to query a dimensionless power given by any `i32`, including negative
+    /// powers. Use [`Self::coefficients`] to inspect the full stored span.
+    /// Powers outside that span return zero; the argument is an exponent,
+    /// not an index into the coefficient slice.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::LaurentPoly;
+    /// let p = LaurentPoly::monomial(3, -2);
+    /// assert_eq!(p.coefficient(-2), 3);
+    /// assert_eq!(p.coefficient(0), 0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::coefficients`]: borrow the stored coefficient slice.
+    /// - [`Self::evaluate`]: evaluate the polynomial at an integer.
     #[must_use]
     pub fn coefficient(&self, exponent: i32) -> i64 {
         let at = i64::from(exponent) - i64::from(self.low);
@@ -116,19 +295,66 @@ impl LaurentPoly {
 
     /// `self + other`.
     ///
+    /// # Usage
+    ///
+    /// Use to add polynomials expressed in the same variable and convention;
+    /// use [`Self::checked_sub`] for a difference. Both operands may be any stored
+    /// polynomial. The result's exponent span, including interior zeros, must
+    /// fit [`LAURENT_TERMS`] slots; even two single terms can be too far apart.
+    ///
     /// # Errors
     ///
-    /// `Error::NoValue` on an overflow or when the sum has more than [`LAURENT_TERMS`] terms.
+    /// [`Error::NoValue`] if adding `i64` coefficients overflows, the result's
+    /// exponent span exceeds [`LAURENT_TERMS`], or the operands' aligned spans
+    /// exceed the internal working storage before cancellation.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::LaurentPoly;
+    /// let p = LaurentPoly::monomial(3, -1);
+    /// let sum = p.checked_add(&LaurentPoly::monomial(2, -1)).unwrap();
+    /// assert_eq!(sum, LaurentPoly::monomial(5, -1));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::checked_sub`]: subtract the other polynomial.
+    /// - [`Self::checked_scale`]: multiply all coefficients by an integer.
     pub fn checked_add(&self, other: &Self) -> Result<Self, Error> {
         combine(self, other, 1)
     }
 
     /// `self - other`.
     ///
+    /// # Usage
+    ///
+    /// Use for a difference in the same variable and convention; use
+    /// [`Self::checked_add`] for a sum. Both operands may be any stored polynomial.
+    /// The result's exponent span, including interior zeros, must fit
+    /// [`LAURENT_TERMS`] slots. Subtraction negates the other operand's
+    /// coefficients, so `i64::MIN` can overflow even if cancellation would fit.
+    ///
     /// # Errors
     ///
-    /// `Error::NoValue` on an overflow or when the difference has more than
-    /// [`LAURENT_TERMS`] terms.
+    /// [`Error::NoValue`] if negating or combining `i64` coefficients overflows,
+    /// the result's exponent span exceeds [`LAURENT_TERMS`], or the operands'
+    /// aligned spans exceed internal working storage before cancellation.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::LaurentPoly;
+    /// let p = LaurentPoly::monomial(3, -1);
+    /// let difference = p.checked_sub(&LaurentPoly::monomial(2, -1)).unwrap();
+    /// assert_eq!(difference, LaurentPoly::monomial(1, -1));
+    /// assert!(p.checked_sub(&p).unwrap().is_zero());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Self::checked_add`]: add the other polynomial.
+    /// - [`Self::checked_scale`]: multiply all coefficients by an integer.
     pub fn checked_sub(&self, other: &Self) -> Result<Self, Error> {
         combine(self, other, -1)
     }
