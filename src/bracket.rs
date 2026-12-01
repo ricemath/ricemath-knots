@@ -79,17 +79,32 @@ fn join(parent: &mut [usize; LABELS], a: u8, b: u8) -> Result<usize, Error> {
 /// `delta = -A^2 - A^-2`, computed by the smoothing state sum.
 /// The input must have at most [`MAX_BRACKET_CROSSINGS`] crossings.
 ///
+/// # Usage
+///
+/// Use this for the smoothing state sum in `A` of a validated knot or link
+/// with 0..=24 crossings. The unknot gives 1; work grows as `2^n` states.
+/// The bracket depends on diagram writhe: use `jones_polynomial` for the
+/// writhe-normalized invariant. Do not read powers of `A` as powers of `t`.
+///
 /// # Errors
+///
 /// Returns [`Error::InvalidInput`] named `pd` above the crossing limit, or
 /// [`Error::NoValue`] on integer overflow or insufficient polynomial storage.
 ///
-/// # Example
+/// # Examples
+///
 /// ```
-/// use ricemath_knots::{LaurentPoly, PdCode};
-/// assert_eq!(ricemath_knots::bracket::kauffman_bracket(&PdCode::unknot())?,
-///            LaurentPoly::one());
-/// # Ok::<(), ricemath_knots::Error>(())
+/// use ricemath_knots::{LaurentPoly, PdCode, kauffman_bracket};
+/// fn main() -> Result<(), ricemath_knots::Error> {
+///     assert_eq!(kauffman_bracket(&PdCode::unknot())?, LaurentPoly::one());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`jones_polynomial`] normalizes the bracket by writhe;
+/// [`crate::writhe`] gives that signed crossing count.
 pub fn kauffman_bracket(pd: &PdCode) -> Result<LaurentPoly, Error> {
     let n = pd.crossing_count();
     if n > MAX_BRACKET_CROSSINGS {
@@ -150,18 +165,34 @@ pub fn kauffman_bracket(pd: &PdCode) -> Result<LaurentPoly, Error> {
 /// `V = (-A^3)^(-w) <D>` and `A^k = s^(-k/2)`.
 /// The input must have at most [`MAX_BRACKET_CROSSINGS`] crossings.
 ///
+/// # Usage
+///
+/// Use this for the writhe-normalized invariant of a validated knot or link
+/// with 0..=24 crossings. Work grows as `2^n` states.
+/// Returned exponents are powers of `s = t^(1/2)`, not `t`; knots have even
+/// exponents. Use `kauffman_bracket` for the unnormalized result in `A`.
+///
 /// # Errors
+///
 /// Returns [`Error::InvalidInput`] named `pd` above the crossing limit, or
 /// [`Error::NoValue`] on overflow or insufficient polynomial storage.
 ///
-/// # Example
+/// # Examples
+///
 /// ```
-/// use ricemath_knots::{BraidWord, LaurentPoly, braid_closure};
-/// let pd = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
-/// assert_eq!(ricemath_knots::bracket::jones_polynomial(&pd)?,
-///            LaurentPoly::from_coefficients(2, &[1, 0, 0, 0, 1, 0, -1])?);
-/// # Ok::<(), ricemath_knots::Error>(())
+/// use ricemath_knots::{BraidWord, LaurentPoly, braid_closure, jones_polynomial};
+/// fn main() -> Result<(), ricemath_knots::Error> {
+///     let pd = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+///     assert_eq!(jones_polynomial(&pd)?,
+///                LaurentPoly::from_coefficients(2, &[1, 0, 0, 0, 1, 0, -1])?);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`kauffman_bracket`] returns the state sum in `A`;
+/// [`crate::knot_determinant`] gives `|Delta(-1)|` for knots.
 pub fn jones_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
     let bracket = kauffman_bracket(pd)?;
     let w = crate::diagram::writhe(pd);

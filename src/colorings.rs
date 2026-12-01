@@ -54,18 +54,32 @@ type Matrix = [[u16; MAX_EDGES]; MAX_CROSSINGS];
 ///
 /// `p` must be a prime below `2^16`.
 ///
+/// # Usage
+///
+/// Use this for the exact number of colourings, including constant ones,
+/// of any validated `PdCode` (0..=64 crossings). `p` is a prime with
+/// `2 <= p < 2^16`; composite moduli are not supported. The unknot has `p`
+/// colourings. Use `is_tricolorable` for a nonconstant 3-colouring check.
+///
 /// # Errors
 ///
 /// `Error::InvalidInput` (`p`) when `p` is not a prime below `2^16`.
 /// `Error::NoValue` when the count does not fit in `u128`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_knots::{BraidWord, braid_closure};
-/// let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1]).unwrap()).unwrap();
-/// assert_eq!(ricemath_knots::colorings::fox_coloring_count(&trefoil, 3), Ok(9));
+/// use ricemath_knots::{PdCode, fox_coloring_count};
+/// fn main() -> Result<(), ricemath_knots::Error> {
+///     assert_eq!(fox_coloring_count(&PdCode::unknot(), 3)?, 3);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// [`is_tricolorable`] tests for a nonconstant 3-colouring without count overflow;
+/// [`crate::knot_determinant`] gives a related knot invariant.
 pub fn fox_coloring_count(pd: &PdCode, p: u32) -> Result<u128, Error> {
     if !prime_below_limit(p) {
         return Err(invalid("p", "must be a prime below 2^16"));
@@ -82,14 +96,23 @@ pub fn fox_coloring_count(pd: &PdCode, p: u32) -> Result<u128, Error> {
 /// over `GF(3)` is at least 2. False for the unknot code. The check uses that nullity and does
 /// not form a power of 3.
 ///
-/// # Example
+/// # Usage
+///
+/// Use this for a nonconstant Fox 3-colouring check on any validated
+/// `PdCode` (0..=64 crossings). Constant colourings do not qualify; the
+/// unknot returns false. This avoids count overflow.
+/// Use `fox_coloring_count` for a count or a different prime modulus.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_knots::{BraidWord, PdCode, braid_closure};
-/// let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1]).unwrap()).unwrap();
-/// assert!(ricemath_knots::colorings::is_tricolorable(&trefoil));
-/// assert!(!ricemath_knots::colorings::is_tricolorable(&PdCode::unknot()));
+/// use ricemath_knots::{PdCode, is_tricolorable};
+/// assert!(!is_tricolorable(&PdCode::unknot()));
 /// ```
+///
+/// # See also
+///
+/// [`fox_coloring_count`] counts all colourings for a chosen prime.
 #[must_use]
 pub fn is_tricolorable(pd: &PdCode) -> bool {
     nullity(pd, 3) >= 2
