@@ -361,9 +361,27 @@ impl LaurentPoly {
 
     /// `c * self`.
     ///
+    /// # Usage
+    ///
+    /// Multiply every coefficient by the exact integer `c` (any `i64`). Use
+    /// [`Self::checked_mul`] for a polynomial factor, or [`Self::shifted`] for `x^k`.
+    /// Scaling by zero returns zero; scaling does not change the variable or its exponents.
+    ///
     /// # Errors
     ///
-    /// `Error::NoValue` on an overflow.
+    /// [`Error::NoValue`] when a coefficient multiplied by `c` overflows `i64`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::LaurentPoly;
+    /// let p = LaurentPoly::monomial(2, -1);
+    /// assert_eq!(p.checked_scale(-1).unwrap(), LaurentPoly::monomial(-2, -1));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::checked_mul`] multiplies polynomials; [`Self::shifted`] shifts exponents.
     pub fn checked_scale(&self, c: i64) -> Result<Self, Error> {
         let mut out = [0_i64; LAURENT_TERMS];
         for (o, a) in out.iter_mut().zip(self.coefficients()) {
@@ -374,10 +392,31 @@ impl LaurentPoly {
 
     /// `self * other`.
     ///
+    /// # Usage
+    ///
+    /// Multiply two polynomials in the same variable, with exact `i64` coefficients.
+    /// The result must span at most [`LAURENT_TERMS`] exponent positions, with `i32`
+    /// exponents. Gaps count toward that span. Use [`Self::checked_scale`] for an integer
+    /// factor and [`Self::shifted`] for `x^k`; do not mix different invariant variables.
+    ///
     /// # Errors
     ///
-    /// `Error::NoValue` on an overflow or when the product has more than [`LAURENT_TERMS`]
-    /// terms.
+    /// [`Error::NoValue`] if an intermediate coefficient product or sum overflows `i64`,
+    /// the product spans more than [`LAURENT_TERMS`] positions, or an exponent does not
+    /// fit `i32`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::LaurentPoly;
+    /// let p = LaurentPoly::from_coefficients(0, &[1, 1]).unwrap();
+    /// let square = p.checked_mul(&p).unwrap();
+    /// assert_eq!(square.coefficients(), &[1, 2, 1]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::checked_scale`] uses an integer factor; [`Self::shifted`] multiplies by `x^k`.
     pub fn checked_mul(&self, other: &Self) -> Result<Self, Error> {
         if self.is_zero() || other.is_zero() {
             return Ok(Self::zero());
@@ -399,19 +438,61 @@ impl LaurentPoly {
 
     /// `x^k * self`.
     ///
+    /// # Usage
+    ///
+    /// Add the signed integer `k` (any `i32`) to every occupied exponent, preserving
+    /// coefficients. Resulting exponents must fit `i32`; zero stays zero for every shift.
+    /// Use [`Self::checked_scale`] to change coefficients. This shifts powers of the
+    /// stored variable; it does not substitute a value or convert between variables.
+    ///
     /// # Errors
     ///
-    /// `Error::NoValue` when an exponent does not fit `i32`.
+    /// [`Error::NoValue`] when a shifted nonzero term's exponent does not fit `i32`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::LaurentPoly;
+    /// let p = LaurentPoly::monomial(3, -2);
+    /// assert_eq!(p.shifted(2).unwrap(), LaurentPoly::monomial(3, 0));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::checked_scale`] scales coefficients; [`Self::checked_mul`] uses any polynomial
+    /// factor; [`Self::evaluate`] substitutes an integer for the variable.
     pub fn shifted(&self, k: i32) -> Result<Self, Error> {
         build(i64::from(self.low) + i64::from(k), self.coefficients())
     }
 
     /// The value at the integer `t`.
     ///
+    /// # Usage
+    ///
+    /// Substitute an exact `i64` integer for the stored variable and return an `i128`.
+    /// Any `i64` is accepted for nonnegative exponents; negative exponents require
+    /// `t = 1` or `t = -1`. Zero evaluates to zero for every `t`.
+    /// Use [`Self::coefficient`] to inspect a coefficient instead. The argument is the
+    /// stored variable: for a Jones polynomial it is `t^(1/2)`, not the Jones parameter `t`.
+    ///
     /// # Errors
     ///
-    /// `Error::InvalidInput` (`t`) when the polynomial has a negative exponent and `t` is not
-    /// 1 or -1; `Error::NoValue` on an overflow of `i128`.
+    /// [`Error::InvalidInput`] (`t`) when the polynomial has a negative exponent and `t`
+    /// is neither 1 nor -1. [`Error::NoValue`] if an intermediate multiplication or sum
+    /// overflows `i128`, even if the final mathematical value would fit.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::LaurentPoly;
+    /// let p = LaurentPoly::from_coefficients(0, &[1, 2, 1]).unwrap();
+    /// assert_eq!(p.evaluate(2).unwrap(), 9);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::coefficient`] reads one coefficient; [`Self::shifted`] multiplies by a power
+    /// without evaluating.
     pub fn evaluate(&self, t: i64) -> Result<i128, Error> {
         if self.is_zero() {
             return Ok(0);
@@ -499,6 +580,26 @@ pub struct Poly2 {
 
 impl Poly2 {
     /// The zero polynomial.
+    ///
+    /// # Usage
+    ///
+    /// Start an empty two-variable polynomial before adding terms with [`Self::add_term`].
+    /// There are no inputs; all `i64` coefficients are zero. Use [`Self::one`] for the
+    /// multiplicative identity. Zero has no occupied exponent range, rather than `(0, 0)`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::Poly2;
+    /// let p = Poly2::zero();
+    /// assert!(p.is_zero());
+    /// assert_eq!(p.v_range(), None);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::one`] constructs the constant 1; [`Self::add_term`] adds a monomial;
+    /// [`Self::is_zero`] checks whether all coefficients vanish.
     #[must_use]
     pub const fn zero() -> Self {
         Self {
@@ -507,6 +608,26 @@ impl Poly2 {
     }
 
     /// The constant 1.
+    ///
+    /// # Usage
+    ///
+    /// Construct the two-variable multiplicative identity, with coefficient 1 at
+    /// `v^0 z^0` and zero elsewhere. There are no inputs. Use [`Self::zero`] to start an
+    /// additive accumulator; adding this polynomial increases the constant coefficient.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::Poly2;
+    /// let p = Poly2::one();
+    /// assert_eq!(p.coefficient(0, 0), 1);
+    /// assert_eq!(p.v_range(), Some((0, 0)));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::zero`] constructs the additive identity; [`Self::add_term`] builds other
+    /// constants or monomials; [`Self::coefficient`] reads a coefficient.
     #[must_use]
     pub fn one() -> Self {
         let mut p = Self::zero();
@@ -529,9 +650,32 @@ impl Poly2 {
 
     /// Adds `coefficient v^v_exp z^z_exp`.
     ///
+    /// # Usage
+    ///
+    /// Accumulate one exact `i64` coefficient into this polynomial. For a nonzero term,
+    /// `v_exp` must be in `-32..=31` and `z_exp` in `-12..=19` (integer powers).
+    /// A zero coefficient is ignored even outside the window. This adds to the existing
+    /// coefficient; it does not replace it. Use [`Self::checked_add`] for a whole polynomial.
+    ///
     /// # Errors
     ///
-    /// `Error::NoValue` on an overflow or when an exponent is outside the window.
+    /// [`Error::NoValue`] when a nonzero term has an exponent outside the window, or
+    /// adding its coefficient to the existing coefficient overflows `i64`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::Poly2;
+    /// let mut p = Poly2::zero();
+    /// p.add_term(2, -1, 1).unwrap();
+    /// p.add_term(-1, -1, 1).unwrap();
+    /// assert_eq!(p.coefficient(-1, 1), 1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::checked_add`] adds whole polynomials; [`Self::coefficient`] reads a term;
+    /// [`Self::zero`] starts an accumulator.
     pub fn add_term(&mut self, coefficient: i64, v_exp: i32, z_exp: i32) -> Result<(), Error> {
         if coefficient == 0 {
             return Ok(());
@@ -545,9 +689,31 @@ impl Poly2 {
 
     /// `self + other`.
     ///
+    /// # Usage
+    ///
+    /// Add two polynomials in the same variables `v` and `z`, producing a new polynomial.
+    /// Both use exact `i64` coefficients in the fixed window `v: -32..=31`, `z: -12..=19`.
+    /// Use [`Self::add_term`] to add one monomial in place. Matching terms can cancel;
+    /// addition does not join the variable names or change their meaning.
+    ///
     /// # Errors
     ///
-    /// `Error::NoValue` on an overflow.
+    /// [`Error::NoValue`] when a sum of matching coefficients overflows `i64`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::Poly2;
+    /// let mut p = Poly2::zero();
+    /// p.add_term(2, -1, 1).unwrap();
+    /// let sum = p.checked_add(&Poly2::one()).unwrap();
+    /// assert_eq!(sum.coefficient(-1, 1), 2);
+    /// assert_eq!(sum.coefficient(0, 0), 1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::add_term`] mutates one coefficient; [`Self::coefficient`] inspects the sum.
     pub fn checked_add(&self, other: &Self) -> Result<Self, Error> {
         let mut out = *self;
         for (row, orow) in out.coeffs.iter_mut().zip(&other.coeffs) {
@@ -559,6 +725,28 @@ impl Poly2 {
     }
 
     /// The coefficient of `v^v_exp z^z_exp` (0 outside the window).
+    ///
+    /// # Usage
+    ///
+    /// Read the exact `i64` coefficient at two integer powers, each supplied as any `i32`.
+    /// Stored powers lie in `v: -32..=31`, `z: -12..=19`; outside that window the result
+    /// is zero. The arguments are exponents, not values to substitute for `v` and `z`.
+    /// Use [`Self::v_range`] or [`Self::z_range`] to find the occupied exponent bounds.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_knots::Poly2;
+    /// let mut p = Poly2::zero();
+    /// p.add_term(2, -1, 1).unwrap();
+    /// assert_eq!(p.coefficient(-1, 1), 2);
+    /// assert_eq!(p.coefficient(0, 0), 0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::add_term`] changes a coefficient; [`Self::v_range`] finds occupied `v` bounds;
+    /// [`Self::z_range`] finds occupied `z` bounds.
     #[must_use]
     pub fn coefficient(&self, v_exp: i32, z_exp: i32) -> i64 {
         Self::index(v_exp, z_exp)
