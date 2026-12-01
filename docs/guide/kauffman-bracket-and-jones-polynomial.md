@@ -6,7 +6,11 @@ use ricemath_knots::{Error, PdCode, jones_polynomial, kauffman_bracket};
 let trefoil = PdCode::new(&[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]])?;
 let bracket = kauffman_bracket(&trefoil)?;
 let jones = jones_polynomial(&trefoil)?;
-println!("A^{:?}: {:?}", bracket.low_exponent(), bracket.coefficients());
+println!(
+    "A^{:?}: {:?}",
+    bracket.low_exponent(),
+    bracket.coefficients()
+);
 println!("s^{:?}: {:?}", jones.low_exponent(), jones.coefficients());
 // V = t + t^3 - t^4, stored in s = t^(1/2).
 assert_eq!(
