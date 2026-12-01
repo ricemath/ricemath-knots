@@ -319,7 +319,8 @@ def dense_diagrams(density: int) -> None:
                 continue
             case = f"t{p}_{q}".replace("-", "m")
             check("closure_signs", case, [c[4] for c in crs], [c[4] for c in again])
-            tq = (p, q) if q > 0 and q % p else None
+            # The closed-form helper requires distinct numerator exponents (q > 1).
+            tq = (p, q) if q > 1 and q % p else None
             DIAGRAMS.append(Diagram(case, crs, (n, w), tq))
             seen.add((n, tuple(w)))
             added += 1
