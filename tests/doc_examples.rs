@@ -182,3 +182,29 @@ fn kauffman_bracket_and_jones_polynomial_block_1() -> Result<(), ricemath_knots:
     );
     Ok::<(), Error>(())
 }
+
+#[test]
+fn guide_rust_blocks_match_executable_examples() {
+    // Given guide pages, when compared with this file, then every Rust body is tested.
+    let tests = include_str!("doc_examples.rs");
+    let pages = [
+        include_str!("../docs/guide/alexander-conway-polynomials-and-knot-determinant.md"),
+        include_str!("../docs/guide/braid-word-problem-and-dehornoy-order.md"),
+        include_str!("../docs/guide/component-count-writhe-and-linking-number.md"),
+        include_str!("../docs/guide/homfly-pt-polynomial.md"),
+        include_str!("../docs/guide/kauffman-bracket-and-jones-polynomial.md"),
+    ];
+    for page in pages {
+        let mut count = 0;
+        for after in page.split("```rust\n").skip(1) {
+            let (body, _) = after.split_once("```").unwrap();
+            let indented: String = body.lines().map(|l| format!("    {l}\n")).collect();
+            assert!(
+                tests.contains(&indented),
+                "guide example has no matching test"
+            );
+            count += 1;
+        }
+        assert_eq!(count, 1);
+    }
+}

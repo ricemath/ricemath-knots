@@ -12,8 +12,16 @@ let trefoil = PdCode::new(&[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]])?;
 let delta = alexander_polynomial(&trefoil)?;
 let nabla = conway_polynomial(&trefoil)?;
 let det = knot_determinant(&trefoil)?;
-println!("Alexander from t^{:?}: {:?}", delta.low_exponent(), delta.coefficients());
-println!("Conway from z^{:?}: {:?}", nabla.low_exponent(), nabla.coefficients());
+println!(
+    "Alexander from t^{:?}: {:?}",
+    delta.low_exponent(),
+    delta.coefficients()
+);
+println!(
+    "Conway from z^{:?}: {:?}",
+    nabla.low_exponent(),
+    nabla.coefficients()
+);
 println!("determinant {det}");
 // Delta = t^-1 - 1 + t and nabla = 1 + z^2.
 assert_eq!(delta.coefficients(), &[1, -1, 1]);
