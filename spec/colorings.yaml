@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: colorings
 module: colorings
-status: planned
+status: implemented
 row: FOX-COLORINGS
 functions: [fox_coloring_count, is_tricolorable]
 signatures: |
