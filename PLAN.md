@@ -1,11 +1,7 @@
 # PLAN: ricemath-knots
 
-Status 2026-12-01: repository seeded (shared API: the diagram type `PdCode` with its checks,
-orientation, signs, crossing change, oriented smoothing and relabelling; the braid word type
-`BraidWord`; the exact result types `LaurentPoly` and `Poly2`; the error type; the component
-count, the writhe, the linking number, the closure of a braid word and the exponent sum with tests;
-oracle and fixtures of every planned function; stubs and specs; lint standard v1; gate). The rows
-below are drafted for the SkyBuild project of this repository; a row key is written here by its tail
+Status 2026-12-01: 0.1.0 ready for the owner's publish (`docs/release-checklist-0.1.md`). The rows
+below belong to the SkyBuild project of this repository; a row key is written here by its tail
 (the service adds the project prefix `KNOTS-`). Nothing is published. Plan source: the owner's
 `ricemathplan` directory (domains/disc-discrete-esoteric.md row DISC-6; 08-owner-decisions.md;
 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
