@@ -1,8 +1,7 @@
 //! The Alexander polynomial, the Conway polynomial and the determinant of a knot.
 //!
-//! Status: planned. Row `ALEXANDER-AND-CONWAY` writes this module and its test file
-//! `tests/alexander.rs`, and sets `status: implemented` in `spec/alexander.yaml`. Nothing else
-//! is in this file yet.
+//! Status: implemented. Row `ALEXANDER-AND-CONWAY` writes this module and its test file
+//! `tests/alexander.rs`, and sets `status: implemented` in `spec/alexander.yaml`.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formula, the
 //! citations and the routes):
@@ -55,3 +54,243 @@
 //! `z` from `z^0` up (so that `D(t) = nabla(t^(1/2) - t^(-1/2))`).
 //!
 //! `knot_determinant`: `|D(-1)|` (`LaurentPoly::evaluate`), as `u64`.
+
+use crate::error::{invalid, no_value, overflow};
+use crate::{Error, LaurentPoly, PdCode};
+
+/// The maximum number of crossings accepted by the knot invariants in this module.
+pub const MAX_ALEXANDER_CROSSINGS: usize = 20;
+const MINOR: usize = MAX_ALEXANDER_CROSSINGS - 1;
+type Matrix = [[i128; MINOR]; MINOR];
+
+fn entry<T: Copy>(values: &[T], index: usize) -> Result<T, Error> {
+    values.get(index).copied().ok_or_else(overflow)
+}
+
+fn exact_div(numerator: i128, denominator: i128) -> Result<i128, Error> {
+    if numerator.checked_rem(denominator) != Some(0) {
+        return Err(no_value("the determinant division is not exact"));
+    }
+    numerator.checked_div(denominator).ok_or_else(overflow)
+}
+
+fn determinant(mut matrix: Matrix, size: usize) -> Result<i128, Error> {
+    if size == 0 {
+        return Ok(1);
+    }
+    let (mut previous, mut sign) = (1_i128, 1_i128);
+    for k in 0..size - 1 {
+        let Some(pivot_row) = (k..size).find(|&i| {
+            matrix
+                .get(i)
+                .and_then(|r| r.get(k))
+                .is_some_and(|v| *v != 0)
+        }) else {
+            return Ok(0);
+        };
+        if pivot_row != k {
+            matrix.swap(k, pivot_row);
+            sign = sign.checked_neg().ok_or_else(overflow)?;
+        }
+        let top = entry(&matrix, k)?;
+        let pivot = entry(&top, k)?;
+        for row in matrix.iter_mut().take(size).skip(k + 1) {
+            let left = entry(row, k)?;
+            for (j, cell) in row.iter_mut().enumerate().take(size).skip(k + 1) {
+                let a = cell.checked_mul(pivot).ok_or_else(overflow)?;
+                let b = left.checked_mul(entry(&top, j)?).ok_or_else(overflow)?;
+                *cell = exact_div(a.checked_sub(b).ok_or_else(overflow)?, previous)?;
+            }
+            *row.get_mut(k).ok_or_else(overflow)? = 0;
+        }
+        previous = pivot;
+    }
+    entry(&entry(&matrix, size - 1)?, size - 1)?
+        .checked_mul(sign)
+        .ok_or_else(overflow)
+}
+
+fn arcs(pd: &PdCode) -> Result<[usize; 41], Error> {
+    let mut starts = [false; 41];
+    for x in 0..pd.crossing_count() {
+        let role = pd.roles(x).ok_or_else(overflow)?;
+        *starts
+            .get_mut(usize::from(role.under_out))
+            .ok_or_else(overflow)? = true;
+    }
+    let mut result = [0; 41];
+    let mut arc = 0;
+    for start in 1..=2 * pd.crossing_count() {
+        if !entry(&starts, start)? {
+            continue;
+        }
+        let mut edge = u8::try_from(start).map_err(|_| overflow())?;
+        loop {
+            *result.get_mut(usize::from(edge)).ok_or_else(overflow)? = arc;
+            edge = pd.next_edge(edge).ok_or_else(overflow)?;
+            if entry(&starts, usize::from(edge))? {
+                break;
+            }
+        }
+        arc += 1;
+    }
+    Ok(result)
+}
+
+fn sample(pd: &PdCode, arcs: &[usize; 41], t: i128) -> Result<i128, Error> {
+    let size = pd.crossing_count() - 1;
+    let mut matrix = [[0_i128; MINOR]; MINOR];
+    for (x, row) in matrix.iter_mut().enumerate().take(size) {
+        let r = pd.roles(x).ok_or_else(overflow)?;
+        let under = if r.positive { (t, -1) } else { (-1, t) };
+        for (edge, value) in [
+            (r.over_in, 1_i128.checked_sub(t).ok_or_else(overflow)?),
+            (r.under_in, under.0),
+            (r.under_out, under.1),
+        ] {
+            let column = entry(arcs, usize::from(edge))?;
+            if column < size {
+                let cell = row.get_mut(column).ok_or_else(overflow)?;
+                *cell = cell.checked_add(value).ok_or_else(overflow)?;
+            }
+        }
+    }
+    determinant(matrix, size)
+}
+
+/// The symmetric Alexander polynomial `Delta(t)`, normalized by `Delta(1) = 1`.
+/// Accepts one-component diagrams with at most [`MAX_ALEXANDER_CROSSINGS`] crossings.
+///
+/// # Errors
+/// Returns `Error::InvalidInput` (`pd`) for a link or too many crossings, and
+/// `Error::NoValue` if checked integer arithmetic overflows.
+///
+/// # Example
+/// ```
+/// let pd = ricemath_knots::PdCode::unknot();
+/// assert_eq!(ricemath_knots::alexander::alexander_polynomial(&pd)?,
+///            ricemath_knots::LaurentPoly::one());
+/// # Ok::<(), ricemath_knots::Error>(())
+/// ```
+pub fn alexander_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
+    if pd.component_count() != 1 {
+        return Err(invalid("pd", "the diagram must be a knot"));
+    }
+    if pd.crossing_count() > MAX_ALEXANDER_CROSSINGS {
+        return Err(invalid(
+            "pd",
+            "too many crossings for the Alexander polynomial",
+        ));
+    }
+    if pd.crossing_count() == 0 {
+        return Ok(LaurentPoly::one());
+    }
+    let size = pd.crossing_count() - 1;
+    let arcs = arcs(pd)?;
+    let mut differences = [0_i128; MAX_ALEXANDER_CROSSINGS];
+    for (k, value) in differences.iter_mut().enumerate().take(size + 1) {
+        *value = sample(pd, &arcs, i128::try_from(k).map_err(|_| overflow())?)?;
+    }
+    for order in 1..=size {
+        for j in (order..=size).rev() {
+            let numerator = entry(&differences, j)?
+                .checked_sub(entry(&differences, j - 1)?)
+                .ok_or_else(overflow)?;
+            *differences.get_mut(j).ok_or_else(overflow)? =
+                exact_div(numerator, i128::try_from(order).map_err(|_| overflow())?)?;
+        }
+    }
+    let mut coefficients = [0_i128; MAX_ALEXANDER_CROSSINGS];
+    *coefficients.get_mut(0).ok_or_else(overflow)? = entry(&differences, size)?;
+    for k in (0..size).rev() {
+        let mut previous = 0_i128;
+        for cell in &mut coefficients {
+            let old = *cell;
+            let product = old
+                .checked_mul(i128::try_from(k).map_err(|_| overflow())?)
+                .ok_or_else(overflow)?;
+            *cell = previous.checked_sub(product).ok_or_else(overflow)?;
+            previous = old;
+        }
+        let cell = coefficients.get_mut(0).ok_or_else(overflow)?;
+        *cell = cell
+            .checked_add(entry(&differences, k)?)
+            .ok_or_else(overflow)?;
+    }
+    normalize(&coefficients)
+}
+
+fn normalize(coefficients: &[i128]) -> Result<LaurentPoly, Error> {
+    let first = coefficients
+        .iter()
+        .position(|c| *c != 0)
+        .ok_or_else(overflow)?;
+    let last = coefficients
+        .iter()
+        .rposition(|c| *c != 0)
+        .ok_or_else(overflow)?;
+    let sum = coefficients
+        .iter()
+        .try_fold(0_i128, |a, c| a.checked_add(*c))
+        .ok_or_else(overflow)?;
+    if !matches!(sum, -1 | 1) || (last - first) % 2 != 0 {
+        return Err(no_value("the Alexander minor cannot be normalized"));
+    }
+    let mut out = [0_i64; MAX_ALEXANDER_CROSSINGS];
+    for (cell, value) in out
+        .iter_mut()
+        .zip(coefficients.iter().skip(first).take(last - first + 1))
+    {
+        *cell =
+            i64::try_from(value.checked_mul(sum).ok_or_else(overflow)?).map_err(|_| overflow())?;
+    }
+    let low = -i32::try_from((last - first) / 2).map_err(|_| overflow())?;
+    LaurentPoly::from_coefficients(low, &out)
+}
+
+/// The Conway polynomial `nabla(z)`, where `Delta(t) = nabla(t^(1/2) - t^(-1/2))`.
+/// Accepts knots with at most [`MAX_ALEXANDER_CROSSINGS`] crossings.
+///
+/// # Errors
+/// Returns `Error::InvalidInput` (`pd`) for a link or too many crossings, and
+/// `Error::NoValue` on integer overflow.
+///
+/// # Example
+/// ```
+/// let pd = ricemath_knots::PdCode::unknot();
+/// assert_eq!(ricemath_knots::alexander::conway_polynomial(&pd)?,
+///            ricemath_knots::LaurentPoly::one());
+/// # Ok::<(), ricemath_knots::Error>(())
+/// ```
+pub fn conway_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
+    let delta = alexander_polynomial(pd)?;
+    let u = LaurentPoly::from_coefficients(0, &[2, 0, 1])?;
+    let mut previous = LaurentPoly::monomial(2, 0);
+    let mut current = u;
+    let mut result = LaurentPoly::monomial(delta.coefficient(0), 0);
+    for k in 1..=delta.high_exponent().unwrap_or(0) {
+        result = result.checked_add(&current.checked_scale(delta.coefficient(k))?)?;
+        let next = u.checked_mul(&current)?.checked_sub(&previous)?;
+        previous = current;
+        current = next;
+    }
+    Ok(result)
+}
+
+/// The knot determinant `|Delta(-1)|` as an exact unsigned integer.
+/// Accepts knots with at most [`MAX_ALEXANDER_CROSSINGS`] crossings.
+///
+/// # Errors
+/// Returns `Error::InvalidInput` (`pd`) for a link or too many crossings, and
+/// `Error::NoValue` on integer overflow or a determinant outside `u64`.
+///
+/// # Example
+/// ```
+/// let pd = ricemath_knots::PdCode::unknot();
+/// assert_eq!(ricemath_knots::alexander::knot_determinant(&pd)?, 1);
+/// # Ok::<(), ricemath_knots::Error>(())
+/// ```
+pub fn knot_determinant(pd: &PdCode) -> Result<u64, Error> {
+    let value = alexander_polynomial(pd)?.evaluate(-1)?;
+    u64::try_from(value.checked_abs().ok_or_else(overflow)?).map_err(|_| overflow())
+}
