@@ -1,8 +1,7 @@
 # Go library
 
-`go/` is a pure Go port of the Rust crate, with package name `knots`.
-It computes exact integers and integer polynomials from caller-given diagrams
-and braid words. It uses only the Go standard library and is unpublished.
+`go/` (package `knots`) ports the Rust crate using only the Go standard library.
+It computes exact integers and integer polynomials from caller-given diagrams and braid words. It is unpublished.
 
 ## Status
 
@@ -20,11 +19,9 @@ and braid words. It uses only the Go standard library and is unpublished.
 
 ## Use
 
-Go 1.24 or newer is required. The module path is
-`github.com/ricemath/ricemath-knots-rust/go`; import it as package `knots`.
-No third-party module or C compiler is needed to use the pure Go package.
-The module is not published. From a clone beside your application, add these
-lines to your application's `go.mod` (adjust the local path):
+Use Go 1.24 or newer; no third-party module or C compiler is required.
+The unpublished module is `github.com/ricemath/ricemath-knots-rust/go`, package `knots`.
+From a clone beside your application, add this to your application's `go.mod` (adjust the local path):
 
 ```go
 require github.com/ricemath/ricemath-knots-rust/go v0.0.0
@@ -38,18 +35,14 @@ Then import it in Go source:
 import knots "github.com/ricemath/ricemath-knots-rust/go"
 ```
 
-Construct diagrams with `NewPdCode` or `PdCodeFromOriented`, and braid words
-with `NewBraidWord`. Use validated values for subsequent calls. `PdCodeUnknot`
-represents one circle with no crossings. Links with crossing-free components
-are not represented. A zero `PdCode` is the unknot; a zero `BraidWord` is not
-a validated braid.
+Construct validated inputs with `NewPdCode`, `PdCodeFromOriented` or `NewBraidWord`.
+`PdCodeUnknot` and a zero `PdCode` represent one circle without crossings; other crossing-free components
+cannot be represented. A zero `BraidWord` is not validated.
 
 ## API
 
-All quantities are dimensionless: counts, indices, coefficients and polynomial
-variables have no physical units. Component and crossing indices start at zero;
-edge labels start at one. Fallible functions return a value and `error`;
-`RemoveKinks` and `Smoothed` also return an extra circle count.
+All quantities are dimensionless. Component and crossing indices start at zero; edge labels start at one.
+Fallible functions return a value and `error`; `RemoveKinks` and `Smoothed` also return an extra circle count.
 
 | Rust function | Go function | Result or convention |
 |---|---|---|
@@ -85,8 +78,7 @@ edge labels start at one. Fallible functions return a value and `error`;
 | `kink_count` | `KinkCount` | Number of removable kinks |
 | `remove_kinks` | `RemoveKinks` | Diagram after successive kink removal and extra crossing-free circle count |
 
-The shared types and their constructors and methods map as follows.
-Go methods use the same receiver type as their Rust counterparts.
+Shared types, constructors and methods map as follows; methods keep the corresponding receiver type.
 
 | Rust type or member | Go name |
 |---|---|
@@ -113,32 +105,22 @@ Go methods use the same receiver type as their Rust counterparts.
 | `Error::NoValue { reason }` | `*NoValueError { Reason }`, `ErrNoValue` |
 | `core::cmp::Ordering` | `int` (-1, 0, 1) |
 
-Methods corresponding to Rust `Option<T>` return `(T, bool)` in Go.
-PD tuples are `[4]uint8`, with edges counterclockwise from incoming under edge
-a in `[a,b,c,d]`; c is outgoing under. Constructors check at most 64 crossings,
-labels `1..=2n` occurring twice, planarity and consecutive oriented labels.
-Braid letters are `int8`, with nonzero absolute value below the strand count;
-there are 2 to 16 strands and at most 64 letters. Positive letters use the same
-crossing convention as Rust `braid_closure`.
-
-`LaurentPoly` stores a span of at most `LaurentTerms = 128` coefficients of
-type `int64`. Exponents are `int32`. `Poly2` stores `int64` coefficients with
-`Poly2VMin = -32`, `Poly2VMax = 31`, `Poly2ZMin = -12`, `Poly2ZMax = 19`.
-Zero polynomials have no exponent range. Handle reduction has a work capacity
-of `MaxWorkLetters = 4096`; the output word must still fit 64 letters.
+Rust `Option<T>` maps to `(T, bool)`. PD tuples are `[4]uint8`, counterclockwise from incoming under edge
+a in `[a,b,c,d]`; c is outgoing under. Constructors check at most 64 crossings, labels `1..=2n` occurring
+twice, planarity and consecutive oriented labels.
+Braid letters are `int8`, nonzero with absolute value below the strand count (2 to 16); at most 64 letters.
+Positive letters follow Rust `braid_closure`. Handle reduction uses `MaxWorkLetters = 4096` work letters.
+`LaurentPoly` holds at most `LaurentTerms = 128` `int64` coefficients with `int32` exponents.
+`Poly2` holds `int64` coefficients in `Poly2VMin = -32` through `Poly2VMax = 31` and
+`Poly2ZMin = -12` through `Poly2ZMax = 19`. Zero polynomials have no exponent range.
 
 ## Errors
 
-Success returns a nil error. The two sentinels are `ErrInvalidInput` and
-`ErrNoValue`. Use `errors.Is(err, knots.ErrInvalidInput)` or
-`errors.Is(err, knots.ErrNoValue)` to classify an error, including wrapped errors.
-Use `errors.As` with a `*knots.InvalidInputError` or `*knots.NoValueError` target
-to read its fields. The Example section shows both checks for invalid input.
-
-`InvalidInputError` contains `Name` (the argument) and `Reason`.
-`NoValueError` contains `Reason`: valid input can exceed arithmetic, polynomial
-or work storage limits, including through an intermediate result.
-Their error strings equal the Rust `Display` formats:
+Success returns nil. Classify errors, including wrapped errors, with `errors.Is(err, knots.ErrInvalidInput)`
+or `errors.Is(err, knots.ErrNoValue)`. Read fields with `errors.As` targeting `*knots.InvalidInputError`
+or `*knots.NoValueError`; the Example section demonstrates both checks for invalid input.
+`InvalidInputError` has argument `Name` and `Reason`; `NoValueError` has `Reason` for arithmetic,
+polynomial or work limits, including intermediate results. Error strings match Rust `Display`:
 
 ```text
 invalid input {name}: {reason}
@@ -147,29 +129,21 @@ no value: {reason}
 
 ## Results
 
-The Go functions follow the steps of the Rust code, with matching signed and
-unsigned integer widths and checked arithmetic limits. There are no floats in
-either API. Rust `usize` counts and indices map to Go `int`; Rust `i128` results
-from polynomial evaluation and `u128` coloring counts map to `*big.Int`, checked
-against the corresponding 128-bit range. Polynomial coefficients remain `int64`.
-Overflow returns `ErrNoValue` rather than a wrapped integer.
-
-The Go implementation may allocate, including for `math/big`; it does not share
-the Rust crate's allocation-free guarantee. Bracket and HOMFLY-PT calculations
-have exponential cost; input limits are not execution-time guarantees.
-The Go tests replay the same generated fixture rows as the Rust tests and check
-exact equality, including errors and the available independent oracle column.
-No floating-point tolerance is used and no knot table data is shipped.
+Go follows the Rust steps, matching signed and unsigned integer widths and checked arithmetic limits.
+Neither API uses floats. Rust `usize` maps to Go `int`; polynomial evaluation's `i128` and coloring
+counts' `u128` map to `*big.Int`, checked against their 128-bit ranges. Coefficients remain `int64`.
+Overflow returns `ErrNoValue`. Go may allocate (including `math/big`); Rust's allocation-free guarantee
+is not shared. Bracket and HOMFLY-PT have exponential cost; input limits do not bound execution time.
+Go tests replay the same generated rows as Rust, comparing exact results, errors and available independent
+oracle values. No floating-point tolerance or knot table data is used.
 
 ## Tests
 
-Fixture replays read `tests/fixtures/exact.tsv` and the generated extension
-files `tests/data/adequacy.tsv`, `tests/data/burau.tsv`,
-`tests/data/coloring_mod.tsv`, `tests/data/braid_index.tsv` and
-`tests/data/kinks.tsv`. Paths are relative to the repository root.
-Arf tests use the Conway rows in `exact.tsv` to check the z^2 coefficient modulo two.
-The fixtures come from the oracle generators; examples use the first successful
-rows for their functions and the first `linking_number` error row.
+Replays read `tests/fixtures/exact.tsv` and generated extensions `tests/data/adequacy.tsv`,
+`tests/data/burau.tsv`, `tests/data/coloring_mod.tsv`, `tests/data/braid_index.tsv` and `tests/data/kinks.tsv`
+(paths relative to the repository root). Arf tests check the Conway z^2 coefficient modulo two.
+Fixtures come from oracle generators. Examples use each function's first successful row and the first
+`linking_number` error row.
 
 Run the full project gate from the repository root:
 
@@ -177,8 +151,7 @@ Run the full project gate from the repository root:
 nice -n 10 tools/gate.sh
 ```
 
-The Go checks use local tools with `GOTOOLCHAIN=local GOPROXY=off GOWORK=off`.
-From the repository root, the corresponding Go commands are:
+Go checks use local tools with `GOTOOLCHAIN=local GOPROXY=off GOWORK=off`. Equivalent commands:
 
 ```sh
 cd go
@@ -196,12 +169,9 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-The gate checks that gofumpt and goimports print no filenames, uses
-`go/.golangci.yml` for golangci-lint, and rejects `require` entries or `go.sum`
-in the library module. Optional tools are skipped when absent. The race detector
-requires a C compiler; without one, the gate runs plain tests and benchmarks
-with `CGO_ENABLED=0`. Cross builds include big-endian linux/s390x; these compile
-the package but do not execute tests on those platforms.
+The gate requires empty gofumpt/goimports output and no library `require` entries or `go.sum`.
+It uses `go/.golangci.yml`; optional tools are skipped when absent. Without a C compiler, tests and
+benchmarks run with `CGO_ENABLED=0` instead of the race detector. Cross builds compile without running tests.
 
 Run the examples and document checks alone with:
 
@@ -212,11 +182,9 @@ go test -race -run 'Example|Docs' -v ./...
 
 ## Example
 
-The marked functions in [go/example_test.go](../go/example_test.go) appear below.
-Their `Output` comments are checked by `go test`; `TestDocsGoHoldsTheExample`
-also checks these Go blocks and the combined output block. Import `errors`,
-`fmt` and the module as `knots`, as in that file. Integers print exactly;
-no significant digits are discarded.
+Marked functions from [go/example_test.go](../go/example_test.go) follow. `go test` checks their `Output`
+comments; `TestDocsGoHoldsTheExample` checks the Go blocks and combined output. Import `errors`, `fmt`
+and the module as `knots`, as in that file. Integers print exactly, without discarded significant digits.
 
 ```go
 func ExampleAlexanderPolynomial() {
