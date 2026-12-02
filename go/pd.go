@@ -89,6 +89,24 @@ func pdPlanar(cr [][4]uint8, o *pdOccurrences) bool {
 	return faces == int(2*pieces)+len(cr)
 }
 
+// pdDirection follows consecutive labels and requires each under pass to enter at a.
+func pdDirection(cr [][4]uint8, occ *pdOccurrences, m uint8, h int) ([]int, error) {
+	var path []int
+	for e := m; h%4 != 2 && occ.other(e, h)%4 != 0; {
+		path = append(path, h)
+		tail := h ^ 2
+		e2 := pdLabel(cr, tail)
+		h = occ.other(e2, tail)
+		if e2 == m {
+			if len(path) == 1 { return nil, pdBad("crossings", "a component has one edge") }
+			return path, nil
+		}
+		if int(e2) != int(e)+1 || len(path) > 2*len(cr) { break }
+		e = e2
+	}
+	return nil, nil
+}
+
 // NewPdCode checks count, occurrences, planarity, then unique orientation; InvalidInputError identifies crossings. Labels are unitless and increase along components.
 func NewPdCode(crossings [][4]uint8) (PdCode, error) {
 	pd := PdCodeUnknot()
@@ -105,28 +123,9 @@ func NewPdCode(crossings [][4]uint8) (PdCode, error) {
 	var component uint8
 	for m := 1; m <= 2*len(crossings); {
 		var paths [2][]int
-		for i, h0 := range occ[m] {
-			for e, h := uint8(m), h0; ; {
-				if h%4 == 2 || occ.other(e, h)%4 == 0 {
-					paths[i] = nil
-					break
-				}
-				paths[i] = append(paths[i], h)
-				nt := int(4*(h/4)) + (h%4+2)%4
-				e2 := pdLabel(crossings, nt)
-				h2 := occ.other(e2, nt)
-				if e2 == uint8(m) && len(paths[i]) == 1 {
-					return PdCode{}, pdBad("crossings", "a component has one edge")
-				}
-				if e2 == uint8(m) && h2 == h0 {
-					break
-				}
-				if e2 == uint8(m) || int(e2) != int(e)+1 || len(paths[i]) > 2*len(crossings) {
-					paths[i] = nil
-					break
-				}
-				e, h = e2, h2
-			}
+		for i, h := range occ[m] {
+			paths[i], err = pdDirection(crossings, &occ, uint8(m), h)
+			if err != nil { return PdCode{}, err }
 		}
 		if (paths[0] == nil) == (paths[1] == nil) {
 			return PdCode{}, pdBad("crossings", "the orientation of a component is not defined by the labels and the under passes")
@@ -134,9 +133,7 @@ func NewPdCode(crossings [][4]uint8) (PdCode, error) {
 		component++
 		for _, h := range append(paths[0], paths[1]...) {
 			pd.components[m] = component
-			if h%4 == 3 {
-				pd.positive |= 1 << (h / 4)
-			}
+			pd.positive |= uint64(h%4/3) << (h/4)
 			m++
 		}
 	}
@@ -242,14 +239,8 @@ func (pd PdCode) Roles(crossing int) (Roles, bool) {
 
 // Sign returns the unitless crossing sign +1 or -1; false outside 0..n-1.
 func (pd PdCode) Sign(crossing int) (int, bool) {
-	r, ok := pd.Roles(crossing)
-	if !ok {
-		return 0, false
-	}
-	if r.Positive {
-		return 1, true
-	}
-	return -1, true
+	if crossing < 0 || crossing >= pd.count { return 0, false }
+	return 2*int((pd.positive>>crossing)&1) - 1, true
 }
 
 // Switched swaps over/under and negates one sign, preserving labels; InvalidInputError identifies crossing outside 0..n-1. No physical units.
