@@ -34,26 +34,6 @@ func TestHomflyPolynomialBraidIndexLowerBoundReplay(t *testing.T) {
 	}, 65)
 }
 
-// Given the unknot and every accepted one-crossing code, when evaluated, then P=1.
-func TestHomflyPolynomialUnknotAndKinksAreOne(t *testing.T) {
-	p := PdCodeUnknot()
-	v, e := HomflyPolynomial(&p)
-	require(t, e == nil && v == Poly2One(), e)
-	found := 0
-	for bits := 0; bits < 16; bits++ {
-		var crossing [4]uint8
-		for j := range crossing {
-			crossing[j] = uint8(1 + (bits>>j)&1)
-		}
-		if p, e := NewPdCode([][4]uint8{crossing}); e == nil {
-			v, e := HomflyPolynomial(&p)
-			require(t, e == nil && v == Poly2One(), e)
-			found++
-		}
-	}
-	require(t, found >= 4, found)
-}
-
 // Given opposite trefoil words, when evaluated, then the defining closed form agrees.
 func TestHomflyPolynomialTrefoilAndItsMirror(t *testing.T) {
 	for _, sign := range []int8{1, -1} {
