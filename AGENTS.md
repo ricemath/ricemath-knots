@@ -116,3 +116,4 @@ Carry errors as `Fault`, using `fault_of` for core calls and `fault_at` for stru
 Order: null checks, struct reads and builds, core call, outputs on success, detail, return.
 The code identifies the C argument; `field` identifies its core name, such as `crossings` or `letters`.
 Write the whole detail once after panic handling; success clears it. Store no error state between calls.
+Host no_std check: `cargo rustc --offline --locked -j 2 -p ricemath-knots-capi --no-default-features --lib --crate-type rlib`.
