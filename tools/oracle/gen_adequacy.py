@@ -1,9 +1,9 @@
 """Generate state-circle and adequacy data from union-find and independent arc walks."""
 
 import argparse
-import importlib.util
 import pathlib
 import platform
+import runpy
 import types
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -15,17 +15,9 @@ CASES = (
 )
 FUNCTIONS = ("all_a_state_circles", "all_b_state_circles", "is_plus_adequate", "is_minus_adequate")
 
-
-def _load(name: str) -> types.ModuleType:
+def _load(name: str) -> types.SimpleNamespace:
     """Load an existing oracle without changing its import path."""
-    spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
-    if spec is None or spec.loader is None:
-        msg = f"cannot load {name}.py"
-        raise SystemExit(msg)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
+    return types.SimpleNamespace(**runpy.run_path(str(HERE / f"{name}.py")))
 
 def union_state(tuples: list, *, all_a: bool) -> tuple[int, bool]:
     """Count label classes and test distinct smoothing arcs (route O)."""
@@ -40,7 +32,6 @@ def union_state(tuples: list, *, all_a: bool) -> tuple[int, bool]:
     circles = len({root(e) for e in range(1, len(parent))}) or 1
     adequate = all(root(a) != root(c if all_a else b) for a, b, c, _ in tuples)
     return circles, adequate
-
 
 def walk_state(tuples: list, *, all_a: bool, flip: int = -1) -> int:
     """Follow smoothing ports and opposite arc ends to count cycles (route X)."""
@@ -69,8 +60,7 @@ def walk_state(tuples: list, *, all_a: bool, flip: int = -1) -> int:
             end = arcs[other]
     return circles or 1
 
-
-def check_properties(formulas: types.ModuleType, diagram: object, values: tuple) -> None:
+def check_properties(formulas: types.SimpleNamespace, diagram: object, values: tuple) -> None:
     """Check mirror symmetry, torus adequacy, and bracket degree bounds before writing."""
     sa, sb, plus, minus = values
     tuples = [formulas.tuple_of(c) for c in diagram.crs]
@@ -92,7 +82,6 @@ def check_properties(formulas: types.ModuleType, diagram: object, values: tuple)
         if minus:
             assert min(bracket) == bottom
             assert bracket[bottom] == (-1) ** (sb - 1)
-
 
 def main() -> int:
     """Compare independent routes, then write the complete exact table."""
@@ -130,7 +119,6 @@ def main() -> int:
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {4 * len(CASES)} rows to {path.relative_to(ROOT)}")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
