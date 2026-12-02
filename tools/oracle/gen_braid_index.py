@@ -33,8 +33,8 @@ def main() -> int:
     path = ROOT / "tests" / "data" / "braid_index.tsv"
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = [
-        f"# generator: tools/oracle/gen_braid_index.py 1; Python {platform.python_version()}; "
-        f"sympy {formulas.sympy.__version__}; date {args.date}",
+        (f"# generator: tools/oracle/gen_braid_index.py 1; Python {platform.python_version()}; "
+         f"sympy {formulas.sympy.__version__}; date {args.date}"),
         "function\tcase\tpd\tbraid\tints\terror\to\tx",
     ]
     count = 0
@@ -48,15 +48,18 @@ def main() -> int:
             x_poly = formulas.homfly_skein(formulas.mirror(diagram.crs))
         o, x = span(o_poly), span(x_poly)
         if o != x:
-            raise SystemExit(f"{diagram.case}: route O span {o} and route X span {x} differ")
+            raise SystemExit("{}: route O span {} and route X span {} differ".format(
+                diagram.case, o, x))
         if o % 2:
-            raise SystemExit(f"{diagram.case}: odd HOMFLY v span {o}")
+            raise SystemExit("{}: odd HOMFLY v span {}".format(diagram.case, o))
         bound = o // 2 + 1
         seifert = formulas.seifert_circles(diagram.crs)
         if bound > seifert:
-            raise SystemExit(f"{diagram.case}: bound {bound} exceeds Seifert circles {seifert}")
+            raise SystemExit("{}: bound {} exceeds Seifert circles {}".format(
+                diagram.case, bound, seifert))
         if diagram.braid and bound > diagram.braid[0]:
-            raise SystemExit(f"{diagram.case}: bound {bound} exceeds braid strands {diagram.braid[0]}")
+            raise SystemExit("{}: bound {} exceeds braid strands {}".format(
+                diagram.case, bound, diagram.braid[0]))
         fields = ["braid_index_lower_bound", diagram.case, generator.pd_text(diagram.crs),
                   generator.braid_text(*diagram.braid) if diagram.braid else "-", "-", "-",
                   str(bound), str(bound)]
@@ -68,7 +71,8 @@ def main() -> int:
                                 generator.pd_text(crossings), "-", "-",
                                 "InvalidInput:pd", "-", "-"]))
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"wrote {count} value rows and 2 error rows to {path.relative_to(ROOT)}")
+    print("wrote {} value rows and 2 error rows to {}".format(
+        count, path.relative_to(ROOT)))
     return 0
 
 
