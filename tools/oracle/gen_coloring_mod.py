@@ -8,9 +8,6 @@ import platform
 import sys
 import types
 
-from sympy import ZZ, Matrix
-from sympy.matrices.normalforms import smith_normal_form
-
 HERE = pathlib.Path(__file__).resolve().parent
 
 
@@ -28,6 +25,7 @@ def _load(name: str) -> types.ModuleType:
 
 F = _load("formulas")
 G = _load("gen_fixtures")
+S = importlib.import_module("sympy.matrices.normalforms")
 MODULI = (2, 3, 4, 6, 8, 9, 12, 15, 25, 27, 65535)
 
 
@@ -73,7 +71,7 @@ def counts(crs: list, n: int) -> tuple[int, int]:
             if q > 1:
                 oracle *= prime_power(rows, cols, q)
             p += 1
-    diagonal = smith_normal_form(Matrix(rows), domain=ZZ)
+    diagonal = S.smith_normal_form(F.sympy.Matrix(rows), domain=F.sympy.ZZ)
     nonzero = [abs(int(v)) for v in diagonal.diagonal() if v]
     independent = n ** (cols - len(nonzero)) * math.prod(math.gcd(v, n) for v in nonzero)
     if oracle != independent:
