@@ -7,12 +7,8 @@ func ComponentCount(pd *PdCode) int { return pd.ComponentCount() }
 func Writhe(pd *PdCode) int32 {
 	var sum int32
 	for x := 0; x < pd.CrossingCount(); x++ {
-		r, _ := pd.Roles(x)
-		if r.Positive {
-			sum++
-		} else {
-			sum--
-		}
+		sign, _ := pd.Sign(x)
+		sum += int32(sign)
 	}
 	return sum
 }
@@ -33,11 +29,8 @@ func LinkingNumber(pd *PdCode, i, j int) (int32, error) {
 		u, _ := pd.ComponentOf(r.UnderIn)
 		o, _ := pd.ComponentOf(r.OverIn)
 		if u == i && o == j || u == j && o == i {
-			if r.Positive {
-				sum++
-			} else {
-				sum--
-			}
+			sign, _ := pd.Sign(x)
+			sum += int32(sign)
 		}
 	}
 	return sum / 2, nil

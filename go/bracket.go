@@ -30,7 +30,7 @@ func statePairs(c [4]uint8, allA bool) [2][2]uint8 {
 	return [2][2]uint8{{c[0], c[3]}, {c[1], c[2]}}
 }
 
-func smoothingState(pd *PdCode, state uint32) (int, int) {
+func smoothingState(pd *PdCode, state uint64) ([129]int, int, int) {
 	var parent [129]int
 	for i := range parent {
 		parent[i] = i
@@ -45,13 +45,14 @@ func smoothingState(pd *PdCode, state uint32) (int, int) {
 			loops -= stateJoin(parent[:], p[0], p[1])
 		}
 	}
-	return loops, as
+	return parent, max(1, loops), as
 }
 
 // KauffmanBracket returns sum A^(#A-#B)*(-A^2-A^-2)^(loops-1), one circle normalized to 1.
 // Powers and coefficients are dimensionless. InvalidInputError names pd above 24 crossings;
 // NoValueError reports intermediate integer overflow or polynomial capacity.
-func KauffmanBracket(pd *PdCode) (LaurentPoly, error) {
+func KauffmanBracket(pd *PdCode) (p LaurentPoly, err error) {
+	defer alexRecover(&err)
 	n := pd.CrossingCount()
 	if n < 0 || n > MaxBracketCrossings {
 		return LaurentPoly{}, &InvalidInputError{"pd", "too many crossings for the bracket state sum"}
@@ -62,39 +63,23 @@ func KauffmanBracket(pd *PdCode) (LaurentPoly, error) {
 	// Each count is at most 2^24, so accumulation fits int64.
 	var counts [49][25]int64
 	most := 0
-	for state := uint32(0); state < 1<<n; state++ {
-		loops, as := smoothingState(pd, state)
+	for state := uint64(0); state < 1<<n; state++ {
+		_, loops, as := smoothingState(pd, state)
 		counts[loops][as]++
 		most = max(most, loops)
 	}
-	delta, e := LaurentPolyFromCoefficients(-2, []int64{-1, 0, 0, 0, -1})
-	if e != nil {
-		return LaurentPoly{}, e
-	}
+	delta := alexValue(LaurentPolyFromCoefficients(-2, []int64{-1, 0, 0, 0, -1}))
 	power, out := LaurentPolyOne(), LaurentPolyZero()
 	for loops := 1; loops <= most; loops++ {
 		for as, count := range counts[loops] {
-			if count == 0 {
-				continue
-			}
-			term, err := power.CheckedScale(count)
-			if err != nil {
-				return LaurentPoly{}, err
-			}
-			term, err = term.Shifted(2*int32(as) - int32(n))
-			if err != nil {
-				return LaurentPoly{}, err
-			}
-			out, err = out.CheckedAdd(term)
-			if err != nil {
-				return LaurentPoly{}, err
+			if count != 0 {
+				term := alexValue(power.CheckedScale(count))
+				term = alexValue(term.Shifted(2*int32(as) - int32(n)))
+				out = alexValue(out.CheckedAdd(term))
 			}
 		}
 		if loops < most {
-			power, e = power.CheckedMul(delta)
-			if e != nil {
-				return LaurentPoly{}, e
-			}
+			power = alexValue(power.CheckedMul(delta))
 		}
 	}
 	return out, nil
@@ -103,11 +88,9 @@ func KauffmanBracket(pd *PdCode) (LaurentPoly, error) {
 // JonesPolynomial returns (-A^3)^(-w)*<D> with A^k replaced by s^(-k/2), s=t^(1/2).
 // Exponents are dimensionless s powers. InvalidInputError names pd above 24 crossings;
 // NoValueError reports overflow, odd normalized powers, or polynomial capacity.
-func JonesPolynomial(pd *PdCode) (LaurentPoly, error) {
-	bracket, e := KauffmanBracket(pd)
-	if e != nil {
-		return LaurentPoly{}, e
-	}
+func JonesPolynomial(pd *PdCode) (p LaurentPoly, err error) {
+	defer alexRecover(&err)
+	bracket := alexValue(KauffmanBracket(pd))
 	low, ok := bracket.LowExponent()
 	if !ok {
 		return LaurentPoly{}, bracketInternal()
@@ -129,11 +112,7 @@ func JonesPolynomial(pd *PdCode) (LaurentPoly, error) {
 			return LaurentPoly{}, bracketInternal()
 		}
 		if w%2 != 0 {
-			neg, err := LaurentPolyMonomial(c, 0).CheckedScale(-1)
-			if err != nil {
-				return LaurentPoly{}, err
-			}
-			c = neg.Coefficient(0)
+			c = alexValue(LaurentPolyMonomial(c, 0).CheckedScale(-1)).Coefficient(0)
 		}
 		coefficients[at] = c
 	}
@@ -145,16 +124,11 @@ func JonesPolynomial(pd *PdCode) (LaurentPoly, error) {
 }
 
 func extremeState(pd *PdCode, allA bool) (int, bool) {
-	var parent [129]int
-	for i := range parent {
-		parent[i] = i
+	state := uint64(0)
+	if !allA {
+		state = ^state
 	}
-	circles := pd.EdgeCount()
-	for _, c := range pd.Crossings() {
-		for _, p := range statePairs(c, allA) {
-			circles -= stateJoin(parent[:], p[0], p[1])
-		}
-	}
+	parent, circles, _ := smoothingState(pd, state)
 	for _, c := range pd.Crossings() {
 		other := c[1]
 		if allA {
