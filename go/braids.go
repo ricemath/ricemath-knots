@@ -4,21 +4,17 @@ package knots
 // Edge labels are unitless. InvalidInputError names b if any position is untouched;
 // oriented diagram construction can also return InvalidInputError for roles.
 func BraidClosure(b *BraidWord) (PdCode, error) {
-	var touched [16]bool
+	var touched uint16
 	for _, l := range b.Letters() {
-		i := max(int(l), -int(l))
-		touched[i-1], touched[i] = true, true
+		touched |= 3 << (max(int(l), -int(l)) - 1)
 	}
-	for _, v := range touched[:b.Strands()] {
-		if !v {
-			return PdCode{}, &InvalidInputError{"b", "every strand position must take part in a letter"}
-		}
+	if touched != uint16((uint32(1)<<b.Strands())-1) {
+		return PdCode{}, &InvalidInputError{"b", "every strand position must take part in a letter"}
 	}
 	var cur [16]uint8
 	for p := range cur {
 		cur[p] = uint8(p + 1)
 	}
-	first := cur
 	fresh := cur[b.Strands()-1] + 1
 	roles := make([]Roles, b.Len())
 	for x, l := range b.Letters() {
@@ -38,7 +34,7 @@ func BraidClosure(b *BraidWord) (PdCode, error) {
 		for x := range roles {
 			for _, edge := range []*uint8{&roles[x].UnderOut, &roles[x].OverOut} {
 				if *edge == last {
-					*edge = first[p]
+					*edge = uint8(p + 1)
 				}
 			}
 		}
