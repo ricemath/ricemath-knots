@@ -11,7 +11,7 @@ func FoxColoringCount(pd *PdCode, p uint32) (*big.Int, error) {
 	}
 	matrix, width := coloringMatrix(pd, p)
 	rank := coloringRank(&matrix, pd.CrossingCount(), width, p)
-	return coloringPower(p, uint32(width-rank))
+	return coloringPower(p, uint32((width-rank)&255))
 }
 
 // IsTricolorable reports whether the unitless Fox matrix nullity over GF(3)
@@ -57,18 +57,18 @@ func coloringPrime(p uint32) bool {
 	return true
 }
 
-func coloringChecked(v *big.Int) (*big.Int, error) {
+func coloringChecked(v *big.Int) error {
 	if v.BitLen() > 128 {
-		return nil, &NoValueError{"the result or an intermediate value does not fit the integer type"}
+		return &NoValueError{"the result or an intermediate value does not fit the integer type"}
 	}
-	return v, nil
+	return nil
 }
 
 func coloringPower(base, exponent uint32) (*big.Int, error) {
 	acc, factor := big.NewInt(1), big.NewInt(int64(base))
 	for exponent > 0 {
 		if exponent&1 != 0 {
-			if _, err := coloringChecked(acc.Mul(acc, factor)); err != nil {
+			if err := coloringChecked(acc.Mul(acc, factor)); err != nil {
 				return nil, err
 			}
 		}
@@ -76,7 +76,7 @@ func coloringPower(base, exponent uint32) (*big.Int, error) {
 		if exponent == 0 {
 			break
 		}
-		if _, err := coloringChecked(factor.Mul(factor, factor)); err != nil {
+		if err := coloringChecked(factor.Mul(factor, factor)); err != nil {
 			return nil, err
 		}
 	}
@@ -115,7 +115,7 @@ func coloringMod(pd *PdCode, n uint32, count bool) (*big.Int, error) {
 		if err != nil {
 			return nil, err
 		}
-		if _, err = coloringChecked(result.Mul(result, factor)); err != nil {
+		if err = coloringChecked(result.Mul(result, factor)); err != nil {
 			return nil, err
 		}
 	}
@@ -185,7 +185,7 @@ func coloringMatrix(pd *PdCode, modulus uint32) (coloringRows, int) {
 			add  uint32
 		}{{r.OverIn, 2}, {r.UnderIn, modulus - 1}, {r.UnderOut, modulus - 1}} {
 			arc := owner[term.edge]
-			matrix[x][arc] = uint16((uint32(matrix[x][arc]) + term.add) % modulus)
+			matrix[x][arc] = coloringResidue(uint32(matrix[x][arc])+term.add, modulus)
 		}
 	}
 	return matrix, width
@@ -218,7 +218,7 @@ func coloringRank(matrix *coloringRows, height, width int, p uint32) int {
 		matrix[rank], matrix[pivot] = matrix[pivot], matrix[rank]
 		inverse := coloringModPower(uint32(matrix[rank][column]), p-2, p)
 		for c := range width {
-			matrix[rank][c] = uint16((uint32(matrix[rank][c]) * inverse) % p)
+			matrix[rank][c] = coloringResidue(uint32(matrix[rank][c])*inverse, p)
 		}
 		for r := range height {
 			if r == rank {
@@ -227,7 +227,7 @@ func coloringRank(matrix *coloringRows, height, width int, p uint32) int {
 			factor := uint32(matrix[r][column])
 			for c := range width {
 				product := (factor * uint32(matrix[rank][c])) % p
-				matrix[r][c] = uint16((uint32(matrix[r][c]) + p - product) % p)
+				matrix[r][c] = coloringResidue(uint32(matrix[r][c])+p-product, p)
 			}
 		}
 		rank++
@@ -251,7 +251,7 @@ func coloringInverse(value, q uint32) uint32 {
 		a, b = b, a%b
 		x, y = y, x-quotient*y
 	}
-	return uint32((x%int64(q) + int64(q)) % int64(q))
+	return uint32(((x%int64(q) + int64(q)) % int64(q)) & 0xffff)
 }
 
 // Choose the first minimum-valuation entry, preserving row-major tie order.
@@ -296,13 +296,13 @@ func coloringKernel(pd *PdCode, prime, q, exponent uint32) uint32 {
 		}
 		inverse := coloringInverse(uint32(matrix[rank][rank])/divisor, q)
 		for c := rank; c < width; c++ {
-			matrix[rank][c] = uint16((uint32(matrix[rank][c]) * inverse) % q)
+			matrix[rank][c] = coloringResidue(uint32(matrix[rank][c])*inverse, q)
 		}
 		for r := rank + 1; r < pd.CrossingCount(); r++ {
 			factor := uint32(matrix[r][rank]) / divisor
 			for c := rank; c < width; c++ {
 				product := (factor * uint32(matrix[rank][c])) % q
-				matrix[r][c] = uint16((uint32(matrix[r][c]) + q - product) % q)
+				matrix[r][c] = coloringResidue(uint32(matrix[r][c])+q-product, q)
 			}
 		}
 		for c := rank + 1; c < width; c++ {
@@ -311,5 +311,10 @@ func coloringKernel(pd *PdCode, prime, q, exponent uint32) uint32 {
 		total += v
 		rank++
 	}
-	return total + uint32(exponent*uint32(width-rank))
+	return total + uint32(exponent*uint32((width-rank)&255))
+}
+
+// All supported moduli are below 2^16; the mask states the residue bound.
+func coloringResidue(value, modulus uint32) uint16 {
+ return uint16((value % modulus) & 0xffff)
 }
