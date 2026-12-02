@@ -43,9 +43,8 @@ func TestLaurentPolyArithmetic(t *testing.T) {
 	_, err := a.Evaluate(2)
 	checkInput(t, err, "t")
 	require(t, lp(t, 3, []int64{0, 0, 5, 0}) == LaurentPolyMonomial(5, 5), "trim")
-	require(t, LaurentPolyMonomial(0, 9).IsZero(), "zero monomial")
+	require(t, LaurentPolyMonomial(0, 9).IsZero() && (LaurentPoly{}) == LaurentPolyZero(), "zero/default")
 	require(t, slices.Equal(LaurentPolyOne().Coefficients(), []int64{1}), "one")
-	require(t, (LaurentPoly{}) == LaurentPolyZero(), "default")
 }
 
 // Given storage or arithmetic limits, when exceeded, then named errors replace wrapped values.
@@ -82,10 +81,8 @@ func TestPoly2(t *testing.T) {
 	q, err := p.CheckedAdd(Poly2One())
 	require(t, err == nil && q.Coefficient(0, 0) == 1 && p.Coefficient(0, 0) == 0, err)
 	for _, exps := range [][2]int32{{32, 0}, {-33, 0}, {0, -13}, {0, 20}, {math.MinInt32, math.MaxInt32}} {
-		err := p.AddTerm(1, exps[0], exps[1])
-		require(t, errors.Is(err, ErrNoValue), err)
+		require(t, errors.Is(p.AddTerm(1, exps[0], exps[1]), ErrNoValue), exps)
 		require(t, p.AddTerm(0, exps[0], exps[1]) == nil && p.Coefficient(exps[0], exps[1]) == 0, "zero outside window")
 	}
-	err = p.AddTerm(math.MaxInt64, 3, -1)
-	require(t, errors.Is(err, ErrNoValue), err)
+	require(t, errors.Is(p.AddTerm(math.MaxInt64, 3, -1), ErrNoValue), "coefficient overflow")
 }
