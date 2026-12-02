@@ -45,14 +45,14 @@ func (a *alexArithmetic) div(x, y *big.Int) *big.Int {
 	return a.check(new(big.Int).Quo(x, y))
 }
 
-func alexDeterminant(a *alexArithmetic, m [][]*big.Int) *big.Int {
+func alexDeterminant(a *alexArithmetic, m [][19]big.Int) *big.Int {
 	n := len(m)
 	if n == 0 {
 		return big.NewInt(1)
 	}
 	previous, sign := big.NewInt(1), big.NewInt(1)
 	for k := 0; k < n-1; k++ {
-		pivotRow := slices.IndexFunc(m[k:], func(row []*big.Int) bool { return row[k].Sign() != 0 })
+		pivotRow := slices.IndexFunc(m[k:], func(row [19]big.Int) bool { return row[k].Sign() != 0 })
 		if pivotRow < 0 {
 			return big.NewInt(0)
 		}
@@ -61,32 +61,30 @@ func alexDeterminant(a *alexArithmetic, m [][]*big.Int) *big.Int {
 			m[k], m[pivotRow] = m[pivotRow], m[k]
 			sign = a.sub(big.NewInt(0), sign)
 		}
-		top, pivot := m[k], m[k][k]
+		top, pivot := m[k], &m[k][k]
 		for i := k + 1; i < n; i++ {
-			left := m[i][k]
+			left := &m[i][k]
 			for j := k + 1; j < n; j++ {
-				m[i][j] = a.div(a.sub(a.mul(m[i][j], pivot), a.mul(left, top[j])), previous)
+				m[i][j] = *a.div(a.sub(a.mul(&m[i][j], pivot), a.mul(left, &top[j])), previous)
 			}
-			m[i][k] = big.NewInt(0)
+			m[i][k] = big.Int{}
 		}
 		previous = pivot
 	}
-	return a.mul(m[n-1][n-1], sign)
+	return a.mul(&m[n-1][n-1], sign)
 }
 
 // Knot labels follow one cyclic edge order; each under-out starts the next arc.
 func alexArcs(pd *PdCode) [41]int {
-	var starts [41]bool
+	var starts [41]int
 	for x := range pd.CrossingCount() {
 		r, _ := pd.Roles(x)
-		starts[r.UnderOut] = true
+		starts[r.UnderOut] = 1
 	}
 	var arcs [41]int
 	arc := pd.CrossingCount() - 1
 	for e := 1; e <= pd.EdgeCount(); e++ {
-		if starts[e] {
-			arc = (arc + 1) % pd.CrossingCount()
-		}
+		arc = (arc + starts[e]) % pd.CrossingCount()
 		arcs[e] = arc
 	}
 	return arcs
@@ -94,12 +92,8 @@ func alexArcs(pd *PdCode) [41]int {
 
 func alexSample(a *alexArithmetic, pd *PdCode, arcs [41]int, t int) *big.Int {
 	n := pd.CrossingCount() - 1
-	m := make([][]*big.Int, n)
+	m := make([][19]big.Int, n)
 	for x := range m {
-		m[x] = make([]*big.Int, n)
-		for j := range m[x] {
-			m[x][j] = big.NewInt(0)
-		}
 		r, _ := pd.Roles(x)
 		underIn, underOut := t, -1
 		if !r.Positive {
@@ -108,7 +102,7 @@ func alexSample(a *alexArithmetic, pd *PdCode, arcs [41]int, t int) *big.Int {
 		for _, term := range [][2]int{{int(r.OverIn), 1 - t}, {int(r.UnderIn), underIn}, {int(r.UnderOut), underOut}} {
 			c := arcs[term[0]]
 			if c < n {
-				m[x][c] = a.add(m[x][c], big.NewInt(int64(term[1])))
+				m[x][c] = *a.add(&m[x][c], big.NewInt(int64(term[1])))
 			}
 		}
 	}
@@ -141,34 +135,35 @@ func alexander(pd *PdCode) LaurentPoly {
 			d[j] = a.div(a.sub(d[j], d[j-1]), big.NewInt(int64(order)))
 		}
 	}
-	var c [20]*big.Int
-	for j := range c {
-		c[j] = big.NewInt(0)
-	}
-	c[0] = d[n]
+	var c [20]big.Int
+	c[0] = *d[n]
 	for k := n - 1; k >= 0; k-- {
 		previous := big.NewInt(0)
 		for j, old := range c {
-			c[j] = a.sub(previous, a.mul(old, big.NewInt(int64(k))))
-			previous = old
+			c[j] = *a.sub(previous, a.mul(&old, big.NewInt(int64(k))))
+			previous = &old
 		}
-		c[0] = a.add(c[0], d[k])
+		c[0] = *a.add(&c[0], d[k])
 	}
 	return alexNormalize(c)
 }
 
-func alexNormalize(c [20]*big.Int) LaurentPoly {
+func alexNormalize(c [20]big.Int) LaurentPoly {
+	a := &alexArithmetic{}
+	sum := big.NewInt(0)
+	for i := range c {
+		sum = a.add(sum, &c[i])
+	}
 	var out [20]int64
-	for j, v := range c {
+	for j := range c {
+		v := a.mul(&c[j], sum)
 		alexRequire(v.IsInt64(), polynomialOverflow())
 		out[j] = v.Int64()
 	}
 	result := alexValue(LaurentPolyFromCoefficients(0, out[:]))
 	low, nonzero := result.LowExponent()
 	high, _ := result.HighExponent()
-	sum := alexValue(result.Evaluate(1))
 	alexRequire(nonzero && (sum.Cmp(big.NewInt(1)) == 0 || sum.Cmp(big.NewInt(-1)) == 0) && (high-low)%2 == 0, &NoValueError{"the Alexander minor cannot be normalized"})
-	result = alexValue(result.CheckedScale(sum.Int64()))
 	return alexValue(result.Shifted(-(high + low) / 2))
 }
 
