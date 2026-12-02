@@ -1,6 +1,7 @@
 package knots
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 
@@ -9,7 +10,7 @@ import (
 
 var trefoil = [][4]uint8{{4, 2, 5, 1}, {2, 6, 3, 5}, {6, 4, 1, 3}}
 
-func TestPdCodeRolesTrefoilEdits(t *testing.T) {
+func TestPdCodeRolesTrefoil(t *testing.T) {
 	p, err := NewPdCode(trefoil)
 	if err != nil {
 		t.Fatal(err)
@@ -34,6 +35,13 @@ func TestPdCodeRolesTrefoilEdits(t *testing.T) {
 		if !ok || !yes || sign != 1 || r.Tuple() != trefoil[i] || r.Switched().Switched() != r {
 			t.Fatal("roles")
 		}
+	}
+}
+
+func TestPdCodeEdits(t *testing.T) {
+	p, err := NewPdCode(trefoil)
+	if err != nil {
+		t.Fatal(err)
 	}
 	sw, err := p.Switched(1)
 	if err != nil {
@@ -60,6 +68,13 @@ func TestPdCodeRolesTrefoilEdits(t *testing.T) {
 	checkInput(t, err, "crossing")
 	_, _, err = p.Smoothed(3)
 	checkInput(t, err, "crossing")
+}
+
+func TestPdCodeBounds(t *testing.T) {
+	p, err := NewPdCode(trefoil)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, i := range []int{-1, 3, 64} {
 		if _, ok := p.Roles(i); ok {
 			t.Fatal("roles bounds")
@@ -95,8 +110,15 @@ func TestPdCodeReplay(t *testing.T) {
 		var crossings [][4]uint8
 		if r[2] != "-" {
 			for _, s := range strings.Split(r[2], ";") {
-				v := integers(t, s, ",")
-				crossings = append(crossings, [4]uint8{uint8(v[0]), uint8(v[1]), uint8(v[2]), uint8(v[3])})
+				var tuple [4]uint8
+				for i, part := range strings.Split(s, ",") {
+					v, err := strconv.ParseUint(part, 10, 8)
+					if err != nil {
+						t.Fatal(err)
+					}
+					tuple[i] = uint8(v)
+				}
+				crossings = append(crossings, tuple)
 			}
 		}
 		p, err := NewPdCode(crossings)

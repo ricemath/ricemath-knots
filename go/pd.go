@@ -43,16 +43,17 @@ func pdOcc(cr [][4]uint8) (pdOccurrences, error) {
 			if e == 0 || int(e) > 2*len(cr) {
 				return occ, pdBad("crossings", "a label is outside 1..=2n")
 			}
-			if occ[e][0] == -1 {
+			switch {
+			case occ[e][0] == -1:
 				occ[e][0] = int(4*x) + p
-			} else if occ[e][1] == -1 {
+			case occ[e][1] == -1:
 				occ[e][1] = int(4*x) + p
-			} else {
+			default:
 				return occ, pdBad("crossings", "a label appears more than twice")
 			}
 		}
 	}
-	for _, o := range occ[1 : 2*len(cr)+1] {
+	for _, o := range occ[1 : int(2*len(cr))+1] {
 		if o[1] == -1 {
 			return occ, pdBad("crossings", "a label appears once")
 		}
@@ -99,7 +100,7 @@ func pdPlanar(cr [][4]uint8, o *pdOccurrences) bool {
 			walk(x)
 		}
 	}
-	return faces == len(cr)+2*pieces
+	return faces == int(2*pieces)+len(cr)
 }
 
 func pdDirection(cr [][4]uint8, o *pdOccurrences, m uint8, h0 int) (bool, error) {
