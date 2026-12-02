@@ -13,18 +13,21 @@ ROOT = HERE.parent.parent
 def _load(name: str) -> types.ModuleType:
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     if spec is None or spec.loader is None:
-        raise SystemExit(f"cannot load {name}.py")
+        message = f"cannot load {name}.py"
+        raise SystemExit(message)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
 def span(poly: dict) -> int:
+    """Return the difference between the highest and lowest v exponents."""
     powers = [v for v, _ in poly]
     return max(powers) - min(powers)
 
 
 def main() -> int:
+    """Write exact O and X lower bounds for eligible diagrams."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
@@ -48,18 +51,19 @@ def main() -> int:
             x_poly = formulas.homfly_skein(formulas.mirror(diagram.crs))
         o, x = span(o_poly), span(x_poly)
         if o != x:
-            raise SystemExit("{}: route O span {} and route X span {} differ".format(
-                diagram.case, o, x))
+            message = f"{diagram.case}: route O span {o} and route X span {x} differ"
+            raise SystemExit(message)
         if o % 2:
-            raise SystemExit("{}: odd HOMFLY v span {}".format(diagram.case, o))
+            message = f"{diagram.case}: odd HOMFLY v span {o}"
+            raise SystemExit(message)
         bound = o // 2 + 1
         seifert = formulas.seifert_circles(diagram.crs)
         if bound > seifert:
-            raise SystemExit("{}: bound {} exceeds Seifert circles {}".format(
-                diagram.case, bound, seifert))
+            message = f"{diagram.case}: bound {bound} exceeds Seifert circles {seifert}"
+            raise SystemExit(message)
         if diagram.braid and bound > diagram.braid[0]:
-            raise SystemExit("{}: bound {} exceeds braid strands {}".format(
-                diagram.case, bound, diagram.braid[0]))
+            message = f"{diagram.case}: bound {bound} exceeds braid strands {diagram.braid[0]}"
+            raise SystemExit(message)
         fields = ["braid_index_lower_bound", diagram.case, generator.pd_text(diagram.crs),
                   generator.braid_text(*diagram.braid) if diagram.braid else "-", "-", "-",
                   str(bound), str(bound)]
@@ -71,8 +75,7 @@ def main() -> int:
                                 generator.pd_text(crossings), "-", "-",
                                 "InvalidInput:pd", "-", "-"]))
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("wrote {} value rows and 2 error rows to {}".format(
-        count, path.relative_to(ROOT)))
+    print(f"wrote {count} value rows and 2 error rows to {path.relative_to(ROOT)}")
     return 0
 
 
