@@ -6,10 +6,7 @@ package knots
 func BraidClosure(b *BraidWord) (PdCode, error) {
 	var touched [16]bool
 	for _, l := range b.Letters() {
-		i := int(l)
-		if i < 0 {
-			i = -i
-		}
+		i := max(int(l), -int(l))
 		touched[i-1], touched[i] = true, true
 	}
 	for _, v := range touched[:b.Strands()] {
@@ -25,10 +22,7 @@ func BraidClosure(b *BraidWord) (PdCode, error) {
 	fresh := cur[b.Strands()-1] + 1
 	roles := make([]Roles, b.Len())
 	for x, l := range b.Letters() {
-		i := int(l)
-		if i < 0 {
-			i = -i
-		}
+		i := max(int(l), -int(l))
 		i--
 		aIn, bIn := cur[i], cur[i+1]
 		aOut, bOut := fresh, fresh+1
