@@ -106,7 +106,7 @@ fn inverse_and_braid_relations() {
         (2, vec![1]),
         (3, vec![1, -2, 1, 2]),
         (16, vec![-15; 32]),
-        (3, vec![1, -2].repeat(16)),
+        (3, [1, -2].repeat(16)),
     ] {
         let b = BraidWord::new(n, &letters).unwrap();
         let mut joined = letters.clone();
