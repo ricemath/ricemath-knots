@@ -19,7 +19,8 @@ def union_state(tuples: list, *, all_a: bool) -> tuple[int, bool]:
     """Count label classes and test distinct smoothing arcs (route O)."""
     parent = list(range(2 * len(tuples) + 1))
     for a, b, c, d in tuples:
-        for u, v in (((a, b), (c, d)) if all_a else ((a, d), (b, c))):
+        for first, second in (((a, b), (c, d)) if all_a else ((a, d), (b, c))):
+            u, v = first, second
             while parent[u] != u:
                 u = parent[u]
             while parent[v] != v:
