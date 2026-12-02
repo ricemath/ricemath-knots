@@ -8,3 +8,4 @@ Added the full input matrix and a separate scoped-thread replay; focused tests n
 Thread replay passed: 669 rows, 77 InvalidInput, 2 NoValue, 8028 threaded comparisons in 8.82 s. Corrected the input test's count assertion from 174 to the actual 170.
 Replay passed: 170 input checks in 0.005 s and all 1853 existing rows (322 errors) in 4.739 s. Lint found forbidden unreachable macros and an unnecessary value borrow; correcting these without exemptions.
 Mutation proof: changed only braids_equal's second-braid build error to position 0; input_checks failed with actual 257 versus expected 513 (0.00 s). Restored capi/src/lib.rs immediately; no production fix required. Full gate is running.
+Gate has passed fixture/spec/doc checks, formatting, workspace clippy, lint self-tests and C/Python/shell checks; workspace tests are running.
