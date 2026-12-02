@@ -1,0 +1,35 @@
+name: adequacy
+module: bracket
+status: implemented
+row: STATE-CIRCLES-AND-ADEQUACY
+functions: [all_a_state_circles, all_b_state_circles, is_plus_adequate, is_minus_adequate]
+signatures: |
+  pub fn all_a_state_circles(pd: &PdCode) -> usize
+  pub fn all_b_state_circles(pd: &PdCode) -> usize
+  pub fn is_plus_adequate(pd: &PdCode) -> bool
+  pub fn is_minus_adequate(pd: &PdCode) -> bool
+summary: "all-A and all-B state circles, plus and minus adequacy"
+fixture: ../data/adequacy.tsv all_a_state_circles
+formula: "A joins (a,b),(c,d); B joins (a,d),(b,c). Circles are classes of labels 1..=2n. Plus: roots a != c in A; minus: roots a != b in B, at every crossing."
+range_note: "all valid diagrams, 0..=64 crossings; unknot counts 1,1 and is adequate in both states; fixed storage, no allocation"
+citations:
+  - source: "Kauffman, L. H., State models and the Jones polynomial (1987)"
+    locator: "missing"
+    read: none
+  - source: "Lickorish, W. B. R., An Introduction to Knot Theory (1997)"
+    locator: "missing"
+    read: none
+  - source: "Thistlethwaite (1988)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python label union-find in tools/oracle/gen_adequacy.py; exact replay in replay_adequacy_degrees_and_mirror"
+    test: tests/adequacy.rs
+  - route: X
+    what: "independent arc-end cycle walk; single-crossing flips lower the count by one exactly at adequate crossings; replay_adequacy_degrees_and_mirror"
+    test: tests/adequacy.rs
+  - route: P
+    what: "replay_adequacy_degrees_and_mirror: bracket top <= n+2sA-2 and bottom >= -n-2sB+2; adequate extremes attain bounds with coefficient (-1)^(s-1); mirror swaps counts and adequacy; t2_q both adequate; generator checks these first"
+    test: tests/adequacy.rs
+types: [usize, bool]
