@@ -39,39 +39,26 @@ type pdOccurrences [129][2]int
 
 func pdOcc(cr [][4]uint8) (pdOccurrences, error) {
 	var occ pdOccurrences
-	for i := range occ {
-		occ[i] = [2]int{-1, -1}
-	}
+	var counts [129]int
 	for x, t := range cr {
 		for p, e := range t {
-			if e == 0 || int(e) > 2*len(cr) {
-				return occ, pdBad("crossings", "a label is outside 1..=2n")
-			}
 			switch {
-			case occ[e][0] == -1:
-				occ[e][0] = int(4*x) + p
-			case occ[e][1] == -1:
-				occ[e][1] = int(4*x) + p
-			default:
+			case e == 0 || int(e) > 2*len(cr):
+				return occ, pdBad("crossings", "a label is outside 1..=2n")
+			case counts[e] == 2:
 				return occ, pdBad("crossings", "a label appears more than twice")
 			}
+			occ[e][counts[e]] = int(4*x) + p
+			counts[e]++
 		}
 	}
-	for _, o := range occ[1 : int(2*len(cr))+1] {
-		if o[1] == -1 {
-			return occ, pdBad("crossings", "a label appears once")
-		}
+	if slices.ContainsFunc(counts[1:2*len(cr)+1], func(n int) bool { return n != 2 }) {
+		return occ, pdBad("crossings", "a label appears once")
 	}
 	return occ, nil
 }
-
-func (o *pdOccurrences) other(e uint8, d int) int {
-	if o[e][0] == d {
-		return o[e][1]
-	}
-	return o[e][0]
-}
-func pdLabel(cr [][4]uint8, d int) uint8 { return cr[d/4][d%4] }
+func (o *pdOccurrences) other(e uint8, d int) int { return o[e][0] ^ o[e][1] ^ d }
+func pdLabel(cr [][4]uint8, d int) uint8          { return cr[d/4][d%4] }
 func pdPlanar(cr [][4]uint8, o *pdOccurrences) bool {
 	var seen [256]bool
 	faces := 0
@@ -107,30 +94,29 @@ func pdPlanar(cr [][4]uint8, o *pdOccurrences) bool {
 	return faces == int(2*pieces)+len(cr)
 }
 
-func pdDirection(cr [][4]uint8, o *pdOccurrences, m uint8, h0 int) (bool, error) {
-	e, h, k := m, h0, 1
-	for {
-		tail := o.other(e, h)
-		if h%4 == 2 || tail%4 == 0 {
-			return false, nil
+func pdDirection(cr [][4]uint8, o *pdOccurrences, m uint8, h0 int) ([]int, error) {
+	var path []int
+	for e, h := m, h0; ; {
+		if h%4 == 2 || o.other(e, h)%4 == 0 {
+			return nil, nil
 		}
+		path = append(path, h)
 		nt := int(4*(h/4)) + (h%4+2)%4
 		e2 := pdLabel(cr, nt)
 		h2 := o.other(e2, nt)
-		if e2 == m {
-			if k == 1 {
-				return false, pdBad("crossings", "a component has one edge")
-			}
-			return h2 == h0, nil
+		switch {
+		case e2 == m && len(path) == 1:
+			return nil, pdBad("crossings", "a component has one edge")
+		case e2 == m && h2 == h0:
+			return path, nil
+		case e2 == m || int(e2) != int(e)+1 || len(path) > 2*len(cr):
+			return nil, nil
 		}
-		if int(e2) != int(e)+1 || k > 2*len(cr) {
-			return false, nil
-		}
-		e, h, k = e2, h2, k+1
+		e, h = e2, h2
 	}
 }
 
-// NewPdCode checks count, label occurrences, planarity, then unique orientation; errors identify crossings. Labels are unitless and increase along components.
+// NewPdCode checks count, occurrences, planarity, then unique orientation; InvalidInputError identifies crossings. Labels are unitless and increase along components.
 func NewPdCode(crossings [][4]uint8) (PdCode, error) {
 	pd := PdCodeUnknot()
 	if len(crossings) > 64 {
@@ -144,15 +130,7 @@ func NewPdCode(crossings [][4]uint8) (PdCode, error) {
 		return pd, pdBad("crossings", "the diagram is not planar")
 	}
 	var component uint8
-	var head [129]int
-	for i := range head {
-		head[i] = -1
-	}
-	for m := 1; m <= 2*len(crossings); m++ {
-		if head[m] != -1 {
-			continue
-		}
-		component++
+	for m := 1; m <= 2*len(crossings); {
 		a, err := pdDirection(crossings, &occ, uint8(m), occ[m][0])
 		if err != nil {
 			return PdCode{}, err
@@ -161,27 +139,19 @@ func NewPdCode(crossings [][4]uint8) (PdCode, error) {
 		if err != nil {
 			return PdCode{}, err
 		}
-		if a == b {
+		if (a == nil) == (b == nil) {
 			return PdCode{}, pdBad("crossings", "the orientation of a component is not defined by the labels and the under passes")
 		}
-		h := occ[m][0]
-		if b {
-			h = occ[m][1]
-		}
-		for e := uint8(m); head[e] == -1; {
-			head[e] = h
-			pd.components[e] = component
-			nt := int(4*(h/4)) + (h%4+2)%4
-			e = pdLabel(crossings, nt)
-			h = occ.other(e, nt)
+		component++
+		for _, h := range append(a, b...) {
+			pd.components[m] = component
+			if h%4 == 3 {
+				pd.positive |= 1 << (h / 4)
+			}
+			m++
 		}
 	}
-	for x, t := range crossings {
-		pd.crossings[x] = t
-		if head[t[3]] == int(4*x)+3 {
-			pd.positive |= 1 << x
-		}
-	}
+	copy(pd.crossings[:], crossings)
 	pd.count = len(crossings)
 	return pd, nil
 }
