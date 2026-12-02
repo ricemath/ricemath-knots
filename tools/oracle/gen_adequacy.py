@@ -88,8 +88,6 @@ if __name__ == "__main__":
         if values != walked:
             msg = f"{case}: O {values} differs from X {walked}"
             raise SystemExit(msg)
-        sa, sb, plus, minus = values
-        tuples = [formulas.tuple_of(c) for c in diagram.crs]
         reflected = [(d, a, b, c) for a, b, c, d in tuples]
         assert union_state(reflected, all_a=True) == (sb, minus)
         assert union_state(reflected, all_a=False) == (sa, plus)
