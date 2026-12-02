@@ -92,13 +92,8 @@ func JonesPolynomial(pd *PdCode) (p LaurentPoly, err error) {
 	defer alexRecover(&err)
 	bracket := alexValue(KauffmanBracket(pd))
 	low, ok := bracket.LowExponent()
-	if !ok {
-		return LaurentPoly{}, bracketInternal()
-	}
-	high, ok := bracket.HighExponent()
-	if !ok {
-		return LaurentPoly{}, bracketInternal()
-	}
+	alexRequire(ok, bracketInternal())
+	high, _ := bracket.HighExponent()
 	w := Writhe(pd)
 	start := (3*w - high) / 2
 	var coefficients [LaurentTerms]int64
@@ -108,18 +103,14 @@ func JonesPolynomial(pd *PdCode) (p LaurentPoly, err error) {
 		}
 		k := low + int32(i) - 3*w
 		at := -k/2 - start
-		if k%2 != 0 || at < 0 || at >= LaurentTerms {
-			return LaurentPoly{}, bracketInternal()
-		}
+		alexRequire(k%2 == 0 && at >= 0 && at < LaurentTerms, bracketInternal())
 		if w%2 != 0 {
 			c = alexValue(LaurentPolyMonomial(c, 0).CheckedScale(-1)).Coefficient(0)
 		}
 		coefficients[at] = c
 	}
 	out, e := LaurentPolyFromCoefficients(start, coefficients[:])
-	if e != nil {
-		return LaurentPoly{}, bracketInternal()
-	}
+	alexRequire(e == nil, bracketInternal())
 	return out, nil
 }
 
@@ -135,10 +126,10 @@ func extremeState(pd *PdCode, allA bool) (int, bool) {
 			other = c[2]
 		}
 		if stateRoot(parent[:], int(c[0])) == stateRoot(parent[:], int(other)) {
-			return max(1, circles), false
+			return circles, false
 		}
 	}
-	return max(1, circles), true
+	return circles, true
 }
 
 // AllAStateCircles counts circles from (a,b),(c,d) at every crossing; unitless, unknot one, no errors.
