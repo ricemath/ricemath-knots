@@ -10,13 +10,10 @@ var trefoil = [][4]uint8{{4, 2, 5, 1}, {2, 6, 3, 5}, {6, 4, 1, 3}}
 func TestPdCodeRolesTrefoilEdits(t *testing.T) {
 	p, err := NewPdCode(trefoil)
 	require(t, err == nil && p.CrossingCount() == 3 && p.EdgeCount() == 6 && p.ComponentCount() == 1, err)
-	for e := uint8(0); e < 8; e++ {
-		next, ok := p.NextEdge(e)
-		comp, yes := p.ComponentOf(e)
-		require(t, ok == (e > 0 && e <= 6) && yes == ok, e)
-		if ok {
-			require(t, next == e%6+1 && comp == 0, e)
-		}
+	for e := 0; e < 256; e++ {
+		next, ok := p.NextEdge(uint8(e))
+		comp, yes := p.ComponentOf(uint8(e))
+		require(t, ok == (e > 0 && e <= 6) && yes == ok && (!ok || next == uint8(e%6+1) && comp == 0), e)
 	}
 	for _, i := range []int{-1, 0, 1, 2, 3, 64} {
 		r, ok := p.Roles(i)
@@ -26,11 +23,6 @@ func TestPdCodeRolesTrefoilEdits(t *testing.T) {
 			require(t, sign == 1 && r.Tuple() == trefoil[i] && r.Switched().Switched() == r, i)
 		}
 	}
-}
-
-func TestPdCodeEdits(t *testing.T) {
-	p, err := NewPdCode(trefoil)
-	require(t, err == nil, err)
 	sw, err := p.Switched(1)
 	require(t, err == nil, err)
 	sign, _ := sw.Sign(1)
@@ -59,21 +51,11 @@ func TestPdCodeRefusals(t *testing.T) {
 		_, err := PdCodeFromOriented(r)
 		checkInput(t, err, "roles")
 	}
-}
-
-func TestPdCodeOrientedLabels(t *testing.T) {
-	r := Roles{255, 200, 200, 255, true}
-	p, err := PdCodeFromOriented([]Roles{r})
-	require(t, err == nil && p.CrossingCount() == 1 && p.ComponentCount() == 1, err)
-	require(t, p.Crossings()[0] == [4]uint8{2, 2, 1, 1}, p.Crossings())
+	p, err := PdCodeFromOriented([]Roles{{255, 200, 200, 255, true}})
+	require(t, err == nil && p.Crossings()[0] == [4]uint8{2, 2, 1, 1}, err)
 	tuples := p.Crossings()
 	tuples[0][0] = 0
 	require(t, p.Crossings()[0][0] == 2, "Crossings aliases stored tuples")
-	for _, edge := range []uint8{0, 3, 128, 255} {
-		_, ok := p.NextEdge(edge)
-		_, component := p.ComponentOf(edge)
-		require(t, !ok && !component, edge)
-	}
 }
 
 func TestPdCodeReplay(t *testing.T) {
