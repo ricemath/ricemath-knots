@@ -64,7 +64,10 @@ func IsTrivialBraid(b *BraidWord) (bool, error) {
 
 // BraidsEqual tests whether a^-1*b reduces to empty, dimensionless.
 // InvalidInputError names b for differing strands; NoValueError reports work capacity.
-func BraidsEqual(a, b *BraidWord) (bool, error) { order, e := SigmaCompare(a, b); return e == nil && order == 0, e }
+func BraidsEqual(a, b *BraidWord) (bool, error) {
+	order, e := SigmaCompare(a, b)
+	return e == nil && order == 0, e
+}
 
 // SigmaCompare returns -1, 0 or 1 in the Dehornoy order, from the least-index sign of reduced a^-1*b.
 // The result is dimensionless; InvalidInputError names b for differing strands, NoValueError reports capacity.
