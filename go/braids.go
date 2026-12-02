@@ -22,7 +22,7 @@ func BraidClosure(b *BraidWord) (PdCode, error) {
 		cur[p] = uint8(p + 1)
 	}
 	first := cur
-	fresh := uint8(b.Strands() + 1)
+	fresh := cur[b.Strands()-1] + 1
 	roles := make([]Roles, b.Len())
 	for x, l := range b.Letters() {
 		i := int(l)

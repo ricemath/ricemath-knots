@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
-	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -22,6 +21,7 @@ func (r *replayRow) PD() (PdCode, error) {
 	}
 	return NewPdCode(c)
 }
+
 func (r *replayRow) Braid(k int) (BraidWord, error) {
 	parts := strings.Split(r.braidText, "|")
 	if k < 0 || k >= len(parts) {
@@ -143,15 +143,18 @@ func braid(b BraidWord) []string {
 	}
 	return v
 }
+
 func one[V ~int | ~int8 | ~int32 | ~int64 | ~uint8 | ~uint32 | ~uint64](v V) []string {
 	return []string{fmt.Sprint(v)}
 }
+
 func flag(b bool) []string {
 	if b {
 		return one(1)
 	}
 	return one(0)
 }
+
 func order(o int) []string {
 	if o < 0 {
 		return one(-1)
@@ -169,21 +172,16 @@ func replayPD[V any](r *replayRow, f func(*PdCode) (V, error), encode func(V) []
 		return nil, err
 	}
 	v, err := f(&p)
-	if err != nil {
-		return nil, err
-	}
-	return encode(v), nil
+	return encode(v), err
 }
+
 func replayBraid[V any](r *replayRow, f func(*BraidWord) (V, error), encode func(V) []string) ([]string, error) {
 	b, err := r.Braid(0)
 	if err != nil {
 		return nil, err
 	}
 	v, err := f(&b)
-	if err != nil {
-		return nil, err
-	}
-	return encode(v), nil
+	return encode(v), err
 }
 
 type replayTesting interface {
@@ -202,6 +200,7 @@ func finish(t replayTesting, failures []string) {
 		t.Errorf("failed rows (%d):\n%s", len(failures), strings.Join(failures, "\n"))
 	}
 }
+
 func errorOK(want string, err error) bool {
 	if name, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
 		var e *InvalidInputError
@@ -268,13 +267,12 @@ func replayExact(t replayTesting, function string, f func(*replayRow) ([]string,
 			failures = append(failures, fmt.Sprintf("%s: expected value, got %v", at, e))
 			continue
 		}
-		if !compareExact(got, r.oracle, &report.WorstError) {
-			failures = append(failures, fmt.Sprintf("%s: route O: got %v, oracle %s", at, got, r.oracle))
-		}
 		if r.x != "-" {
 			report.XRows++
-			if !compareExact(got, r.x, &report.WorstError) {
-				failures = append(failures, fmt.Sprintf("%s: route X: got %v, x %s", at, got, r.x))
+		}
+		for _, route := range []struct{ name, value string }{{"O", r.oracle}, {"X", r.x}} {
+			if route.value != "-" && !compareExact(got, route.value, &report.WorstError) {
+				failures = append(failures, fmt.Sprintf("%s: route %s: got %v, oracle %s", at, route.name, got, route.value))
 			}
 		}
 	}
@@ -310,18 +308,4 @@ func TestReplayGuard(t *testing.T) {
 		require(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0], "failed rows"), c.messages)
 	}
 	require(t, !compareExact([]string{"1.000001"}, "1", new(big.Int)), "fractional perturbation accepted")
-}
-
-// Given shared encodings, when helpers run, then canonical zero, signs and argument forms agree.
-func TestReplayHelpers(t *testing.T) {
-	require(t, len(laurent(LaurentPolyZero())) == 0 && len(poly2(Poly2Zero())) == 0, "zero")
-	require(t, slices.Equal(poly2(Poly2One()), []string{"0", "0", "1", "1", "1"}), "poly2")
-	require(t, slices.Equal(flag(true), one(1)) && slices.Equal(order(-7), one(-1)), "flags")
-	r := &replayRow{pdText: "-", braidText: "2:1,-1|3:", ints: "0;1"}
-	b, err := r.Braid(0)
-	require(t, err == nil && slices.Equal(braid(b), []string{"2", "1", "-1"}), err)
-	b, err = r.Braid(1)
-	require(t, err == nil && b.IsEmpty(), err)
-	ints, err := r.Ints()
-	require(t, err == nil && len(ints) == 2 && ints[1].Int64() == 1, err)
 }

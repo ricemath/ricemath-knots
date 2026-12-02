@@ -35,42 +35,32 @@ func torus(t *testing.T, p, q int) PdCode {
 	return pd
 }
 
+func mustPolynomial(t *testing.T) func(LaurentPoly, error) LaurentPoly {
+	t.Helper()
+	return func(p LaurentPoly, err error) LaurentPoly { t.Helper(); require(t, err == nil, err); return p }
+}
+
 // Given torus diagrams, when invariants run, then torus, substitution and mirror identities hold.
 func TestAlexanderPolynomialTorusAndConwayIdentities(t *testing.T) {
-	for _, pq := range [][2]int{{2, 3}, {2, 5}, {2, 9}, {3, 4}, {3, 5}} {
+	must := mustPolynomial(t)
+	for _, pq := range [][2]int32{{2, 3}, {2, 5}, {2, 9}, {3, 4}, {3, 5}} {
 		p, q := pq[0], pq[1]
-		pd := torus(t, p, q)
-		delta, err := AlexanderPolynomial(&pd)
-		require(t, err == nil, err)
-		factor := func(n int) LaurentPoly {
-			v, e := LaurentPolyMonomial(1, int32(n)).CheckedSub(LaurentPolyOne())
-			require(t, e == nil, e)
-			return v
-		}
-		lhs, err := delta.Shifted(int32((p - 1) * (q - 1) / 2))
-		require(t, err == nil, err)
-		lhs, err = lhs.CheckedMul(factor(p))
-		require(t, err == nil, err)
-		lhs, err = lhs.CheckedMul(factor(q))
-		require(t, err == nil, err)
-		rhs, err := factor(p * q).CheckedMul(factor(1))
-		require(t, err == nil && lhs == rhs, err)
+		pd := torus(t, int(p), int(q))
+		delta := must(AlexanderPolynomial(&pd))
+		factor := func(n int32) LaurentPoly { return must(LaurentPolyMonomial(1, n).CheckedSub(LaurentPolyOne())) }
+		lhs := must(must(must(delta.Shifted((p - 1) * (q - 1) / 2)).CheckedMul(factor(p))).CheckedMul(factor(q)))
+		require(t, lhs == must(factor(p*q).CheckedMul(factor(1))), "torus formula")
 		value, err := delta.Evaluate(1)
 		require(t, err == nil && value.Int64() == 1, err)
 		for e := int32(-20); e <= 20; e++ {
 			require(t, delta.Coefficient(e) == delta.Coefficient(-e), e)
 		}
-		conway, err := ConwayPolynomial(&pd)
-		require(t, err == nil, err)
+		conway := must(ConwayPolynomial(&pd))
 		power, back := LaurentPolyOne(), LaurentPolyZero()
 		for k := int32(0); k <= 10; k++ {
 			require(t, conway.Coefficient(2*k+1) == 0, k)
-			term, e := power.CheckedScale(conway.Coefficient(2 * k))
-			require(t, e == nil, e)
-			back, err = back.CheckedAdd(term)
-			require(t, err == nil, err)
-			power, err = power.CheckedMul(lp(t, -1, []int64{1, -2, 1}))
-			require(t, err == nil, err)
+			back = must(back.CheckedAdd(must(power.CheckedScale(conway.Coefficient(2 * k)))))
+			power = must(power.CheckedMul(lp(t, -1, []int64{1, -2, 1})))
 		}
 		require(t, back == delta, "Conway substitution")
 		mirror := pd
@@ -78,10 +68,7 @@ func TestAlexanderPolynomialTorusAndConwayIdentities(t *testing.T) {
 			mirror, err = mirror.Switched(x)
 			require(t, err == nil, err)
 		}
-		d, err := AlexanderPolynomial(&mirror)
-		require(t, err == nil && d == delta, err)
-		c, err := ConwayPolynomial(&mirror)
-		require(t, err == nil && c == conway, err)
+		require(t, must(AlexanderPolynomial(&mirror)) == delta && must(ConwayPolynomial(&mirror)) == conway, "mirror")
 		det, err := KnotDeterminant(&pd)
 		require(t, err == nil, err)
 		v, err := delta.Evaluate(-1)
