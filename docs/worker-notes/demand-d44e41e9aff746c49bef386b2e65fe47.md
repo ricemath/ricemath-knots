@@ -5,3 +5,5 @@ Run focused Go tests, verify a deliberate output mismatch, and run the project g
 Read the API, fixture inputs, existing function coverage map, and gate commands; document tests are written first.
 The CodeGraph index contains zero symbols, so local source reads supply the API details.
 Both document tests fail on the missing document as intended; five executable examples now use the first applicable fixture inputs.
+Wrote the API mapping, exact arithmetic limits, error contract, local module setup, gate commands, and checked example blocks.
+The focused race-enabled examples/document tests are running; next verify mismatch diagnostics and all project checks.
