@@ -101,7 +101,10 @@ func pdDirection(cr [][4]uint8, occ *pdOccurrences, m uint8, h int) ([]int, erro
 			if len(path) == 1 {
 				return nil, pdBad("crossings", "a component has one edge")
 			}
-			return path, nil
+			if h == path[0] {
+				return path, nil
+			}
+			return nil, nil
 		}
 		if int(e2) != int(e)+1 || len(path) > 2*len(cr) {
 			break
@@ -139,7 +142,9 @@ func NewPdCode(crossings [][4]uint8) (PdCode, error) {
 		component++
 		for _, h := range append(paths[0], paths[1]...) {
 			pd.components[m] = component
-			pd.positive |= uint64(h%4/3) << (h / 4)
+			if h%4 == 3 {
+				pd.positive |= 1 << (h / 4)
+			}
 			m++
 		}
 	}
