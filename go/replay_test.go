@@ -271,7 +271,7 @@ func replayExact(t replayTesting, function string, f func(*replayRow) ([]string,
 			report.XRows++
 		}
 		for _, route := range []struct{ name, value string }{{"O", r.oracle}, {"X", r.x}} {
-			if route.value != "-" && !compareExact(got, route.value, &report.WorstError) {
+			if (route.name == "O" || route.value != "-") && !compareExact(got, route.value, &report.WorstError) {
 				failures = append(failures, fmt.Sprintf("%s: route %s: got %v, oracle %s", at, route.name, got, route.value))
 			}
 		}

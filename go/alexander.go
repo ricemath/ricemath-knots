@@ -99,13 +99,10 @@ func alexSample(a *alexArithmetic, pd *PdCode, arcs [41]int, t int) *big.Int {
 		if !r.Positive {
 			underIn, underOut = -1, t
 		}
-		for _, term := range []struct {
-			edge  uint8
-			value int
-		}{{r.OverIn, 1 - t}, {r.UnderIn, underIn}, {r.UnderOut, underOut}} {
-			c := arcs[term.edge]
+		for _, term := range [][2]int{{int(r.OverIn), 1 - t}, {int(r.UnderIn), underIn}, {int(r.UnderOut), underOut}} {
+			c := arcs[term[0]]
 			if c < n {
-				m[x][c] = a.add(m[x][c], big.NewInt(int64(term.value)))
+				m[x][c] = a.add(m[x][c], big.NewInt(int64(term[1])))
 			}
 		}
 	}
