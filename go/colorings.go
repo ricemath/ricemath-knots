@@ -11,7 +11,6 @@ func FoxColoringCount(pd *PdCode, p uint32) (*big.Int, error) {
 	}
 	matrix, width := coloringMatrix(pd, p)
 	rank := coloringRank(&matrix, pd.CrossingCount(), width, p)
-	// Nullity is between zero and the 128-column limit.
 	return coloringPower(p, uint32((width-rank)&255))
 }
 
@@ -36,28 +35,23 @@ func IsFoxColorable(pd *PdCode, n uint32) (bool, error) {
 }
 
 func coloringPrime(p uint32) bool {
-	if p < 2 || p >= 1<<16 {
-		return false
+	prime := p >= 2 && p < 1<<16
+	for divisor := uint32(2); prime && divisor*divisor <= p; divisor++ {
+		prime = p%divisor != 0
 	}
-	for divisor := uint32(2); divisor*divisor <= p; divisor++ {
-		if p%divisor == 0 {
-			return false
-		}
-	}
-	return true
+	return prime
 }
 
-func coloringChecked(v *big.Int) error {
+func coloringChecked(v *big.Int) (*big.Int, error) {
 	if v.BitLen() > 128 {
-		return &NoValueError{"the result or an intermediate value does not fit the integer type"}
+		return nil, &NoValueError{"the result or an intermediate value does not fit the integer type"}
 	}
-	return nil
+	return v, nil
 }
 
 func coloringPower(base, exponent uint32) (*big.Int, error) {
 	// Positive bases make the final power bound every intermediate product.
-	v := new(big.Int).Exp(big.NewInt(int64(base)), big.NewInt(int64(exponent)), nil)
-	return v, coloringChecked(v)
+	return coloringChecked(new(big.Int).Exp(big.NewInt(int64(base)), big.NewInt(int64(exponent)), nil))
 }
 
 func coloringMod(pd *PdCode, n uint32, count bool) (*big.Int, error) {
@@ -92,7 +86,7 @@ func coloringMod(pd *PdCode, n uint32, count bool) (*big.Int, error) {
 		if err != nil {
 			return nil, err
 		}
-		if err = coloringChecked(result.Mul(result, factor)); err != nil {
+		if _, err = coloringChecked(result.Mul(result, factor)); err != nil {
 			return nil, err
 		}
 	}
