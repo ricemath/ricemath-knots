@@ -164,9 +164,10 @@ No floating-point tolerance is used and no knot table data is shipped.
 ## Tests
 
 Fixture replays read `tests/fixtures/exact.tsv` and the generated extension
-files `tests/data/adequacy.tsv`, `tests/data/arf.tsv`, `tests/data/burau.tsv`,
+files `tests/data/adequacy.tsv`, `tests/data/burau.tsv`,
 `tests/data/coloring_mod.tsv`, `tests/data/braid_index.tsv` and
 `tests/data/kinks.tsv`. Paths are relative to the repository root.
+Arf tests use the Conway rows in `exact.tsv` to check the z^2 coefficient modulo two.
 The fixtures come from the oracle generators; examples use the first successful
 rows for their functions and the first `linking_number` error row.
 

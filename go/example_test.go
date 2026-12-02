@@ -3,8 +3,6 @@ package knots_test
 import (
 	"errors"
 	"fmt"
-
-	"github.com/ricemath/ricemath-knots-rust/go"
 )
 
 // docs:start

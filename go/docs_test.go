@@ -69,6 +69,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	doc := readDocsFile(t, "../docs/go.md")
 	source := readDocsFile(t, "moves_test.go")
+	_, source, _ = strings.Cut(source, "func TestEveryRustFunctionHasAGoFunction(")
 	names := regexp.MustCompile(`"([a-z_]+)": ([A-Z][A-Za-z]+)`).FindAllStringSubmatch(source, -1)
 	if len(names) != 31 {
 		t.Fatalf("function map: got %d entries, want 31", len(names))
