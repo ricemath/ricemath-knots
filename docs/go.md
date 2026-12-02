@@ -117,23 +117,18 @@ Bracket and HOMFLY-PT have exponential cost; input limits do not bound execution
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-knots-rust/go/cgo` as `knotscgo` for Rust results through the C library, using the pure Go types.
-Build `cargo build --release -p ricemath-knots-capi` first; cgo links `target/release/libricemath_knots_capi.a` with `dl`, `pthread` and `m`.
-It needs a C compiler and `CGO_ENABLED=1`. Each call owns its output and error detail; `errors.Is` and `errors.As` use the pure Go error types and input names.
-The C header covers 20 invariant functions; package documentation lists the 11 pure Go functions it omits. With cgo disabled, only documentation builds.
+Import `github.com/ricemath/ricemath-knots-rust/go/cgo` as `knotscgo` for Rust results through the C library using pure Go types. First run `cargo build --release -p ricemath-knots-capi`; cgo needs a C compiler and links `target/release/libricemath_knots_capi.a` with `dl`, `pthread` and `m`. Calls own their error records; `errors.Is` and `errors.As` preserve Go error types and input names. The header covers 20 functions; package documentation lists the 11 pure Go functions omitted. Without cgo only documentation builds.
 
 One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/` on Intel(R) Xeon(R) CPU @ 2.80GHz:
 
 | Benchmark | ns/op |
 |---|---:|
-| BenchmarkHomflyPolynomialGo | 48017 |
-| BenchmarkHomflyPolynomialCgo | 209804 |
-| BenchmarkAlexanderPolynomialGo | 12141 |
-| BenchmarkAlexanderPolynomialCgo | 28182 |
+| BenchmarkHomflyPolynomialGo | 36702 |
+| BenchmarkHomflyPolynomialCgo | 227033 |
+| BenchmarkAlexanderPolynomialGo | 19683 |
+| BenchmarkAlexanderPolynomialCgo | 20903 |
 
-These single-iteration timings use each function's first successful fixture row (the unknot) and include conversion costs.
-Choose pure Go by default for simple builds, cross compilation and all 31 functions; choose cgo for Rust results when native linking fits.
-Measure representative diagrams before choosing for speed; unknot timings do not predict performance on larger inputs.
+These single-iteration timings use each function's first successful fixture row (the unknot), including conversion costs. Choose pure Go by default for simple builds, cross compilation and all 31 functions; choose cgo for Rust results when native linking fits. Measure representative diagrams before choosing for speed; unknot timings do not predict larger-input performance.
 
 ## Tests
 
