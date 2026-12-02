@@ -9,25 +9,17 @@ import (
 	"github.com/ricemath/ricemath-knots-rust/go/internal/fixture"
 )
 
-func coloringPD(t *testing.T, text string) (PdCode, error) {
-	t.Helper()
-	if text == "-" {
-		return PdCodeUnknot(), nil
-	}
-	return NewPdCode(parse[[][4]uint8](t, "[["+strings.ReplaceAll(text, ";", "],[")+"]]"))
-}
-
 // Given independent oracle rows, when replayed, then values and named errors match both routes.
 func TestFoxColoringCountIsTricolorableFoxColoringCountModIsFoxColorableReplay(t *testing.T) {
-	for _, file := range []struct {
-		path   string
-		counts map[string]int
-	}{{"../tests/fixtures/exact.tsv", map[string]int{"fox_coloring_count": 406, "is_tricolorable": 71}}, {"../tests/data/coloring_mod.tsv", map[string]int{"fox_coloring_count_mod": 137, "is_fox_colorable": 137}}} {
-		table, err := fixture.Read(file.path)
+	for path, counts := range map[string]map[string]int{
+		"../tests/fixtures/exact.tsv":    {"fox_coloring_count": 406, "is_tricolorable": 71},
+		"../tests/data/coloring_mod.tsv": {"fox_coloring_count_mod": 137, "is_fox_colorable": 137},
+	} {
+		table, err := fixture.Read(path)
 		require(t, err == nil, err)
 		reports := make(map[string]replayReport)
 		for _, row := range table.Rows {
-			if _, ok := file.counts[row[0]]; !ok {
+			if _, ok := counts[row[0]]; !ok {
 				continue
 			}
 			n := uint32(0)
@@ -56,7 +48,7 @@ func TestFoxColoringCountIsTricolorableFoxColoringCountModIsFoxColorableReplay(t
 			}
 			reports[row[0]] = r
 		}
-		for name, want := range file.counts {
+		for name, want := range counts {
 			r := reports[name]
 			require(t, r.Rows == want, r)
 			t.Logf("%s rows=%d error_rows=%d", name, r.Rows, r.ErrorRows)
@@ -73,12 +65,8 @@ func coloringClosure(t *testing.T, strands int, letters []int8) PdCode {
 	return pd
 }
 
-func coloringCount(t *testing.T, pd *PdCode, n uint32, composite bool) *big.Int {
+func coloringCount(t *testing.T, pd *PdCode, n uint32, f func(*PdCode, uint32) (*big.Int, error)) *big.Int {
 	t.Helper()
-	f := FoxColoringCount
-	if composite {
-		f = FoxColoringCountMod
-	}
 	v, err := f(pd, n)
 	require(t, err == nil, err)
 	return v
@@ -87,30 +75,30 @@ func coloringCount(t *testing.T, pd *PdCode, n uint32, composite bool) *big.Int 
 // Given braid-built diagrams, when counted, then unknot, torus, figure-eight and split identities hold.
 func TestFoxColoringCountProperties(t *testing.T) {
 	unknot := PdCodeUnknot()
-	trefoil := coloringClosure(t, 2, []int8{1, 1, 1})
-	figure := coloringClosure(t, 3, []int8{1, -2, 1, -2})
-	split := coloringClosure(t, 4, []int8{1, 1, 1, 3, 3, 3})
-	require(t, !IsTricolorable(&unknot) && IsTricolorable(&trefoil) && !IsTricolorable(&figure) && IsTricolorable(&split), "tricoloring")
-	for _, p := range []uint32{2, 3, 5, 7, 11, 13} {
-		require(t, coloringCount(t, &unknot, p, false).Cmp(big.NewInt(int64(p))) == 0, p)
-		one := coloringCount(t, &trefoil, p, false)
-		require(t, coloringCount(t, &split, p, false).Cmp(new(big.Int).Mul(one, one)) == 0, p)
-		for _, k := range []int{3, 5, 7} {
-			letters := make([]int8, k)
-			for i := range letters {
-				letters[i] = 1
-			}
-			pd := coloringClosure(t, 2, letters)
-			want := int64(p)
-			if int(p) == k {
-				want *= int64(k)
-			}
-			require(t, coloringCount(t, &pd, p, false).Cmp(big.NewInt(want)) == 0, []any{k, p})
+	for _, tc := range []struct {
+		pd          PdCode
+		determinant int64
+		factors     int64
+		tri         bool
+	}{
+		{unknot, 1, 1, false},
+		{coloringClosure(t, 2, []int8{1, 1, 1}), 3, 1, true},
+		{coloringClosure(t, 2, []int8{1, 1, 1, 1, 1}), 5, 1, false},
+		{coloringClosure(t, 2, []int8{1, 1, 1, 1, 1, 1, 1}), 7, 1, false},
+		{coloringClosure(t, 3, []int8{1, -2, 1, -2}), 5, 1, false},
+		{coloringClosure(t, 4, []int8{1, 1, 1, 3, 3, 3}), 3, 2, true},
+	} {
+		require(t, IsTricolorable(&tc.pd) == tc.tri, tc)
+		for _, p := range []uint32{2, 3, 5, 7, 11, 13} {
+			prime := big.NewInt(int64(p))
+			gcd := new(big.Int).GCD(nil, nil, prime, big.NewInt(tc.determinant))
+			one := new(big.Int).Mul(prime, gcd)
+			want := new(big.Int).Exp(one, big.NewInt(tc.factors), nil)
+			require(t, coloringCount(t, &tc.pd, p, FoxColoringCount).Cmp(want) == 0, tc)
 		}
 	}
-	require(t, coloringCount(t, &figure, 5, false).Cmp(big.NewInt(5*5)) == 0, "figure-eight")
 	for _, n := range []uint32{2, 4, 27, 65535} {
-		require(t, coloringCount(t, &unknot, n, true).Cmp(big.NewInt(int64(n))) == 0, n)
+		require(t, coloringCount(t, &unknot, n, FoxColoringCountMod).Cmp(big.NewInt(int64(n))) == 0, n)
 		flag, err := IsFoxColorable(&unknot, n)
 		require(t, err == nil && !flag, err)
 	}
@@ -139,7 +127,8 @@ func TestFoxColoringCountModRoutePIdentities(t *testing.T) {
 		if row[5] != "-" || row[4] != "2" || row[0] != "fox_coloring_count_mod" {
 			continue
 		}
-		pd, e := coloringPD(t, row[2])
+		text := strings.ReplaceAll("["+row[2]+"]", "[-]", "")
+		pd, e := NewPdCode(parse[[][4]uint8](t, "["+strings.ReplaceAll(text, ";", "],[")+"]"))
 		require(t, e == nil, e)
 		for _, p := range []uint32{2, 3, 5, 7, 65521} {
 			a, ae := FoxColoringCountMod(&pd, p)
@@ -148,8 +137,8 @@ func TestFoxColoringCountModRoutePIdentities(t *testing.T) {
 		}
 		coloringCompositeIdentities(t, &pd)
 		for _, pair := range [][2]uint32{{3, 4}, {8, 9}, {25, 27}, {255, 257}} {
-			a, b := coloringCount(t, &pd, pair[0], true), coloringCount(t, &pd, pair[1], true)
-			require(t, coloringCount(t, &pd, pair[0]*pair[1], true).Cmp(new(big.Int).Mul(a, b)) == 0, pair)
+			a, b := coloringCount(t, &pd, pair[0], FoxColoringCountMod), coloringCount(t, &pd, pair[1], FoxColoringCountMod)
+			require(t, coloringCount(t, &pd, pair[0]*pair[1], FoxColoringCountMod).Cmp(new(big.Int).Mul(a, b)) == 0, pair)
 		}
 	}
 }
@@ -157,7 +146,7 @@ func TestFoxColoringCountModRoutePIdentities(t *testing.T) {
 func coloringCompositeIdentities(t *testing.T, pd *PdCode) {
 	t.Helper()
 	for _, n := range []uint32{4, 6, 8, 9, 12, 15, 25, 27, 32768, 59049, 65534, 65535} {
-		count := coloringCount(t, pd, n, true)
+		count := coloringCount(t, pd, n, FoxColoringCountMod)
 		modulus := big.NewInt(int64(n))
 		require(t, new(big.Int).Mod(count, modulus).Sign() == 0, n)
 		flag, err := IsFoxColorable(pd, n)
