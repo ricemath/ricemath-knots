@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: kinks
+module: moves
+status: implemented
+row: REIDEMEISTER-ONE-KINK-REMOVAL
+functions: [kink_count, remove_kinks]
+signatures: |
+  pub fn kink_count(pd: &PdCode) -> usize
+  pub fn remove_kinks(pd: &PdCode) -> Result<(PdCode, usize), Error>
+summary: "the number of Reidemeister I kinks of a diagram, and the diagram with every kink removed"
+fixture: ../data/kinks.tsv remove_kinks
+formula: "a kink is a crossing with under_out == over_in or over_out == under_in; remove_kinks smooths the first kink with PdCode::smoothed until none is left and drops one circle for each"
+range_note: "every valid PdCode"
+citations:
+  - source: "Reidemeister, K., Knotentheorie (1927) (not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python: formulas.smooth and formulas.relabel, first kink first, exact"
+    test: tests/kinks.rs
+  - route: X
+    what: "Python: bare PD tuples, last kink first, merge the outer labels, then formulas.validate and relabel"
+    test: tests/kinks.rs
+  - route: P
+    what: "the result has no kink; a second call changes nothing; Jones polynomial and component count are unchanged when no circle is split off"
+    test: tests/kinks.rs
+types: [usize, PdCode]
