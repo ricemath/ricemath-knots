@@ -1,6 +1,7 @@
 package knots
 
 import (
+	"io/fs"
 	"os"
 	"reflect"
 	"regexp"
@@ -124,7 +125,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := make(map[string]bool)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)\(`)
 	for _, module := range []string{"alexander", "bracket", "braids", "colorings", "dehornoy", "diagram", "homfly", "moves"} {
-		source, e := os.ReadFile("../src/" + module + ".rs")
+		source, e := fs.ReadFile(os.DirFS("../src"), module+".rs")
 		require(t, e == nil, e)
 		for _, match := range pattern.FindAllStringSubmatch(strings.SplitN(string(source), "#[cfg(test)]", 2)[0], -1) {
 			names[match[1]] = true
