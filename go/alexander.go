@@ -19,11 +19,11 @@ func alexValue[V any](v V, err error) V {
 
 func alexRecover(err *error) {
 	if p := recover(); p != nil {
-		if fault, ok := p.(alexFault); ok {
-			*err = fault.error
-		} else {
+		fault, ok := p.(alexFault)
+		if !ok {
 			panic(p)
 		}
+		*err = fault.error
 	}
 }
 
@@ -33,18 +33,16 @@ func alexRequire(ok bool, err error) {
 	}
 }
 
-type alexArithmetic struct{}
-
-func (*alexArithmetic) check(v *big.Int) *big.Int    { return alexValue(checkedInt128(v)) }
-func (a *alexArithmetic) add(x, y *big.Int) *big.Int { return a.check(new(big.Int).Add(x, y)) }
-func (a *alexArithmetic) sub(x, y *big.Int) *big.Int { return a.check(new(big.Int).Sub(x, y)) }
-func (a *alexArithmetic) mul(x, y *big.Int) *big.Int { return a.check(new(big.Int).Mul(x, y)) }
-func (a *alexArithmetic) div(x, y *big.Int) *big.Int {
+func alexCheck(v *big.Int) *big.Int  { return alexValue(checkedInt128(v)) }
+func alexAdd(x, y *big.Int) *big.Int { return alexCheck(new(big.Int).Add(x, y)) }
+func alexSub(x, y *big.Int) *big.Int { return alexCheck(new(big.Int).Sub(x, y)) }
+func alexMul(x, y *big.Int) *big.Int { return alexCheck(new(big.Int).Mul(x, y)) }
+func alexDiv(x, y *big.Int) *big.Int {
 	alexRequire(y.Sign() != 0 && new(big.Int).Rem(x, y).Sign() == 0, &NoValueError{"the determinant division is not exact"})
-	return a.check(new(big.Int).Quo(x, y))
+	return alexCheck(new(big.Int).Quo(x, y))
 }
 
-func alexDeterminant(a *alexArithmetic, m [][19]big.Int) *big.Int {
+func alexDeterminant(m [][19]big.Int) *big.Int {
 	n := len(m)
 	if n == 0 {
 		return big.NewInt(1)
@@ -58,19 +56,19 @@ func alexDeterminant(a *alexArithmetic, m [][19]big.Int) *big.Int {
 		pivotRow += k
 		if pivotRow != k {
 			m[k], m[pivotRow] = m[pivotRow], m[k]
-			sign = a.sub(big.NewInt(0), sign)
+			sign = alexSub(big.NewInt(0), sign)
 		}
 		top, pivot := m[k], &m[k][k]
 		for i := k + 1; i < n; i++ {
 			left := &m[i][k]
 			for j := k + 1; j < n; j++ {
-				m[i][j] = *a.div(a.sub(a.mul(&m[i][j], pivot), a.mul(left, &top[j])), previous)
+				m[i][j] = *alexDiv(alexSub(alexMul(&m[i][j], pivot), alexMul(left, &top[j])), previous)
 			}
 			m[i][k] = big.Int{}
 		}
 		previous = pivot
 	}
-	return a.mul(&m[n-1][n-1], sign)
+	return alexMul(&m[n-1][n-1], sign)
 }
 
 func alexArcs(pd *PdCode) [41]int {
@@ -88,7 +86,7 @@ func alexArcs(pd *PdCode) [41]int {
 	return arcs
 }
 
-func alexSample(a *alexArithmetic, pd *PdCode, arcs [41]int, t int) *big.Int {
+func alexSample(pd *PdCode, arcs [41]int, t int) *big.Int {
 	n := pd.CrossingCount() - 1
 	m := make([][19]big.Int, n)
 	for x := range m {
@@ -100,11 +98,11 @@ func alexSample(a *alexArithmetic, pd *PdCode, arcs [41]int, t int) *big.Int {
 		for _, term := range [][2]int{{int(r.OverIn), 1 - t}, {int(r.UnderIn), underIn}, {int(r.UnderOut), underOut}} {
 			c := arcs[term[0]]
 			if c < n {
-				m[x][c] = *a.add(&m[x][c], big.NewInt(int64(term[1])))
+				m[x][c] = *alexAdd(&m[x][c], big.NewInt(int64(term[1])))
 			}
 		}
 	}
-	return alexDeterminant(a, m)
+	return alexDeterminant(m)
 }
 
 // AlexanderPolynomial returns unitless symmetric Delta(t), Delta(1)=1; InvalidInputError names pd for links or more than 20 crossings; NoValueError reports checked arithmetic or normalization failure.
@@ -121,14 +119,13 @@ func alexander(pd *PdCode) LaurentPoly {
 	}
 	n := pd.CrossingCount() - 1
 	arcs := alexArcs(pd)
-	a := &alexArithmetic{}
 	d := make([]*big.Int, n+1)
 	for k := range d {
-		d[k] = alexSample(a, pd, arcs, k)
+		d[k] = alexSample(pd, arcs, k)
 	}
 	for order := 1; order <= n; order++ {
 		for j := n; j >= order; j-- {
-			d[j] = a.div(a.sub(d[j], d[j-1]), big.NewInt(int64(order)))
+			d[j] = alexDiv(alexSub(d[j], d[j-1]), big.NewInt(int64(order)))
 		}
 	}
 	var c [20]big.Int
@@ -136,23 +133,22 @@ func alexander(pd *PdCode) LaurentPoly {
 	for k := n - 1; k >= 0; k-- {
 		previous := big.NewInt(0)
 		for j, old := range c {
-			c[j] = *a.sub(previous, a.mul(&old, big.NewInt(int64(k))))
+			c[j] = *alexSub(previous, alexMul(&old, big.NewInt(int64(k))))
 			previous = &old
 		}
-		c[0] = *a.add(&c[0], d[k])
+		c[0] = *alexAdd(&c[0], d[k])
 	}
 	return alexNormalize(c)
 }
 
 func alexNormalize(c [20]big.Int) LaurentPoly {
-	a := &alexArithmetic{}
 	sum := big.NewInt(0)
 	for i := range c {
-		sum = a.add(sum, &c[i])
+		sum = alexAdd(sum, &c[i])
 	}
 	var out [20]int64
 	for j := range c {
-		v := a.mul(&c[j], sum)
+		v := alexMul(&c[j], sum)
 		alexRequire(v.IsInt64(), polynomialOverflow())
 		out[j] = v.Int64()
 	}
