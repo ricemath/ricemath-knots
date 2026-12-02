@@ -4,7 +4,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define REQUIRE(call) do { if ((call) != RM_KNOTS_OK) { return EXIT_FAILURE; } } while (0)
+static void require_success(int32_t code)
+{
+    if (code != RM_KNOTS_OK) { exit(EXIT_FAILURE); }
+}
 static void polynomial(const char *name, const rm_knots_laurent *p)
 {
     (void)printf("%s: low=%" PRId32 " coeffs=", name, p->low);
@@ -24,7 +27,7 @@ int main(void)
     uint64_t determinant = 0;
     uint64_t lo = 0;
     uint64_t hi = 0;
-    REQUIRE(rm_knots_braid_closure(&b, &t, NULL));
+    require_success(rm_knots_braid_closure(&b, &t, NULL));
     (void)printf("closure:");
     for (uint32_t k = 0; k < t.count; ++k) {
         (void)printf(" [%u,%u,%u,%u;%d]", (unsigned)t.crossings[k][0],
@@ -32,17 +35,17 @@ int main(void)
             (unsigned)t.crossings[k][3], (int)t.signs[k]);
     }
     (void)putchar('\n');
-    REQUIRE(rm_knots_writhe(&t, &v, NULL));
+    require_success(rm_knots_writhe(&t, &v, NULL));
     (void)printf("writhe: %" PRId32 "\n", v);
-    REQUIRE(rm_knots_jones_polynomial(&t, &p, NULL));
+    require_success(rm_knots_jones_polynomial(&t, &p, NULL));
     polynomial("Jones (s=t^(1/2))", &p);
-    REQUIRE(rm_knots_alexander_polynomial(&t, &p, NULL));
+    require_success(rm_knots_alexander_polynomial(&t, &p, NULL));
     polynomial("Alexander (t)", &p);
-    REQUIRE(rm_knots_knot_determinant(&t, &determinant, NULL));
+    require_success(rm_knots_knot_determinant(&t, &determinant, NULL));
     (void)printf("determinant: %" PRIu64 "\n", determinant);
-    REQUIRE(rm_knots_fox_coloring_count(&t, 3, &lo, &hi, NULL));
+    require_success(rm_knots_fox_coloring_count(&t, 3, &lo, &hi, NULL));
     (void)printf("Fox p=3: lo=%" PRIu64 " hi=%" PRIu64 "\n", lo, hi);
-    REQUIRE(rm_knots_is_trivial_braid(&identity, &v, NULL));
+    require_success(rm_knots_is_trivial_braid(&identity, &v, NULL));
     (void)printf("trivial braid: %" PRId32 "\n", v);
     const int32_t code = rm_knots_linking_number(&t, 0, 1, &v, &detail);
     (void)printf("linking: code=%" PRId32 " kind=%" PRId32 " name=%s position=%" PRId32 " field=%s\n",
