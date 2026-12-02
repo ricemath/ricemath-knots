@@ -188,7 +188,9 @@ func alexNormalize(a *alexArithmetic, c [20]*big.Int) LaurentPoly {
 		}
 		out[j-first] = v.Int64()
 	}
-	return alexValue(LaurentPolyFromCoefficients(-int32((last-first)/2), out[:]))
+	result := alexValue(LaurentPolyFromCoefficients(0, out[:]))
+	high, _ := result.HighExponent()
+	return alexValue(result.Shifted(-high / 2))
 }
 
 // ConwayPolynomial returns the exact, unitless nabla(z), Delta(t)=nabla(t^(1/2)-t^(-1/2)).
