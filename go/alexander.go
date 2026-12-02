@@ -8,28 +8,26 @@ import (
 // MaxAlexanderCrossings is the unitless crossing limit for knot invariants.
 const MaxAlexanderCrossings = 20
 
-type alexFault struct{ error }
-
 func alexValue[V any](v V, err error) V {
 	if err != nil {
-		panic(alexFault{err})
+		panic(err)
 	}
 	return v
 }
 
 func alexRecover(err *error) {
-	if p := recover(); p != nil {
-		fault, ok := p.(alexFault)
-		if !ok {
-			panic(p)
-		}
-		*err = fault.error
+	switch p := recover().(type) {
+	case nil:
+	case *InvalidInputError, *NoValueError:
+		*err = p.(error)
+	default:
+		panic(p)
 	}
 }
 
 func alexRequire(ok bool, err error) {
 	if !ok {
-		panic(alexFault{err})
+		panic(err)
 	}
 }
 

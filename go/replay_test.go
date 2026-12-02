@@ -39,7 +39,6 @@ func replayEncode(v any) []string {
 	}
 }
 
-// replayCall accepts function values with a diagram or braid argument, retaining constructor errors.
 func replayCall(t *testing.T, row []string, f any) ([]string, error) {
 	fn := reflect.ValueOf(f)
 	var input any
@@ -76,7 +75,6 @@ func errorOK(want string, err error) bool {
 	return errors.As(err, &e) && want == "InvalidInput:"+e.Name || want == "NoValue" && errors.Is(err, ErrNoValue)
 }
 
-// compareExact preserves integer equality of canonical decimal fixture fields.
 func compareExact(got []string, want string) bool {
 	return strings.Join(got, ";") == want || len(got) == 0 && want == "-"
 }
