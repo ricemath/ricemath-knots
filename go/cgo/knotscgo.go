@@ -5,7 +5,7 @@ package knotscgo
 /*
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_knots_capi.a -ldl -lpthread -lm
-#include "ricemath_k.h"
+#include "ricemath_knots.h"
 
 typedef int32_t (*unary_fn)(const void *, void *, rm_knots_error_detail *);
 #define UNARY(id, name) static int32_t call_##id(const void *in, void *out, rm_knots_error_detail *d) { return rm_knots_##name(in, out, d); } static unary_fn id(void) { return call_##id; }
@@ -181,7 +181,7 @@ func JonesPolynomial(d *k.PdCode) (k.LaurentPoly, error) { return call(pd(d), C.
 func Mirror(d *k.PdCode) k.PdCode { return must(call(pd(d), C.mi(), diagram, "pd")) }
 
 // LinkingNumber returns the Rust linking number, with errors naming pd, i or j.
-func LinkingNumber(pd *k.PdCode, i, j int) (int32, error) {
+func LinkingNumber(d *k.PdCode, i, j int) (int32, error) {
 	out, err := invoke(pd(d), func(in *C.rm_knots_pd, out *C.int32_t, d *C.rm_knots_error_detail) C.int32_t {
 		return C.rm_knots_linking_number(in, C.size_t(i), C.size_t(j), out, d)
 	}, "pd", "i", "j")
@@ -189,7 +189,7 @@ func LinkingNumber(pd *k.PdCode, i, j int) (int32, error) {
 }
 
 // FoxColoringCount returns the Rust exact 128-bit count as a pure Go big.Int.
-func FoxColoringCount(pd *k.PdCode, p uint32) (*big.Int, error) {
+func FoxColoringCount(d *k.PdCode, p uint32) (*big.Int, error) {
 	var lo, hi C.uint64_t
 	var detail C.rm_knots_error_detail
 	code := C.rm_knots_fox_coloring_count(pd(d), C.uint32_t(p), &lo, &hi, &detail)
@@ -203,7 +203,7 @@ func FoxColoringCount(pd *k.PdCode, p uint32) (*big.Int, error) {
 // HomflyPolynomial returns the Rust two-variable polynomial in the pure Go window.
 func HomflyPolynomial(d *k.PdCode) (k.Poly2, error) { return call(pd(d), C.hp(), poly2, "pd") }
 
-func poly2(out C.rm_knots_laurent2) (k.Poly2, error) {
+func poly2(out C.rm_knots_poly2) (k.Poly2, error) {
 	p := k.Poly2Zero()
 	for a, row := range out.coeffs {
 		for b, c := range row {

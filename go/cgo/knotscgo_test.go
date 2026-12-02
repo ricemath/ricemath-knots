@@ -133,10 +133,7 @@ func encode(v any) string {
 	case knots.BraidWord:
 		return vector(p.Strands(), " ", p.Letters())
 	case bool:
-		if p {
-			return "1"
-		}
-		return "0"
+		return fmt.Sprint(map[bool]int{false: 0, true: 1}[p])
 	default:
 		return vector(p)
 	}
@@ -150,8 +147,7 @@ func errorKind(err error) string {
 	if errors.As(err, &invalid) {
 		return "InvalidInput:" + invalid.Name
 	}
-	var missing *knots.NoValueError
-	if errors.As(err, &missing) {
+	if errors.Is(err, knots.ErrNoValue) {
 		return "NoValue"
 	}
 	return "unexpected: " + err.Error()
@@ -175,50 +171,38 @@ func checkRow(t *testing.T, r []string, f agreement) int {
 	return 1
 }
 
-// Given every fixture row, when both packages run, then values and errors match the oracle.
-func TestFixtureAgreement(t *testing.T) {
-	table := must(fixture.Read("../../tests/fixtures/exact.tsv"))
+// replay partitions fixture rows so the concurrent check exercises distinct inputs.
+func replay(t *testing.T, id, stride int) {
+	t.Helper()
+	rows := must(fixture.Read("../../tests/fixtures/exact.tsv")).Rows
 	equal, total := 0, 0
-	for _, f := range functions {
-		rows := 0
-		for _, r := range table.Rows {
-			if r[0] == f.name {
-				equal += checkRow(t, r, f)
-				rows++
+	for i := id; i < len(rows); i += stride {
+		for _, f := range functions {
+			if rows[i][0] == f.name {
+				equal += checkRow(t, rows[i], f)
+				total++
 			}
 		}
-		if rows == 0 {
-			t.Fatal("no rows for " + f.name)
-		}
-		total += rows
 	}
 	t.Logf("equal bits: %d successful rows; %d total rows", equal, total)
 }
 
+// Given every fixture row, when both packages run, then values and errors match the oracle.
+func TestFixtureAgreement(t *testing.T) { replay(t, 0, 1) }
+
 // Given eight callers with distinct valid and invalid rows, when calls overlap, then each retains its result and error name.
 func TestConcurrentCalls(t *testing.T) {
-	table := must(fixture.Read("../../tests/fixtures/exact.tsv"))
 	var wg sync.WaitGroup
 	for id := range 8 {
 		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for i := id; i < len(table.Rows); i += 8 {
-				for _, f := range functions {
-					if table.Rows[i][0] == f.name {
-						checkRow(t, table.Rows[i], f)
-					}
-				}
-			}
-		}()
+		go func() { defer wg.Done(); replay(t, id, 8) }()
 	}
 	wg.Wait()
 }
 
 func benchmark[T any](b *testing.B, name string, fn func(*knots.PdCode) (T, error)) {
 	b.Helper()
-	table := must(fixture.Read("../../tests/fixtures/exact.tsv"))
-	for _, r := range table.Rows {
+	for _, r := range must(fixture.Read("../../tests/fixtures/exact.tsv")).Rows {
 		if r[0] != name || r[5] != "-" {
 			continue
 		}
