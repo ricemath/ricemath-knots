@@ -127,12 +127,8 @@ func replay(t *testing.T, id, stride int) {
 	rows := must(fixture.Read("../../tests/fixtures/exact.tsv")).Rows
 	equal, total := 0, 0
 	for i := id; i < len(rows); i += stride {
-		for name, f := range functions {
-			if rows[i][0] == name {
-				equal += checkRow(t, rows[i], f)
-				total++
-			}
-		}
+		equal += checkRow(t, rows[i], functions[rows[i][0]])
+		total++
 	}
 	t.Logf("equal bits: %d successful rows; %d total rows", equal, total)
 }
@@ -166,16 +162,15 @@ func benchmark[T any](b *testing.B, name string, fn func(*knots.PdCode) (T, erro
 	b.Fatal("no successful fixture row for " + name)
 }
 
-func BenchmarkHomflyPolynomialGo(b *testing.B) {
-	benchmark(b, "homfly_polynomial", knots.HomflyPolynomial)
-}
+const (
+	homfly    = "homfly_polynomial"
+	alexander = "alexander_polynomial"
+)
 
-func BenchmarkHomflyPolynomialCgo(b *testing.B) { benchmark(b, "homfly_polynomial", HomflyPolynomial) }
+func BenchmarkHomflyPolynomialGo(b *testing.B) { benchmark(b, homfly, knots.HomflyPolynomial) }
 
-func BenchmarkAlexanderPolynomialGo(b *testing.B) {
-	benchmark(b, "alexander_polynomial", knots.AlexanderPolynomial)
-}
+func BenchmarkHomflyPolynomialCgo(b *testing.B) { benchmark(b, homfly, HomflyPolynomial) }
 
-func BenchmarkAlexanderPolynomialCgo(b *testing.B) {
-	benchmark(b, "alexander_polynomial", AlexanderPolynomial)
-}
+func BenchmarkAlexanderPolynomialGo(b *testing.B) { benchmark(b, alexander, knots.AlexanderPolynomial) }
+
+func BenchmarkAlexanderPolynomialCgo(b *testing.B) { benchmark(b, alexander, AlexanderPolynomial) }
