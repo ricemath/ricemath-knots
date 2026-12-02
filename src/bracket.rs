@@ -269,7 +269,6 @@ fn state_circles(pd: &PdCode, all_a: bool) -> usize {
 }
 
 /// Counts circles after the A-smoothing `(a, b), (c, d)` at every crossing.
-///
 /// # Usage
 /// Accepts all valid diagrams (up to 64 crossings); the empty unknot has one circle.
 /// # Examples
@@ -285,7 +284,6 @@ pub fn all_a_state_circles(pd: &PdCode) -> usize {
 }
 
 /// Counts circles after the B-smoothing `(a, d), (b, c)` at every crossing.
-///
 /// # Usage
 /// Accepts all valid diagrams (up to 64 crossings); the empty unknot has one circle.
 /// # Examples
@@ -301,10 +299,8 @@ pub fn all_b_state_circles(pd: &PdCode) -> usize {
 }
 
 /// Tests whether the two A-smoothing arcs lie on distinct circles at every crossing.
-///
 /// # Usage
 /// Accepts all valid diagrams: `a` and `c` must have distinct all-A roots.
-/// The empty unknot is adequate; this tests the supplied diagram.
 /// # Examples
 /// ```
 /// use ricemath_knots::{PdCode, bracket::is_plus_adequate};
@@ -321,10 +317,8 @@ pub fn is_plus_adequate(pd: &PdCode) -> bool {
 }
 
 /// Tests whether the two B-smoothing arcs lie on distinct circles at every crossing.
-///
 /// # Usage
 /// Accepts all valid diagrams: `a` and `b` must have distinct all-B roots.
-/// The empty unknot is adequate; this tests the supplied diagram.
 /// # Examples
 /// ```
 /// use ricemath_knots::{PdCode, bracket::is_minus_adequate};

@@ -21,13 +21,8 @@ fn replay_adequacy_degrees_and_mirror() {
             "is_minus_adequate" => common::flag(is_minus_adequate(&pd)),
             other => panic!("unexpected function {other}"),
         };
-        assert_eq!(
-            actual,
-            common::exact(field("o")),
-            "{} {}",
-            field("function"),
-            field("case")
-        );
+        let context = format!("{} {}", field("function"), field("case"));
+        assert_eq!(actual, common::exact(field("o")), "{context}");
         assert_eq!(actual, common::exact(field("x")));
         if field("function") != "all_a_state_circles" {
             continue;
@@ -50,16 +45,14 @@ fn replay_adequacy_degrees_and_mirror() {
         let bracket = kauffman_bracket(&pd).unwrap();
         assert!(bracket.high_exponent().unwrap() <= top);
         assert!(bracket.low_exponent().unwrap() >= bottom);
+        let sign = |s| if s % 2 == 1 { 1 } else { -1 };
         if is_plus_adequate(&pd) {
             assert_eq!(bracket.high_exponent(), Some(top));
-            assert_eq!(bracket.coefficient(top), if sa % 2 == 1 { 1 } else { -1 });
+            assert_eq!(bracket.coefficient(top), sign(sa));
         }
         if is_minus_adequate(&pd) {
             assert_eq!(bracket.low_exponent(), Some(bottom));
-            assert_eq!(
-                bracket.coefficient(bottom),
-                if sb % 2 == 1 { 1 } else { -1 }
-            );
+            assert_eq!(bracket.coefficient(bottom), sign(sb));
         }
     }
 }
