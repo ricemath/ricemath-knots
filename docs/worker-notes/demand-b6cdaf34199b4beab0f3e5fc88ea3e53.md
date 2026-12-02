@@ -2,3 +2,4 @@ I will generate the C header from the Rust exports and add a C99 smoke program.
 I will preserve existing gate steps and append the four requested checks.
 I will test stale-header and layout-drift detection, then run the full project gate.
 Only task paths and this required worker record will change; no git writes are used.
+Read the Rust boundary, all macro shapes and layout tests; smoke compilation fails as expected before the generated header exists. Next: implement strict generation and append gate checks.
