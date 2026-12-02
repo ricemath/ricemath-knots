@@ -15,10 +15,6 @@ CASES = (
 )
 FUNCTIONS = ("all_a_state_circles", "all_b_state_circles", "is_plus_adequate", "is_minus_adequate")
 
-def _load(name: str) -> types.SimpleNamespace:
-    """Load an existing oracle without changing its import path."""
-    return types.SimpleNamespace(**runpy.run_path(str(HERE / f"{name}.py")))
-
 def union_state(tuples: list, *, all_a: bool) -> tuple[int, bool]:
     """Count label classes and test distinct smoothing arcs (route O)."""
     parent = list(range(2 * len(tuples) + 1))
@@ -88,7 +84,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    formulas, generator = _load("formulas"), _load("gen_fixtures")
+    formulas = types.SimpleNamespace(**runpy.run_path(str(HERE / "formulas.py")))
+    generator = types.SimpleNamespace(**runpy.run_path(str(HERE / "gen_fixtures.py")))
     lines = [
         (
             "# generator: tools/oracle/gen_adequacy.py 1; "
