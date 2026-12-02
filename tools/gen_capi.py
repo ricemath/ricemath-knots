@@ -87,27 +87,28 @@ def macro_args(shape: str, tail: str, line: int) -> list[str]:
 def exports(source: str) -> list[str]:
     """Read explicit exports and macro invocations in their source order."""
     pattern = r'pub (?:unsafe )?extern "C" fn ([\w$]+)\((.*?)\) -> ([\w *]+) \{'
-    functions: list[tuple[int, str, list[str], str]] = []
+    functions: list[tuple[int, str, list[str], str, str]] = []
     for match in re.finditer(pattern, source, re.DOTALL):
         name, args, result = match.groups()
         line = source.count("\n", 0, match.start()) + 1
         if name not in {"rm_knots_error_kind", "rm_knots_error_kind_name", "rm_knots_version"}:
             require(r".*\bdetail: \*mut RmKnotsErrorDetail,?\s*", args, line)
         if name != "$name":
-            functions.append((match.start(), name, args.split(",") if args else [], result))
+            functions.append((match.start(), name, args.split(",") if args else [], result,
+                              source[:match.start()].split("/// ")[-1].splitlines()[0]))
     for match in re.finditer(r'^(\w+)!\(\s*("[^"\n]*"),\s*(rm_knots_\w+)(.*?)\);$',
                              source, re.MULTILINE | re.DOTALL):
         shape, doc, name, tail = match.groups()
         line = source.count("\n", 0, match.start()) + 1
         args = macro_args(shape, tail.lstrip(", \n"), line)
-        functions.append((match.start(), name, [*args, "detail: *mut RmKnotsErrorDetail"], "i32"))
-        json.loads(doc)  # Reject malformed string literals rather than silently rewriting them.
+        functions.append((match.start(), name, [*args, "detail: *mut RmKnotsErrorDetail"],
+                          "i32", json.loads(doc)))
     result = []
-    for pos, name, args, ty in sorted(functions):
+    for pos, name, args, ty, doc in sorted(functions):
         line = source.count("\n", 0, pos) + 1
         params = [declaration(t.strip(), n.strip(), line) for n, t in
                   (require(r"(\w+):\s*(.+)", a.strip(), line).groups() for a in args if a.strip())]
-        result.extend((f"/* {name.removeprefix('rm_knots_')}. */",
+        result.extend((f"/* {doc} */",
                        declaration(ty, f"{name}({', '.join(params) or 'void'});", line)))
     if len(result) != 46:
         sys.exit("capi/src/lib.rs:1: expected exactly 23 exports")

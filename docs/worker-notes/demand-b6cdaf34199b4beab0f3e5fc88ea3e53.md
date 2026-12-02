@@ -4,3 +4,4 @@ I will test stale-header and layout-drift detection, then run the full project g
 Only task paths and this required worker record will change; no git writes are used.
 Read the Rust boundary, all macro shapes and layout tests; smoke compilation fails as expected before the generated header exists. Next: implement strict generation and append gate checks.
 Added smoke checks first, then generator and appended gate steps. Initial parser stopped at a conversion expression's closing parenthesis; anchored macro endings to complete invocation lines and am checking generation/lints/build.
+Focused strict C99 build passes: 44 checks across all 23 exports. Python lint passes; header includes five structs and optional detail pointers. Replaced a slow regex export-count check with a direct length check; next are deliberate drift probes and full gate.
