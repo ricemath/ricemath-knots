@@ -19,8 +19,7 @@ const (
 	Poly2ZMax int32 = 19
 )
 
-// LaurentPoly stores sum c_e*x^e; exponents are dimensionless, coefficients int64.
-// Zero value is zero; checked overflow returns NoValueError.
+// LaurentPoly stores sum c_e*x^e, dimensionless powers, int64 coefficients; overflow returns NoValueError.
 type LaurentPoly struct {
 	low    int32
 	length int
@@ -42,8 +41,7 @@ func LaurentPolyMonomial(coefficient int64, exponent int32) LaurentPoly {
 	return p
 }
 
-// LaurentPolyFromCoefficients trims sum coefficients[i]*x^(low+i), dimensionless powers.
-// InvalidInputError names coefficients for an invalid trimmed span or exponent.
+// LaurentPolyFromCoefficients trims sum coefficients[i]*x^(low+i), dimensionless; invalid bounds return InvalidInputError (coefficients).
 func LaurentPolyFromCoefficients(low int32, coefficients []int64) (LaurentPoly, error) {
 	p, err := buildLaurent(int64(low), coefficients)
 	if err != nil {
@@ -75,8 +73,7 @@ func (p LaurentPoly) Coefficient(exponent int32) int64 {
 	return p.coeffs[i]
 }
 
-// CheckedAdd returns p+other in the same variable and units; overflow or an
-// unrepresentable exponent span returns NoValueError.
+// CheckedAdd returns p+other in caller units; overflow or excessive span returns NoValueError.
 func (p LaurentPoly) CheckedAdd(other LaurentPoly) (LaurentPoly, error) {
 	return combineLaurent(p, other, 1)
 }
@@ -91,8 +88,7 @@ func (p LaurentPoly) CheckedScale(c int64) (LaurentPoly, error) {
 	return p.CheckedMul(LaurentPolyMonomial(c, 0))
 }
 
-// CheckedMul returns p*other by convolution in increasing index order. Exponents
-// are dimensionless; coefficient overflow or storage failure returns NoValueError.
+// CheckedMul returns p*other in multiplied units, increasing-index convolution; overflow returns NoValueError.
 func (p LaurentPoly) CheckedMul(other LaurentPoly) (LaurentPoly, error) {
 	if p.IsZero() || other.IsZero() {
 		return LaurentPolyZero(), nil
@@ -127,23 +123,19 @@ func (p LaurentPoly) Evaluate(t int64) (*big.Int, error) {
 	acc, x := new(big.Int), big.NewInt(t)
 	for i := p.length - 1; i >= 0; i-- {
 		acc.Mul(acc, x)
-		if !fitsInt128(acc) {
-			return nil, polynomialOverflow()
+		if _, err := checkedInt128(acc); err != nil {
+			return nil, err
 		}
 		acc.Add(acc, big.NewInt(p.coeffs[i]))
-		if !fitsInt128(acc) {
-			return nil, polynomialOverflow()
+		if _, err := checkedInt128(acc); err != nil {
+			return nil, err
 		}
 	}
 	factor, err := evaluationFactor(t, p.low)
 	if err != nil {
 		return nil, err
 	}
-	acc.Mul(acc, factor)
-	if !fitsInt128(acc) {
-		return nil, polynomialOverflow()
-	}
-	return acc, nil
+	return checkedInt128(acc.Mul(acc, factor))
 }
 
 func evaluationFactor(t int64, low int32) (*big.Int, error) {
@@ -161,24 +153,18 @@ func evaluationFactor(t int64, low int32) (*big.Int, error) {
 	factor, x := big.NewInt(1), big.NewInt(t)
 	for ; n > 0; n-- {
 		factor.Mul(factor, x)
-		if !fitsInt128(factor) {
-			return nil, polynomialOverflow()
+		if _, err := checkedInt128(factor); err != nil {
+			return nil, err
 		}
 	}
 	return factor, nil
 }
 
-func fitsInt128(v *big.Int) bool {
-	if v.BitLen() < 128 {
-		return true
+func checkedInt128(v *big.Int) (*big.Int, error) {
+	if v.BitLen() > 127 && (v.Sign() >= 0 || v.BitLen() != 128 || v.TrailingZeroBits() != 127) {
+		return nil, polynomialOverflow()
 	}
-	// Only -2^127 fits when the magnitude needs 128 bits.
-	if v.Sign() >= 0 || v.BitLen() != 128 {
-		return false
-	}
-	var magnitude big.Int
-	magnitude.Abs(v)
-	return magnitude.TrailingZeroBits() == 127
+	return v, nil
 }
 
 func polynomialOverflow() error {
@@ -259,9 +245,8 @@ func combineLaurent(a, b LaurentPoly, sign int64) (LaurentPoly, error) {
 	return buildLaurent(low, out[:used])
 }
 
-// Poly2 stores sum c_vz*v^v_exp*z^z_exp in a 64-by-32 dimensionless exponent window.
-// Zero value is zero; checked coefficient/window failures return NoValueError.
-type Poly2 struct{ coeffs [64][32]int64 }
+// Poly2 stores sum c_vz*v^v_exp*z^z_exp in dimensionless 64-by-32 powers; overflow returns NoValueError.
+type Poly2 struct{ coeffs [64 * 32]int64 }
 
 // Poly2Zero returns sum 0*v^i*z^j; no units or errors.
 func Poly2Zero() Poly2 { return Poly2{} }
@@ -269,15 +254,15 @@ func Poly2Zero() Poly2 { return Poly2{} }
 // Poly2One returns 1*v^0*z^0; no units or errors.
 func Poly2One() Poly2 {
 	p := Poly2Zero()
-	p.coeffs[-Poly2VMin][-Poly2ZMin] = 1
+	p.coeffs[-Poly2VMin*32-Poly2ZMin] = 1
 	return p
 }
 
-func poly2Index(v, z int32) (int, int, bool) {
+func poly2Index(v, z int32) (int, bool) {
 	if v < Poly2VMin || v > Poly2VMax || z < Poly2ZMin || z > Poly2ZMax {
-		return 0, 0, false
+		return 0, false
 	}
-	return int(v - Poly2VMin), int(z - Poly2ZMin), true
+	return int(v-Poly2VMin)*32 + int(z-Poly2ZMin), true
 }
 
 // AddTerm adds coefficient*v^vExp*z^zExp with dimensionless exponents; zero bypasses bounds.
@@ -286,41 +271,38 @@ func (p *Poly2) AddTerm(coefficient int64, vExp, zExp int32) error {
 	if coefficient == 0 {
 		return nil
 	}
-	i, j, ok := poly2Index(vExp, zExp)
+	i, ok := poly2Index(vExp, zExp)
 	if !ok {
 		return &NoValueError{"an exponent is outside the window of Poly2"}
 	}
-	v, err := addCoefficient(p.coeffs[i][j], coefficient)
+	v, err := addCoefficient(p.coeffs[i], coefficient)
 	if err != nil {
 		return err
 	}
-	p.coeffs[i][j] = v
+	p.coeffs[i] = v
 	return nil
 }
 
-// CheckedAdd returns p+other in the same variables and units, in row-major
-// coefficient order; coefficient overflow returns NoValueError.
+// CheckedAdd returns p+other in caller units and row-major order; overflow returns NoValueError.
 func (p Poly2) CheckedAdd(other Poly2) (Poly2, error) {
 	out := p
-	for i, row := range other.coeffs {
-		for j, c := range row {
-			v, err := addCoefficient(out.coeffs[i][j], c)
-			if err != nil {
-				return Poly2{}, err
-			}
-			out.coeffs[i][j] = v
+	for i, c := range other.coeffs {
+		v, err := addCoefficient(out.coeffs[i], c)
+		if err != nil {
+			return Poly2{}, err
 		}
+		out.coeffs[i] = v
 	}
 	return out, nil
 }
 
 // Coefficient returns c_vExp,zExp in caller units, zero outside dimensionless window; no errors.
 func (p Poly2) Coefficient(vExp, zExp int32) int64 {
-	i, j, ok := poly2Index(vExp, zExp)
+	i, ok := poly2Index(vExp, zExp)
 	if !ok {
 		return 0
 	}
-	return p.coeffs[i][j]
+	return p.coeffs[i]
 }
 
 // IsZero reports sum c_ij*v^i*z^j == 0; no units or errors.
@@ -334,20 +316,18 @@ func (p Poly2) ZRange() (int32, int32, bool) { return p.exponentRange(false) }
 
 func (p Poly2) exponentRange(vAxis bool) (int32, int32, bool) {
 	low, high, used := int32(0), int32(0), false
-	for i, row := range p.coeffs {
-		for j, c := range row {
-			if c == 0 {
-				continue
-			}
-			e := int32(j) + Poly2ZMin
-			if vAxis {
-				e = int32(i) + Poly2VMin
-			}
-			if !used {
-				low, high, used = e, e, true
-			}
-			low, high = min(low, e), max(high, e)
+	for i, c := range p.coeffs {
+		if c == 0 {
+			continue
 		}
+		e := int32(i%32) + Poly2ZMin
+		if vAxis {
+			e = int32(i/32) + Poly2VMin
+		}
+		if !used {
+			low, high, used = e, e, true
+		}
+		low, high = min(low, e), max(high, e)
 	}
 	return low, high, used
 }
