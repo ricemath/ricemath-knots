@@ -1,0 +1,88 @@
+package knots
+
+import (
+	"errors"
+	"math"
+	"slices"
+	"testing"
+)
+
+func lp(t *testing.T, low int32, coefficients []int64) LaurentPoly {
+	t.Helper()
+	p, err := LaurentPolyFromCoefficients(low, coefficients)
+	require(t, err == nil, err)
+	return p
+}
+
+// Given canonical polynomials, when arithmetic runs, then exact Rust results hold.
+func TestLaurentPolyArithmetic(t *testing.T) {
+	a, b := lp(t, -1, []int64{1, -1, 1}), lp(t, 0, []int64{0, 2})
+	for _, tc := range []struct {
+		run  func() (LaurentPoly, error)
+		want LaurentPoly
+	}{
+		{func() (LaurentPoly, error) { return a.CheckedAdd(b) }, lp(t, -1, []int64{1, -1, 3})},
+		{func() (LaurentPoly, error) { return a.CheckedSub(a) }, LaurentPolyZero()},
+		{func() (LaurentPoly, error) { return a.CheckedMul(b) }, lp(t, 0, []int64{2, -2, 2})},
+		{func() (LaurentPoly, error) { return a.CheckedScale(-3) }, lp(t, -1, []int64{-3, 3, -3})},
+		{func() (LaurentPoly, error) { return a.Shifted(2) }, lp(t, 1, []int64{1, -1, 1})},
+	} {
+		got, err := tc.run()
+		require(t, err == nil && got == tc.want, err)
+	}
+	hi, ok := a.HighExponent()
+	require(t, ok && hi == 1, hi)
+	require(t, a.Coefficient(0) == -1 && a.Coefficient(7) == 0, a)
+	for _, tc := range []struct {
+		p       LaurentPoly
+		x, want int64
+	}{{a, -1, -3}, {b, 3, 6}, {LaurentPolyZero(), 0, 0}} {
+		got, err := tc.p.Evaluate(tc.x)
+		require(t, err == nil && got.IsInt64() && got.Int64() == tc.want, err)
+	}
+	_, err := a.Evaluate(2)
+	checkInput(t, err, "t")
+	require(t, lp(t, 3, []int64{0, 0, 5, 0}) == LaurentPolyMonomial(5, 5), "trim")
+	require(t, LaurentPolyMonomial(0, 9).IsZero() && (LaurentPoly{}) == LaurentPolyZero(), "zero/default")
+	require(t, slices.Equal(LaurentPolyOne().Coefficients(), []int64{1}), "one")
+}
+
+// Given storage or arithmetic limits, when exceeded, then named errors replace wrapped values.
+func TestLaurentPolyLimits(t *testing.T) {
+	bigPoly := LaurentPolyMonomial(math.MaxInt64, 0)
+	half := lp(t, 0, slices.Repeat([]int64{1}, 100))
+	for _, run := range []func() (LaurentPoly, error){
+		func() (LaurentPoly, error) { return bigPoly.CheckedAdd(bigPoly) },
+		func() (LaurentPoly, error) { return half.CheckedMul(half) },
+		func() (LaurentPoly, error) { return LaurentPolyOne().CheckedAdd(LaurentPolyMonomial(1, 200)) },
+		func() (LaurentPoly, error) { return LaurentPolyMonomial(1, math.MaxInt32).Shifted(1) },
+	} {
+		_, err := run()
+		require(t, errors.Is(err, ErrNoValue), err)
+	}
+	_, err := LaurentPolyFromCoefficients(0, slices.Repeat([]int64{1}, 129))
+	checkInput(t, err, "coefficients")
+}
+
+// Given a fixed two-variable window, when terms change, then bounds and errors match Rust.
+func TestPoly2(t *testing.T) {
+	p := Poly2Zero()
+	require(t, p.IsZero() && p == (Poly2{}), "zero")
+	_, _, ok := p.VRange()
+	require(t, !ok, "empty v")
+	_, _, ok = p.ZRange()
+	require(t, !ok, "empty z")
+	require(t, p.AddTerm(2, 3, -1) == nil && p.AddTerm(-1, -2, 4) == nil, "terms")
+	require(t, p.Coefficient(3, -1) == 2, "coefficient")
+	lo, hi, ok := p.VRange()
+	require(t, ok && lo == -2 && hi == 3, "v range")
+	lo, hi, ok = p.ZRange()
+	require(t, ok && lo == -1 && hi == 4, "z range")
+	q, err := p.CheckedAdd(Poly2One())
+	require(t, err == nil && q.Coefficient(0, 0) == 1 && p.Coefficient(0, 0) == 0, err)
+	for _, exps := range [][2]int32{{32, 0}, {-33, 0}, {0, -13}, {0, 20}, {math.MinInt32, math.MaxInt32}} {
+		require(t, errors.Is(p.AddTerm(1, exps[0], exps[1]), ErrNoValue), exps)
+		require(t, p.AddTerm(0, exps[0], exps[1]) == nil && p.Coefficient(exps[0], exps[1]) == 0, "zero outside window")
+	}
+	require(t, errors.Is(p.AddTerm(math.MaxInt64, 3, -1), ErrNoValue), "coefficient overflow")
+}
