@@ -108,3 +108,12 @@
 | `tools/lint/` | Lint standard v1: configuration, `check_lints.py`, the baselines |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument of each fallible C function is caller-owned `detail`; null is allowed.
+`rm_knots_error_kind`, `rm_knots_error_kind_name` and `rm_knots_version` have no detail argument.
+Carry errors as `Fault`, using `fault_of` for core calls and `fault_at` for struct builds; end with `finish`.
+Order: null checks, struct reads and builds, core call, outputs on success, detail, return.
+The code identifies the C argument; `field` identifies its core name, such as `crossings` or `letters`.
+Write the whole detail once after panic handling; success clears it. Store no error state between calls.
+Host no_std check: `cargo rustc --offline --locked -j 2 -p ricemath-knots-capi --no-default-features --lib --crate-type rlib`.

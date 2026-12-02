@@ -34,6 +34,126 @@ pub const RM_KNOTS_MAX_LETTERS: u32 = 64;
 /// Maximum strands in a braid.
 pub const RM_KNOTS_MAX_STRANDS: u32 = 16;
 
+/// Validity bit for the expected integer.
+pub const RM_KNOTS_DETAIL_EXPECTED: u32 = 1;
+/// Validity bit for the found integer.
+pub const RM_KNOTS_DETAIL_FOUND: u32 = 2;
+/// Validity bit for the index.
+pub const RM_KNOTS_DETAIL_INDEX: u32 = 4;
+/// Validity bit for the expected real value.
+pub const RM_KNOTS_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// Validity bit for the found real value.
+pub const RM_KNOTS_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// Caller-owned error information; unset numbers and unused text bytes are zero.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmKnotsErrorDetail {
+    /// The returned status code, or zero on success.
+    pub code: i32,
+    /// Validity bits for numeric fields; currently always zero.
+    pub set: u32,
+    /// Expected integer, valid only with `RM_KNOTS_DETAIL_EXPECTED`.
+    pub expected: u64,
+    /// Found integer, valid only with `RM_KNOTS_DETAIL_FOUND`.
+    pub found: u64,
+    /// Index, valid only with `RM_KNOTS_DETAIL_INDEX`.
+    pub index: u64,
+    /// Expected real value, valid only with `RM_KNOTS_DETAIL_EXPECTED_VALUE`.
+    pub expected_value: f64,
+    /// Found real value, valid only with `RM_KNOTS_DETAIL_FOUND_VALUE`.
+    pub found_value: f64,
+    /// Core field name as NUL-terminated UTF-8, at most 31 bytes.
+    pub field: [c_char; 32],
+    /// Core reason as NUL-terminated UTF-8, at most 127 bytes.
+    pub reason: [c_char; 128],
+}
+
+/// A small error carried until the final C boundary write.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+fn copy_text(text: &str, out: &mut [c_char]) {
+    let mut len = text.len().min(out.len().saturating_sub(1));
+    while !text.is_char_boundary(len) {
+        len -= 1;
+    }
+    out.fill(0);
+    for (dst, byte) in out.iter_mut().zip(text.bytes().take(len)) {
+        *dst = c_char::from_ne_bytes([byte]);
+    }
+}
+
+impl Fault {
+    /// Expand this fault into caller-owned detail, with zero numeric fields.
+    #[must_use]
+    pub fn detail(&self) -> RmKnotsErrorDetail {
+        let mut out = RmKnotsErrorDetail {
+            code: self.code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        };
+        copy_text(self.field, &mut out.field);
+        copy_text(self.reason, &mut out.reason);
+        out
+    }
+}
+
+/// Preserve a core error's field and reason with its C argument status code.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+
+/// Attribute a struct build error to its C argument, retaining the core field.
+#[must_use]
+pub fn fault_at(e: &Error, position: usize) -> Fault {
+    let mut fault = fault_of(e, &[]);
+    if matches!(e, Error::InvalidInput { .. }) {
+        fault.code += i32::try_from(position)
+            .ok()
+            .and_then(|p| p.checked_add(1))
+            .and_then(|p| p.checked_mul(256))
+            .unwrap_or(0);
+    }
+    fault
+}
+
+// Called only at the C boundary, after unwinding has been caught.
+fn finish(result: Result<(), Fault>, detail: *mut RmKnotsErrorDetail) -> i32 {
+    let fault = result.err().unwrap_or(Fault {
+        code: 0,
+        field: "",
+        reason: "",
+    });
+    if !detail.is_null() {
+        // SAFETY: the C caller promises a distinct aligned writable detail pointer, or null.
+        unsafe {
+            detail.write(fault.detail());
+        }
+    }
+    fault.code
+}
+
 /// A fixed-size C planar diagram.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -175,40 +295,50 @@ fn value<I, C, O>(
     build: impl FnOnce(&I) -> Result<C, Error>,
     run: impl FnOnce(&C) -> Result<O, Error>,
     names: &[&str],
-) -> Result<O, i32> {
-    let core = build(input).map_err(|e| match e {
-        Error::InvalidInput { .. } => RM_KNOTS_INVALID_INPUT + 256,
-        _ => error_code(&e, names),
-    })?;
+) -> Result<O, Fault> {
+    let work = || {
+        let core = build(input).map_err(|e| fault_at(&e, 0))?;
+        run(&core).map_err(|e| fault_of(&e, names))
+    };
     #[cfg(feature = "std")]
-    let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| run(&core)))
-        .map_err(|_| RM_KNOTS_PANIC)?;
+    let result =
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(work)).map_err(|_| Fault {
+            code: RM_KNOTS_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        })?;
     #[cfg(not(feature = "std"))]
-    let result = run(&core);
-    result.map_err(|e| error_code(&e, names))
+    let result = work();
+    result
 }
+
 macro_rules! boundary {
     ($doc:literal, $name:ident, $input:ident: $ty:ty, $build:path, [$($arg:ident),*], $run:expr; $out:ty) => {
         #[doc = $doc]
         ///
         /// # Safety
-        /// Each pointer must be null or valid and aligned for its type. The output
-        /// must be writable and must not overlap an input.
+        /// Each input and output pointer must be null or valid and aligned for its type.
+        /// The output must be writable and must not overlap an input.
+        /// `detail` is null or aligned and valid for writing one struct, and must not
+        /// overlap another argument (not checked). Use one detail struct per call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($input: *const $ty, $($arg: usize,)* out: *mut $out) -> i32 {
-            if $input.is_null() { return RM_KNOTS_NULL_POINTER + 256; }
-            let names = &[stringify!($input), $(stringify!($arg)),*];
-            if out.is_null() { return RM_KNOTS_NULL_POINTER + 256 * (i32::try_from(names.len()).unwrap_or(0) + 1); }
-            // SAFETY: the caller supplies a valid aligned input; null was checked above.
-            let input = unsafe { $input.read() };
-            match value(&input, $build, $run, names) {
-                Ok(v) => {
-                    // SAFETY: the caller supplies a distinct writable aligned output; null was checked.
-                    unsafe { out.write(v); }
-                    RM_KNOTS_OK
+        pub unsafe extern "C" fn $name($input: *const $ty, $($arg: usize,)* out: *mut $out, detail: *mut RmKnotsErrorDetail) -> i32 {
+            let result = (|| {
+                if $input.is_null() {
+                    return Err(Fault { code: RM_KNOTS_NULL_POINTER + 256, field: stringify!($input), reason: "the pointer is null" });
                 }
-                Err(code) => code,
-            }
+                let names = &[stringify!($input), $(stringify!($arg)),*];
+                if out.is_null() {
+                    return Err(Fault { code: RM_KNOTS_NULL_POINTER + 256 * (i32::try_from(names.len()).unwrap_or(0) + 1), field: "out", reason: "the pointer is null" });
+                }
+                // SAFETY: the caller supplies a valid aligned input; null was checked above.
+                let input = unsafe { $input.read() };
+                let v = value(&input, $build, $run, names)?;
+                // SAFETY: the caller supplies a distinct writable aligned output; null was checked.
+                unsafe { out.write(v); }
+                Ok(())
+            })();
+            finish(result, detail)
         }
     };
 }
@@ -254,6 +384,12 @@ mod tests {
     macro_rules! call {
         ($f:ident($($arg:expr),*)) => {{
             // SAFETY: test arguments are null or distinct aligned live values of the declared types.
+            unsafe { $f($($arg),*, ptr::null_mut()) }
+        }};
+    }
+    macro_rules! detail_call {
+        ($f:ident($($arg:expr),*)) => {{
+            // SAFETY: test pointers are null or distinct aligned live values, including details.
             unsafe { $f($($arg),*) }
         }};
     }
@@ -354,7 +490,102 @@ mod tests {
     }
     #[cfg(feature = "std")]
     #[test] fn panic_is_status() {
-        let result: Result<(), i32> = value(&(), |()| Ok(()), |()| panic!("test core panic"), &[]);
-        assert_eq!(result, Err(RM_KNOTS_PANIC));
+        let result: Result<(), Fault> = value(&(), |()| Ok(()), |()| panic!("test core panic"), &[]);
+        let mut d = dirty_detail();
+        assert_eq!(finish(result, &raw mut d), RM_KNOTS_PANIC);
+        check_detail(&d, 4, "", "the library had an internal error");
     }
+    fn dirty_detail() -> RmKnotsErrorDetail {
+        RmKnotsErrorDetail { code: -99, set: 31, expected: 1, found: 2, index: 3,
+            expected_value: 4.0, found_value: 5.0, field: [1; 32], reason: [1; 128] }
+    }
+    fn text(bytes: &[c_char]) -> ([u8; 128], usize) {
+        let mut out = [0; 128]; let mut len = 0;
+        for (dst, src) in out.iter_mut().zip(bytes).take_while(|(_, b)| **b != 0) {
+            *dst = u8::from_ne_bytes(src.to_ne_bytes()); len += 1;
+        }
+        core::str::from_utf8(out.get(..len).unwrap()).unwrap(); (out, len)
+    }
+    fn check_detail(d: &RmKnotsErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code); assert_eq!(d.set, 0);
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        let (f, n) = text(&d.field); assert_eq!(f.get(..n).unwrap(), field.as_bytes());
+        let (r, n) = text(&d.reason); assert_eq!(r.get(..n).unwrap(), reason.as_bytes());
+        assert!(d.field.iter().skip(field.len()).all(|b| *b == 0));
+        assert!(d.reason.iter().skip(reason.len()).all(|b| *b == 0));
+    }
+    #[test] fn detail_layout() {
+        assert_eq!(size_of::<RmKnotsErrorDetail>(), 208);
+        assert_eq!([offset_of!(RmKnotsErrorDetail, code), offset_of!(RmKnotsErrorDetail, set),
+            offset_of!(RmKnotsErrorDetail, expected), offset_of!(RmKnotsErrorDetail, found),
+            offset_of!(RmKnotsErrorDetail, index), offset_of!(RmKnotsErrorDetail, expected_value),
+            offset_of!(RmKnotsErrorDetail, found_value), offset_of!(RmKnotsErrorDetail, field),
+            offset_of!(RmKnotsErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_KNOTS_DETAIL_EXPECTED, RM_KNOTS_DETAIL_FOUND, RM_KNOTS_DETAIL_INDEX,
+            RM_KNOTS_DETAIL_EXPECTED_VALUE, RM_KNOTS_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+    fn failed_call(case: usize, d: *mut RmKnotsErrorDetail) {
+        let t = trefoil(); let mut bad = t; bad.count = 1;
+        *bad.crossings.first_mut().unwrap() = [1, 1, 2, 3];
+        let b = RmKnotsBraid { strands: 1, len: 0, letters: [0; 64] };
+        let mut out = 12345; let mut image = t;
+        let code = match case {
+            0 => detail_call!(rm_knots_writhe(&raw const bad, &raw mut out, d)),
+            1 => detail_call!(rm_knots_linking_number(&raw const t, 0, 1, &raw mut out, d)),
+            2 => detail_call!(rm_knots_braid_closure(&raw const b, &raw mut image, d)),
+            _ => detail_call!(rm_knots_linking_number(&raw const t, 0, 1, ptr::null_mut(), d)),
+        };
+        assert_eq!(code, [257, 769, 257, 1027].get(case).copied().unwrap());
+        assert_eq!(out, 12345); assert_eq!(image, t);
+    }
+    fn expected_detail(case: usize, d: &RmKnotsErrorDetail) {
+        let (code, field, reason) = match case {
+            0 => (257, "crossings", "a label is outside 1..=2n"),
+            1 => (769, "j", "must be below the component count and differ from i"),
+            2 => (257, "strands", "must be in 2..=MAX_STRANDS"),
+            _ => (1027, "out", "the pointer is null"),
+        };
+        check_detail(d, code, field, reason);
+    }
+    #[test] fn error_details_and_optional_pointer() {
+        for case in 0..4 {
+            let mut d = dirty_detail(); failed_call(case, &raw mut d); expected_detail(case, &d);
+            failed_call(case, ptr::null_mut());
+            let t = trefoil(); let mut out = 99;
+            assert_eq!(detail_call!(rm_knots_writhe(&raw const t, &raw mut out, &raw mut d)), 0);
+            check_detail(&d, 0, "", "");
+        }
+        let mut d = dirty_detail(); let mut out = 99;
+        assert_eq!(detail_call!(rm_knots_writhe(ptr::null(), &raw mut out, &raw mut d)), 259);
+        check_detail(&d, 259, "pd", "the pointer is null"); assert_eq!(out, 99);
+    }
+    #[test] fn fault_mapping_and_text_boundaries() {
+        for (name, code) in [("i", 513), ("x", 1)] {
+            let e = Error::InvalidInput { name, reason: "bad" };
+            check_detail(&fault_of(&e, &["pd", "i", "j", "out"]).detail(), code, name, "bad");
+        }
+        let reason = "the result or an intermediate value does not fit the integer type";
+        check_detail(&fault_of(&Error::NoValue { reason }, &[]).detail(), 2, "", reason);
+        let e = Error::InvalidInput { name: "letters", reason: "bad" };
+        check_detail(&fault_at(&e, 1).detail(), 513, "letters", "bad");
+        for (source, expected) in [("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890")] {
+            let f = Fault { code: 1, field: source, reason: source };
+            check_detail(&f.detail(), 1, expected, source);
+        }
+        let long = "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé";
+        let mut dest = [0; 128]; copy_text(long, &mut dest);
+        assert_eq!(text(&dest).1, 126); assert!(dest.iter().skip(126).all(|b| *b == 0));
+    }
+    #[cfg(feature = "std")]
+    #[test] fn concurrent_details_are_independent() {
+        let threads: Vec<_> = (0..4).map(|case| std::thread::spawn(move || {
+            let mut d = dirty_detail(); failed_call(case, &raw mut d); expected_detail(case, &d);
+        })).collect();
+        for thread in threads { thread.join().unwrap(); }
+    }
+
 }
