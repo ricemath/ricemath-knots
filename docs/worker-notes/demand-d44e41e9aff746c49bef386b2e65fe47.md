@@ -7,3 +7,4 @@ The CodeGraph index contains zero symbols, so local source reads supply the API 
 Both document tests fail on the missing document as intended; five executable examples now use the first applicable fixture inputs.
 Wrote the API mapping, exact arithmetic limits, error contract, local module setup, gate commands, and checked example blocks.
 The focused race-enabled examples/document tests are running; next verify mismatch diagnostics and all project checks.
+README diff contains only the requested paragraph. Applied Go formatting; checking the source-backed part descriptions and replay file list before the gate.
