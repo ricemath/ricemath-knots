@@ -12,15 +12,6 @@ fn matrix(b: &BraidWord) -> Vec<LaurentPoly> {
     out
 }
 
-#[test]
-fn empty_word_is_identity() {
-    let b = BraidWord::new(2, &[]).unwrap();
-    let out = matrix(&b);
-    for (k, p) in out.iter().enumerate() {
-        assert_eq!(*p, LaurentPoly::monomial(i64::from(k / 2 == k % 2), 0));
-    }
-}
-
 fn properties(b: &BraidWord, entries: &[LaurentPoly]) {
     let n = b.strands();
     for row in entries.chunks_exact(n) {

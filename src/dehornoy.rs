@@ -39,9 +39,9 @@
 //!
 //! Example: `sigma_1 sigma_2 sigma_1^-1` reduces to `sigma_2^-1 sigma_1 sigma_2`.
 
-use crate::Error;
 use crate::braid::BraidWord;
 use crate::error::{invalid, no_value};
+use crate::{Error, LaurentPoly};
 use core::cmp::Ordering;
 
 /// The size of the work buffer, in letters.
@@ -283,16 +283,15 @@ pub fn sigma_compare(a: &BraidWord, b: &BraidWord) -> Result<Ordering, Error> {
 ///
 /// # Usage
 ///
-/// Provide at least `b.strands() * b.strands()` entries in `out`. The matrix is
-/// written row-major and its entry count is returned. Starting from the identity,
+/// Write `b.strands() * b.strands()` entries row-major; return that count. From the identity,
 /// letters multiply on the right: `+i` uses the block `[[1-t, t], [1, 0]]`,
 /// and `-i` uses `[[0, 1], [t^-1, 1-t^-1]]`. Entries beyond the matrix are untouched.
 ///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] named `out` if the buffer is too short.
-/// Returns [`Error::NoValue`] if an intermediate polynomial exceeds the term
-/// capacity or a coefficient overflows `i64`. On that error `out` may be partly written.
+/// Returns [`Error::NoValue`] on intermediate term capacity or `i64` overflow;
+/// on that error `out` may be partly written.
 ///
 /// # Examples
 ///
@@ -310,9 +309,7 @@ pub fn sigma_compare(a: &BraidWord, b: &BraidWord) -> Result<Ordering, Error> {
 ///
 /// [`braids_equal`] decides braid equality; equal matrices alone do not decide it.
 /// [`crate::LaurentPoly`] provides checked polynomial arithmetic.
-pub fn burau_matrix(b: &BraidWord, out: &mut [crate::LaurentPoly]) -> Result<usize, Error> {
-    use crate::LaurentPoly;
-
+pub fn burau_matrix(b: &BraidWord, out: &mut [LaurentPoly]) -> Result<usize, Error> {
     let n = b.strands();
     let count = n * n;
     let matrix = out
