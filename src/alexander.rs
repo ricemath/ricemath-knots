@@ -359,7 +359,8 @@ pub fn knot_determinant(pd: &PdCode) -> Result<u64, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_knots::{PdCode, arf_invariant};
+/// use ricemath_knots::PdCode;
+/// use ricemath_knots::alexander::arf_invariant;
 /// assert_eq!(arf_invariant(&PdCode::unknot()), Ok(0));
 /// ```
 ///
