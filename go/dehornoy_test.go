@@ -59,6 +59,10 @@ func dehornoyRow(t *testing.T, row []string) ([]string, error) {
 	switch row[0] {
 	case "handle_reduce":
 		r, e := HandleReduce(&a)
+		if e != nil {
+			var missing *NoValueError
+			require(t, errors.As(e, &missing), e)
+		}
 		return vectors(r.Strands(), " ", r.Letters()), e
 	case "is_trivial_braid":
 		r, e := IsTrivialBraid(&a)
