@@ -12,7 +12,6 @@
 //! pub fn conway_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
 //! pub fn knot_determinant(pd: &PdCode) -> Result<u64, Error>
 //! pub fn arf_invariant(pd: &PdCode) -> Result<u8, Error>
-//! pub fn arf_invariant(pd: &PdCode) -> Result<u8, Error>
 //! ```
 //!
 //! Input rules (all three, in this order): `pd.component_count() == 1` (a knot), else
