@@ -1,7 +1,5 @@
 package knots
 
-import "slices"
-
 // Roles describes oriented strands by unitless edge ids; Tuple does not validate ids.
 type Roles struct {
 	// UnderIn, UnderOut, OverIn and OverOut are unitless incoming/outgoing edge ids, checked by constructors.
@@ -237,7 +235,10 @@ func (pd PdCode) NextEdge(edge uint8) (uint8, bool) {
 	if pd.components[edge+1] == c {
 		return edge + 1, true
 	}
-	return uint8(slices.Index(pd.components[:], c)), true
+	for pd.components[edge-1] == c {
+		edge--
+	}
+	return edge, true
 }
 
 // Roles returns the oriented crossing at a zero-based index; false outside 0..n-1. Edge ids have no units.

@@ -26,6 +26,11 @@ func TestPdCodeRolesTrefoilEdits(t *testing.T) {
 			require(t, sign == 1 && r.Tuple() == trefoil[i] && r.Switched().Switched() == r, i)
 		}
 	}
+}
+
+func TestPdCodeEdits(t *testing.T) {
+	p, err := NewPdCode(trefoil)
+	require(t, err == nil, err)
 	sw, err := p.Switched(1)
 	require(t, err == nil, err)
 	sign, _ := sw.Sign(1)
