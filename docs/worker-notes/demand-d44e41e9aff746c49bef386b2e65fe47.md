@@ -4,3 +4,4 @@ Change only the assigned document/example paths and this required work record.
 Run focused Go tests, verify a deliberate output mismatch, and run the project gate.
 Read the API, fixture inputs, existing function coverage map, and gate commands; document tests are written first.
 The CodeGraph index contains zero symbols, so local source reads supply the API details.
+Both document tests fail on the missing document as intended; five executable examples now use the first applicable fixture inputs.
