@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
-	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -224,7 +223,7 @@ func TestConcurrentCalls(t *testing.T) {
 	wg.Wait()
 }
 
-func benchmark(b *testing.B, name string, f any) {
+func benchmark[T any](b *testing.B, name string, fn func(*knots.PdCode) (T, error)) {
 	b.Helper()
 	table, err := fixture.Read("../../tests/fixtures/exact.tsv")
 	if err != nil {
@@ -239,25 +238,14 @@ func benchmark(b *testing.B, name string, f any) {
 			b.Fatal(err)
 		}
 		b.ResetTimer()
-		switch fn := f.(type) {
-		case func(*knots.PdCode) (knots.Poly2, error):
-			for i := 0; i < b.N; i++ {
-				if _, err := fn(&pd); err != nil {
-					b.Fatal(err)
-				}
+		for i := 0; i < b.N; i++ {
+			if _, err := fn(&pd); err != nil {
+				b.Fatal(err)
 			}
-		case func(*knots.PdCode) (knots.LaurentPoly, error):
-			for i := 0; i < b.N; i++ {
-				if _, err := fn(&pd); err != nil {
-					b.Fatal(err)
-				}
-			}
-		default:
-			b.Fatal("unsupported benchmark function")
 		}
 		return
 	}
-	b.Fatal("no successful fixture row for " + strconv.Quote(name))
+	b.Fatal("no successful fixture row for " + name)
 }
 
 func BenchmarkHomflyPolynomialGo(b *testing.B) {
