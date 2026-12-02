@@ -27,36 +27,32 @@ fn replay_adequacy_degrees_and_mirror() {
         if field("function") != "all_a_state_circles" {
             continue;
         }
-        check_properties(&pd, field("case"));
-    }
-}
-
-fn check_properties(pd: &ricemath_knots::PdCode, case: &str) {
-    let (sa, sb) = (all_a_state_circles(pd), all_b_state_circles(pd));
-    let image = mirror(pd);
-    assert_eq!(all_a_state_circles(&image), sb);
-    assert_eq!(all_b_state_circles(&image), sa);
-    assert_eq!(is_plus_adequate(&image), is_minus_adequate(pd));
-    assert_eq!(is_minus_adequate(&image), is_plus_adequate(pd));
-    if case.starts_with("t2_") {
-        assert!(is_plus_adequate(pd) && is_minus_adequate(pd));
-    }
-    if pd.crossing_count() > 15 {
-        return;
-    }
-    let n = i32::try_from(pd.crossing_count()).unwrap();
-    let top = n + 2 * i32::try_from(sa).unwrap() - 2;
-    let bottom = -n - 2 * i32::try_from(sb).unwrap() + 2;
-    let bracket = kauffman_bracket(pd).unwrap();
-    assert!(bracket.high_exponent().unwrap() <= top);
-    assert!(bracket.low_exponent().unwrap() >= bottom);
-    let sign = |s| if s % 2 == 1 { 1 } else { -1 };
-    if is_plus_adequate(pd) {
-        assert_eq!(bracket.high_exponent(), Some(top));
-        assert_eq!(bracket.coefficient(top), sign(sa));
-    }
-    if is_minus_adequate(pd) {
-        assert_eq!(bracket.low_exponent(), Some(bottom));
-        assert_eq!(bracket.coefficient(bottom), sign(sb));
+        let (sa, sb) = (all_a_state_circles(&pd), all_b_state_circles(&pd));
+        let image = mirror(&pd);
+        assert_eq!(all_a_state_circles(&image), sb);
+        assert_eq!(all_b_state_circles(&image), sa);
+        assert_eq!(is_plus_adequate(&image), is_minus_adequate(&pd));
+        assert_eq!(is_minus_adequate(&image), is_plus_adequate(&pd));
+        if field("case").starts_with("t2_") {
+            assert!(is_plus_adequate(&pd) && is_minus_adequate(&pd));
+        }
+        if pd.crossing_count() > 15 {
+            continue;
+        }
+        let n = i32::try_from(pd.crossing_count()).unwrap();
+        let top = n + 2 * i32::try_from(sa).unwrap() - 2;
+        let bottom = -n - 2 * i32::try_from(sb).unwrap() + 2;
+        let bracket = kauffman_bracket(&pd).unwrap();
+        assert!(bracket.high_exponent().unwrap() <= top);
+        assert!(bracket.low_exponent().unwrap() >= bottom);
+        let sign = |s| if s % 2 == 1 { 1 } else { -1 };
+        if is_plus_adequate(&pd) {
+            assert_eq!(bracket.high_exponent(), Some(top));
+            assert_eq!(bracket.coefficient(top), sign(sa));
+        }
+        if is_minus_adequate(&pd) {
+            assert_eq!(bracket.low_exponent(), Some(bottom));
+            assert_eq!(bracket.coefficient(bottom), sign(sb));
+        }
     }
 }

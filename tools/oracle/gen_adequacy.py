@@ -15,24 +15,6 @@ CASES = (
 )
 FUNCTIONS = ("all_a_state_circles", "all_b_state_circles", "is_plus_adequate", "is_minus_adequate")
 
-def union_state(tuples: list, *, all_a: bool) -> tuple[int, bool]:
-    """Count label classes and test distinct smoothing arcs (route O)."""
-    parent = list(range(2 * len(tuples) + 1))
-    for a, b, c, d in tuples:
-        for first, second in (((a, b), (c, d)) if all_a else ((a, d), (b, c))):
-            u, v = first, second
-            while parent[u] != u:
-                u = parent[u]
-            while parent[v] != v:
-                v = parent[v]
-            parent[u] = v
-    for edge in range(1, len(parent)):
-        while parent[edge] != parent[parent[edge]]:
-            parent[edge] = parent[parent[edge]]
-    circles = len(set(parent[1:])) or 1
-    adequate = all(parent[a] != parent[c if all_a else b] for a, b, c, _ in tuples)
-    return circles, adequate
-
 def walk_state(tuples: list, *, all_a: bool, flip: int = -1) -> int:
     """Follow smoothing ports and opposite arc ends to count cycles (route X)."""
     ends: dict = {}
@@ -79,8 +61,27 @@ if __name__ == "__main__":
     for case in CASES:
         diagram = diagrams[case]
         tuples = [formulas.tuple_of(c) for c in diagram.crs]
-        sa, plus = union_state(tuples, all_a=True)
-        sb, minus = union_state(tuples, all_a=False)
+        reflected = [(d, a, b, c) for a, b, c, d in tuples]
+        states = []
+        for state_tuples in (tuples, reflected):
+            for all_a in (True, False):
+                # Route O: union label classes independently of the arc walk.
+                parent = list(range(2 * len(state_tuples) + 1))
+                for a, b, c, d in state_tuples:
+                    pairs = ((a, b), (c, d)) if all_a else ((a, d), (b, c))
+                    for u, v in pairs:
+                        while parent[u] != u:
+                            u = parent[u]
+                        while parent[v] != v:
+                            v = parent[v]
+                        parent[u] = v
+                for edge in range(1, len(parent)):
+                    while parent[edge] != parent[parent[edge]]:
+                        parent[edge] = parent[parent[edge]]
+                circles = len(set(parent[1:])) or 1
+                adequate = all(parent[a] != parent[c if all_a else b] for a, b, c, _ in state_tuples)
+                states.append((circles, adequate))
+        (sa, plus), (sb, minus) = states[:2]
         xa, xb = walk_state(tuples, all_a=True), walk_state(tuples, all_a=False)
         xp = all(walk_state(tuples, all_a=True, flip=x) == xa - 1 for x in range(len(tuples)))
         xm = all(walk_state(tuples, all_a=False, flip=x) == xb - 1 for x in range(len(tuples)))
@@ -88,9 +89,8 @@ if __name__ == "__main__":
         if values != walked:
             msg = f"{case}: O {values} differs from X {walked}"
             raise SystemExit(msg)
-        reflected = [(d, a, b, c) for a, b, c, d in tuples]
-        assert union_state(reflected, all_a=True) == (sb, minus)
-        assert union_state(reflected, all_a=False) == (sa, plus)
+        assert states[2] == (sb, minus)
+        assert states[3] == (sa, plus)
         if diagram.case.startswith("t2_"):
             assert plus
             assert minus
