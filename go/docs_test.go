@@ -1,6 +1,7 @@
 package knots
 
 import (
+	"io/fs"
 	"os"
 	"regexp"
 	"strings"
@@ -9,7 +10,7 @@ import (
 
 func readDocsFile(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := fs.ReadFile(os.DirFS(".."), path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -18,8 +19,8 @@ func readDocsFile(t *testing.T, path string) string {
 
 // Given marked examples, when the document is checked, then code and output match exactly.
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readDocsFile(t, "../docs/go.md")
-	source := readDocsFile(t, "example_test.go")
+	doc := readDocsFile(t, "docs/go.md")
+	source := readDocsFile(t, "go/example_test.go")
 	marked := regexp.MustCompile(`(?ms)^// docs:start\n(.*?)^// docs:end$`).FindAllStringSubmatch(source, -1)
 	if len(marked) != 2 {
 		t.Fatalf("example_test.go: got %d marked examples, want 2", len(marked))
@@ -67,8 +68,8 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 // Given the Rust-to-Go function map, when the document is checked, then all 31 names appear.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readDocsFile(t, "../docs/go.md")
-	source := readDocsFile(t, "moves_test.go")
+	doc := readDocsFile(t, "docs/go.md")
+	source := readDocsFile(t, "go/moves_test.go")
 	_, source, _ = strings.Cut(source, "func TestEveryRustFunctionHasAGoFunction(")
 	names := regexp.MustCompile(`"([a-z_]+)": ([A-Z][A-Za-z]+)`).FindAllStringSubmatch(source, -1)
 	if len(names) != 31 {
