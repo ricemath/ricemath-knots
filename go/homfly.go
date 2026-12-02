@@ -69,7 +69,9 @@ func homflyProduct(a, b int64) int64 {
 
 func homflyAddUnlink(w homflyWeight, components, extra int, acc *Poly2) {
 	degree := components + extra - 1
-	alexRequire(degree >= 0 && degree <= 2*MaxHomflyCrossings, polynomialOverflow())
+	if degree < 0 || degree > 2*MaxHomflyCrossings {
+		panic(polynomialOverflow())
+	}
 	sign := int64(1)
 	for j := 0; j <= degree; j++ {
 		coefficient := homflyProduct(homflyProduct(w.coefficient, homflyBinomial(degree, j)), sign)

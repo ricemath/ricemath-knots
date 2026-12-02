@@ -11,8 +11,7 @@ func Mirror(pd *PdCode) PdCode {
 	return out
 }
 
-// SeifertCircleCount counts classes after joining under-in to over-out and over-in
-// to under-out. The dimensionless unknot count is one; there are no errors.
+// SeifertCircleCount joins under-in to over-out and over-in to under-out; unitless, unknot one, no errors.
 func SeifertCircleCount(pd *PdCode) int {
 	if pd.CrossingCount() == 0 {
 		return 1
@@ -69,8 +68,7 @@ func KinkCount(pd *PdCode) int {
 	return count
 }
 
-// RemoveKinks repeatedly smooths the first kink and drops its loop, accumulating
-// max(extra-1,0) crossing-free circles. Counts are dimensionless; Smoothed errors propagate.
+// RemoveKinks smooths first kinks, dropping their loops and adding max(extra-1,0) unitless circles; Smoothed errors propagate.
 // With no crossing left, the returned unknot represents one of the remaining circles.
 func RemoveKinks(pd *PdCode) (PdCode, int, error) {
 	current, circles := *pd, 0
