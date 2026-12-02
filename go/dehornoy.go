@@ -103,9 +103,10 @@ func SigmaCompare(a, b *BraidWord) (int, error) {
 // BurauMatrix writes the unitless unreduced Burau representation in t, row-major, returning strands squared.
 // Right blocks are [[1-t,t],[1,0]] or [[0,1],[t^-1,1-t^-1]]. InvalidInputError names out
 // for short buffers; NoValueError reports intermediate polynomial overflow, possibly after partial writes.
-func BurauMatrix(b *BraidWord, out []LaurentPoly) (int, error) {
+func BurauMatrix(b *BraidWord, out []LaurentPoly) (count int, err error) {
+	defer alexRecover(&err)
 	n := b.Strands()
-	count := n * n
+	count = n * n
 	if len(out) < count {
 		return 0, &InvalidInputError{"out", "the matrix needs strands squared entries"}
 	}
@@ -116,37 +117,17 @@ func BurauMatrix(b *BraidWord, out []LaurentPoly) (int, error) {
 	for _, l := range b.Letters() {
 		i := int(braidAbs(l)) - 1
 		for r := 0; r < count; r += n {
-			left, right, e := burauColumns(out[r+i], out[r+i+1], l > 0)
-			if e != nil {
-				return 0, e
-			}
-			out[r+i], out[r+i+1] = left, right
+			out[r+i], out[r+i+1] = burauColumns(out[r+i], out[r+i+1], l > 0)
 		}
 	}
 	return count, nil
 }
 
-func burauColumns(left, right LaurentPoly, positive bool) (LaurentPoly, LaurentPoly, error) {
+func burauColumns(left, right LaurentPoly, positive bool) (LaurentPoly, LaurentPoly) {
 	if positive {
-		shift, e := left.Shifted(1)
-		if e != nil {
-			return LaurentPoly{}, LaurentPoly{}, e
-		}
-		sum, e := left.CheckedSub(shift)
-		if e != nil {
-			return LaurentPoly{}, LaurentPoly{}, e
-		}
-		sum, e = sum.CheckedAdd(right)
-		return sum, shift, e
+		shift := alexValue(left.Shifted(1))
+		return alexValue(alexValue(left.CheckedSub(shift)).CheckedAdd(right)), shift
 	}
-	shift, e := right.Shifted(-1)
-	if e != nil {
-		return LaurentPoly{}, LaurentPoly{}, e
-	}
-	sub, e := right.CheckedSub(shift)
-	if e != nil {
-		return LaurentPoly{}, LaurentPoly{}, e
-	}
-	sum, e := left.CheckedAdd(sub)
-	return shift, sum, e
+	shift := alexValue(right.Shifted(-1))
+	return shift, alexValue(left.CheckedAdd(alexValue(right.CheckedSub(shift))))
 }
