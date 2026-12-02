@@ -67,6 +67,19 @@ func invoke[I, O any](in *I, call func(*I, *O, *C.rm_knots_error_detail) C.int32
 	return out, statusError(code, &detail, names...)
 }
 
+func convertedCall[I, O, G any](convert func(O) (G, error), in *I, call func(*I, *O, *C.rm_knots_error_detail) C.int32_t, names ...string) (G, error) {
+	out, err := invoke(in, call, names...)
+	return converted(out, err, convert)
+}
+
+func converted[C, G any](value C, err error, convert func(C) (G, error)) (G, error) {
+	if err != nil {
+		var zero G
+		return zero, err
+	}
+	return convert(value)
+}
+
 func must[T any](v T, err error) T {
 	if err != nil {
 		panic(err)
@@ -155,46 +168,30 @@ func KnotDeterminant(pd *knots.PdCode) (uint64, error) {
 
 // AlexanderPolynomial returns the Rust alexander_polynomial result using the pure Go API types.
 func AlexanderPolynomial(pd *knots.PdCode) (knots.LaurentPoly, error) {
-	out, err := invoke(pdInput(pd), func(in *C.rm_knots_pd, out *C.rm_knots_laurent, d *C.rm_knots_error_detail) C.int32_t {
+	return convertedCall(laurent, pdInput(pd), func(in *C.rm_knots_pd, out *C.rm_knots_laurent, d *C.rm_knots_error_detail) C.int32_t {
 		return C.rm_knots_alexander_polynomial(in, out, d)
 	}, "pd")
-	if err != nil {
-		return knots.LaurentPoly{}, err
-	}
-	return laurent(out)
 }
 
 // ConwayPolynomial returns the Rust conway_polynomial result using the pure Go API types.
 func ConwayPolynomial(pd *knots.PdCode) (knots.LaurentPoly, error) {
-	out, err := invoke(pdInput(pd), func(in *C.rm_knots_pd, out *C.rm_knots_laurent, d *C.rm_knots_error_detail) C.int32_t {
+	return convertedCall(laurent, pdInput(pd), func(in *C.rm_knots_pd, out *C.rm_knots_laurent, d *C.rm_knots_error_detail) C.int32_t {
 		return C.rm_knots_conway_polynomial(in, out, d)
 	}, "pd")
-	if err != nil {
-		return knots.LaurentPoly{}, err
-	}
-	return laurent(out)
 }
 
 // KauffmanBracket returns the Rust kauffman_bracket result using the pure Go API types.
 func KauffmanBracket(pd *knots.PdCode) (knots.LaurentPoly, error) {
-	out, err := invoke(pdInput(pd), func(in *C.rm_knots_pd, out *C.rm_knots_laurent, d *C.rm_knots_error_detail) C.int32_t {
+	return convertedCall(laurent, pdInput(pd), func(in *C.rm_knots_pd, out *C.rm_knots_laurent, d *C.rm_knots_error_detail) C.int32_t {
 		return C.rm_knots_kauffman_bracket(in, out, d)
 	}, "pd")
-	if err != nil {
-		return knots.LaurentPoly{}, err
-	}
-	return laurent(out)
 }
 
 // JonesPolynomial returns the Rust jones_polynomial result using the pure Go API types.
 func JonesPolynomial(pd *knots.PdCode) (knots.LaurentPoly, error) {
-	out, err := invoke(pdInput(pd), func(in *C.rm_knots_pd, out *C.rm_knots_laurent, d *C.rm_knots_error_detail) C.int32_t {
+	return convertedCall(laurent, pdInput(pd), func(in *C.rm_knots_pd, out *C.rm_knots_laurent, d *C.rm_knots_error_detail) C.int32_t {
 		return C.rm_knots_jones_polynomial(in, out, d)
 	}, "pd")
-	if err != nil {
-		return knots.LaurentPoly{}, err
-	}
-	return laurent(out)
 }
 
 // Mirror returns the Rust mirror result using the pure Go API types.
@@ -246,13 +243,9 @@ func HomflyPolynomial(pd *knots.PdCode) (knots.Poly2, error) {
 
 // BraidClosure returns the Rust braid_closure result for the given braid.
 func BraidClosure(b *knots.BraidWord) (knots.PdCode, error) {
-	out, err := invoke(braidInput(b), func(in *C.rm_knots_braid, out *C.rm_knots_pd, d *C.rm_knots_error_detail) C.int32_t {
+	return convertedCall(diagramOutput, braidInput(b), func(in *C.rm_knots_braid, out *C.rm_knots_pd, d *C.rm_knots_error_detail) C.int32_t {
 		return C.rm_knots_braid_closure(in, out, d)
 	}, "b")
-	if err != nil {
-		return knots.PdCode{}, err
-	}
-	return diagramOutput(out)
 }
 
 // ExponentSum returns the Rust exponent_sum result for the given braid.
@@ -265,13 +258,9 @@ func ExponentSum(b *knots.BraidWord) int32 {
 
 // HandleReduce returns the Rust handle_reduce result for the given braid.
 func HandleReduce(b *knots.BraidWord) (knots.BraidWord, error) {
-	out, err := invoke(braidInput(b), func(in *C.rm_knots_braid, out *C.rm_knots_braid, d *C.rm_knots_error_detail) C.int32_t {
+	return convertedCall(braidOutput, braidInput(b), func(in *C.rm_knots_braid, out *C.rm_knots_braid, d *C.rm_knots_error_detail) C.int32_t {
 		return C.rm_knots_handle_reduce(in, out, d)
 	}, "b")
-	if err != nil {
-		return knots.BraidWord{}, err
-	}
-	return braidOutput(out)
 }
 
 // IsTrivialBraid returns the Rust is_trivial_braid result for the given braid.
