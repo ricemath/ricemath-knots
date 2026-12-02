@@ -164,7 +164,10 @@ func replayPD[V any](r *replayRow, f func(*PdCode) (V, error), encode func(V) []
 		return nil, err
 	}
 	v, err := f(&p)
-	return encode(v), err
+	if err != nil {
+		return nil, err
+	}
+	return encode(v), nil
 }
 
 func replayBraid[V any](r *replayRow, f func(*BraidWord) (V, error), encode func(V) []string) ([]string, error) {
@@ -173,7 +176,10 @@ func replayBraid[V any](r *replayRow, f func(*BraidWord) (V, error), encode func
 		return nil, err
 	}
 	v, err := f(&b)
-	return encode(v), err
+	if err != nil {
+		return nil, err
+	}
+	return encode(v), nil
 }
 
 type replayTesting interface {
