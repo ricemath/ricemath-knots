@@ -69,7 +69,8 @@ if __name__ == "__main__":
                 parent = list(range(2 * len(state_tuples) + 1))
                 for a, b, c, d in state_tuples:
                     pairs = ((a, b), (c, d)) if all_a else ((a, d), (b, c))
-                    for u, v in pairs:
+                    for first, second in pairs:
+                        u, v = first, second
                         while parent[u] != u:
                             u = parent[u]
                         while parent[v] != v:
@@ -79,7 +80,9 @@ if __name__ == "__main__":
                     while parent[edge] != parent[parent[edge]]:
                         parent[edge] = parent[parent[edge]]
                 circles = len(set(parent[1:])) or 1
-                adequate = all(parent[a] != parent[c if all_a else b] for a, b, c, _ in state_tuples)
+                adequate = all(
+                    parent[a] != parent[c if all_a else b] for a, b, c, _ in state_tuples
+                )
                 states.append((circles, adequate))
         (sa, plus), (sb, minus) = states[:2]
         xa, xb = walk_state(tuples, all_a=True), walk_state(tuples, all_a=False)
