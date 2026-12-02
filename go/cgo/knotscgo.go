@@ -7,25 +7,30 @@ package knotscgo
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_knots_capi.a -ldl -lpthread -lm
 #include "ricemath_knots.h"
 
-typedef int32_t (*unary_fn)(const void *, void *, rm_knots_error_detail *);
-#define UNARY(id, name) static int32_t call_##id(const void *in, void *out, rm_knots_error_detail *d) { return rm_knots_##name(in, out, d); } static unary_fn id(void) { return call_##id; }
-UNARY(cc, component_count)
-UNARY(wr, writhe)
-UNARY(sc, seifert_circle_count)
-UNARY(al, is_alternating)
-UNARY(tc, is_tricolorable)
-UNARY(dt, knot_determinant)
-UNARY(ap, alexander_polynomial)
-UNARY(cp, conway_polynomial)
-UNARY(kb, kauffman_bracket)
-UNARY(jp, jones_polynomial)
-UNARY(mi, mirror)
-UNARY(hp, homfly_polynomial)
-UNARY(bc, braid_closure)
-UNARY(es, exponent_sum)
-UNARY(hr, handle_reduce)
-UNARY(tb, is_trivial_braid)
-static int32_t call_unary(unary_fn fn, const void *in, void *out, rm_knots_error_detail *d) { return fn(in, out, d); }
+typedef int32_t (*call_fn)(const void *, const void *, size_t, size_t, void *, rm_knots_error_detail *);
+#define CALL(id, name) static int32_t call_##id(const void *a, const void *b, size_t i, size_t j, void *out, rm_knots_error_detail *d) { return rm_knots_##name(a, out, d); } static call_fn id(void) { return call_##id; }
+CALL(cc, component_count)
+CALL(wr, writhe)
+CALL(sc, seifert_circle_count)
+CALL(al, is_alternating)
+CALL(tc, is_tricolorable)
+CALL(dt, knot_determinant)
+CALL(ap, alexander_polynomial)
+CALL(cp, conway_polynomial)
+CALL(kb, kauffman_bracket)
+CALL(jp, jones_polynomial)
+CALL(mi, mirror)
+CALL(hp, homfly_polynomial)
+CALL(bc, braid_closure)
+CALL(es, exponent_sum)
+CALL(hr, handle_reduce)
+CALL(tb, is_trivial_braid)
+#define EXTRA(id, expression) static int32_t call_##id(const void *a, const void *b, size_t i, size_t j, void *out, rm_knots_error_detail *d) { return expression; } static call_fn id(void) { return call_##id; }
+EXTRA(ln, rm_knots_linking_number(a, i, j, out, d))
+EXTRA(fc, rm_knots_fox_coloring_count(a, (uint32_t)i, out, (uint64_t *)out + 1, d))
+EXTRA(be, rm_knots_braids_equal(a, b, out, d))
+EXTRA(co, rm_knots_sigma_compare(a, b, out, d))
+static int32_t invoke(call_fn fn, const void *a, const void *b, size_t i, size_t j, void *out, rm_knots_error_detail *d) { return fn(a, b, i, j, out, d); }
 */
 import "C"
 
@@ -37,28 +42,45 @@ import (
 	k "github.com/ricemath/ricemath-knots-rust/go"
 )
 
-func pd(d *k.PdCode) *C.rm_knots_pd {
-	if d == nil {
-		return nil
-	}
-	out := &C.rm_knots_pd{count: C.uint32_t(d.CrossingCount())}
-	for i, c := range d.Crossings() {
-		for j, e := range c {
-			out.crossings[i][j] = C.uint8_t(e)
-		}
-	}
-	return out
+type input struct {
+	a, b  unsafe.Pointer
+	i, j  C.size_t
+	names []string
 }
 
-func braid(b *k.BraidWord) *C.rm_knots_braid {
-	if b == nil {
-		return nil
+func pd(d *k.PdCode, indices ...int) input {
+	var out *C.rm_knots_pd
+	if d != nil {
+		out = &C.rm_knots_pd{count: C.uint32_t(d.CrossingCount())}
+		for i, c := range d.Crossings() {
+			for j, e := range c {
+				out.crossings[i][j] = C.uint8_t(e)
+			}
+		}
 	}
-	out := &C.rm_knots_braid{strands: C.uint32_t(b.Strands()), len: C.uint32_t(b.Len())}
-	for i, l := range b.Letters() {
-		out.letters[i] = C.int8_t(l)
+	in := input{a: unsafe.Pointer(out), names: []string{"pd", "i", "j"}}
+	if len(indices) > 0 {
+		in.i = C.size_t(indices[0])
 	}
-	return out
+	if len(indices) > 1 {
+		in.j = C.size_t(indices[1])
+	}
+	return in
+}
+
+func braid(a *k.BraidWord, second ...*k.BraidWord) input {
+	var out *C.rm_knots_braid
+	if a != nil {
+		out = &C.rm_knots_braid{strands: C.uint32_t(a.Strands()), len: C.uint32_t(a.Len())}
+		for i, l := range a.Letters() {
+			out.letters[i] = C.int8_t(l)
+		}
+	}
+	in := input{a: unsafe.Pointer(out), names: []string{"b"}}
+	if len(second) > 0 {
+		in.b, in.names = braid(second[0]).a, []string{"a", "b"}
+	}
+	return in
 }
 
 func statusError(code C.int32_t, d *C.rm_knots_error_detail, names ...string) error {
@@ -80,30 +102,20 @@ func statusError(code C.int32_t, d *C.rm_knots_error_detail, names ...string) er
 	return fmt.Errorf("c library status %d: %s", int32(code), reason)
 }
 
-// call keeps C inputs, output and error detail local to one call. Adapters use
-// the exact C signature; output types are selected by the conversion function.
-func call[I, O, G any](in *I, fn C.unary_fn, convert func(O) (G, error), name string) (G, error) {
+// call passes only pointer-free C records, with fresh output and detail per call.
+func call[O, G any](in input, fn C.call_fn, convert func(O) (G, error)) (G, error) {
 	var out O
 	var d C.rm_knots_error_detail
-	src, dst := unsafe.Pointer(in), unsafe.Pointer(&out)
-	code := C.call_unary(fn, src, dst, &d)
-	return converted(out, statusError(code, &d, name), convert)
-}
-
-func invoke[I, O any](in *I, call func(*I, *O, *C.rm_knots_error_detail) C.int32_t, names ...string) (O, error) {
-	var out O
-	var d C.rm_knots_error_detail
-	code := call(in, &out, &d)
-	return out, statusError(code, &d, names...)
-}
-
-func converted[C, G any](value C, err error, convert func(C) (G, error)) (G, error) {
-	if err != nil {
+	// The typed C adapters and converters select the same output representation.
+	dst := unsafe.Pointer(&out)
+	code := C.invoke(fn, in.a, in.b, in.i, in.j, dst, &d)
+	if err := statusError(code, &d, in.names...); err != nil {
 		var zero G
 		return zero, err
 	}
-	return convert(value)
+	return convert(out)
 }
+
 func size(v C.size_t) (int, error)          { return int(v), nil }
 func integer(v C.int32_t) (int32, error)    { return int32(v), nil }
 func boolean(v C.int32_t) (bool, error)     { return v != 0, nil }
@@ -148,59 +160,55 @@ func word(b C.rm_knots_braid) (k.BraidWord, error) {
 }
 
 // ComponentCount returns the Rust component_count result using the pure Go API types.
-func ComponentCount(d *k.PdCode) int { return must(call(pd(d), C.cc(), size, "pd")) }
+func ComponentCount(d *k.PdCode) int { return must(call(pd(d), C.cc(), size)) }
 
-func Writhe(d *k.PdCode) int32 { return must(call(pd(d), C.wr(), integer, "pd")) }
+// Writhe returns the Rust writhe result.
+func Writhe(d *k.PdCode) int32 { return must(call(pd(d), C.wr(), integer)) }
 
 // SeifertCircleCount returns the Rust seifert_circle_count result using the pure Go API types.
-func SeifertCircleCount(d *k.PdCode) int { return must(call(pd(d), C.sc(), size, "pd")) }
+func SeifertCircleCount(d *k.PdCode) int { return must(call(pd(d), C.sc(), size)) }
 
 // IsAlternating returns the Rust is_alternating result using the pure Go API types.
-func IsAlternating(d *k.PdCode) bool { return must(call(pd(d), C.al(), boolean, "pd")) }
+func IsAlternating(d *k.PdCode) bool { return must(call(pd(d), C.al(), boolean)) }
 
 // IsTricolorable returns the Rust is_tricolorable result using the pure Go API types.
-func IsTricolorable(d *k.PdCode) bool { return must(call(pd(d), C.tc(), boolean, "pd")) }
+func IsTricolorable(d *k.PdCode) bool { return must(call(pd(d), C.tc(), boolean)) }
 
 // KnotDeterminant returns the Rust knot_determinant result using the pure Go API types.
-func KnotDeterminant(d *k.PdCode) (uint64, error) { return call(pd(d), C.dt(), unsigned, "pd") }
+func KnotDeterminant(d *k.PdCode) (uint64, error) { return call(pd(d), C.dt(), unsigned) }
 
 // AlexanderPolynomial returns the Rust alexander_polynomial result using the pure Go API types.
-func AlexanderPolynomial(d *k.PdCode) (k.LaurentPoly, error) { return call(pd(d), C.ap(), poly, "pd") }
+func AlexanderPolynomial(d *k.PdCode) (k.LaurentPoly, error) { return call(pd(d), C.ap(), poly) }
 
 // ConwayPolynomial returns the Rust conway_polynomial result using the pure Go API types.
-func ConwayPolynomial(d *k.PdCode) (k.LaurentPoly, error) { return call(pd(d), C.cp(), poly, "pd") }
+func ConwayPolynomial(d *k.PdCode) (k.LaurentPoly, error) { return call(pd(d), C.cp(), poly) }
 
 // KauffmanBracket returns the Rust kauffman_bracket result using the pure Go API types.
-func KauffmanBracket(d *k.PdCode) (k.LaurentPoly, error) { return call(pd(d), C.kb(), poly, "pd") }
+func KauffmanBracket(d *k.PdCode) (k.LaurentPoly, error) { return call(pd(d), C.kb(), poly) }
 
 // JonesPolynomial returns the Rust jones_polynomial result using the pure Go API types.
-func JonesPolynomial(d *k.PdCode) (k.LaurentPoly, error) { return call(pd(d), C.jp(), poly, "pd") }
+func JonesPolynomial(d *k.PdCode) (k.LaurentPoly, error) { return call(pd(d), C.jp(), poly) }
 
 // Mirror returns the Rust mirror result using the pure Go API types.
-func Mirror(d *k.PdCode) k.PdCode { return must(call(pd(d), C.mi(), diagram, "pd")) }
+func Mirror(d *k.PdCode) k.PdCode { return must(call(pd(d), C.mi(), diagram)) }
 
 // LinkingNumber returns the Rust linking number, with errors naming pd, i or j.
-func LinkingNumber(d *k.PdCode, i, j int) (int32, error) {
-	out, err := invoke(pd(d), func(in *C.rm_knots_pd, out *C.int32_t, d *C.rm_knots_error_detail) C.int32_t {
-		return C.rm_knots_linking_number(in, C.size_t(i), C.size_t(j), out, d)
-	}, "pd", "i", "j")
-	return int32(out), err
+func LinkingNumber(d *k.PdCode, i, j int) (int32, error) { return call(pd(d, i, j), C.ln(), integer) }
+
+// FoxColoringCount returns the Rust exact count as a pure Go big.Int.
+func FoxColoringCount(d *k.PdCode, p uint32) (*big.Int, error) {
+	in := pd(d)
+	in.i, in.names = C.size_t(p), []string{"pd", "p"}
+	return call(in, C.fc(), count)
 }
 
-// FoxColoringCount returns the Rust exact 128-bit count as a pure Go big.Int.
-func FoxColoringCount(d *k.PdCode, p uint32) (*big.Int, error) {
-	var lo, hi C.uint64_t
-	var detail C.rm_knots_error_detail
-	code := C.rm_knots_fox_coloring_count(pd(d), C.uint32_t(p), &lo, &hi, &detail)
-	if err := statusError(code, &detail, "pd", "p"); err != nil {
-		return nil, err
-	}
-	count := new(big.Int).Lsh(new(big.Int).SetUint64(uint64(hi)), 64)
-	return count.Add(count, new(big.Int).SetUint64(uint64(lo))), nil
+func count(parts [2]C.uint64_t) (*big.Int, error) {
+	n := new(big.Int).Lsh(new(big.Int).SetUint64(uint64(parts[1])), 64)
+	return n.Add(n, new(big.Int).SetUint64(uint64(parts[0]))), nil
 }
 
 // HomflyPolynomial returns the Rust two-variable polynomial in the pure Go window.
-func HomflyPolynomial(d *k.PdCode) (k.Poly2, error) { return call(pd(d), C.hp(), poly2, "pd") }
+func HomflyPolynomial(d *k.PdCode) (k.Poly2, error) { return call(pd(d), C.hp(), poly2) }
 
 func poly2(out C.rm_knots_poly2) (k.Poly2, error) {
 	p := k.Poly2Zero()
@@ -215,29 +223,20 @@ func poly2(out C.rm_knots_poly2) (k.Poly2, error) {
 }
 
 // BraidClosure returns the Rust braid_closure result for the given braid.
-func BraidClosure(b *k.BraidWord) (k.PdCode, error) { return call(braid(b), C.bc(), diagram, "b") }
+func BraidClosure(b *k.BraidWord) (k.PdCode, error) { return call(braid(b), C.bc(), diagram) }
 
 // ExponentSum returns the Rust exponent_sum result for the given braid.
-func ExponentSum(b *k.BraidWord) int32 { return must(call(braid(b), C.es(), integer, "b")) }
+func ExponentSum(b *k.BraidWord) int32 { return must(call(braid(b), C.es(), integer)) }
 
 // HandleReduce returns the Rust handle_reduce result for the given braid.
-func HandleReduce(b *k.BraidWord) (k.BraidWord, error) { return call(braid(b), C.hr(), word, "b") }
+func HandleReduce(b *k.BraidWord) (k.BraidWord, error) { return call(braid(b), C.hr(), word) }
 
 // IsTrivialBraid returns the Rust is_trivial_braid result for the given braid.
-func IsTrivialBraid(b *k.BraidWord) (bool, error) { return call(braid(b), C.tb(), boolean, "b") }
+func IsTrivialBraid(b *k.BraidWord) (bool, error) { return call(braid(b), C.tb(), boolean) }
 
 // BraidsEqual returns the Rust braids_equal result for two braids.
-func BraidsEqual(a, b *k.BraidWord) (bool, error) {
-	out, err := invoke(braid(a), func(in *C.rm_knots_braid, out *C.int32_t, d *C.rm_knots_error_detail) C.int32_t {
-		return C.rm_knots_braids_equal(in, braid(b), out, d)
-	}, "a", "b")
-	return out != 0, err
-}
+func BraidsEqual(a, b *k.BraidWord) (bool, error) { return call(braid(a, b), C.be(), boolean) }
 
-// SigmaCompare returns the Rust sigma_compare result for two braids.
-func SigmaCompare(a, b *k.BraidWord) (int, error) {
-	out, err := invoke(braid(a), func(in *C.rm_knots_braid, out *C.int32_t, d *C.rm_knots_error_detail) C.int32_t {
-		return C.rm_knots_sigma_compare(in, braid(b), out, d)
-	}, "a", "b")
-	return int(out), err
-}
+// SigmaCompare returns the Rust Dehornoy order for two braids.
+func SigmaCompare(a, b *k.BraidWord) (int, error) { return call(braid(a, b), C.co(), ordering) }
+func ordering(v C.int32_t) (int, error)           { return int(v), nil }
