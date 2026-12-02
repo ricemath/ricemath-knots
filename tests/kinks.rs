@@ -8,7 +8,7 @@ use ricemath_knots::{PdCode, jones_polynomial};
 #[test]
 fn replay_kinks() {
     let table = common::Table::read_file("../data/kinks.tsv");
-    assert_eq!(table.rows.len(), 44);
+    assert_eq!(table.rows.len(), 46);
     for fields in &table.rows {
         let field = |name| fields[table.col(name)].as_str();
         let row = common::Row {
