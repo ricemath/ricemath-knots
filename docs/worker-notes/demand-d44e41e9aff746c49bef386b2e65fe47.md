@@ -2,3 +2,5 @@ Document the pure Go API and add executable examples from the generated fixture 
 Add document checks first, then keep the marked examples and output synchronized.
 Change only the assigned document/example paths and this required work record.
 Run focused Go tests, verify a deliberate output mismatch, and run the project gate.
+Read the API, fixture inputs, existing function coverage map, and gate commands; document tests are written first.
+The CodeGraph index contains zero symbols, so local source reads supply the API details.
