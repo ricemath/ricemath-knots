@@ -33,7 +33,7 @@ fn replay_coloring_mod() {
 fn route_p_identities() {
     let table = common::Table::read_file("../data/coloring_mod.tsv");
     for fields in &table.rows {
-        if fields[table.col("error")] != "-" { continue; }
+        if fields[table.col("error")] != "-" || fields[table.col("ints")] != "2" || fields[table.col("function")] != "fox_coloring_count_mod" { continue; }
         let row = common::Row { pd: &fields[table.col("pd")], braid: "-", ints: "-" };
         let pd = row.pd().unwrap();
         for p in [2, 3, 5, 7, 65521] {
@@ -44,7 +44,7 @@ fn route_p_identities() {
             assert_eq!(count % u128::from(n), 0);
             assert_eq!(is_fox_colorable(&pd, n).unwrap(), count > u128::from(n));
             if let Ok(det) = knot_determinant(&pd) {
-                let (mut a, mut b) = (det, u128::from(n));
+                let (mut a, mut b) = (u128::from(det), u128::from(n));
                 while b != 0 { (a, b) = (b, a % b); }
                 if a == 1 { assert_eq!(count, u128::from(n)); }
             }

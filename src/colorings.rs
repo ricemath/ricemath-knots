@@ -346,3 +346,148 @@ fn prime_below_limit(p: u32) -> bool {
     }
     true
 }
+
+/// The number of Fox colourings modulo `n`, including constant colourings.
+///
+/// # Usage
+///
+/// Accepts every modulus `2 <= n < 2^16`. Prime-power elimination of the Fox
+/// matrix gives each kernel size; the Chinese remainder theorem multiplies them.
+/// The unknot has `n` colourings.
+///
+/// # Errors
+///
+/// Returns `Error::InvalidInput` (`n`) outside the range, or `Error::NoValue`
+/// when the count exceeds `u128`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_knots::{PdCode, colorings::fox_coloring_count_mod};
+/// assert_eq!(fox_coloring_count_mod(&PdCode::unknot(), 12)?, 12);
+/// # Ok::<(), ricemath_knots::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`is_fox_colorable`] avoids count overflow; [`fox_coloring_count`] accepts primes.
+pub fn fox_coloring_count_mod(pd: &PdCode, n: u32) -> Result<u128, Error> {
+    coloring_mod(pd, n, true)
+}
+
+/// Whether a Fox colouring modulo `n` uses more than one colour.
+///
+/// # Usage
+///
+/// Accepts `2 <= n < 2^16`. Compares prime-power kernel exponents with the
+/// constant-colouring exponent, without forming powers or the full count.
+///
+/// # Errors
+///
+/// Returns `Error::InvalidInput` (`n`) outside the range. Counts never overflow.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_knots::{PdCode, colorings::is_fox_colorable};
+/// assert!(!is_fox_colorable(&PdCode::unknot(), 12)?);
+/// # Ok::<(), ricemath_knots::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`fox_coloring_count_mod`] counts all colourings; [`is_tricolorable`] uses modulus 3.
+pub fn is_fox_colorable(pd: &PdCode, n: u32) -> Result<bool, Error> {
+    coloring_mod(pd, n, false).map(|flag| flag != 0)
+}
+
+fn coloring_mod(pd: &PdCode, n: u32, count: bool) -> Result<u128, Error> {
+    if !(2..PRIME_LIMIT).contains(&n) {
+        return Err(invalid("n", "must satisfy 2 <= n < 2^16"));
+    }
+    let (mut remaining, mut prime, mut result) = (n, 2_u32, u128::from(count));
+    while remaining > 1 {
+        if prime * prime > remaining {
+            prime = remaining;
+        }
+        let (mut power, mut exponent) = (1, 0);
+        while remaining % prime == 0 {
+            remaining /= prime;
+            power *= prime; // A divisor of n, hence below 2^16.
+            exponent += 1;
+        }
+        if exponent != 0 {
+            let kernel = kernel_exponent(pd, prime, power, exponent);
+            if count {
+                result = result.checked_mul(checked_pow(prime, kernel)?).ok_or_else(overflow)?;
+            } else if kernel > exponent {
+                return Ok(1);
+            }
+        }
+        prime += 1;
+    }
+    Ok(result)
+}
+
+// Minimum valuation ensures every remaining entry is divisible by the pivot's
+// p-part. Unit normalization and elementary row/column operations preserve the
+// kernel. A diagonal p^v contributes p^v choices; a free column contributes q.
+fn kernel_exponent(pd: &PdCode, prime: u32, q: u32, exponent: u32) -> u32 {
+    if pd.crossing_count() == 0 {
+        return exponent;
+    }
+    let (owner, width) = arc_columns(pd);
+    let mut matrix = [[0_u16; MAX_EDGES]; MAX_CROSSINGS];
+    write_rows(pd, &owner, &mut matrix, q);
+    let (mut rank, mut total) = (0, 0);
+    while rank < pd.crossing_count().min(width) {
+        let pivot = (rank..pd.crossing_count()).flat_map(|r| (rank..width).map(move |c| (r, c)))
+            .filter(|&(r, c)| cell(&matrix, r, c) != 0)
+            .min_by_key(|&(r, c)| valuation(u32::from(cell(&matrix, r, c)), prime));
+        let Some((row, col)) = pivot else { break };
+        matrix.swap(rank, row);
+        for line in &mut matrix { line.swap(rank, col); }
+        let v = valuation(u32::from(cell(&matrix, rank, rank)), prime);
+        let divisor = prime.pow(v); // At most q; this power cannot overflow.
+        let inverse = unit_inverse(u32::from(cell(&matrix, rank, rank)) / divisor, q);
+        if let Some(line) = matrix.get_mut(rank) {
+            for value in line.iter_mut().take(width).skip(rank) {
+                *value = mod_u16(u32::from(*value) * inverse, q);
+            }
+        }
+        let pivot_row = matrix.get(rank).copied().unwrap_or([0; MAX_EDGES]);
+        for line in matrix.iter_mut().take(pd.crossing_count()).skip(rank + 1) {
+            let factor = u32::from(line.get(rank).copied().unwrap_or(0)) / divisor;
+            for (value, pivot_value) in line.iter_mut().zip(pivot_row).take(width).skip(rank) {
+                *value = mod_u16(u32::from(*value) + q - (factor * u32::from(pivot_value)) % q, q);
+            }
+        }
+        // Clear the pivot row by column subtraction. Its column is already zero
+        // below the pivot, so these operations leave the unused block unchanged.
+        if let Some(line) = matrix.get_mut(rank) {
+            for value in line.iter_mut().take(width).skip(rank + 1) { *value = 0; }
+        }
+        total += v;
+        rank += 1;
+    }
+    total + exponent * u32::try_from(width - rank).unwrap_or_default()
+}
+
+fn valuation(mut value: u32, prime: u32) -> u32 {
+    let mut exponent = 0;
+    while value != 0 && value % prime == 0 {
+        value /= prime;
+        exponent += 1;
+    }
+    exponent
+}
+
+fn unit_inverse(value: u32, q: u32) -> u32 {
+    let (mut a, mut b, mut x, mut y) = (i64::from(value), i64::from(q), 1_i64, 0_i64);
+    while b != 0 {
+        let quotient = a / b;
+        (a, b) = (b, a % b);
+        (x, y) = (y, x - quotient * y);
+    }
+    u32::try_from(x.rem_euclid(i64::from(q))).unwrap_or_default()
+}
