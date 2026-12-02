@@ -371,4 +371,156 @@ mod replay {
         assert!(counts.values().all(|n| *n > 0));
         assert_eq!(no_values, BTreeMap::from([("fox_coloring_count", 1), ("handle_reduce", 1)]));
     }
+    fn fixture(function: &str, case: &str) -> Row<'static> {
+        let mut lines = include_str!("../../tests/fixtures/exact.tsv").lines().filter(|l| !l.starts_with('#'));
+        let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+        let col = |name| columns.iter().position(|c| *c == name).unwrap();
+        let fields: Vec<_> = lines.map(|l| l.split('\t').collect::<Vec<_>>())
+            .find(|f| f[col("function")] == function && f[col("case")] == case).unwrap();
+        Row { function: fields[col("function")], pd: fields[col("pd")], braid: fields[col("braid")],
+            ints: integers(fields[col("ints")]), error: fields[col("error")], oracle: integers(fields[col("o")]) }
+    }
+    fn probe<O: Clone + PartialEq + core::fmt::Debug>(
+        marker: O, expected: RmKnotsErrorDetail,
+        call: impl FnOnce(&mut O, *mut RmKnotsErrorDetail) -> i32,
+    ) {
+        let mut out = marker;
+        let unchanged = out.clone();
+        let mut d = RmKnotsErrorDetail { code: -99, set: 31, expected: 1, found: 2, index: 3,
+            expected_value: 4.0, found_value: 5.0, field: [1; 32], reason: [1; 128] };
+        assert_eq!(call(&mut out, &raw mut d), expected.code);
+        assert_eq!(d, expected);
+        assert_eq!(d.expected_value.to_bits(), expected.expected_value.to_bits());
+        assert_eq!(d.found_value.to_bits(), expected.found_value.to_bits());
+        assert_eq!(out, unchanged);
+    }
+    fn null_detail(position: usize, field: &str) -> RmKnotsErrorDetail {
+        let mut d = detail(3 + 256 * i32::try_from(position + 1).unwrap());
+        for (dst, src) in d.field.iter_mut().zip(field.bytes()) { *dst = core::ffi::c_char::from_ne_bytes([src]); }
+        for (dst, src) in d.reason.iter_mut().zip(b"the pointer is null") { *dst = core::ffi::c_char::from_ne_bytes([*src]); }
+        d
+    }
+    fn input_cases<I, O: Clone + PartialEq + core::fmt::Debug>(
+        input: &I, bad: &[(I, ricemath_knots::Error)], marker: O, names: &[&str], position: usize,
+        call: impl Fn(*const I, *mut O, *mut RmKnotsErrorDetail) -> i32,
+    ) -> usize {
+        for (value, e) in bad {
+            let expected = fault_at(e, position).detail();
+            assert_eq!(expected.code, 1 + 256 * i32::try_from(position + 1).unwrap());
+            assert_eq!(expected.code, error_code(e, &[]) + 256 * i32::try_from(position + 1).unwrap());
+            probe(marker.clone(), expected, |out, d| call(value, out, d));
+        }
+        probe(marker.clone(), null_detail(position, names[position]), |out, d| call(ptr::null(), out, d));
+        probe(marker, null_detail(names.len(), "out"), |_, d| call(input, ptr::null_mut(), d));
+        bad.len() + 2
+    }
+    #[test]
+    fn input_checks() {
+        let start = Instant::now();
+        let t = [[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]];
+        let pd = pd_of(&PdCode::new(&t).unwrap());
+        let mut bad_pd = Vec::new();
+        let mut zero = t; zero[0][0] = 0;
+        let mut high = t; high[0][2] = 7;
+        let mut triple = t; triple[0][0] = 2;
+        for crossings in [vec![[1, 1, 2, 2]; 65], zero.to_vec(), high.to_vec(), triple.to_vec()] {
+            let mut raw = pd; raw.count = crossings.len().try_into().unwrap();
+            for (dst, src) in raw.crossings.iter_mut().zip(&crossings) { *dst = *src; }
+            bad_pd.push((raw, PdCode::new(&crossings).unwrap_err()));
+        }
+        let (raw, error) = fixture("component_count", "nonplanar").pd();
+        bad_pd.push((raw, PdCode::new(&raw.crossings[..usize::try_from(raw.count).unwrap()]).unwrap_err()));
+        assert_eq!(error.unwrap_err().detail(), fault_at(&bad_pd[4].1, 0).detail());
+        let braid = braid_of(&BraidWord::new(2, &[1, 1, 1]).unwrap());
+        let bad_braid: Vec<_> = [(0, vec![]), (1, vec![]), (17, vec![]), (2, vec![0]), (2, vec![2]), (2, vec![1; 65])]
+            .into_iter().map(|(n, letters)| {
+                let mut raw = braid; raw.strands = n; raw.len = letters.len().try_into().unwrap();
+                for (dst, src) in raw.letters.iter_mut().zip(&letters) { *dst = *src; }
+                (raw, BraidWord::new(usize::try_from(n).unwrap(), &letters).unwrap_err())
+            }).collect();
+        let mut checks = 0;
+        macro_rules! one {
+            ($f:ident, $input:expr, $bad:expr, $marker:expr, $names:expr $(, $arg:expr)*) => {
+                checks += input_cases($input, $bad, $marker, $names, 0, |input, out, d| {
+                    // SAFETY: pointers are null or live, aligned, distinct values; outputs and detail are writable.
+                    unsafe { $f(input, $($arg,)* out, d) }
+                });
+            };
+        }
+        macro_rules! pd_case {
+            ($f:ident, $marker:expr) => { one!($f, &pd, &bad_pd, $marker, &["pd"]); };
+        }
+        pd_case!(rm_knots_component_count, 99_usize);
+        pd_case!(rm_knots_writhe, 99_i32);
+        one!(rm_knots_linking_number, &pd, &bad_pd, 99_i32, &["pd", "i", "j"], 0, 1);
+        pd_case!(rm_knots_mirror, pd);
+        pd_case!(rm_knots_seifert_circle_count, 99_usize);
+        pd_case!(rm_knots_is_alternating, 99_i32);
+        let laurent = RmKnotsLaurent { low: -99, len: 99, coeffs: [99; 128] };
+        pd_case!(rm_knots_kauffman_bracket, laurent);
+        pd_case!(rm_knots_jones_polynomial, laurent);
+        pd_case!(rm_knots_alexander_polynomial, laurent);
+        pd_case!(rm_knots_conway_polynomial, laurent);
+        pd_case!(rm_knots_knot_determinant, 99_u64);
+        pd_case!(rm_knots_is_tricolorable, 99_i32);
+        pd_case!(rm_knots_homfly_polynomial, RmKnotsPoly2 { coeffs: [[99; 32]; 64] });
+        one!(rm_knots_braid_closure, &braid, &bad_braid, pd, &["b"]);
+        one!(rm_knots_exponent_sum, &braid, &bad_braid, 99_i32, &["b"]);
+        one!(rm_knots_handle_reduce, &braid, &bad_braid, braid, &["b"]);
+        one!(rm_knots_is_trivial_braid, &braid, &bad_braid, 99_i32, &["b"]);
+        for function in [rm_knots_braids_equal, rm_knots_sigma_compare] {
+            for position in 0..2 {
+                checks += input_cases(&braid, &bad_braid, 99_i32, &["a", "b"], position, |input, out, d| {
+                    let (a, b) = if position == 0 { (input, &raw const braid) } else { (&raw const braid, input) };
+                    // SAFETY: pointers are null or live, aligned, distinct values with writable output and detail.
+                    unsafe { function(a, b, out, d) }
+                });
+            }
+        }
+        for (i, j, code) in [(1, 0, 513), (0, 1, 769)] {
+            let e = ricemath_knots::linking_number(&pd_code(&pd).unwrap(), i, j).unwrap_err();
+            assert_eq!(error_code(&e, &["pd", "i", "j"]), code);
+            probe(99_i32, fault_of(&e, &["pd", "i", "j"]).detail(), |out, d| {
+                // SAFETY: input, output, and detail are live, aligned and distinct.
+                unsafe { rm_knots_linking_number(&raw const pd, i, j, out, d) }
+            });
+            checks += 1;
+        }
+        checks += fox_checks(&pd, &bad_pd);
+        assert_eq!(checks, 170);
+        println!("{checks} input checks, {:.3} seconds", start.elapsed().as_secs_f64());
+    }
+    fn fox_checks(pd: &RmKnotsPd, bad: &[(RmKnotsPd, ricemath_knots::Error)]) -> usize {
+        let mut cases: Vec<_> = bad.iter().map(|(raw, e)| {
+            let expected = fault_at(e, 0).detail();
+            assert_eq!(expected.code, 257);
+            assert_eq!(expected.code, error_code(e, &["crossings"]));
+            (*raw, 3, expected, None)
+        }).collect();
+        for p in [0, 1, 4, u32::MAX] {
+            let e = ricemath_knots::fox_coloring_count(&pd_code(pd).unwrap(), p).unwrap_err();
+            assert_eq!(error_code(&e, &["pd", "p"]), 513);
+            cases.push((*pd, p, fault_of(&e, &["pd", "p"]).detail(), None));
+        }
+        let row = fixture("fox_coloring_count", "hopf9_big_p");
+        let (raw, built) = row.pd();
+        let p = u32::try_from(row.ints[0]).unwrap();
+        let e = ricemath_knots::fox_coloring_count(&built.unwrap(), p).unwrap_err();
+        assert_eq!(error_code(&e, &["pd", "p"]), 2);
+        cases.push((raw, p, fault_of(&e, &["pd", "p"]).detail(), None));
+        for (position, name) in [(0, "pd"), (2, "out_lo"), (3, "out_hi")] {
+            cases.push((*pd, 3, null_detail(position, name), Some(position)));
+        }
+        for (raw, p, expected, null) in &cases {
+            probe((99_u64, 101_u64), *expected, |out, d| {
+                let input = if *null == Some(0) { ptr::null() } else { &raw const *raw };
+                let lo = if *null == Some(2) { ptr::null_mut() } else { &raw mut out.0 };
+                let hi = if *null == Some(3) { ptr::null_mut() } else { &raw mut out.1 };
+                // SAFETY: pointers are null or live, aligned and distinct; outputs and detail are writable.
+                unsafe { rm_knots_fox_coloring_count(input, *p, lo, hi, d) }
+            });
+        }
+        cases.len()
+    }
+
 }
