@@ -10,7 +10,9 @@ use ricemath_knots::{BraidWord, Error, PdCode};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
-    loop { core::hint::spin_loop(); }
+    loop {
+        core::hint::spin_loop();
+    }
 }
 
 /// Success.
@@ -59,11 +61,16 @@ pub struct RmKnotsBraid {
 #[must_use]
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     match e {
-        Error::InvalidInput { name, .. } => RM_KNOTS_INVALID_INPUT + inputs.iter()
-            .position(|input| input == name)
-            .and_then(|k| i32::try_from(k).ok())
-            .and_then(|k| k.checked_add(1))
-            .and_then(|k| k.checked_mul(256)).unwrap_or(0),
+        Error::InvalidInput { name, .. } => {
+            RM_KNOTS_INVALID_INPUT
+                + inputs
+                    .iter()
+                    .position(|input| input == name)
+                    .and_then(|k| i32::try_from(k).ok())
+                    .and_then(|k| k.checked_add(1))
+                    .and_then(|k| k.checked_mul(256))
+                    .unwrap_or(0)
+        }
         Error::NoValue { .. } => RM_KNOTS_NO_VALUE,
         _ => RM_KNOTS_UNKNOWN_ERROR,
     }
@@ -73,15 +80,24 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
 /// # Errors
 /// Returns invalid input if the count or crossings are invalid.
 pub fn pd_code(p: &RmKnotsPd) -> Result<PdCode, Error> {
-    let bad = Error::InvalidInput { name: "crossings", reason: "more than MAX_CROSSINGS crossings" };
+    let bad = Error::InvalidInput {
+        name: "crossings",
+        reason: "more than MAX_CROSSINGS crossings",
+    };
     let count = usize::try_from(p.count).map_err(|_| bad)?;
     PdCode::new(p.crossings.get(..count).ok_or(bad)?)
 }
 /// Convert a core diagram, filling unused entries with zeros.
 #[must_use]
 pub fn pd_of(pd: &PdCode) -> RmKnotsPd {
-    let mut out = RmKnotsPd { count: u32::try_from(pd.crossing_count()).unwrap_or(0), crossings: [[0; 4]; 64], signs: [0; 64] };
-    for (dst, src) in out.crossings.iter_mut().zip(pd.crossings()) { *dst = *src; }
+    let mut out = RmKnotsPd {
+        count: u32::try_from(pd.crossing_count()).unwrap_or(0),
+        crossings: [[0; 4]; 64],
+        signs: [0; 64],
+    };
+    for (dst, src) in out.crossings.iter_mut().zip(pd.crossings()) {
+        *dst = *src;
+    }
     for (i, dst) in out.signs.iter_mut().take(pd.crossing_count()).enumerate() {
         *dst = if pd.sign(i) == Some(1) { 1 } else { -1 };
     }
@@ -92,28 +108,48 @@ pub fn pd_of(pd: &PdCode) -> RmKnotsPd {
 /// # Errors
 /// Returns invalid input if the strands, length or letters are invalid.
 pub fn braid_word(b: &RmKnotsBraid) -> Result<BraidWord, Error> {
-    let bad = Error::InvalidInput { name: "letters", reason: "more than MAX_LETTERS letters" };
+    let bad = Error::InvalidInput {
+        name: "letters",
+        reason: "more than MAX_LETTERS letters",
+    };
     let len = usize::try_from(b.len).map_err(|_| bad)?;
-    let strands = usize::try_from(b.strands).map_err(|_| Error::InvalidInput { name: "strands", reason: "more than MAX_STRANDS strands" })?;
+    let strands = usize::try_from(b.strands).map_err(|_| Error::InvalidInput {
+        name: "strands",
+        reason: "more than MAX_STRANDS strands",
+    })?;
     BraidWord::new(strands, b.letters.get(..len).ok_or(bad)?)
 }
 /// Convert a core braid, filling unused letters with zeros.
 #[must_use]
 pub fn braid_of(b: &BraidWord) -> RmKnotsBraid {
-    let mut out = RmKnotsBraid { strands: u32::try_from(b.strands()).unwrap_or(0), len: u32::try_from(b.len()).unwrap_or(0), letters: [0; 64] };
-    for (dst, src) in out.letters.iter_mut().zip(b.letters()) { *dst = *src; }
+    let mut out = RmKnotsBraid {
+        strands: u32::try_from(b.strands()).unwrap_or(0),
+        len: u32::try_from(b.len()).unwrap_or(0),
+        letters: [0; 64],
+    };
+    for (dst, src) in out.letters.iter_mut().zip(b.letters()) {
+        *dst = *src;
+    }
     out
 }
 /// Extract the low-byte error kind.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_knots_error_kind(code: i32) -> i32 { code & 255 }
+pub extern "C" fn rm_knots_error_kind(code: i32) -> i32 {
+    code & 255
+}
 /// Return a static NUL-terminated kind name.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_knots_error_kind_name(code: i32) -> *const c_char {
     match rm_knots_error_kind(code) {
-        0 => c"ok", 1 => c"invalid_input", 2 => c"no_value", 3 => c"null_pointer",
-        4 => c"panic", 5 => c"unknown_error", _ => c"unknown",
-    }.as_ptr()
+        0 => c"ok",
+        1 => c"invalid_input",
+        2 => c"no_value",
+        3 => c"null_pointer",
+        4 => c"panic",
+        5 => c"unknown_error",
+        _ => c"unknown",
+    }
+    .as_ptr()
 }
 /// Return the static NUL-terminated core version.
 #[unsafe(no_mangle)]
@@ -121,8 +157,10 @@ pub extern "C" fn rm_knots_version() -> *const c_char {
     static VERSION: [u8; ricemath_knots::VERSION.len() + 1] = const {
         let mut bytes = [0; ricemath_knots::VERSION.len() + 1];
         let mut source = ricemath_knots::VERSION.as_bytes();
-        let mut target = bytes.as_mut_slice();
-        while let (Some((dst, tail)), Some((src, rest))) = (target.split_first_mut(), source.split_first()) {
+        let mut target: &mut [u8] = &mut bytes;
+        while let (Some((dst, tail)), Some((src, rest))) =
+            (target.split_first_mut(), source.split_first())
+        {
             *dst = *src;
             target = tail;
             source = rest;
@@ -132,7 +170,12 @@ pub extern "C" fn rm_knots_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
 
-fn value<I, C, O>(input: &I, build: impl FnOnce(&I) -> Result<C, Error>, run: impl FnOnce(&C) -> Result<O, Error>, names: &[&str]) -> Result<O, i32> {
+fn value<I, C, O>(
+    input: &I,
+    build: impl FnOnce(&I) -> Result<C, Error>,
+    run: impl FnOnce(&C) -> Result<O, Error>,
+    names: &[&str],
+) -> Result<O, i32> {
     let core = build(input).map_err(|e| match e {
         Error::InvalidInput { .. } => RM_KNOTS_INVALID_INPUT + 256,
         _ => error_code(&e, names),
@@ -204,43 +247,54 @@ braid_image!("Close the braid.", rm_knots_braid_closure, ricemath_knots::braids:
 braid_value!("Sum the braid exponents.", rm_knots_exponent_sum, ricemath_knots::braids::exponent_sum, b; i32);
 
 #[cfg(test)]
+#[rustfmt::skip]
 mod tests {
     use super::*;
     use core::{ffi::CStr, mem::{offset_of, size_of}, ptr};
-
-    fn diagram(crossings: &[[u8; 4]]) -> RmKnotsPd {
-        pd_of(&PdCode::new(crossings).unwrap())
+    macro_rules! call {
+        ($f:ident($($arg:expr),*)) => {{
+            // SAFETY: test arguments are null or distinct aligned live values of the declared types.
+            unsafe { $f($($arg),*) }
+        }};
     }
-    fn trefoil() -> RmKnotsPd {
-        diagram(&[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]])
-    }
+    fn diagram(crossings: &[[u8; 4]]) -> RmKnotsPd { pd_of(&PdCode::new(crossings).unwrap()) }
+    fn trefoil() -> RmKnotsPd { diagram(&[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]]) }
     #[test]
     fn pd_functions_equal_core() {
         for p in [trefoil(), diagram(&[[3, 2, 4, 1], [2, 3, 1, 4]]), diagram(&[])] {
             let core = pd_code(&p).unwrap();
             let (mut n, mut v, mut image) = (999, 999, p);
-            // SAFETY: all pointers refer to distinct aligned live values.
-            unsafe {
-                assert_eq!(rm_knots_component_count(&p, &mut n), 0);
-                assert_eq!(n, ricemath_knots::component_count(&core));
-                assert_eq!(rm_knots_writhe(&p, &mut v), 0);
-                assert_eq!(v, ricemath_knots::writhe(&core));
-                assert_eq!(rm_knots_seifert_circle_count(&p, &mut n), 0);
-                assert_eq!(n, ricemath_knots::seifert_circle_count(&core));
-                assert_eq!(rm_knots_is_alternating(&p, &mut v), 0);
-                assert_eq!(v, i32::from(ricemath_knots::is_alternating(&core)));
-                assert_eq!(rm_knots_mirror(&p, &mut image), 0);
-                assert_eq!(image, pd_of(&ricemath_knots::mirror(&core)));
-                assert_eq!(pd_code(&image).unwrap(), ricemath_knots::mirror(&core));
-                let expected = ricemath_knots::linking_number(&core, 0, 1);
-                let code = rm_knots_linking_number(&p, 0, 1, &mut v);
-                match expected {
-                    Ok(x) => { assert_eq!(code, 0); assert_eq!(v, x); }
-                    Err(e) => assert_eq!(code, error_code(&e, &["pd", "i", "j"])),
-                }
+            assert_eq!(call!(rm_knots_component_count(&raw const p, &raw mut n)), 0);
+            assert_eq!(n, ricemath_knots::component_count(&core));
+            assert_eq!(call!(rm_knots_writhe(&raw const p, &raw mut v)), 0);
+            assert_eq!(v, ricemath_knots::writhe(&core));
+            assert_eq!(call!(rm_knots_seifert_circle_count(&raw const p, &raw mut n)), 0);
+            assert_eq!(n, ricemath_knots::seifert_circle_count(&core));
+            assert_eq!(call!(rm_knots_is_alternating(&raw const p, &raw mut v)), 0);
+            assert_eq!(v, i32::from(ricemath_knots::is_alternating(&core)));
+            assert_eq!(call!(rm_knots_mirror(&raw const p, &raw mut image)), 0);
+            assert_eq!(image, pd_of(&ricemath_knots::mirror(&core)));
+            assert_eq!(pd_code(&image).unwrap(), ricemath_knots::mirror(&core));
+            let expected = ricemath_knots::linking_number(&core, 0, 1);
+            let status = call!(rm_knots_linking_number(&raw const p, 0, 1, &raw mut v));
+            match expected {
+                Ok(x) => { assert_eq!(status, 0); assert_eq!(v, x); }
+                Err(e) => assert_eq!(status, error_code(&e, &["pd", "i", "j"])),
             }
             assert!(image.signs.iter().skip(core.crossing_count()).all(|s| *s == 0));
         }
+        let t = trefoil();
+        let mut mirrored = t;
+        assert_eq!(call!(rm_knots_mirror(&raw const t, &raw mut mirrored)), 0);
+        assert_eq!(mirrored.crossings.get(..3).unwrap(), &[[1, 4, 2, 5], [5, 2, 6, 3], [3, 6, 4, 1]]);
+        assert_eq!(mirrored.signs.get(..3).unwrap(), &[-1, -1, -1]);
+        let (mut v, mut n) = (0, 0);
+        assert_eq!(call!(rm_knots_writhe(&raw const t, &raw mut v)), 0); assert_eq!(v, 3);
+        assert_eq!(call!(rm_knots_component_count(&raw const t, &raw mut n)), 0); assert_eq!(n, 1);
+        assert_eq!(call!(rm_knots_seifert_circle_count(&raw const t, &raw mut n)), 0); assert_eq!(n, 2);
+        assert_eq!(call!(rm_knots_is_alternating(&raw const t, &raw mut v)), 0); assert_eq!(v, 1);
+        let mut ignored_signs = t; ignored_signs.signs = [99; 64];
+        assert_eq!(pd_code(&ignored_signs), pd_code(&t));
     }
     #[test]
     fn braid_functions_equal_core() {
@@ -248,48 +302,40 @@ mod tests {
         let b = braid_of(&word);
         assert_eq!(braid_word(&b), Ok(word));
         let (mut p, mut sum) = (diagram(&[]), 999);
-        // SAFETY: inputs and outputs are distinct aligned live values.
-        unsafe {
-            assert_eq!(rm_knots_braid_closure(&b, &mut p), 0);
-            assert_eq!(rm_knots_exponent_sum(&b, &mut sum), 0);
-        }
-        assert_eq!(p, trefoil());
+        assert_eq!(call!(rm_knots_braid_closure(&raw const b, &raw mut p)), 0);
+        assert_eq!(call!(rm_knots_exponent_sum(&raw const b, &raw mut sum)), 0);
+        assert_eq!(p, trefoil()); assert_eq!(p.signs.get(..3).unwrap(), &[1, 1, 1]);
         assert_eq!(p, pd_of(&ricemath_knots::braid_closure(&word).unwrap()));
-        assert_eq!(sum, ricemath_knots::exponent_sum(&word));
+        assert_eq!(sum, ricemath_knots::exponent_sum(&word)); assert_eq!(sum, 3);
     }
     #[test]
     fn errors_preserve_outputs() {
         let t = trefoil();
         let mut marker = 12345;
-        let mut oversized = t;
-        oversized.count = 65;
-        for p in [oversized, RmKnotsPd { signs: [0; 64], ..diagram(&[]) }, t] {
-            if p.count == 0 { continue; }
-            if p.count == 65 {
-                // SAFETY: pointers refer to distinct live values.
-                assert_eq!(unsafe { rm_knots_writhe(&p, &mut marker) }, 257);
-            }
+        macro_rules! error {
+            ($f:ident($($arg:expr),*), $expected:expr) => {
+                assert_eq!(call!($f($($arg),*)), $expected);
+                assert_eq!(marker, 12345);
+                assert_eq!(rm_knots_error_kind($expected), $expected & 255);
+            };
         }
-        let mut invalid = t;
-        invalid.count = 1;
-        invalid.crossings[0] = [1, 1, 2, 3];
-        // SAFETY: pointers refer to distinct live values, or are null.
-        unsafe {
-            assert_eq!(rm_knots_writhe(&invalid, &mut marker), 257);
-            assert_eq!(rm_knots_linking_number(&t, 0, 1, &mut marker), 769);
-            assert_eq!(rm_knots_linking_number(&t, 5, 0, &mut marker), 513);
-            assert_eq!(rm_knots_writhe(ptr::null(), &mut marker), 259);
-            assert_eq!(rm_knots_writhe(&t, ptr::null_mut()), 515);
-            assert_eq!(rm_knots_linking_number(&t, 0, 1, ptr::null_mut()), 1027);
-        }
-        assert_eq!(marker, 12345);
+        let mut invalid = t; invalid.count = 65;
+        error!(rm_knots_writhe(&raw const invalid, &raw mut marker), 257);
+        invalid.count = 1; invalid.crossings[0] = [1, 1, 2, 3];
+        error!(rm_knots_writhe(&raw const invalid, &raw mut marker), 257);
+        error!(rm_knots_linking_number(&raw const t, 0, 1, &raw mut marker), 769);
+        error!(rm_knots_linking_number(&raw const t, 5, 0, &raw mut marker), 513);
+        error!(rm_knots_writhe(ptr::null(), &raw mut marker), 259);
+        error!(rm_knots_writhe(&raw const t, ptr::null_mut()), 515);
+        error!(rm_knots_linking_number(&raw const t, 0, 1, ptr::null_mut()), 1027);
+        error!(rm_knots_writhe(&raw const invalid, ptr::null_mut()), 515);
         let valid = braid_of(&BraidWord::new(2, &[1]).unwrap());
-        let mut zero = valid;
-        zero.letters[0] = 0;
+        let mut zero = valid; zero.letters[0] = 0;
         for b in [RmKnotsBraid { strands: 1, ..valid }, zero, RmKnotsBraid { len: 65, ..valid }] {
-            // SAFETY: pointers refer to distinct aligned live values.
-            assert_eq!(unsafe { rm_knots_exponent_sum(&b, &mut marker) }, 257);
-            assert_eq!(marker, 12345);
+            error!(rm_knots_exponent_sum(&raw const b, &raw mut marker), 257);
+            let mut p = t;
+            assert_eq!(call!(rm_knots_braid_closure(&raw const b, &raw mut p)), 257);
+            assert_eq!(p, t);
         }
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &[]), 2);
         assert_eq!(error_code(&Error::InvalidInput { name: "unknown", reason: "r" }, &["pd"]), 1);
@@ -299,12 +345,9 @@ mod tests {
         assert_eq!(usize::try_from(RM_KNOTS_MAX_CROSSINGS).unwrap(), ricemath_knots::MAX_CROSSINGS);
         assert_eq!(usize::try_from(RM_KNOTS_MAX_LETTERS).unwrap(), ricemath_knots::MAX_LETTERS);
         assert_eq!(usize::try_from(RM_KNOTS_MAX_STRANDS).unwrap(), ricemath_knots::MAX_STRANDS);
-        assert_eq!(size_of::<RmKnotsPd>(), 324);
-        assert_eq!(offset_of!(RmKnotsPd, crossings), 4);
-        assert_eq!(offset_of!(RmKnotsPd, signs), 260);
-        assert_eq!(size_of::<RmKnotsBraid>(), 72);
-        assert_eq!(offset_of!(RmKnotsBraid, len), 4);
-        assert_eq!(offset_of!(RmKnotsBraid, letters), 8);
+        assert_eq!(size_of::<RmKnotsPd>(), 324); assert_eq!(offset_of!(RmKnotsPd, crossings), 4);
+        assert_eq!(offset_of!(RmKnotsPd, signs), 260); assert_eq!(size_of::<RmKnotsBraid>(), 72);
+        assert_eq!(offset_of!(RmKnotsBraid, len), 4); assert_eq!(offset_of!(RmKnotsBraid, letters), 8);
         assert_eq!(rm_knots_error_kind(769), 1);
         for (code, expected) in [c"ok", c"invalid_input", c"no_value", c"null_pointer", c"panic", c"unknown_error", c"unknown"].into_iter().enumerate() {
             let code = if code == 6 { 99 } else { i32::try_from(code).unwrap() };
