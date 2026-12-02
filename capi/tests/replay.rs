@@ -171,8 +171,78 @@ fn check<O: Exact + Clone + PartialEq>(
     (code, failures)
 }
 fn replay(row: &Row<'_>) -> (i32, Vec<String>) {
-    let _ = row;
-    panic!("C replay dispatch is not implemented yet")
+    let laurent = RmKnotsLaurent { low: -99, len: 99, coeffs: [99; 128] };
+    let pd = RmKnotsPd { count: 99, crossings: [[99; 4]; 64], signs: [99; 64] };
+    let braid = RmKnotsBraid { strands: 99, len: 99, letters: [99; 64] };
+    macro_rules! one {
+        ($input:expr, $names:expr, $core:expr, $c:ident, $marker:expr $(, $arg:expr)*) => {{
+            let (input, built) = $input;
+            let core = built.and_then(|p| ($core)(&p).map(|v| v.exact()).map_err(|e| fault_of(&e, $names)));
+            check(row, core, $marker, |out, d| {
+                // SAFETY: all pointers are aligned, live, and distinct; output and detail are writable.
+                unsafe { $c(&raw const input, $($arg,)* &raw mut *out, d) }
+            })
+        }};
+    }
+    match row.function {
+        "component_count" => one!(row.pd(), &["pd"], |p| Ok(ricemath_knots::diagram::component_count(p)), rm_knots_component_count, 99_usize),
+        "writhe" => one!(row.pd(), &["pd"], |p| Ok(ricemath_knots::diagram::writhe(p)), rm_knots_writhe, 99_i32),
+        "linking_number" => {
+            let i = usize::try_from(row.ints[0]).unwrap();
+            let j = usize::try_from(row.ints[1]).unwrap();
+            one!(row.pd(), &["pd", "i", "j"], |p| ricemath_knots::diagram::linking_number(p, i, j), rm_knots_linking_number, 99_i32, i, j)
+        }
+        "mirror" => one!(row.pd(), &["pd"], |p| Ok(ricemath_knots::moves::mirror(p)), rm_knots_mirror, pd),
+        "seifert_circle_count" => one!(row.pd(), &["pd"], |p| Ok(ricemath_knots::moves::seifert_circle_count(p)), rm_knots_seifert_circle_count, 99_usize),
+        "is_alternating" => one!(row.pd(), &["pd"], |p| Ok(ricemath_knots::moves::is_alternating(p)), rm_knots_is_alternating, 99_i32),
+        "kauffman_bracket" => one!(row.pd(), &["pd"], ricemath_knots::bracket::kauffman_bracket, rm_knots_kauffman_bracket, laurent),
+        "jones_polynomial" => one!(row.pd(), &["pd"], ricemath_knots::bracket::jones_polynomial, rm_knots_jones_polynomial, laurent),
+        "alexander_polynomial" => one!(row.pd(), &["pd"], ricemath_knots::alexander::alexander_polynomial, rm_knots_alexander_polynomial, laurent),
+        "conway_polynomial" => one!(row.pd(), &["pd"], ricemath_knots::alexander::conway_polynomial, rm_knots_conway_polynomial, laurent),
+        "knot_determinant" => one!(row.pd(), &["pd"], ricemath_knots::alexander::knot_determinant, rm_knots_knot_determinant, 99_u64),
+        "is_tricolorable" => one!(row.pd(), &["pd"], |p| Ok(ricemath_knots::colorings::is_tricolorable(p)), rm_knots_is_tricolorable, 99_i32),
+        "braid_closure" => one!(row.braid(0), &["b"], ricemath_knots::braids::braid_closure, rm_knots_braid_closure, pd),
+        "exponent_sum" => one!(row.braid(0), &["b"], |b| Ok(ricemath_knots::braids::exponent_sum(b)), rm_knots_exponent_sum, 99_i32),
+        "handle_reduce" => one!(row.braid(0), &["b"], ricemath_knots::dehornoy::handle_reduce, rm_knots_handle_reduce, braid),
+        "is_trivial_braid" => one!(row.braid(0), &["b"], ricemath_knots::dehornoy::is_trivial_braid, rm_knots_is_trivial_braid, 99_i32),
+        "braids_equal" | "sigma_compare" => {
+            let (a, ca) = row.braid(0);
+            let (b, cb) = row.braid(1);
+            macro_rules! pair {
+                ($core:path, $c:ident) => {{
+                    let core = ca.and_then(|a| cb.map(|b| (a, b))).and_then(|(a, b)|
+                        $core(&a, &b).map(|v| v.exact()).map_err(|e| fault_of(&e, &["a", "b"])));
+                    check(row, core, 99_i32, |out, d| {
+                        // SAFETY: inputs, output, and detail have valid, distinct storage.
+                        unsafe { $c(&raw const a, &raw const b, &raw mut *out, d) }
+                    })
+                }};
+            }
+            if row.function == "braids_equal" {
+                pair!(ricemath_knots::dehornoy::braids_equal, rm_knots_braids_equal)
+            } else { pair!(ricemath_knots::dehornoy::sigma_compare, rm_knots_sigma_compare) }
+        }
+        "homfly_polynomial" => {
+            let (input, built) = row.pd();
+            let core = built.and_then(|p| ricemath_knots::homfly::homfly_polynomial(&p)
+                .map(|v| v.exact()).map_err(|e| fault_of(&e, &["pd"])));
+            check(row, core, Box::new(RmKnotsPoly2 { coeffs: [[99; 32]; 64] }), |out, d| {
+                // SAFETY: the boxed output, input, and detail are valid and distinct.
+                unsafe { rm_knots_homfly_polynomial(&raw const input, &raw mut **out, d) }
+            })
+        }
+        "fox_coloring_count" => {
+            let (input, built) = row.pd();
+            let p = u32::try_from(row.ints[0]).unwrap();
+            let core = built.and_then(|pd| ricemath_knots::colorings::fox_coloring_count(&pd, p)
+                .map(|v| v.exact()).map_err(|e| fault_of(&e, &["pd", "p"])));
+            check(row, core, (99_u64, 101_u64), |out, d| {
+                // SAFETY: both output words, input, and detail are valid and distinct.
+                unsafe { rm_knots_fox_coloring_count(&raw const input, p, &raw mut out.0, &raw mut out.1, d) }
+            })
+        }
+        name => panic!("unknown fixture function {name}"),
+    }
 }
 #[test]
 fn replay_exact() {
