@@ -1,20 +1,14 @@
 package knots
 
+import "math/bits"
+
 // ComponentCount returns the unitless number of link components, one for the unknot; no errors.
 func ComponentCount(pd *PdCode) int { return pd.ComponentCount() }
 
 // Writhe returns the unitless sum of crossing signs; no errors for a validated diagram.
-func Writhe(pd *PdCode) int32 {
-	var sum int32
-	for x := 0; x < pd.CrossingCount(); x++ {
-		sign, _ := pd.Sign(x)
-		sum += int32(sign)
-	}
-	return sum
-}
+func Writhe(pd *PdCode) int32 { return int32(2*bits.OnesCount64(pd.positive) - pd.CrossingCount()) }
 
-// LinkingNumber returns half the signed crossing sum between components i and j, dimensionless.
-// InvalidInputError names i first if out of range, then j if out of range or equal to i.
+// LinkingNumber returns the unitless half-sum of crossing signs between i,j; InvalidInputError names i first, then j for an invalid or repeated index.
 func LinkingNumber(pd *PdCode, i, j int) (int32, error) {
 	c := pd.ComponentCount()
 	if i < 0 || i >= c {
