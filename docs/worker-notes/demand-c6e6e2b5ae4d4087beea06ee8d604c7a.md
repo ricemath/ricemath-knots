@@ -11,3 +11,4 @@ Mutation proof: changed only braids_equal's second-braid build error to position
 Gate has passed fixture/spec/doc checks, formatting, workspace clippy, lint self-tests and C/Python/shell checks; workspace tests are running.
 Workspace test compilation is still running; focused tests and the position mutation already passed their expected outcomes. No production changes or fixture changes remain on disk.
 Workspace tests passed through C replay, including input_checks; the threaded replay is running in the gate. Remaining steps cover reports, no_std tests, documentation and C builds.
+- 2026-12-02T11:16:45Z launcher: no commit for 62 s; 422 s elapsed. Files changed so far: capi/tests/replay.rs, capi/tests/threads.rs, docs/worker-notes/demand-c6e6e2b5ae4d4087beea06ee8d604c7a.md.
