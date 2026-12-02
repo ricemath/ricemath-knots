@@ -27,6 +27,33 @@ static void layouts(void)
     CHECK(offsetof(rm_knots_laurent, coeffs) == 8);
     CHECK(sizeof(rm_knots_poly2) == 16384);
 }
+static void details(const rm_knots_pd *t)
+{
+    rm_knots_error_detail d;
+    int32_t v = 0;
+    CHECK(sizeof(rm_knots_error_detail) == 208);
+    CHECK(offsetof(rm_knots_error_detail, code) == 0);
+    CHECK(offsetof(rm_knots_error_detail, set) == 4);
+    CHECK(offsetof(rm_knots_error_detail, expected) == 8);
+    CHECK(offsetof(rm_knots_error_detail, found) == 16);
+    CHECK(offsetof(rm_knots_error_detail, index) == 24);
+    CHECK(offsetof(rm_knots_error_detail, expected_value) == 32);
+    CHECK(offsetof(rm_knots_error_detail, found_value) == 40);
+    CHECK(offsetof(rm_knots_error_detail, field) == 48);
+    CHECK(offsetof(rm_knots_error_detail, reason) == 80);
+    CHECK(rm_knots_linking_number(t, 0, 1, &v, &d) == 769);
+    CHECK(d.code == 769 && d.set == 0);
+    CHECK(strcmp(d.field, "j") == 0);
+    CHECK(strcmp(d.reason, "must be below the component count and differ from i") == 0);
+    CHECK(rm_knots_writhe(t, NULL, &d) == 515);
+    CHECK(d.code == 515 && strcmp(d.field, "out") == 0);
+    CHECK(strcmp(d.reason, "the pointer is null") == 0);
+    CHECK(rm_knots_writhe(t, &v, &d) == 0);
+    CHECK(d.code == 0 && d.set == 0 && d.expected == 0 && d.found == 0 && d.index == 0);
+    CHECK(d.expected_value == 0 && d.found_value == 0);
+    for (size_t k = 0; k < sizeof(d.field); ++k) { CHECK(d.field[k] == 0); }
+    for (size_t k = 0; k < sizeof(d.reason); ++k) { CHECK(d.reason[k] == 0); }
+}
 static void values(const rm_knots_pd *t)
 {
     int32_t v = 0;
@@ -83,6 +110,7 @@ int main(void)
 {
     const rm_knots_pd t = {3, {{4, 2, 5, 1}, {2, 6, 3, 5}, {6, 4, 1, 3}}, {0}};
     layouts();
+    details(&t);
     if (!failed) { values(&t); errors(t); }
     (void)printf("%u checks\n", checks);
     return failed;
