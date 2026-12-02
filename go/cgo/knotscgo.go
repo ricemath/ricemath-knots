@@ -56,7 +56,7 @@ func statusError(code C.int32_t, d *C.rm_knots_error_detail, names ...string) er
 	if code&255 == C.RM_KNOTS_NO_VALUE {
 		return &knots.NoValueError{Reason: reason}
 	}
-	return fmt.Errorf("C library status %d: %s", int32(code), reason)
+	return fmt.Errorf("c library status %d: %s", int32(code), reason)
 }
 
 // invoke owns distinct output and detail records for the duration of one C call.
@@ -93,8 +93,7 @@ func diagramOutput(p C.rm_knots_pd) (knots.PdCode, error) {
 		}
 		roles[i] = r
 	}
-	// FromOriented relabels, so restore the C labels by validating the bare code
-	// when its orientation is defined. C output uses canonical labels already.
+	// Canonical C labels already start each component at its smallest edge.
 	return knots.PdCodeFromOriented(roles)
 }
 

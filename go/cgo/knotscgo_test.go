@@ -201,13 +201,12 @@ func TestFixtureAgreement(t *testing.T) {
 // Given eight concurrent callers with distinct inputs, when C calls overlap, then each retains its own result and error detail.
 func TestConcurrentCalls(t *testing.T) {
 	var wg sync.WaitGroup
-	for id := 0; id < 8; id++ {
+	for id, p := range []uint32{2, 3, 4, 5, 6, 7, 8, 9} {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			pd := knots.PdCodeUnknot()
 			for iteration := 0; iteration < 20; iteration++ {
-				p := uint32(id + 2)
 				a, ae := knots.FoxColoringCount(&pd, p)
 				b, be := FoxColoringCount(&pd, p)
 				if errorKind(ae) != errorKind(be) || ae == nil && a.Cmp(b) != 0 {
