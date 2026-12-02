@@ -3,23 +3,10 @@ package knots
 import (
 	"errors"
 	"fmt"
-	"math/big"
 	"reflect"
 	"strings"
 	"testing"
 )
-
-func exact(t *testing.T, field string) []*big.Int {
-	if field == "-" {
-		return nil
-	}
-	values := parse[[]*big.Int](t, "["+strings.ReplaceAll(field, ";", ",")+"]")
-	for _, v := range values {
-		_, err := checkedInt128(v)
-		require(t, err == nil, err)
-	}
-	return values
-}
 
 func vectors(v ...any) []string {
 	return strings.Fields(strings.NewReplacer("[", " ", "]", " ").Replace(fmt.Sprint(v...)))
@@ -81,7 +68,6 @@ func replayCall(t *testing.T, row []string, f any) ([]string, error) {
 
 type replayReport struct {
 	Rows, ErrorRows, XRows int
-	WorstError             big.Int
 	failures               []string
 }
 
@@ -93,25 +79,12 @@ func errorOK(want string, err error) bool {
 	return want == "NoValue" && errors.Is(err, ErrNoValue)
 }
 
-// compareExact uses integer equality and records the largest absolute coefficient error.
-func compareExact(t *testing.T, got []string, want string, worst *big.Int) bool {
-	expected := exact(t, want)
-	equal := len(got) == len(expected)
-	for i, s := range got {
-		v, ok := new(big.Int).SetString(s, 10)
-		if !ok {
-			return false
-		}
-		if i < len(expected) {
-			diff := new(big.Int).Sub(v, expected[i])
-			diff.Abs(diff)
-			equal = equal && diff.Sign() == 0
-			if diff.Cmp(worst) > 0 {
-				worst.Set(diff)
-			}
-		}
+// compareExact preserves integer equality: fixture vectors have canonical decimal fields.
+func compareExact(got []string, want string) bool {
+	if len(got) == 0 {
+		return want == "-"
 	}
-	return equal
+	return strings.Join(got, ";") == want
 }
 
 func collectExact(t *testing.T, function string, f any) replayReport {
@@ -126,8 +99,8 @@ func collectExact(t *testing.T, function string, f any) replayReport {
 		if row[5] != "-" {
 			report.ErrorRows++
 		} else {
-			o := compareExact(t, got, row[6], &report.WorstError)
-			x := row[7] == "-" || compareExact(t, got, row[7], &report.WorstError)
+			o := compareExact(got, row[6])
+			x := row[7] == "-" || compareExact(got, row[7])
 			if row[7] != "-" {
 				report.XRows++
 			}
@@ -149,7 +122,7 @@ func replayExact(t *testing.T, function string, f any) replayReport {
 	if len(r.failures) > 0 {
 		t.Errorf("failed rows: %v", r.failures)
 	}
-	t.Logf("%s rows=%d error_rows=%d x_rows=%d worst_error=%s", function, r.Rows, r.ErrorRows, r.XRows, r.WorstError.String())
+	t.Logf("%s rows=%d error_rows=%d x_rows=%d", function, r.Rows, r.ErrorRows, r.XRows)
 	return r
 }
 
@@ -158,6 +131,5 @@ func TestReplayGuard(t *testing.T) {
 	r := collectExact(t, "alexander_polynomial", func(p *PdCode) (LaurentPoly, error) { v, e := AlexanderPolynomial(p); v.coeffs[0]++; return v, e })
 	require(t, len(r.failures) > 0, r)
 	require(t, len(collectExact(t, "absent", nil).failures) > 0, "missing rows")
-	var worst big.Int
-	require(t, !compareExact(t, []string{"1.000001"}, "1", &worst), "fractional perturbation")
+	require(t, !compareExact([]string{"1.000001"}, "1"), "fractional perturbation")
 }

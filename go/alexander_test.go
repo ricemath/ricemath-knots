@@ -1,6 +1,10 @@
 package knots
 
-import "testing"
+import (
+	"math/big"
+	"strings"
+	"testing"
+)
 
 // Given oracle diagrams, when knot invariants run, then exact values and named errors agree.
 func TestReplayAlexanderPolynomial(t *testing.T) {
@@ -21,7 +25,11 @@ func TestReplayArfInvariant(t *testing.T) {
 			require(t, errorOK(row[5], err), err)
 			return
 		}
-		c, want := exact(t, row[6]), int64(0)
+		text := row[6]
+		if text == "-" {
+			text = ""
+		}
+		c, want := parse[[]*big.Int](t, "["+strings.ReplaceAll(text, ";", ",")+"]"), int64(0)
 		if len(c) > 0 {
 			i := 3 - c[0].Int64()
 			if i >= 1 && i < int64(len(c)) {
