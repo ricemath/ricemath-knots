@@ -259,17 +259,13 @@ mod tests {
     }
     fn diagram(crossings: &[[u8; 4]]) -> RmKnotsPd { pd_of(&PdCode::new(crossings).unwrap()) }
     fn trefoil() -> RmKnotsPd { diagram(&[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]]) }
-    #[test]
-    fn pd_functions_equal_core() {
+    #[test] fn pd_functions_equal_core() {
         for p in [trefoil(), diagram(&[[3, 2, 4, 1], [2, 3, 1, 4]]), diagram(&[])] {
             let core = pd_code(&p).unwrap();
             let (mut n, mut v, mut image) = (999, 999, p);
-            assert_eq!(call!(rm_knots_component_count(&raw const p, &raw mut n)), 0);
-            assert_eq!(n, ricemath_knots::component_count(&core));
-            assert_eq!(call!(rm_knots_writhe(&raw const p, &raw mut v)), 0);
-            assert_eq!(v, ricemath_knots::writhe(&core));
-            assert_eq!(call!(rm_knots_seifert_circle_count(&raw const p, &raw mut n)), 0);
-            assert_eq!(n, ricemath_knots::seifert_circle_count(&core));
+            assert_eq!(call!(rm_knots_component_count(&raw const p, &raw mut n)), 0); assert_eq!(n, ricemath_knots::component_count(&core));
+            assert_eq!(call!(rm_knots_writhe(&raw const p, &raw mut v)), 0); assert_eq!(v, ricemath_knots::writhe(&core));
+            assert_eq!(call!(rm_knots_seifert_circle_count(&raw const p, &raw mut n)), 0); assert_eq!(n, ricemath_knots::seifert_circle_count(&core));
             assert_eq!(call!(rm_knots_is_alternating(&raw const p, &raw mut v)), 0);
             assert_eq!(v, i32::from(ricemath_knots::is_alternating(&core)));
             assert_eq!(call!(rm_knots_mirror(&raw const p, &raw mut image)), 0);
@@ -284,10 +280,8 @@ mod tests {
             assert!(image.signs.iter().skip(core.crossing_count()).all(|s| *s == 0));
         }
     }
-    #[test]
-    fn trefoil_outputs() {
-        let t = trefoil();
-        let mut mirrored = t;
+    #[test] fn trefoil_outputs() {
+        let t = trefoil(); let mut mirrored = t;
         assert_eq!(call!(rm_knots_mirror(&raw const t, &raw mut mirrored)), 0);
         assert_eq!(mirrored.crossings.get(..3).unwrap(), &[[1, 4, 2, 5], [5, 2, 6, 3], [3, 6, 4, 1]]);
         assert_eq!(mirrored.signs.get(..3).unwrap(), &[-1, -1, -1]);
@@ -299,11 +293,9 @@ mod tests {
         let mut ignored_signs = t; ignored_signs.signs = [99; 64];
         assert_eq!(pd_code(&ignored_signs), pd_code(&t));
     }
-    #[test]
-    fn braid_functions_equal_core() {
+    #[test] fn braid_functions_equal_core() {
         let word = BraidWord::new(2, &[1, 1, 1]).unwrap();
-        let b = braid_of(&word);
-        assert_eq!(braid_word(&b), Ok(word));
+        let b = braid_of(&word); assert_eq!(braid_word(&b), Ok(word));
         let (mut p, mut sum) = (diagram(&[]), 999);
         assert_eq!(call!(rm_knots_braid_closure(&raw const b, &raw mut p)), 0);
         assert_eq!(call!(rm_knots_exponent_sum(&raw const b, &raw mut sum)), 0);
@@ -311,10 +303,8 @@ mod tests {
         assert_eq!(p, pd_of(&ricemath_knots::braid_closure(&word).unwrap()));
         assert_eq!(sum, ricemath_knots::exponent_sum(&word)); assert_eq!(sum, 3);
     }
-    #[test]
-    fn errors_preserve_outputs() {
-        let t = trefoil();
-        let mut marker = 12345;
+    #[test] fn errors_preserve_outputs() {
+        let t = trefoil(); let mut marker = 12345;
         macro_rules! error {
             ($f:ident($($arg:expr),*), $expected:expr) => {
                 assert_eq!(call!($f($($arg),*)), $expected);
@@ -332,8 +322,7 @@ mod tests {
         error!(rm_knots_linking_number(&raw const t, 0, 1, ptr::null_mut()), 1027);
         error!(rm_knots_writhe(&raw const invalid, ptr::null_mut()), 515);
     }
-    #[test]
-    fn braid_errors_preserve_outputs() {
+    #[test] fn braid_errors_preserve_outputs() {
         let t = trefoil(); let mut marker = 12345;
         let valid = braid_of(&BraidWord::new(2, &[1]).unwrap());
         let mut zero = valid; zero.letters[0] = 0;
@@ -347,8 +336,7 @@ mod tests {
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &[]), 2);
         assert_eq!(error_code(&Error::InvalidInput { name: "unknown", reason: "r" }, &["pd"]), 1);
     }
-    #[test]
-    fn metadata_and_layouts() {
+    #[test] fn metadata_and_layouts() {
         assert_eq!(usize::try_from(RM_KNOTS_MAX_CROSSINGS).unwrap(), ricemath_knots::MAX_CROSSINGS);
         assert_eq!(usize::try_from(RM_KNOTS_MAX_LETTERS).unwrap(), ricemath_knots::MAX_LETTERS);
         assert_eq!(usize::try_from(RM_KNOTS_MAX_STRANDS).unwrap(), ricemath_knots::MAX_STRANDS);
@@ -363,5 +351,10 @@ mod tests {
         }
         // SAFETY: the version is a static NUL-terminated string.
         assert_eq!(unsafe { CStr::from_ptr(rm_knots_version()) }.to_str().unwrap(), ricemath_knots::VERSION);
+    }
+    #[cfg(feature = "std")]
+    #[test] fn panic_is_status() {
+        let result: Result<(), i32> = value(&(), |_| Ok(()), |_| panic!("test core panic"), &[]);
+        assert_eq!(result, Err(RM_KNOTS_PANIC));
     }
 }
