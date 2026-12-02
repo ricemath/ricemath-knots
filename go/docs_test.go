@@ -26,7 +26,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	}
 	var output strings.Builder
 	for _, match := range marked {
-		code := strings.ReplaceAll(match[1], "\n\t", "\n")
+		code := strings.TrimRight(match[1], "\n") + "\n"
 		if !strings.Contains(doc, "```go\n"+code+"```\n") {
 			t.Errorf("docs/go.md: missing Go block for %s", strings.SplitN(code, "\n", 2)[0])
 		}
