@@ -8,9 +8,8 @@ type homflyWeight struct {
 	v, z        int32
 }
 
-// HomflyPolynomial returns dimensionless P(v,z), with v^-1 P(L+) - v P(L-) = z P(L0)
-// and P(unknot)=1. InvalidInputError names pd above 20 crossings; NoValueError
-// reports coefficient overflow or exponents outside the Poly2 window.
+// HomflyPolynomial returns unitless P: v^-1 P(L+) - v P(L-) = z P(L0), P(unknot)=1.
+// InvalidInputError names pd above 20 crossings; NoValueError reports overflow or window limits.
 func HomflyPolynomial(pd *PdCode) (p Poly2, err error) {
 	defer alexRecover(&err)
 	if pd.CrossingCount() > MaxHomflyCrossings {
@@ -21,9 +20,8 @@ func HomflyPolynomial(pd *PdCode) (p Poly2, err error) {
 	return acc, nil
 }
 
-// BraidIndexLowerBound returns span_v(P)/2+1, a dimensionless lower bound on strands.
-// InvalidInputError (pd) and NoValueError propagate from HomflyPolynomial;
-// an absent v range also returns NoValueError.
+// BraidIndexLowerBound returns unitless span_v(P)/2+1; HomflyPolynomial errors propagate.
+// An absent v range returns NoValueError.
 func BraidIndexLowerBound(pd *PdCode) (int, error) {
 	p, err := HomflyPolynomial(pd)
 	if err != nil {

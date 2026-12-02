@@ -1,7 +1,6 @@
 package knots
 
-// Mirror switches every crossing, preserving dimensionless labels and orientation.
-// Every valid diagram is accepted; there are no errors.
+// Mirror switches every crossing, preserving unitless labels and orientation; no errors.
 func Mirror(pd *PdCode) PdCode {
 	out := *pd
 	for x := 0; x < out.CrossingCount(); x++ {
@@ -37,8 +36,7 @@ func SeifertCircleCount(pd *PdCode) int {
 	return count
 }
 
-// IsAlternating tests whether each edge has one under end and one over end.
-// The dimensionless predicate is true for the unknot; there are no errors.
+// IsAlternating tests one under and one over end per edge; unitless, unknot true, no errors.
 func IsAlternating(pd *PdCode) bool {
 	var under, over [129]uint8
 	for _, c := range pd.Crossings() {
@@ -60,8 +58,7 @@ func moveIsKink(pd *PdCode, x int) bool {
 	return ok && (r.UnderOut == r.OverIn || r.OverOut == r.UnderIn)
 }
 
-// KinkCount counts crossings with under-out=over-in or over-out=under-in.
-// The count is dimensionless and zero for the unknot; there are no errors.
+// KinkCount counts under-out=over-in or over-out=under-in; unitless, unknot zero, no errors.
 func KinkCount(pd *PdCode) int {
 	count := 0
 	for x := 0; x < pd.CrossingCount(); x++ {

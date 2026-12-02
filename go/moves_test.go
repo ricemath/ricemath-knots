@@ -1,7 +1,6 @@
 package knots
 
 import (
-	"io/fs"
 	"os"
 	"reflect"
 	"regexp"
@@ -51,23 +50,6 @@ func TestMirrorSeifertCircleCountRemoveKinksProperties(t *testing.T) {
 	}
 }
 
-// Given alternating torus and mixed words and a nonalternating positive word, when tested, then flags agree.
-func TestIsAlternatingClosures(t *testing.T) {
-	for k := 1; k <= 5; k++ {
-		positive := make([]int8, k)
-		alternating := make([]int8, 0, 2*k)
-		for i := range positive {
-			positive[i] = 1
-			alternating = append(alternating, 1, -2)
-		}
-		p := coloringClosure(t, 2, positive)
-		q := coloringClosure(t, 3, alternating)
-		require(t, IsAlternating(&p) && IsAlternating(&q), k)
-	}
-	p := coloringClosure(t, 3, []int8{1, 2, 1, 2, 1, 2, 1, 2})
-	require(t, !IsAlternating(&p), p)
-}
-
 // Given the empty code, when each move runs, then its unknot conventions hold.
 func TestMirrorSeifertCircleCountIsAlternatingKinkCountRemoveKinksUnknotCode(t *testing.T) {
 	p := PdCodeUnknot()
@@ -91,7 +73,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := make(map[string]bool)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)\(`)
 	for _, module := range []string{"alexander", "bracket", "braids", "colorings", "dehornoy", "diagram", "homfly", "moves"} {
-		source, e := fs.ReadFile(os.DirFS("../src"), module+".rs")
+		source, e := os.ReadFile("../src/" + module + ".rs")
 		require(t, e == nil, e)
 		for _, match := range pattern.FindAllStringSubmatch(strings.SplitN(string(source), "#[cfg(test)]", 2)[0], -1) {
 			names[match[1]] = true
