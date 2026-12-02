@@ -10,3 +10,7 @@ The focused race-enabled examples/document tests are running; next verify mismat
 README diff contains only the requested paragraph. Applied Go formatting; checking the source-backed part descriptions and replay file list before the gate.
 All five examples and both document tests pass under the race detector. A deliberate Alexander output change fails at docs/go.md:259 and was restored immediately.
 The full gate is running; no implementation, fixture, dependency, or protected project files were changed.
+The Go linter identified variable-path file reading in the new helper; replaced it with the repository-rooted fs.ReadFile pattern used by existing tests.
+Go examples and document tests add 181 lines total; the README and authorized file scope remain unchanged.
+Go lint now reports zero issues. The gate passed Rust tests, no_std, documentation, and C checks, then staticcheck failed because its default cache is read-only.
+Rerunning the unchanged project gate with process-local tool caches in /tmp; no repository configuration changes are needed.
