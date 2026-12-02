@@ -11,6 +11,7 @@ func FoxColoringCount(pd *PdCode, p uint32) (*big.Int, error) {
 	}
 	matrix, width := coloringMatrix(pd, p)
 	rank := coloringRank(&matrix, pd.CrossingCount(), width, p)
+	// Nullity is between zero and the 128-column limit.
 	return coloringPower(p, uint32((width-rank)&255))
 }
 
@@ -311,7 +312,7 @@ func coloringKernel(pd *PdCode, prime, q, exponent uint32) uint32 {
 		total += v
 		rank++
 	}
-	return total + uint32(exponent*uint32((width-rank)&255))
+	return uint32(exponent*uint32((width-rank)&255)) + total
 }
 
 // All supported moduli are below 2^16; the mask states the residue bound.
