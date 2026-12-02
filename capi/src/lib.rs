@@ -354,7 +354,7 @@ mod tests {
     }
     #[cfg(feature = "std")]
     #[test] fn panic_is_status() {
-        let result: Result<(), i32> = value(&(), |_| Ok(()), |_| panic!("test core panic"), &[]);
+        let result: Result<(), i32> = value(&(), |()| Ok(()), |()| panic!("test core panic"), &[]);
         assert_eq!(result, Err(RM_KNOTS_PANIC));
     }
 }
