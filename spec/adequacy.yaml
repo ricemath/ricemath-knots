@@ -1,4 +1,3 @@
-# State circles and adequacy of the supplied diagram.
 name: adequacy
 module: bracket
 status: implemented
@@ -25,12 +24,12 @@ citations:
     read: none
 validation:
   - route: O
-    what: "Python label union-find in tools/oracle/gen_adequacy.py; exact replay in replay_adequacy"
+    what: "Python label union-find in tools/oracle/gen_adequacy.py; exact replay in replay_adequacy_degrees_and_mirror"
     test: tests/adequacy.rs
   - route: X
-    what: "independent arc-end cycle walk; single-crossing flips lower the count by one exactly at adequate crossings; replay_adequacy"
+    what: "independent arc-end cycle walk; single-crossing flips lower the count by one exactly at adequate crossings; replay_adequacy_degrees_and_mirror"
     test: tests/adequacy.rs
   - route: P
-    what: "bracket_degrees_and_mirror: bracket top <= n+2sA-2 and bottom >= -n-2sB+2; adequate extremes attain bounds with coefficient (-1)^(s-1); mirror swaps counts and adequacy; t2_q both adequate; generator checks these first"
+    what: "replay_adequacy_degrees_and_mirror: bracket top <= n+2sA-2 and bottom >= -n-2sB+2; adequate extremes attain bounds with coefficient (-1)^(s-1); mirror swaps counts and adequacy; t2_q both adequate; generator checks these first"
     test: tests/adequacy.rs
 types: [usize, bool]

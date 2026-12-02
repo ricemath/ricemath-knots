@@ -30,12 +30,10 @@ def _load(name: str) -> types.ModuleType:
 def union_state(tuples: list, *, all_a: bool) -> tuple[int, bool]:
     """Count label classes and test distinct smoothing arcs (route O)."""
     parent = list(range(2 * len(tuples) + 1))
-
     def root(edge: int) -> int:
         while parent[edge] != edge:
             edge = parent[edge]
         return edge
-
     for a, b, c, d in tuples:
         for u, v in (((a, b), (c, d)) if all_a else ((a, d), (b, c))):
             parent[root(u)] = root(v)

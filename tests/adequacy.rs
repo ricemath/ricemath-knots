@@ -8,7 +8,7 @@ use ricemath_knots::bracket::{
 use ricemath_knots::{kauffman_bracket, mirror};
 
 #[test]
-fn replay_adequacy() {
+fn replay_adequacy_degrees_and_mirror() {
     let table = common::Table::read_file("../data/adequacy.tsv");
     assert_eq!(table.rows.len(), 68);
     for fields in &table.rows {
@@ -29,18 +29,9 @@ fn replay_adequacy() {
             field("case")
         );
         assert_eq!(actual, common::exact(field("x")));
-    }
-}
-
-#[test]
-fn bracket_degrees_and_mirror() {
-    let table = common::Table::read_file("../data/adequacy.tsv");
-    for fields in &table.rows {
-        let field = |name| fields[table.col(name)].as_str();
         if field("function") != "all_a_state_circles" {
             continue;
         }
-        let pd = ricemath_knots::PdCode::new(&common::crossings(field("pd"))).unwrap();
         let (sa, sb) = (all_a_state_circles(&pd), all_b_state_circles(&pd));
         let image = mirror(&pd);
         assert_eq!(all_a_state_circles(&image), sb);
