@@ -70,51 +70,51 @@ typedef struct {
     uint32_t len;
     int8_t letters[64];
 } rm_knots_braid;
-/* error_kind. */
+/* Extract the low-byte error kind. */
 int32_t rm_knots_error_kind(int32_t code);
-/* error_kind_name. */
+/* Return a static NUL-terminated kind name. */
 const char *rm_knots_error_kind_name(int32_t code);
-/* version. */
+/* Return the static NUL-terminated core version. */
 const char *rm_knots_version(void);
-/* alexander_polynomial. */
+/* Alexander polynomial in t; knots up to `MAX_ALEXANDER_CROSSINGS` crossings. */
 int32_t rm_knots_alexander_polynomial(const rm_knots_pd *pd, rm_knots_laurent *out, rm_knots_error_detail *detail);
-/* conway_polynomial. */
+/* Conway polynomial in z; knots up to `MAX_ALEXANDER_CROSSINGS` crossings. */
 int32_t rm_knots_conway_polynomial(const rm_knots_pd *pd, rm_knots_laurent *out, rm_knots_error_detail *detail);
-/* knot_determinant. */
+/* Knot determinant; knots up to `MAX_ALEXANDER_CROSSINGS` crossings. */
 int32_t rm_knots_knot_determinant(const rm_knots_pd *pd, uint64_t *out, rm_knots_error_detail *detail);
-/* kauffman_bracket. */
+/* Kauffman bracket in A; up to `MAX_BRACKET_CROSSINGS` crossings. */
 int32_t rm_knots_kauffman_bracket(const rm_knots_pd *pd, rm_knots_laurent *out, rm_knots_error_detail *detail);
-/* jones_polynomial. */
+/* Jones polynomial in t^(1/2); up to `MAX_BRACKET_CROSSINGS` crossings. */
 int32_t rm_knots_jones_polynomial(const rm_knots_pd *pd, rm_knots_laurent *out, rm_knots_error_detail *detail);
-/* is_tricolorable. */
+/* Test nonconstant 3-colourability; up to `MAX_CROSSINGS` crossings. */
 int32_t rm_knots_is_tricolorable(const rm_knots_pd *pd, int32_t *out, rm_knots_error_detail *detail);
-/* handle_reduce. */
+/* Handle-reduced braid; at most `MAX_WORK_LETTERS` work letters and `MAX_LETTERS` output letters. */
 int32_t rm_knots_handle_reduce(const rm_knots_braid *b, rm_knots_braid *out, rm_knots_error_detail *detail);
-/* is_trivial_braid. */
+/* Test braid identity; at most `MAX_WORK_LETTERS` work letters. */
 int32_t rm_knots_is_trivial_braid(const rm_knots_braid *b, int32_t *out, rm_knots_error_detail *detail);
-/* braids_equal. */
+/* Test braid equality; at most `MAX_WORK_LETTERS` work letters. */
 int32_t rm_knots_braids_equal(const rm_knots_braid *a, const rm_knots_braid *b, int32_t *out, rm_knots_error_detail *detail);
-/* sigma_compare. */
+/* Dehornoy order as -1, 0, 1; at most `MAX_WORK_LETTERS` work letters. */
 int32_t rm_knots_sigma_compare(const rm_knots_braid *a, const rm_knots_braid *b, int32_t *out, rm_knots_error_detail *detail);
-/* fox_coloring_count. */
+/* Fox colourings modulo prime p below 2^16, split into low and high 64 bits; up to `MAX_CROSSINGS` crossings. */
 int32_t rm_knots_fox_coloring_count(const rm_knots_pd *pd, uint32_t p, uint64_t *out_lo, uint64_t *out_hi, rm_knots_error_detail *detail);
-/* homfly_polynomial. */
+/* HOMFLY-PT polynomial in v and z; up to `MAX_HOMFLY_CROSSINGS` crossings. */
 int32_t rm_knots_homfly_polynomial(const rm_knots_pd *pd, rm_knots_poly2 *out, rm_knots_error_detail *detail);
-/* component_count. */
+/* Count the components. */
 int32_t rm_knots_component_count(const rm_knots_pd *pd, size_t *out, rm_knots_error_detail *detail);
-/* writhe. */
+/* The writhe: the sum of the crossing signs. */
 int32_t rm_knots_writhe(const rm_knots_pd *pd, int32_t *out, rm_knots_error_detail *detail);
-/* linking_number. */
+/* The linking number of two components. */
 int32_t rm_knots_linking_number(const rm_knots_pd *pd, size_t i, size_t j, int32_t *out, rm_knots_error_detail *detail);
-/* mirror. */
+/* Mirror the diagram. */
 int32_t rm_knots_mirror(const rm_knots_pd *pd, rm_knots_pd *out, rm_knots_error_detail *detail);
-/* seifert_circle_count. */
+/* Count the Seifert circles. */
 int32_t rm_knots_seifert_circle_count(const rm_knots_pd *pd, size_t *out, rm_knots_error_detail *detail);
-/* is_alternating. */
+/* Test whether the diagram is alternating. */
 int32_t rm_knots_is_alternating(const rm_knots_pd *pd, int32_t *out, rm_knots_error_detail *detail);
-/* braid_closure. */
+/* Close the braid. */
 int32_t rm_knots_braid_closure(const rm_knots_braid *b, rm_knots_pd *out, rm_knots_error_detail *detail);
-/* exponent_sum. */
+/* Sum the braid exponents. */
 int32_t rm_knots_exponent_sum(const rm_knots_braid *b, int32_t *out, rm_knots_error_detail *detail);
 #ifdef __cplusplus
 }

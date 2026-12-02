@@ -78,7 +78,8 @@ static void errors(rm_knots_pd t)
 int main(void)
 {
     const rm_knots_pd t = {3, {{4, 2, 5, 1}, {2, 6, 3, 5}, {6, 4, 1, 3}}, {0}};
-    layouts(); values(&t); errors(t);
+    layouts();
+    if (!failed) { values(&t); errors(t); }
     (void)printf("%u checks\n", checks);
     return failed;
 }
