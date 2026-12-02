@@ -12,3 +12,6 @@ Gate has passed fixture/spec/doc checks, formatting, workspace clippy, lint self
 Workspace test compilation is still running; focused tests and the position mutation already passed their expected outcomes. No production changes or fixture changes remain on disk.
 Workspace tests passed through C replay, including input_checks; the threaded replay is running in the gate. Remaining steps cover reports, no_std tests, documentation and C builds.
 - 2026-12-02T11:16:45Z launcher: no commit for 62 s; 422 s elapsed. Files changed so far: capi/tests/replay.rs, capi/tests/threads.rs, docs/worker-notes/demand-c6e6e2b5ae4d4087beea06ee8d604c7a.md.
+No_std host tests, documentation, microcontroller core build, generated header check and 44 C smoke checks passed. Gate thread test took 7.62 s; final microcontroller C static-library build is running.
+Final gate exited 0 and ended with GATE GREEN, including the microcontroller C static library. Completed 170 input checks (focused: 0.005 s), unchanged 1853-row replay (322 errors; focused: 4.739 s), and 8028 threaded comparisons over 669 rows (focused: 8.82 s; gate: 7.62 s). The intentional second-braid position mutation failed as required and was restored. No production fix was needed; launcher owns commits.
+Completed: the required host no_std C rlib check also passed; all requested tests and validation are finished.
