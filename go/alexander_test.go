@@ -30,9 +30,8 @@ func TestReplayArfInvariant(t *testing.T) {
 		}
 		c := exact(t, r.oracle)
 		want := int64(0)
-		if len(c) > 0 {
-			low := c[0].Int64()
-			i := int64(3) - low
+		if len(c) > 0 && c[0].IsInt64() {
+			i := 3 - c[0].Int64()
 			if i >= 1 && i < int64(len(c)) {
 				want = c[i].Int64()
 			}
