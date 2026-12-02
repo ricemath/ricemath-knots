@@ -20,29 +20,27 @@ type agreement struct {
 	goFn, cgoFn any
 }
 
-func functions() []agreement {
-	return []agreement{
-		{"component_count", knots.ComponentCount, ComponentCount},
-		{"writhe", knots.Writhe, Writhe},
-		{"linking_number", knots.LinkingNumber, LinkingNumber},
-		{"braid_closure", knots.BraidClosure, BraidClosure},
-		{"exponent_sum", knots.ExponentSum, ExponentSum},
-		{"kauffman_bracket", knots.KauffmanBracket, KauffmanBracket},
-		{"jones_polynomial", knots.JonesPolynomial, JonesPolynomial},
-		{"alexander_polynomial", knots.AlexanderPolynomial, AlexanderPolynomial},
-		{"conway_polynomial", knots.ConwayPolynomial, ConwayPolynomial},
-		{"knot_determinant", knots.KnotDeterminant, KnotDeterminant},
-		{"homfly_polynomial", knots.HomflyPolynomial, HomflyPolynomial},
-		{"handle_reduce", knots.HandleReduce, HandleReduce},
-		{"is_trivial_braid", knots.IsTrivialBraid, IsTrivialBraid},
-		{"braids_equal", knots.BraidsEqual, BraidsEqual},
-		{"sigma_compare", knots.SigmaCompare, SigmaCompare},
-		{"fox_coloring_count", knots.FoxColoringCount, FoxColoringCount},
-		{"is_tricolorable", knots.IsTricolorable, IsTricolorable},
-		{"mirror", knots.Mirror, Mirror},
-		{"seifert_circle_count", knots.SeifertCircleCount, SeifertCircleCount},
-		{"is_alternating", knots.IsAlternating, IsAlternating},
-	}
+var functions = []agreement{
+	{"component_count", knots.ComponentCount, ComponentCount},
+	{"writhe", knots.Writhe, Writhe},
+	{"linking_number", knots.LinkingNumber, LinkingNumber},
+	{"braid_closure", knots.BraidClosure, BraidClosure},
+	{"exponent_sum", knots.ExponentSum, ExponentSum},
+	{"kauffman_bracket", knots.KauffmanBracket, KauffmanBracket},
+	{"jones_polynomial", knots.JonesPolynomial, JonesPolynomial},
+	{"alexander_polynomial", knots.AlexanderPolynomial, AlexanderPolynomial},
+	{"conway_polynomial", knots.ConwayPolynomial, ConwayPolynomial},
+	{"knot_determinant", knots.KnotDeterminant, KnotDeterminant},
+	{"homfly_polynomial", knots.HomflyPolynomial, HomflyPolynomial},
+	{"handle_reduce", knots.HandleReduce, HandleReduce},
+	{"is_trivial_braid", knots.IsTrivialBraid, IsTrivialBraid},
+	{"braids_equal", knots.BraidsEqual, BraidsEqual},
+	{"sigma_compare", knots.SigmaCompare, SigmaCompare},
+	{"fox_coloring_count", knots.FoxColoringCount, FoxColoringCount},
+	{"is_tricolorable", knots.IsTricolorable, IsTricolorable},
+	{"mirror", knots.Mirror, Mirror},
+	{"seifert_circle_count", knots.SeifertCircleCount, SeifertCircleCount},
+	{"is_alternating", knots.IsAlternating, IsAlternating},
 }
 
 func decode[T any](t testing.TB, text string) T {
@@ -54,7 +52,7 @@ func decode[T any](t testing.TB, text string) T {
 	return v
 }
 
-func diagram(t testing.TB, text string) (knots.PdCode, error) {
+func parsePD(t testing.TB, text string) (knots.PdCode, error) {
 	t.Helper()
 	if text == "-" {
 		return knots.PdCodeUnknot(), nil
@@ -62,7 +60,7 @@ func diagram(t testing.TB, text string) (knots.PdCode, error) {
 	return knots.NewPdCode(decode[[][4]uint8](t, "[["+strings.ReplaceAll(text, ";", "],[")+"]]"))
 }
 
-func word(t testing.TB, text string) (knots.BraidWord, error) {
+func parseBraid(t testing.TB, text string) (knots.BraidWord, error) {
 	t.Helper()
 	p := strings.Split(text, ":")
 	return knots.NewBraidWord(decode[int](t, p[0]), decode[[]int8](t, "["+p[1]+"]"))
@@ -73,14 +71,14 @@ func callRow(t testing.TB, row []string, f any) (any, error) {
 	fn := reflect.ValueOf(f)
 	var args []reflect.Value
 	if fn.Type().In(0) == reflect.TypeFor[*knots.PdCode]() {
-		pd, err := diagram(t, row[2])
+		pd, err := parsePD(t, row[2])
 		if err != nil {
 			return nil, err
 		}
 		args = append(args, reflect.ValueOf(&pd))
 	} else {
 		for _, text := range strings.Split(row[3], "|") {
-			b, err := word(t, text)
+			b, err := parseBraid(t, text)
 			if err != nil {
 				return nil, err
 			}
@@ -159,63 +157,57 @@ func errorKind(err error) string {
 	return "unexpected: " + err.Error()
 }
 
-// Given every wrapped fixture row, when both implementations run, then exact values and error names match both oracle routes.
-func TestFixtureAgreement(t *testing.T) {
-	table, err := fixture.Read("../../tests/fixtures/exact.tsv")
-	if err != nil {
-		t.Fatal(err)
+// checkRow returns one for a successful value and zero for an expected error.
+func checkRow(t *testing.T, r []string, f agreement) int {
+	t.Helper()
+	a, ae := callRow(t, r, f.goFn)
+	b, be := callRow(t, r, f.cgoFn)
+	if errorKind(ae) != r[5] || errorKind(be) != r[5] {
+		t.Fatalf("%s/%s: Go=%v cgo=%v want %s", r[0], r[1], ae, be, r[5])
 	}
+	if ae != nil {
+		return 0
+	}
+	av, bv := encode(a), encode(b)
+	if av != r[6] || bv != r[6] || r[7] != "-" && (av != r[7] || bv != r[7]) {
+		t.Fatalf("%s/%s: Go=%s cgo=%s O=%s X=%s", r[0], r[1], av, bv, r[6], r[7])
+	}
+	return 1
+}
+
+// Given every fixture row, when both packages run, then values and errors match the oracle.
+func TestFixtureAgreement(t *testing.T) {
+	table := must(fixture.Read("../../tests/fixtures/exact.tsv"))
 	equal, total := 0, 0
-	for _, f := range functions() {
-		t.Run(f.name, func(t *testing.T) {
-			rows := 0
-			for _, r := range table.Rows {
-				if r[0] != f.name {
-					continue
-				}
+	for _, f := range functions {
+		rows := 0
+		for _, r := range table.Rows {
+			if r[0] == f.name {
+				equal += checkRow(t, r, f)
 				rows++
-				total++
-				a, ae := callRow(t, r, f.goFn)
-				b, be := callRow(t, r, f.cgoFn)
-				if errorKind(ae) != r[5] || errorKind(be) != r[5] {
-					t.Fatalf("%s: Go=%v cgo=%v want %s", r[1], ae, be, r[5])
-				}
-				if ae != nil {
-					continue
-				}
-				av, bv := encode(a), encode(b)
-				if av != r[6] || bv != r[6] || r[7] != "-" && (av != r[7] || bv != r[7]) {
-					t.Fatalf("%s: Go=%s cgo=%s O=%s X=%s", r[1], av, bv, r[6], r[7])
-				}
-				equal++
 			}
-			if rows == 0 {
-				t.Fatal("no fixture rows")
-			}
-		})
+		}
+		if rows == 0 {
+			t.Fatal("no rows for " + f.name)
+		}
+		total += rows
 	}
 	t.Logf("equal bits: %d successful rows; %d total rows", equal, total)
 }
 
-// Given eight concurrent callers with distinct inputs, when C calls overlap, then each retains its own result and error detail.
+// Given eight callers with distinct valid and invalid rows, when calls overlap, then each retains its result and error name.
 func TestConcurrentCalls(t *testing.T) {
+	table := must(fixture.Read("../../tests/fixtures/exact.tsv"))
 	var wg sync.WaitGroup
-	for id, p := range []uint32{2, 3, 4, 5, 6, 7, 8, 9} {
+	for id := range 8 {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			pd := knots.PdCodeUnknot()
-			for iteration := 0; iteration < 20; iteration++ {
-				a, ae := knots.FoxColoringCount(&pd, p)
-				b, be := FoxColoringCount(&pd, p)
-				if errorKind(ae) != errorKind(be) || ae == nil && a.Cmp(b) != 0 {
-					t.Errorf("caller %d: Go=%v/%v cgo=%v/%v", id, a, ae, b, be)
-				}
-				_, ae = knots.LinkingNumber(&pd, id, id+1)
-				_, be = LinkingNumber(&pd, id, id+1)
-				var x, y *knots.InvalidInputError
-				if !errors.As(ae, &x) || !errors.As(be, &y) || *x != *y {
-					t.Errorf("caller %d: Go=%v cgo=%v", id, ae, be)
+			for i := id; i < len(table.Rows); i += 8 {
+				for _, f := range functions {
+					if table.Rows[i][0] == f.name {
+						checkRow(t, table.Rows[i], f)
+					}
 				}
 			}
 		}()
@@ -225,18 +217,12 @@ func TestConcurrentCalls(t *testing.T) {
 
 func benchmark[T any](b *testing.B, name string, fn func(*knots.PdCode) (T, error)) {
 	b.Helper()
-	table, err := fixture.Read("../../tests/fixtures/exact.tsv")
-	if err != nil {
-		b.Fatal(err)
-	}
+	table := must(fixture.Read("../../tests/fixtures/exact.tsv"))
 	for _, r := range table.Rows {
 		if r[0] != name || r[5] != "-" {
 			continue
 		}
-		pd, err := diagram(b, r[2])
-		if err != nil {
-			b.Fatal(err)
-		}
+		pd := must(parsePD(b, r[2]))
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
 			if _, err := fn(&pd); err != nil {
