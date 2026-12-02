@@ -1,0 +1,29 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: braid_index
+module: homfly
+status: implemented
+row: KNOTS-MFW-BRAID-INDEX-BOUND
+functions: [braid_index_lower_bound]
+signatures: |
+  pub fn braid_index_lower_bound(pd: &PdCode) -> Result<usize, Error>
+summary: "Morton–Franks–Williams lower bound span_v(P) / 2 + 1"
+fixture: ../data/braid_index.tsv braid_index_lower_bound
+formula: "(vhi - vlo) / 2 + 1 from homfly_polynomial(pd)?.v_range()"
+citations:
+  - source: "Morton, H. R., Seifert circles and the Alexander polynomial of an open braid (1986)"
+    locator: missing
+    read: none
+  - source: "Franks, J. and Williams, R. F., Braids and the Jones polynomial (1987)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Python integer skein recursion HOMFLY v-span"
+    test: tests/braid_index.rs
+  - route: X
+    what: "sympy Hecke algebra HOMFLY v-span for braids through five strands; mirrored skein span otherwise"
+    test: tests/braid_index.rs
+  - route: P
+    what: "unknot and kink bounds, torus link bounds, Seifert circle upper bounds, mirror invariance, and t3_4 bound"
+    test: tests/braid_index.rs
+types: [usize]
