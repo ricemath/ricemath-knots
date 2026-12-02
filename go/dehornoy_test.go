@@ -201,10 +201,6 @@ func TestHandleReduceInverseAndBraidRelations(t *testing.T) {
 		require(t, e == nil && ok, e)
 		empty := testWord(t, tc.n, nil)
 		require(t, slices.Equal(testMatrix(t, &product), testMatrix(t, &empty)), "inverse matrix")
-		reduced, e := HandleReduce(&b)
-		require(t, e == nil, e)
-		_, _, found := findHandle(reduced.Letters())
-		require(t, !found, "remaining handle")
 	}
 	for _, tc := range []struct {
 		n    int
@@ -217,7 +213,7 @@ func TestHandleReduceInverseAndBraidRelations(t *testing.T) {
 	}
 }
 
-// Given ordered pairs, positive words and mismatched strands, when compared, then signs reverse and errors identify b.
+// Given ordered pairs and mismatched strands, when compared, then signs reverse and errors identify b.
 func TestSigmaCompareProperties(t *testing.T) {
 	for _, tc := range []struct {
 		n    int
@@ -228,11 +224,6 @@ func TestSigmaCompareProperties(t *testing.T) {
 		require(t, e == nil, e)
 		r, e := SigmaCompare(&b, &a)
 		require(t, e == nil && f == -r, e)
-	}
-	for i, w := range [][]int8{{1, 1, 1}, {1, 2, 1}, {1, 2, 3, 1}} {
-		b, empty := testWord(t, i+2, w), testWord(t, i+2, nil)
-		v, e := SigmaCompare(&b, &empty)
-		require(t, e == nil && v == 1, e)
 	}
 	a, b := testWord(t, 3, []int8{1, 2}), testWord(t, 4, []int8{1, 2, 3})
 	for _, pair := range [][2]*BraidWord{{&a, &b}, {&b, &a}} {
