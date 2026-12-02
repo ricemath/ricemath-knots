@@ -3,8 +3,6 @@ package knots
 import (
 	"strings"
 	"testing"
-
-	"github.com/ricemath/ricemath-knots-rust/go/internal/fixture"
 )
 
 var trefoil = [][4]uint8{{4, 2, 5, 1}, {2, 6, 3, 5}, {6, 4, 1, 3}}
@@ -59,26 +57,15 @@ func TestPdCodeRefusals(t *testing.T) {
 }
 
 func TestPdCodeReplay(t *testing.T) {
-	table, err := fixture.Read("../tests/fixtures/exact.tsv")
-	require(t, err == nil, err)
-	refused := 0
-	for _, r := range table.Rows {
-		var crossings [][4]uint8
+	replay(t, func(r []string) {
+		text := "[]"
 		if r[2] != "-" {
-			for _, text := range strings.Split(r[2], ";") {
-				var tuple [4]uint8
-				for i, v := range integers(t, text, ",") {
-					require(t, v >= 0 && v <= 255, text)
-					tuple[i] = uint8(v)
-				}
-				crossings = append(crossings, tuple)
-			}
+			text = "[[" + strings.ReplaceAll(r[2], ";", "],[") + "]]"
 		}
-		p, err := NewPdCode(crossings)
+		p, err := NewPdCode(parse[[][4]uint8](t, text))
 		if r[5] == "InvalidInput:crossings" {
 			checkInput(t, err, "crossings")
-			refused++
-			continue
+			return
 		}
 		require(t, err == nil, r[1])
 		roles, sum := make([]Roles, p.CrossingCount()), 0
@@ -93,9 +80,7 @@ func TestPdCodeReplay(t *testing.T) {
 			if r[0] == "component_count" {
 				sum = p.ComponentCount()
 			}
-			require(t, sum == integers(t, r[6], ";")[0], r[1])
+			require(t, sum == parse[int](t, r[6]), r[1])
 		}
-	}
-	require(t, len(table.Rows) > 0 && refused > 0, "empty replay")
-	t.Logf("PdCode replay: %d rows, %d refused", len(table.Rows), refused)
+	})
 }

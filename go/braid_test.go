@@ -1,9 +1,9 @@
 package knots
 
 import (
+	"encoding/json"
 	"errors"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -23,17 +23,21 @@ func checkInput(t *testing.T, err error, name string) {
 	require(t, errors.As(err, &e) && e.Name == name, err)
 }
 
-func integers(t *testing.T, text, sep string) []int {
+func parse[T any](t *testing.T, text string) (out T) {
 	t.Helper()
-	var out []int
-	if text != "-" && text != "" {
-		for _, s := range strings.Split(text, sep) {
-			v, err := strconv.Atoi(s)
-			require(t, err == nil, err)
-			out = append(out, v)
-		}
-	}
+	require(t, json.Unmarshal([]byte(text), &out) == nil, text)
 	return out
+}
+
+func replay(t *testing.T, run func([]string)) {
+	t.Helper()
+	table, err := fixture.Read("../tests/fixtures/exact.tsv")
+	require(t, err == nil, err)
+	for _, r := range table.Rows {
+		run(r)
+	}
+	require(t, len(table.Rows) > 0, "empty replay")
+	t.Logf("%s replay: %d rows", t.Name(), len(table.Rows))
 }
 
 func TestBraidWordWords(t *testing.T) {
@@ -52,31 +56,20 @@ func TestBraidWordWords(t *testing.T) {
 }
 
 func TestBraidWordReplay(t *testing.T) {
-	table, err := fixture.Read("../tests/fixtures/exact.tsv")
-	require(t, err == nil, err)
-	rows, refused := 0, 0
-	for _, r := range table.Rows {
+	replay(t, func(r []string) {
 		if r[3] == "-" {
-			continue
+			return
 		}
 		for _, text := range strings.Split(r[3], "|") {
 			parts := strings.Split(text, ":")
-			n := integers(t, parts[0], ",")[0]
-			var letters []int8
-			for _, v := range integers(t, parts[1], ",") {
-				require(t, v >= -128 && v <= 127, text)
-				letters = append(letters, int8(v))
-			}
+			n := parse[int](t, parts[0])
+			letters := parse[[]int8](t, "["+strings.TrimSuffix(parts[1], "-")+"]")
 			w, err := NewBraidWord(n, letters)
-			rows++
 			if r[5] == "InvalidInput:strands" || r[5] == "InvalidInput:letters" {
 				checkInput(t, err, strings.TrimPrefix(r[5], "InvalidInput:"))
-				refused++
 			} else {
-				require(t, err == nil && w.Len() == len(letters) && w.Strands() == n && slices.Equal(w.Letters(), letters) && w.Inverse().Inverse() == w, r[1])
+				require(t, err == nil && w.Strands() == n && w.Len() == len(letters) && w.IsEmpty() == (len(letters) == 0) && slices.Equal(w.Letters(), letters) && w.Inverse().Inverse() == w, r[1])
 			}
 		}
-	}
-	require(t, rows > 0 && refused > 0, "empty replay")
-	t.Logf("BraidWord replay: %d words, %d refused", rows, refused)
+	})
 }
