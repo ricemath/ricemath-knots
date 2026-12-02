@@ -21,7 +21,7 @@ func checkInput(t *testing.T, err error, name string) {
 func integers(t *testing.T, text, sep string) []int {
 	t.Helper()
 	var out []int
-	if text == "-" {
+	if text == "-" || text == "" {
 		return out
 	}
 	for _, s := range strings.Split(text, sep) {
