@@ -117,25 +117,12 @@ Bracket and HOMFLY-PT have exponential cost; input limits do not bound execution
 
 ## cgo package
 
-The optional package `github.com/ricemath/ricemath-knots-rust/go/cgo` (package name `knotscgo`)
-returns the Rust results through the C library. It uses the pure Go package's input, output and error
-types. Build the static library from the repository root before building a Go application that imports it:
+Import `github.com/ricemath/ricemath-knots-rust/go/cgo` as `knotscgo` for Rust results through the C library, using the pure Go types.
+Build `cargo build --release -p ricemath-knots-capi` first; cgo links `target/release/libricemath_knots_capi.a` with `dl`, `pthread` and `m`.
+It needs a C compiler and `CGO_ENABLED=1`. Each call owns its output and error detail; `errors.Is` and `errors.As` use the pure Go error types and input names.
+The C header covers 20 invariant functions; package documentation lists the 11 pure Go functions it omits. With cgo disabled, only documentation builds.
 
-```sh
-cargo build --release -p ricemath-knots-capi
-```
-
-A C compiler and `CGO_ENABLED=1` are required. The package links the static library at
-`target/release/libricemath_knots_capi.a` and the host libraries `dl`, `pthread` and `m`.
-Each call owns its output and error detail record; concurrent calls share no error state.
-`errors.Is` and `errors.As` work with the same error types and input names as the pure Go package.
-The package covers all 20 invariant functions exposed by the C header. Its package documentation
-lists the 11 additional invariant functions available only in pure Go. With cgo disabled, only the
-package documentation builds; the cgo functions are absent, so applications that import those
-functions need their own cgo build tags or must choose pure Go.
-
-One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/` on
-Intel(R) Xeon(R) CPU @ 2.80GHz gave:
+One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/` on Intel(R) Xeon(R) CPU @ 2.80GHz:
 
 | Benchmark | ns/op |
 |---|---:|
@@ -144,12 +131,9 @@ Intel(R) Xeon(R) CPU @ 2.80GHz gave:
 | BenchmarkAlexanderPolynomialGo | 12141 |
 | BenchmarkAlexanderPolynomialCgo | 28182 |
 
-Each benchmark uses the first successful row of its function in `exact.tsv`, the unknot.
-These single-iteration measurements include call and result conversion costs and are not a throughput
-prediction for larger diagrams. Choose pure Go by default for simpler builds, cross compilation,
-and the full 31-function API. Choose cgo when the Rust implementation's results are required and
-the native build and link requirements fit the application. Measure representative diagrams before
-choosing a package for speed.
+These single-iteration timings use each function's first successful fixture row (the unknot) and include conversion costs.
+Choose pure Go by default for simple builds, cross compilation and all 31 functions; choose cgo for Rust results when native linking fits.
+Measure representative diagrams before choosing for speed; unknot timings do not predict performance on larger inputs.
 
 ## Tests
 
