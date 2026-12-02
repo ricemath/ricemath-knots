@@ -7,8 +7,12 @@ func ComponentCount(pd *PdCode) int { return pd.ComponentCount() }
 func Writhe(pd *PdCode) int32 {
 	var sum int32
 	for x := 0; x < pd.CrossingCount(); x++ {
-		s, _ := pd.Sign(x)
-		sum += int32(s)
+		r, _ := pd.Roles(x)
+		if r.Positive {
+			sum++
+		} else {
+			sum--
+		}
 	}
 	return sum
 }
