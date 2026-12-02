@@ -272,7 +272,7 @@ func replayExact(t replayTesting, function string, f func(*replayRow) ([]string,
 		failures = append(failures, "no rows of "+function)
 	}
 	finish(t, failures)
-	t.Logf("exact.tsv %s: %+v", function, report)
+	t.Logf("exact.tsv %s: rows=%d error_rows=%d x_rows=%d worst_error=%s", function, report.Rows, report.ErrorRows, report.XRows, report.WorstError.String())
 	return report
 }
 
