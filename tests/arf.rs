@@ -59,7 +59,10 @@ fn replay_arf_fixtures() {
             assert_eq!(actual.unwrap(), expected, "case {case}");
             assert_eq!(expected, common::exact(&fields[7]), "route X case {case}");
         } else {
-            assert!(matches!(result, Err(Error::InvalidInput { name: "pd", .. })), "case {case}");
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name: "pd", .. })),
+                "case {case}"
+            );
         }
     }
 }
@@ -73,11 +76,17 @@ fn arf_identities() {
     assert_eq!(arf_invariant(&trefoil).unwrap(), 1);
     assert_eq!(arf_invariant(&figure_eight).unwrap(), 1);
     for pd in [unknot, trefoil, figure_eight, knot(2, &[1, 1, 1, 1, 1])] {
-        assert_eq!(arf_invariant(&mirror(pd)).unwrap(), arf_invariant(&pd).unwrap());
-        assert_eq!(arf_invariant(&pd).unwrap(), u8::from(matches!(
-            ricemath_knots::alexander::knot_determinant(&pd).unwrap() % 8,
-            3 | 5
-        )));
+        assert_eq!(
+            arf_invariant(&mirror(pd)).unwrap(),
+            arf_invariant(&pd).unwrap()
+        );
+        assert_eq!(
+            arf_invariant(&pd).unwrap(),
+            u8::from(matches!(
+                ricemath_knots::alexander::knot_determinant(&pd).unwrap() % 8,
+                3 | 5
+            ))
+        );
     }
     let connected_trefoil = knot(3, &[1, 1, 1, 2, 2, 2]);
     assert_eq!(arf_invariant(&connected_trefoil).unwrap(), 0);
