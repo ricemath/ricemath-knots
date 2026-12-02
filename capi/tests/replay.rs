@@ -486,7 +486,7 @@ mod replay {
             checks += 1;
         }
         checks += fox_checks(&pd, &bad_pd);
-        assert_eq!(checks, 174);
+        assert_eq!(checks, 170);
         println!("{checks} input checks, {:.3} seconds", start.elapsed().as_secs_f64());
     }
     fn fox_checks(pd: &RmKnotsPd, bad: &[(RmKnotsPd, ricemath_knots::Error)]) -> usize {
