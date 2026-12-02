@@ -48,9 +48,8 @@ F = _load("formulas")
 G = _load("gen_fixtures")
 
 
-def is_kink(c: tuple) -> bool:
-    """Route O: a crossing with under_out == over_in or over_out == under_in."""
-    return c[1] == c[2] or c[3] == c[0]
+# Route O kink: a crossing with under_out == over_in or over_out == under_in.
+KINK_PAIRS = ((1, 2), (3, 0))
 
 
 def remove_o(crs: list) -> tuple:
@@ -58,7 +57,9 @@ def remove_o(crs: list) -> tuple:
     free = 0
     crs = list(crs)
     while True:
-        found = [x for x, c in enumerate(crs) if is_kink(c)]
+        found = [
+            x for x, c in enumerate(crs) if any(c[a] == c[b] for a, b in KINK_PAIRS)
+        ]
         if not found:
             break
         rest, loops = F.smooth(crs, found[0])
@@ -120,7 +121,7 @@ def main() -> int:
         "function\tcase\tpd\tbraid\tints\terror\to\tx",
     ]
     for name, crs in cases:
-        o_count = sum(1 for c in crs if is_kink(c))
+        o_count = sum(1 for c in crs if any(c[a] == c[b] for a, b in KINK_PAIRS))
         x_count = sum(1 for c in crs if kink_tuple(F.tuple_of(c)) >= 0)
         if o_count != x_count:
             msg = f"{name}: kink_count O {o_count} and X {x_count} differ"
