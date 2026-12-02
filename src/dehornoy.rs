@@ -278,3 +278,68 @@ pub fn sigma_compare(a: &BraidWord, b: &BraidWord) -> Result<Ordering, Error> {
         Ordering::Greater
     })
 }
+
+/// The unreduced Burau matrix over the Laurent polynomials in `t`.
+///
+/// # Usage
+///
+/// Provide at least `b.strands() * b.strands()` entries in `out`. The matrix is
+/// written row-major and its entry count is returned. Starting from the identity,
+/// letters multiply on the right: `+i` uses the block `[[1-t, t], [1, 0]]`,
+/// and `-i` uses `[[0, 1], [t^-1, 1-t^-1]]`. Entries beyond the matrix are untouched.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `out` if the buffer is too short.
+/// Returns [`Error::NoValue`] if an intermediate polynomial exceeds the term
+/// capacity or a coefficient overflows `i64`. On that error `out` may be partly written.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_knots::{BraidWord, LaurentPoly};
+/// use ricemath_knots::dehornoy::burau_matrix;
+/// let b = BraidWord::new(2, &[1])?;
+/// let mut out = [LaurentPoly::zero(); 4];
+/// assert_eq!(burau_matrix(&b, &mut out)?, 4);
+/// assert_eq!(out[0].coefficients(), &[1, -1]);
+/// # Ok::<(), ricemath_knots::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`braids_equal`] decides braid equality; equal matrices alone do not decide it.
+/// [`crate::LaurentPoly`] provides checked polynomial arithmetic.
+pub fn burau_matrix(b: &BraidWord, out: &mut [crate::LaurentPoly]) -> Result<usize, Error> {
+    use crate::LaurentPoly;
+
+    let n = b.strands();
+    let count = n * n;
+    let matrix = out
+        .get_mut(..count)
+        .ok_or_else(|| invalid("out", "the matrix needs strands squared entries"))?;
+    for (k, entry) in matrix.iter_mut().enumerate() {
+        *entry = if k / n == k % n {
+            LaurentPoly::one()
+        } else {
+            LaurentPoly::zero()
+        };
+    }
+    for &letter in b.letters() {
+        let i = usize::from(letter.unsigned_abs()) - 1;
+        for row in matrix.chunks_exact_mut(n) {
+            let left = *row.get(i).ok_or_else(|| no_value("matrix index"))?;
+            let right = *row.get(i + 1).ok_or_else(|| no_value("matrix index"))?;
+            let (new_left, new_right) = if letter > 0 {
+                let shifted = left.shifted(1)?;
+                (left.checked_sub(&shifted)?.checked_add(&right)?, shifted)
+            } else {
+                let shifted = right.shifted(-1)?;
+                (shifted, left.checked_add(&right.checked_sub(&shifted)?)?)
+            };
+            *row.get_mut(i).ok_or_else(|| no_value("matrix index"))? = new_left;
+            *row.get_mut(i + 1).ok_or_else(|| no_value("matrix index"))? = new_right;
+        }
+    }
+    Ok(count)
+}
