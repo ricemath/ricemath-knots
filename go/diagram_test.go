@@ -1,6 +1,7 @@
 package knots
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -23,18 +24,17 @@ func replayPort(t *testing.T, path string, functions func([]string) map[string]a
 		r.Rows++
 		if row[5] != "-" {
 			r.ErrorRows++
-			require(t, errorOK(row[5], e), row)
+			require(t, errorOK(row[5], e) && (row[5] != "NoValue" || errors.As(e, new(*NoValueError))), row)
 		} else {
 			require(t, e == nil && value == row[6] && (row[7] == "-" || value == row[7]), []any{row, got, e})
 		}
 		reports[row[0]] = r
 	}
-	total := 0
 	for name, report := range reports {
-		total += report.Rows
+		want -= report.Rows
 		t.Logf("%s rows=%d error_rows=%d", name, report.Rows, report.ErrorRows)
 	}
-	require(t, total == want, reports)
+	require(t, want == 0, reports)
 }
 
 func TestComponentCountWritheLinkingNumberReplay(t *testing.T) {

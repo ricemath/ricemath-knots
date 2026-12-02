@@ -14,21 +14,12 @@ func stateRoot(parent []int, edge int) int {
 	return edge
 }
 
-func stateJoin(parent []int, a, b uint8) int {
-	x, y := stateRoot(parent, int(a)), stateRoot(parent, int(b))
-	if x == y {
-		return 0
-	}
-	parent[max(x, y)] = min(x, y)
-	return 1
-}
-
 func smoothingState(pd *PdCode, state uint64) ([129]int, int, int) {
 	var parent [129]int
 	for i := range parent {
 		parent[i] = i
 	}
-	loops, as := pd.EdgeCount(), 0
+	loops, as := 0, 0
 	for x, c := range pd.Crossings() {
 		allA := state&(1<<x) == 0
 		if allA {
@@ -38,7 +29,12 @@ func smoothingState(pd *PdCode, state uint64) ([129]int, int, int) {
 			c[1], c[3] = c[3], c[1]
 		}
 		for _, p := range [2][2]uint8{{c[0], c[1]}, {c[2], c[3]}} {
-			loops -= stateJoin(parent[:], p[0], p[1])
+			parent[stateRoot(parent[:], int(p[0]))] = stateRoot(parent[:], int(p[1]))
+		}
+	}
+	for e := 1; e <= pd.EdgeCount(); e++ {
+		if parent[e] == e {
+			loops++
 		}
 	}
 	return parent, max(1, loops), as
@@ -48,9 +44,7 @@ func smoothingState(pd *PdCode, state uint64) ([129]int, int, int) {
 func KauffmanBracket(pd *PdCode) (p LaurentPoly, err error) {
 	defer alexRecover(&err)
 	n := pd.CrossingCount()
-	if n < 0 || n > MaxBracketCrossings {
-		return LaurentPoly{}, &InvalidInputError{"pd", "too many crossings for the bracket state sum"}
-	}
+	alexRequire(n <= MaxBracketCrossings, &InvalidInputError{"pd", "too many crossings for the bracket state sum"})
 	if n == 0 {
 		return LaurentPolyOne(), nil
 	}
@@ -84,7 +78,8 @@ func JonesPolynomial(pd *PdCode) (p LaurentPoly, err error) {
 	defer alexRecover(&err)
 	bracket := alexValue(KauffmanBracket(pd))
 	alexRequire(!bracket.IsZero(), bracketInternal())
-	low, high := bracket.low, bracket.low+int32(bracket.length)-1
+	low, _ := bracket.LowExponent()
+	high, _ := bracket.HighExponent()
 	w := Writhe(pd)
 	start := (3*w - high) / 2
 	var coefficients [LaurentTerms]int64

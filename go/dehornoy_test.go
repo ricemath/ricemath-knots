@@ -17,9 +17,9 @@ func TestHandleReduceIsTrivialBraidBraidsEqualSigmaCompareReplay(t *testing.T) {
 		parts := strings.Split(r[3], "|")
 		r[3] = parts[0]
 		return map[string]any{
-			"handle_reduce": func(b *BraidWord) ([]int8, error) {
+			"handle_reduce": func(b *BraidWord) ([]string, error) {
 				w, e := HandleReduce(b)
-				return append([]int8{int8(w.Strands())}, w.Letters()...), e
+				return vectors(w.Strands(), " ", w.Letters()), e
 			},
 			"is_trivial_braid": IsTrivialBraid,
 			"braids_equal":     func(a *BraidWord) (bool, error) { b := rowWord(t, parts[1]); return BraidsEqual(a, &b) },
