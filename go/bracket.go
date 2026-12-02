@@ -44,9 +44,8 @@ func smoothingState(pd *PdCode, state uint64) ([129]int, int, int) {
 func KauffmanBracket(pd *PdCode) (p LaurentPoly, err error) {
 	defer alexRecover(&err)
 	n := pd.CrossingCount()
-	alexRequire(n <= MaxBracketCrossings, &InvalidInputError{"pd", "too many crossings for the bracket state sum"})
-	if n == 0 {
-		return LaurentPolyOne(), nil
+	if n < 0 || n > MaxBracketCrossings {
+		return LaurentPoly{}, &InvalidInputError{"pd", "too many crossings for the bracket state sum"}
 	}
 	var counts [49][25]int64
 	most := 0
