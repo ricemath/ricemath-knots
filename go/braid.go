@@ -7,7 +7,7 @@ type BraidWord struct {
 	letters [64]int8
 }
 
-// NewBraidWord checks 2..16 strands, then at most 64 letters, then 1 <= |letter| < strands; errors identify strands or letters.
+// NewBraidWord checks 2..16 strands, then at most 64 letters, then 1 <= |letter| < strands; InvalidInputError identifies strands or letters.
 func NewBraidWord(strands int, letters []int8) (BraidWord, error) {
 	var w BraidWord
 	if strands < 2 || strands > 16 {
