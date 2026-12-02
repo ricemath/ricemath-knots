@@ -4,13 +4,13 @@ import argparse
 import importlib.util
 import pathlib
 import platform
-
-import sympy
+from itertools import chain
+from types import ModuleType
 
 HERE = pathlib.Path(__file__).resolve().parent
 
 
-def _load(name: str) -> object:
+def _load(name: str) -> ModuleType:
     """Load a sibling oracle module without changing the import path."""
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     if spec is None or spec.loader is None:
@@ -23,6 +23,7 @@ def _load(name: str) -> object:
 
 F = _load("formulas")
 G = _load("gen_fixtures")
+sympy = F.sympy
 
 
 def integer_matrix(n: int, word: list) -> tuple[list, bool]:
@@ -43,7 +44,7 @@ def integer_matrix(n: int, word: list) -> tuple[list, bool]:
                 failed |= bool(p) and (max(p) - min(p) >= 128
                                        or any(not -(1 << 63) <= c < (1 << 63)
                                               for c in p.values()))
-    return [p for row in b for p in row], failed
+    return list(chain.from_iterable(b)), failed
 
 
 def symbolic_matrix(n: int, word: list) -> list:
