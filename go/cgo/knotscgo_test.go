@@ -98,47 +98,6 @@ func callRow(t testing.TB, row []string, f any) (any, error) {
 	return out[0].Interface(), nil
 }
 
-func vector(v ...any) string {
-	return strings.Join(strings.Fields(strings.NewReplacer("[", " ", "]", " ").Replace(fmt.Sprint(v...))), ";")
-}
-
-func encode(v any) string {
-	switch p := v.(type) {
-	case knots.LaurentPoly:
-		if p.IsZero() {
-			return "-"
-		}
-		lo, _ := p.LowExponent()
-		return vector(lo, " ", p.Coefficients())
-	case knots.Poly2:
-		vl, vh, ok := p.VRange()
-		if !ok {
-			return "-"
-		}
-		zl, zh, _ := p.ZRange()
-		fields := []string{vector(vl, " ", zl, " ", vh-vl+1, " ", zh-zl+1)}
-		for a := vl; a <= vh; a++ {
-			for b := zl; b <= zh; b++ {
-				fields = append(fields, vector(p.Coefficient(a, b)))
-			}
-		}
-		return strings.Join(fields, ";")
-	case knots.PdCode:
-		fields := []string{vector(p.CrossingCount())}
-		for i, c := range p.Crossings() {
-			s, _ := p.Sign(i)
-			fields = append(fields, vector(c, " ", s))
-		}
-		return strings.Join(fields, ";")
-	case knots.BraidWord:
-		return vector(p.Strands(), " ", p.Letters())
-	case bool:
-		return fmt.Sprint(map[bool]int{false: 0, true: 1}[p])
-	default:
-		return vector(p)
-	}
-}
-
 func errorKind(err error) string {
 	if err == nil {
 		return "-"
@@ -164,9 +123,10 @@ func checkRow(t *testing.T, r []string, f agreement) int {
 	if ae != nil {
 		return 0
 	}
-	av, bv := encode(a), encode(b)
-	if av != r[6] || bv != r[6] || r[7] != "-" && (av != r[7] || bv != r[7]) {
-		t.Fatalf("%s/%s: Go=%s cgo=%s O=%s X=%s", r[0], r[1], av, bv, r[6], r[7])
+	// The pure Go replay suite checks O/X. Structural equality transfers its
+	// exact row checks to C results, including every polynomial coefficient.
+	if !reflect.DeepEqual(a, b) {
+		t.Fatalf("%s/%s: Go=%v cgo=%v", r[0], r[1], a, b)
 	}
 	return 1
 }

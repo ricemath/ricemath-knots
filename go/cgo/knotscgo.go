@@ -9,22 +9,14 @@ package knotscgo
 
 typedef int32_t (*call_fn)(const void *, const void *, size_t, size_t, void *, rm_knots_error_detail *);
 #define CALL(id, name) static int32_t call_##id(const void *a, const void *b, size_t i, size_t j, void *out, rm_knots_error_detail *d) { return rm_knots_##name(a, out, d); } static call_fn id(void) { return call_##id; }
-CALL(cc, component_count)
-CALL(wr, writhe)
-CALL(sc, seifert_circle_count)
-CALL(al, is_alternating)
-CALL(tc, is_tricolorable)
-CALL(dt, knot_determinant)
-CALL(ap, alexander_polynomial)
-CALL(cp, conway_polynomial)
-CALL(kb, kauffman_bracket)
-CALL(jp, jones_polynomial)
-CALL(mi, mirror)
-CALL(hp, homfly_polynomial)
-CALL(bc, braid_closure)
-CALL(es, exponent_sum)
-CALL(hr, handle_reduce)
-CALL(tb, is_trivial_braid)
+CALL(cc, component_count) CALL(wr, writhe)
+CALL(sc, seifert_circle_count) CALL(al, is_alternating)
+CALL(tc, is_tricolorable) CALL(dt, knot_determinant)
+CALL(ap, alexander_polynomial) CALL(cp, conway_polynomial)
+CALL(kb, kauffman_bracket) CALL(jp, jones_polynomial)
+CALL(mi, mirror) CALL(hp, homfly_polynomial)
+CALL(bc, braid_closure) CALL(es, exponent_sum)
+CALL(hr, handle_reduce) CALL(tb, is_trivial_braid)
 #define EXTRA(id, expression) static int32_t call_##id(const void *a, const void *b, size_t i, size_t j, void *out, rm_knots_error_detail *d) { return expression; } static call_fn id(void) { return call_##id; }
 EXTRA(ln, rm_knots_linking_number(a, i, j, out, d))
 EXTRA(fc, rm_knots_fox_coloring_count(a, (uint32_t)i, out, (uint64_t *)out + 1, d))
@@ -52,11 +44,7 @@ func pd(d *k.PdCode, indices ...int) input {
 	var out *C.rm_knots_pd
 	if d != nil {
 		out = &C.rm_knots_pd{count: C.uint32_t(d.CrossingCount())}
-		for i, c := range d.Crossings() {
-			for j, e := range c {
-				out.crossings[i][j] = C.uint8_t(e)
-			}
-		}
+		copy((*[64][4]uint8)(unsafe.Pointer(&out.crossings))[:], d.Crossings())
 	}
 	in := input{a: unsafe.Pointer(out), names: []string{"pd", "i", "j"}}
 	if len(indices) > 0 {
@@ -72,9 +60,7 @@ func braid(a *k.BraidWord, second ...*k.BraidWord) input {
 	var out *C.rm_knots_braid
 	if a != nil {
 		out = &C.rm_knots_braid{strands: C.uint32_t(a.Strands()), len: C.uint32_t(a.Len())}
-		for i, l := range a.Letters() {
-			out.letters[i] = C.int8_t(l)
-		}
+		copy((*[64]int8)(unsafe.Pointer(&out.letters))[:], a.Letters())
 	}
 	in := input{a: unsafe.Pointer(out), names: []string{"b"}}
 	if len(second) > 0 {
@@ -129,11 +115,7 @@ func must[T any](v T, err error) T {
 }
 
 func poly(p C.rm_knots_laurent) (k.LaurentPoly, error) {
-	coeffs := make([]int64, int(p.len))
-	for i := range coeffs {
-		coeffs[i] = int64(p.coeffs[i])
-	}
-	return k.LaurentPolyFromCoefficients(int32(p.low), coeffs)
+	return k.LaurentPolyFromCoefficients(int32(p.low), unsafe.Slice((*int64)(unsafe.Pointer(&p.coeffs[0])), int(p.len)))
 }
 
 func diagram(p C.rm_knots_pd) (k.PdCode, error) {
@@ -152,11 +134,7 @@ func diagram(p C.rm_knots_pd) (k.PdCode, error) {
 }
 
 func word(b C.rm_knots_braid) (k.BraidWord, error) {
-	letters := make([]int8, int(b.len))
-	for i := range letters {
-		letters[i] = int8(b.letters[i])
-	}
-	return k.NewBraidWord(int(b.strands), letters)
+	return k.NewBraidWord(int(b.strands), unsafe.Slice((*int8)(unsafe.Pointer(&b.letters[0])), int(b.len)))
 }
 
 // ComponentCount returns the Rust component_count result using the pure Go API types.
