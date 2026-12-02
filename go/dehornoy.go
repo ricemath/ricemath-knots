@@ -20,14 +20,11 @@ func findHandle(w []int8) (int, int, bool) {
 	return 0, 0, false
 }
 
-func reduceWords(x, y []int8) ([]int8, error) {
-	w := make([]int8, len(x)+len(y))
-	copy(w, x)
-	copy(w[len(x):], y)
+func reduceWords(w []int8) []int8 {
 	for {
 		j, k, ok := findHandle(w)
 		if !ok {
-			return w, nil
+			return w
 		}
 		i := braidAbs(w[j])
 		e := w[j] / i
@@ -39,14 +36,10 @@ func reduceWords(x, y []int8) ([]int8, error) {
 			} else {
 				next = append(next, l)
 			}
-			if len(next) > MaxWorkLetters {
-				return nil, workWordError()
-			}
+			alexRequire(len(next) <= MaxWorkLetters, workWordError())
 		}
 		next = append(next, w[k+1:]...)
-		if len(next) > MaxWorkLetters {
-			return nil, workWordError()
-		}
+		alexRequire(len(next) <= MaxWorkLetters, workWordError())
 		w = next
 	}
 }
@@ -54,11 +47,9 @@ func workWordError() error { return &NoValueError{"the work word passes MAX_WORK
 
 // HandleReduce applies earliest-ending handle substitutions, returning a word on b's strands (unitless).
 // NoValueError reports work above 4096 letters or a reduced result above 64 letters.
-func HandleReduce(b *BraidWord) (BraidWord, error) {
-	w, e := reduceWords(b.Letters(), nil)
-	if e != nil {
-		return BraidWord{}, e
-	}
+func HandleReduce(b *BraidWord) (result BraidWord, err error) {
+	defer alexRecover(&err)
+	w := reduceWords(b.Letters())
 	if len(w) > 64 {
 		return BraidWord{}, &NoValueError{"the reduced word has more than MAX_LETTERS letters"}
 	}
@@ -67,29 +58,23 @@ func HandleReduce(b *BraidWord) (BraidWord, error) {
 
 // IsTrivialBraid tests whether handle reduction is empty, dimensionless; NoValueError reports work capacity.
 func IsTrivialBraid(b *BraidWord) (bool, error) {
-	w, e := reduceWords(b.Letters(), nil)
-	return len(w) == 0, e
-}
-
-func braidQuotient(a, b *BraidWord) ([]int8, error) {
-	if a.Strands() != b.Strands() {
-		return nil, &InvalidInputError{"b", "must have the strands of a"}
-	}
-	inverse := a.Inverse()
-	return reduceWords(inverse.Letters(), b.Letters())
+	empty := BraidWord{strands: b.Strands()}
+	return BraidsEqual(&empty, b)
 }
 
 // BraidsEqual tests whether a^-1*b reduces to empty, dimensionless.
 // InvalidInputError names b for differing strands; NoValueError reports work capacity.
-func BraidsEqual(a, b *BraidWord) (bool, error) { w, e := braidQuotient(a, b); return len(w) == 0, e }
+func BraidsEqual(a, b *BraidWord) (bool, error) { order, e := SigmaCompare(a, b); return e == nil && order == 0, e }
 
 // SigmaCompare returns -1, 0 or 1 in the Dehornoy order, from the least-index sign of reduced a^-1*b.
 // The result is dimensionless; InvalidInputError names b for differing strands, NoValueError reports capacity.
-func SigmaCompare(a, b *BraidWord) (int, error) {
-	w, e := braidQuotient(a, b)
-	if e != nil {
-		return 0, e
+func SigmaCompare(a, b *BraidWord) (order int, err error) {
+	defer alexRecover(&err)
+	if a.Strands() != b.Strands() {
+		return 0, &InvalidInputError{"b", "must have the strands of a"}
 	}
+	inverse := a.Inverse()
+	w := reduceWords(append(inverse.Letters(), b.Letters()...))
 	low, sign := int8(127), 0
 	for _, l := range w {
 		if braidAbs(l) < low {
