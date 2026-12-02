@@ -136,4 +136,3 @@ func TestPoly2(t *testing.T) {
 	lo, hi, ok = p.ZRange()
 	require(t, ok && lo == -12 && hi == 19, "z edges")
 }
-
