@@ -9,6 +9,7 @@ signatures: |
 summary: "Morton–Franks–Williams lower bound span_v(P) / 2 + 1"
 fixture: ../data/braid_index.tsv braid_index_lower_bound
 formula: "(vhi - vlo) / 2 + 1 from homfly_polynomial(pd)?.v_range()"
+range_note: "at most MAX_HOMFLY_CROSSINGS crossings; inherits HOMFLY-PT representation limits"
 citations:
   - source: "Morton, H. R., Seifert circles and the Alexander polynomial of an open braid (1986)"
     locator: missing

@@ -1,4 +1,4 @@
-"""Generate exact Morton–Franks–Williams braid index bounds."""
+"""Generate exact Morton-Franks-Williams braid index bounds."""
 
 import argparse
 import importlib.util
@@ -31,7 +31,8 @@ def bound(poly: dict, case: str) -> int:
     """Validate the span and return its lower bound."""
     width = span(poly)
     if width % 2:
-        raise SystemExit(f"odd v span for {case}: {width}")
+        msg = f"odd v span for {case}: {width}"
+        raise SystemExit(msg)
     return width // 2 + 1
 
 
@@ -58,14 +59,18 @@ def main() -> int:
                   else formulas.homfly_skein(formulas.mirror(diagram.crs)))
         o, x = bound(poly_o, diagram.case), bound(poly_x, diagram.case)
         if o != x:
-            raise SystemExit(f"route mismatch for {diagram.case}: {o} != {x}")
+            msg = f"route mismatch for {diagram.case}: {o} != {x}"
+            raise SystemExit(msg)
         circles = formulas.seifert_circles(diagram.crs)
         if o > circles:
-            raise SystemExit(f"bound exceeds Seifert circles for {diagram.case}: {o} > {circles}")
+            msg = f"bound exceeds Seifert circles for {diagram.case}: {o} > {circles}"
+            raise SystemExit(msg)
         if diagram.braid and o > diagram.braid[0]:
-            raise SystemExit(f"bound exceeds braid strands for {diagram.case}")
+            msg = f"bound exceeds braid strands for {diagram.case}"
+            raise SystemExit(msg)
         if diagram.case == "t3_4" and o != 3:
-            raise SystemExit(f"t3_4 bound is {o}, expected 3")
+            msg = f"t3_4 bound is {o}, expected 3"
+            raise SystemExit(msg)
         lines.append("\t".join(("braid_index_lower_bound", diagram.case,
                                 generator.pd_text(diagram.crs),
                                 generator.braid_text(*diagram.braid) if diagram.braid else "-",
