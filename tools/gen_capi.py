@@ -94,8 +94,8 @@ def exports(source: str) -> list[str]:
         if name not in {"rm_knots_error_kind", "rm_knots_error_kind_name", "rm_knots_version"}:
             require(r".*\bdetail: \*mut RmKnotsErrorDetail,?\s*", args, line)
         if name != "$name":
-            functions.append((match.start(), name, args.split(",") if args else [], result,
-                              source[:match.start()].split("/// ")[-1].splitlines()[0]))
+            doc = source[:match.start()].rsplit("/// ", maxsplit=1)[-1].splitlines()[0]
+            functions.append((match.start(), name, args.split(",") if args else [], result, doc))
     for match in re.finditer(r'^(\w+)!\(\s*("[^"\n]*"),\s*(rm_knots_\w+)(.*?)\);$',
                              source, re.MULTILINE | re.DOTALL):
         shape, doc, name, tail = match.groups()
@@ -128,7 +128,7 @@ def generate(source: str) -> str:
                              r"pub struct (\w+) \{(.*?)\n\}",
                              source, re.DOTALL):
         name, body = match.groups()
-        line = source.count("\n", 0, match.start()) + 1
+        line = source.count("\n", 0, match.start(2)) + 1
         lines.append("typedef struct {")
         for field in body.splitlines():
             if field.strip() and not field.strip().startswith("///"):
