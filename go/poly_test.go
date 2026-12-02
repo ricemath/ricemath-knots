@@ -188,3 +188,43 @@ func TestPoly2Replay(t *testing.T) {
 	require(t, count > 0, "no Poly2 outputs")
 	t.Logf("Poly2 output replay: %d values", count)
 }
+
+// Given signed-128 boundaries, when evaluating, then every intermediate stays in range.
+func TestLaurentPolyEvaluation128(t *testing.T) {
+	limit := new(big.Int).Lsh(big.NewInt(1), 127)
+	negativeLimit := new(big.Int).Neg(limit)
+	p := LaurentPolyMonomial(-2, 126)
+	got, err := p.Evaluate(2)
+	require(t, err == nil && got.Cmp(negativeLimit) == 0, err)
+	_, err = LaurentPolyMonomial(2, 126).Evaluate(2)
+	require(t, errors.Is(err, ErrNoValue), err)
+	for _, tc := range []struct {
+		c        int64
+		exponent int32
+		x        int64
+	}{
+		{1, 127, -2}, {math.MinInt64, 64, 2},
+	} {
+		got, err := LaurentPolyMonomial(tc.c, tc.exponent).Evaluate(tc.x)
+		require(t, err == nil && got.Cmp(negativeLimit) == 0, err)
+	}
+	// Horner's multiply overflows before the following -1 could bring it back in range.
+	c := make([]int64, 128)
+	c[0], c[127] = -1, 1
+	_, err = lp(t, 0, c).Evaluate(2)
+	require(t, errors.Is(err, ErrNoValue), err)
+	c[0], c[127] = -1, -1
+	_, err = lp(t, 0, c).Evaluate(2)
+	require(t, errors.Is(err, ErrNoValue), err)
+	for _, exponent := range []int32{math.MinInt32, math.MaxInt32} {
+		p := LaurentPolyMonomial(3, exponent)
+		got, err := p.Evaluate(1)
+		require(t, err == nil && got.Int64() == 3, err)
+		got, err = p.Evaluate(-1)
+		want := int64(3)
+		if exponent%2 != 0 {
+			want = -3
+		}
+		require(t, err == nil && got.Int64() == want, err)
+	}
+}
