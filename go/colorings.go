@@ -34,10 +34,7 @@ func FoxColoringCountMod(pd *PdCode, n uint32) (*big.Int, error) {
 // InvalidInputError names n outside 2 <= n < 2^16. Counts never overflow.
 func IsFoxColorable(pd *PdCode, n uint32) (bool, error) {
 	flag, err := coloringMod(pd, n, false)
-	if err != nil {
-		return false, err
-	}
-	return flag.Sign() != 0, nil
+	return flag != nil && flag.Sign() != 0, err
 }
 
 func coloringPrime(p uint32) bool {
@@ -105,10 +102,7 @@ func coloringMod(pd *PdCode, n uint32, count bool) (*big.Int, error) {
 }
 
 func coloringArcs(pd *PdCode) ([129]int, int) {
-	var owner [129]int
-	for i := range owner {
-		owner[i] = -1
-	}
+	var owner [129]int // Zero means unpainted; stored arc IDs are one-based.
 	var opens [129]bool
 	for x := range pd.CrossingCount() {
 		r, _ := pd.Roles(x)
@@ -121,7 +115,7 @@ func coloringArcs(pd *PdCode) ([129]int, int) {
 		count++
 	}
 	for start := 1; start <= pd.EdgeCount(); start++ {
-		if owner[start] != -1 {
+		if owner[start] != 0 {
 			continue
 		}
 		coloringPaint(pd, &[129]bool{}, &owner, uint8(start&255), count)
@@ -132,10 +126,10 @@ func coloringArcs(pd *PdCode) ([129]int, int) {
 
 func coloringPaint(pd *PdCode, opens *[129]bool, owner *[129]int, edge uint8, id int) {
 	for range 128 {
-		if owner[edge] != -1 {
+		if owner[edge] != 0 {
 			return
 		}
-		owner[edge] = id
+		owner[edge] = id + 1
 		next, ok := pd.NextEdge(edge)
 		if !ok || opens[next] {
 			return
@@ -158,7 +152,7 @@ func coloringMatrix(pd *PdCode, modulus uint32) (coloringRows, int) {
 			edge uint8
 			add  uint32
 		}{{r.OverIn, 2}, {r.UnderIn, modulus - 1}, {r.UnderOut, modulus - 1}} {
-			arc := owner[term.edge]
+			arc := owner[term.edge] - 1
 			matrix[x][arc] = coloringResidue(uint32(matrix[x][arc])+term.add, modulus)
 		}
 	}
@@ -235,9 +229,6 @@ func coloringPivot(matrix *coloringRows, height, width, rank int, prime uint32) 
 // Minimum valuation makes every remaining entry divisible by the pivot p-part.
 // Unit normalization and row/column operations preserve the kernel size.
 func coloringKernel(pd *PdCode, prime, q, exponent uint32) uint32 {
-	if pd.CrossingCount() == 0 {
-		return exponent
-	}
 	matrix, width := coloringMatrix(pd, q)
 	rank, total := 0, uint32(0)
 	for rank < min(pd.CrossingCount(), width) {
@@ -275,6 +266,4 @@ func coloringKernel(pd *PdCode, prime, q, exponent uint32) uint32 {
 }
 
 // All supported moduli are below 2^16; the mask states the residue bound.
-func coloringResidue(value, modulus uint32) uint16 {
-	return uint16((value % modulus) & 0xffff)
-}
+func coloringResidue(value, modulus uint32) uint16 { return uint16((value % modulus) & 0xffff) }
