@@ -2,12 +2,14 @@ package knots
 
 import "testing"
 
-// Given braid oracle rows, when closure and exponent sum run, then values and errors agree.
+// Given braid oracle rows, when functions run, then exact values and named errors agree.
 func TestReplayBraidClosureAndExponentSum(t *testing.T) {
-	r := replayExact(t, "braid_closure", func(r *replayRow) ([]string, error) { return replayBraid(r, BraidClosure, pd) })
-	require(t, r.Rows == 69 && r.ErrorRows == 8, r)
-	r = replayExact(t, "exponent_sum", func(r *replayRow) ([]string, error) {
-		return replayBraid(r, func(b *BraidWord) (int32, error) { return ExponentSum(b), nil }, one[int32])
-	})
-	require(t, r.Rows == 69 && r.ErrorRows == 5, r)
+	for name, f := range map[string]any{"braid_closure": BraidClosure, "exponent_sum": ExponentSum} {
+		r := replayExact(t, name, f)
+		want := 5
+		if name == "braid_closure" {
+			want = 8
+		}
+		require(t, r.Rows == 69 && r.ErrorRows == want, r)
+	}
 }
