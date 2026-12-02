@@ -1,14 +1,13 @@
 package knots
 
 // BraidClosure joins final to initial strand edges, then relabels oriented roles.
-// Edge labels are unitless. InvalidInputError names b if any position is untouched;
-// oriented diagram construction can also return InvalidInputError for roles.
+// Unitless labels; InvalidInputError names b for untouched positions, or roles for invalid oriented input.
 func BraidClosure(b *BraidWord) (PdCode, error) {
 	var touched uint16
 	for _, l := range b.Letters() {
 		touched |= 3 << (max(int(l), -int(l)) - 1)
 	}
-	if touched != uint16((uint32(1)<<b.Strands())-1) {
+	if uint32(touched) != (uint32(1)<<b.Strands())-1 {
 		return PdCode{}, &InvalidInputError{"b", "every strand position must take part in a letter"}
 	}
 	var cur [16]uint8
