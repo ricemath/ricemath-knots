@@ -82,10 +82,10 @@ func statusError(code C.int32_t, d *C.rm_knots_error_detail, names ...string) er
 
 // unary keeps C inputs, output and error detail local to one call. Adapters use
 // the exact C signature; output types are selected by the conversion function.
-func unary[I, O, G any](in *I, fn C.unary_fn, convert func(O) (G, error), name string) (G, error) {
+func unary[I, O, G any](in *I, fn unsafe.Pointer, convert func(O) (G, error), name string) (G, error) {
 	var out O
 	var d C.rm_knots_error_detail
-	code := C.call_unary(fn, unsafe.Pointer(in), unsafe.Pointer(&out), &d)
+	code := C.call_unary(C.unary_fn(fn), unsafe.Pointer(in), unsafe.Pointer(&out), &d)
 	return converted(out, statusError(code, &d, name), convert)
 }
 
@@ -152,9 +152,7 @@ func ComponentCount(pd *knots.PdCode) int {
 }
 
 // Writhe returns the Rust writhe result using the pure Go API types.
-func Writhe(pd *knots.PdCode) int32 {
-	return must(unary(pdInput(pd), C.call_writhe, integer, "pd"))
-}
+func Writhe(pd *knots.PdCode) int32 { return must(unary(pdInput(pd), C.call_writhe, integer, "pd")) }
 
 // SeifertCircleCount returns the Rust seifert_circle_count result using the pure Go API types.
 func SeifertCircleCount(pd *knots.PdCode) int {
