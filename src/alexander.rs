@@ -1,4 +1,4 @@
-//! The Alexander polynomial, the Conway polynomial and the determinant of a knot.
+//! The Alexander polynomial, the Conway polynomial, the determinant and Arf invariant of a knot.
 //!
 //! Status: implemented. Row `ALEXANDER-AND-CONWAY` writes this module and its test file
 //! `tests/alexander.rs`, and sets `status: implemented` in `spec/alexander.yaml`.
@@ -11,6 +11,7 @@
 //! pub fn alexander_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
 //! pub fn conway_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
 //! pub fn knot_determinant(pd: &PdCode) -> Result<u64, Error>
+//! pub fn arf_invariant(pd: &PdCode) -> Result<u8, Error>
 //! ```
 //!
 //! Input rules (all three, in this order): `pd.component_count() == 1` (a knot), else
@@ -342,4 +343,30 @@ pub fn conway_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
 pub fn knot_determinant(pd: &PdCode) -> Result<u64, Error> {
     let value = alexander_polynomial(pd)?.evaluate(-1)?;
     u64::try_from(value.checked_abs().ok_or_else(overflow)?).map_err(|_| overflow())
+}
+
+/// The Arf invariant of a knot, the Conway coefficient of `z^2` modulo 2.
+/// Accepts knots with at most [`MAX_ALEXANDER_CROSSINGS`] crossings.
+///
+/// # Usage
+///
+/// Use this for the Arf invariant of a knot diagram, including the unknot.
+///
+/// # Errors
+///
+/// Returns the same errors as [`conway_polynomial`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_knots::{PdCode, arf_invariant};
+/// assert_eq!(arf_invariant(&PdCode::unknot()), Ok(0));
+/// ```
+///
+/// # See also
+///
+/// [`conway_polynomial`] gives the full polynomial; [`knot_determinant`] gives its value at `-1`.
+pub fn arf_invariant(pd: &PdCode) -> Result<u8, Error> {
+    let coefficient = conway_polynomial(pd)?.coefficient(2).rem_euclid(2);
+    u8::try_from(coefficient).map_err(|_| overflow())
 }
