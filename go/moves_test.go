@@ -22,56 +22,32 @@ func TestMirrorSeifertCircleCountIsAlternatingKinkCountRemoveKinksReplay(t *test
 	}, 46)
 }
 
-func moveCases(t *testing.T) []PdCode {
-	return []PdCode{homflyClosure(t, 2, 1), homflyClosure(t, 2, 1, 1), homflyClosure(t, 2, 1, 1, 1), homflyClosure(t, 2, 1, 1, 1, 1), homflyClosure(t, 3, 1, -2, 1, -2), homflyClosure(t, 4, 1, 2, 3, 1, 2, 3)}
-}
-
-// Given six closures and the unknot, when mirrored twice, then the original diagram returns.
-func TestMirrorTwiceIsTheDiagram(t *testing.T) {
-	for _, p := range append(moveCases(t), PdCodeUnknot()) {
+// Given braid closures, when moves run, then mirror, writhe, linking and circle identities hold.
+func TestMirrorSeifertCircleCountRemoveKinksProperties(t *testing.T) {
+	for _, tc := range []struct {
+		n    int
+		word []int8
+	}{{2, []int8{1}}, {2, []int8{1, 1}}, {2, []int8{1, 1, 1}}, {2, []int8{1, 1, 1, 1}}, {3, []int8{1, -2, 1, -2}}, {4, []int8{1, 2, 3, 1, 2, 3}}} {
+		p := coloringClosure(t, tc.n, tc.word)
 		m := Mirror(&p)
-		back := Mirror(&m)
-		require(t, back == p, p)
-	}
-}
-
-// Given six closures, when mirrored, then writhe and all linking numbers negate.
-func TestMirrorNegatesWritheAndLinking(t *testing.T) {
-	for _, p := range moveCases(t) {
-		m := Mirror(&p)
-		require(t, Writhe(&m) == -Writhe(&p) && ComponentCount(&m) == ComponentCount(&p), p)
+		require(t, Mirror(&m) == p && Writhe(&m) == -Writhe(&p) && ComponentCount(&m) == ComponentCount(&p), p)
+		require(t, SeifertCircleCount(&p) == tc.n, p)
+		for j := range tc.word {
+			tc.word[j] = -tc.word[j]
+		}
+		require(t, coloringClosure(t, tc.n, tc.word) == m, p)
+		q, n, e := RemoveKinks(&p)
+		require(t, e == nil && KinkCount(&q) == 0, e)
+		r, extra, e := RemoveKinks(&q)
+		require(t, e == nil && r == q && extra == 0 && n == 0, e)
 		for i := 0; i < ComponentCount(&p); i++ {
-			for j := 0; j < ComponentCount(&p); j++ {
-				if i == j {
-					continue
-				}
+			for j := i + 1; j < ComponentCount(&p); j++ {
 				lk, e := LinkingNumber(&p, i, j)
 				require(t, e == nil, e)
 				mlk, e := LinkingNumber(&m, i, j)
 				require(t, e == nil && mlk == -lk, e)
 			}
 		}
-	}
-}
-
-// Given braid closures using all strands, when smoothed, then their Seifert circle count equals strand count.
-func TestSeifertCircleCountClosedBraidHasNSeifertCircles(t *testing.T) {
-	for i, p := range moveCases(t) {
-		require(t, SeifertCircleCount(&p) == []int{2, 2, 2, 2, 3, 4}[i], i)
-	}
-}
-
-// Given six closures, when every braid letter negates, then closure equals the mirror.
-func TestMirrorWordClosesToTheMirror(t *testing.T) {
-	words := [][]int8{{1}, {1, 1}, {1, 1, 1}, {1, 1, 1, 1}, {1, -2, 1, -2}, {1, 2, 3, 1, 2, 3}}
-	for i, word := range words {
-		n := []int{2, 2, 2, 2, 3, 4}[i]
-		p := homflyClosure(t, n, word...)
-		for j := range word {
-			word[j] = -word[j]
-		}
-		m := homflyClosure(t, n, word...)
-		require(t, m == Mirror(&p), i)
 	}
 }
 
@@ -84,11 +60,11 @@ func TestIsAlternatingClosures(t *testing.T) {
 			positive[i] = 1
 			alternating = append(alternating, 1, -2)
 		}
-		p := homflyClosure(t, 2, positive...)
-		q := homflyClosure(t, 3, alternating...)
+		p := coloringClosure(t, 2, positive)
+		q := coloringClosure(t, 3, alternating)
 		require(t, IsAlternating(&p) && IsAlternating(&q), k)
 	}
-	p := homflyClosure(t, 3, 1, 2, 1, 2, 1, 2, 1, 2)
+	p := coloringClosure(t, 3, []int8{1, 2, 1, 2, 1, 2, 1, 2})
 	require(t, !IsAlternating(&p), p)
 }
 
@@ -98,16 +74,6 @@ func TestMirrorSeifertCircleCountIsAlternatingKinkCountRemoveKinksUnknotCode(t *
 	require(t, Mirror(&p) == p && SeifertCircleCount(&p) == 1 && IsAlternating(&p) && KinkCount(&p) == 0, p)
 	q, n, e := RemoveKinks(&p)
 	require(t, e == nil && q == p && n == 0, e)
-}
-
-// Given kinked closures, when simplified twice, then all kinks disappear and the result is stable.
-func TestRemoveKinksIdempotent(t *testing.T) {
-	for _, p := range moveCases(t) {
-		q, n, e := RemoveKinks(&p)
-		require(t, e == nil && KinkCount(&q) == 0, e)
-		r, m, e := RemoveKinks(&q)
-		require(t, e == nil && r == q && m == 0 && n == 0, e)
-	}
 }
 
 // Given the public Rust modules, when their top-level functions are read, then exactly the Go map is present.
