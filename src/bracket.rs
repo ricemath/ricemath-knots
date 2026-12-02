@@ -10,9 +10,17 @@
 //! pub const MAX_BRACKET_CROSSINGS: usize = 24;
 //! pub fn kauffman_bracket(pd: &PdCode) -> Result<LaurentPoly, Error>
 //! pub fn jones_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
+//! pub fn all_a_state_circles(pd: &PdCode) -> usize
+//! pub fn all_b_state_circles(pd: &PdCode) -> usize
+//! pub fn is_plus_adequate(pd: &PdCode) -> bool
+//! pub fn is_minus_adequate(pd: &PdCode) -> bool
 //! ```
 //!
-//! Input rule (both functions): `pd.crossing_count() <= MAX_BRACKET_CROSSINGS`, else
+//! The state-circle and adequacy functions accept every valid diagram (up to 64 crossings).
+//! Plus adequacy requires distinct all-A circles at a and c at every crossing;
+//! minus adequacy requires distinct all-B circles at a and b. The unknot is adequate.
+//!
+//! Input rule (bracket and Jones functions): `pd.crossing_count() <= MAX_BRACKET_CROSSINGS`, else
 //! `Error::InvalidInput` with the name `pd`. The unknot code gives 1.
 //!
 //! `kauffman_bracket`: the bracket `<D>` in the variable `A`, normalized so that one circle
@@ -219,4 +227,133 @@ pub fn jones_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
         };
     }
     LaurentPoly::from_coefficients(start, &coefficients).map_err(|_| internal())
+}
+
+const STATE_LABELS: usize = 2 * crate::pd::MAX_CROSSINGS + 1;
+
+fn state_root(parent: &[usize; STATE_LABELS], mut edge: usize) -> usize {
+    while let Some(&next) = parent.get(edge) {
+        if next == edge {
+            break;
+        }
+        edge = next;
+    }
+    edge
+}
+
+fn extreme_state(pd: &PdCode, all_a: bool) -> [usize; STATE_LABELS] {
+    let mut parent = core::array::from_fn(|i| i);
+    for &[a, b, c, d] in pd.crossings() {
+        let pairs = if all_a { [(a, b), (c, d)] } else { [(a, d), (b, c)] };
+        for (u, v) in pairs {
+            let u = state_root(&parent, usize::from(u));
+            let v = state_root(&parent, usize::from(v));
+            if let Some(slot) = parent.get_mut(u.max(v)) {
+                *slot = u.min(v);
+            }
+        }
+    }
+    parent
+}
+
+fn state_circles(pd: &PdCode, all_a: bool) -> usize {
+    let parent = extreme_state(pd, all_a);
+    (1..=pd.edge_count())
+        .filter(|&edge| state_root(&parent, edge) == edge)
+        .count()
+        .max(1)
+}
+
+/// Counts circles after the A-smoothing `(a, b), (c, d)` at every crossing.
+///
+/// # Usage
+///
+/// Accepts any valid diagram, up to 64 crossings. The empty unknot has one circle.
+/// Work is bounded by the fixed-size union-find forest; no bracket state sum is evaluated.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_knots::{PdCode, bracket::all_a_state_circles};
+/// assert_eq!(all_a_state_circles(&PdCode::unknot()), 1);
+/// ```
+///
+/// # See also
+///
+/// [`all_b_state_circles`], [`is_plus_adequate`], [`kauffman_bracket`].
+#[must_use]
+pub fn all_a_state_circles(pd: &PdCode) -> usize {
+    state_circles(pd, true)
+}
+
+/// Counts circles after the B-smoothing `(a, d), (b, c)` at every crossing.
+///
+/// # Usage
+///
+/// Accepts any valid diagram, up to 64 crossings. The empty unknot has one circle.
+/// Mirroring interchanges this count with [`all_a_state_circles`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_knots::{PdCode, bracket::all_b_state_circles};
+/// assert_eq!(all_b_state_circles(&PdCode::unknot()), 1);
+/// ```
+///
+/// # See also
+///
+/// [`all_a_state_circles`], [`is_minus_adequate`], [`kauffman_bracket`].
+#[must_use]
+pub fn all_b_state_circles(pd: &PdCode) -> usize {
+    state_circles(pd, false)
+}
+
+/// Tests whether the two A-smoothing arcs lie on distinct circles at every crossing.
+///
+/// # Usage
+///
+/// Accepts any valid diagram, up to 64 crossings. Tests this diagram's plus adequacy:
+/// `a` and `c` must have distinct all-A roots. The empty unknot is adequate.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_knots::{PdCode, bracket::is_plus_adequate};
+/// assert!(is_plus_adequate(&PdCode::unknot()));
+/// ```
+///
+/// # See also
+///
+/// [`all_a_state_circles`], [`is_minus_adequate`], [`kauffman_bracket`].
+#[must_use]
+pub fn is_plus_adequate(pd: &PdCode) -> bool {
+    let parent = extreme_state(pd, true);
+    pd.crossings().iter().all(|&[a, _, c, _]| {
+        state_root(&parent, usize::from(a)) != state_root(&parent, usize::from(c))
+    })
+}
+
+/// Tests whether the two B-smoothing arcs lie on distinct circles at every crossing.
+///
+/// # Usage
+///
+/// Accepts any valid diagram, up to 64 crossings. Tests this diagram's minus adequacy:
+/// `a` and `b` must have distinct all-B roots. The empty unknot is adequate.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_knots::{PdCode, bracket::is_minus_adequate};
+/// assert!(is_minus_adequate(&PdCode::unknot()));
+/// ```
+///
+/// # See also
+///
+/// [`all_b_state_circles`], [`is_plus_adequate`], [`kauffman_bracket`].
+#[must_use]
+pub fn is_minus_adequate(pd: &PdCode) -> bool {
+    let parent = extreme_state(pd, false);
+    pd.crossings().iter().all(|&[a, b, _, _]| {
+        state_root(&parent, usize::from(a)) != state_root(&parent, usize::from(b))
+    })
 }
