@@ -3,3 +3,4 @@ Plan: find why gate fails (spec/arf.yaml fixture ../data/arf.tsv missing), gener
 Found: src/alexander.rs has arf_invariant defined twice (duplicate). sympy not installed in this python3 (search in progress).
 sympy venv at /tmp/arf-venv-sympy (outside repo); running gen_arf.py with it.
 arf tests pass (3/3); fixture generated and committed. Running full gate next.
+- 2026-12-02T03:12:56Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: docs/worker-notes/demand-257f4eba37cb485b8035f2ac95e53bab.md, src/alexander.rs, tests/data/arf.tsv.
