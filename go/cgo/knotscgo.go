@@ -41,8 +41,8 @@ func pd(d *k.PdCode) *C.rm_knots_pd {
 	if pd == nil {
 		return nil
 	}
-	out := &C.rm_knots_pd{count: C.uint32_t(pd.CrossingCount())}
-	for i, c := range pd.Crossings() {
+	out := &C.rm_knots_pd{count: C.uint32_t(d.CrossingCount())}
+	for i, c := range d.Crossings() {
 		for j, e := range c {
 			out.crossings[i][j] = C.uint8_t(e)
 		}
