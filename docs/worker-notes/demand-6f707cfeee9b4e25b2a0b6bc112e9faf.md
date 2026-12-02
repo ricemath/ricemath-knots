@@ -5,3 +5,4 @@ Validate focused tests, the host no_std rlib build, and the declared gate; leave
 Tests were written before the crate existed; the focused command failed with package not found. Added the boundary implementation and workspace member; next compile and lint.
 Focused tests passed; clippy identified const MSRV and test complexity issues. Replaced const slice access with splitting and separated unsafe test calls; finishing lint fixes before the gate.
 The host no_std rlib build passed. The gate has passed formatting, clippy and lint checks and is running workspace tests; added a focused panic-status test and kept the row within its line limit.
+Complete: seven C API tests pass, host no_std rlib compilation passes, and the final tools/gate.sh exits 0 with GATE GREEN. Exact root-file changes verified against the base; no lint exceptions or git writes were needed.
