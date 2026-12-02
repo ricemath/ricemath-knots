@@ -53,8 +53,7 @@ func HandleReduce(b *BraidWord) (result BraidWord, err error) {
 
 // IsTrivialBraid tests whether handle reduction is empty, dimensionless; NoValueError reports work capacity.
 func IsTrivialBraid(b *BraidWord) (bool, error) {
-	empty := BraidWord{strands: b.Strands()}
-	return BraidsEqual(&empty, b)
+	return BraidsEqual(&BraidWord{strands: b.Strands()}, b)
 }
 
 // BraidsEqual tests empty reduction of a^-1*b (unitless); InvalidInputError names b for differing strands, NoValueError reports capacity.
