@@ -160,3 +160,20 @@ func TestHomflyPolynomialBraidIndexLowerBoundTwentyOneCrossingsAreRejected(t *te
 		require(t, errors.As(err, &invalid) && invalid.Name == "pd" && strings.Contains(invalid.Reason, "MAX_HOMFLY_CROSSINGS"), err)
 	}
 }
+
+// Given fourteen split kinks, when P needs z^-13, then both APIs return NoValueError.
+func TestHomflyPolynomialBraidIndexLowerBoundExponentWindowError(t *testing.T) {
+	crossings := make([][4]uint8, 14)
+	for i := range crossings {
+		a, b := uint8(2*i+1), uint8(2*i+2)
+		crossings[i] = [4]uint8{a, a, b, b}
+	}
+	p, err := NewPdCode(crossings)
+	require(t, err == nil, err)
+	_, polynomialErr := HomflyPolynomial(&p)
+	_, boundErr := BraidIndexLowerBound(&p)
+	for _, err := range []error{polynomialErr, boundErr} {
+		var noValue *NoValueError
+		require(t, errors.As(err, &noValue) && errors.Is(err, ErrNoValue), err)
+	}
+}
