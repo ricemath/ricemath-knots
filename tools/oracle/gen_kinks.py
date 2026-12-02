@@ -2,6 +2,7 @@
 
 import argparse
 import importlib.util
+import itertools
 import pathlib
 import platform
 import sys
@@ -10,9 +11,23 @@ import types
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 CASES = (
-    "unknot", "kink_1122", "kink_1221", "kink_2112", "kink_2211", "unknot_s1", "unknot_s1m",
-    "unknot_s12", "unknot_s1m2", "unknot_s123", "stab_t23", "stab_t23m", "t2_3", "alt2",
-    "split_t23_t23", "chain3", "max64",
+    "unknot",
+    "kink_1122",
+    "kink_1221",
+    "kink_2112",
+    "kink_2211",
+    "unknot_s1",
+    "unknot_s1m",
+    "unknot_s12",
+    "unknot_s1m2",
+    "unknot_s123",
+    "stab_t23",
+    "stab_t23m",
+    "t2_3",
+    "alt2",
+    "split_t23_t23",
+    "chain3",
+    "max64",
 )
 CLOSED = ("t2_3", "alt2", "t3_4")
 
@@ -52,12 +67,9 @@ def remove_o(crs: list) -> tuple:
     return crs, (max(free - 1, 0) if not crs else free)
 
 
-def kink_tuple(t: tuple) -> int | None:
-    """Route X: the position i where t[i] == t[i+1] (cyclic), else None."""
-    for i in range(4):
-        if t[i] == t[(i + 1) % 4]:
-            return i
-    return None
+def kink_tuple(t: tuple) -> int:
+    """Route X: the position i where t[i] == t[i+1] (cyclic), else -1."""
+    return next((i for i in range(4) if t[i] == t[(i + 1) % 4]), -1)
 
 
 def remove_x(crs: list) -> tuple:
@@ -65,7 +77,7 @@ def remove_x(crs: list) -> tuple:
     tuples = [F.tuple_of(c) for c in crs]
     free = 0
     while True:
-        found = [x for x, t in enumerate(tuples) if kink_tuple(t) is not None]
+        found = [x for x, t in enumerate(tuples) if kink_tuple(t) >= 0]
         if not found:
             break
         x = found[-1]
@@ -77,17 +89,12 @@ def remove_x(crs: list) -> tuple:
             free += 1
         else:
             rest = [[p if v == q else v for v in u] for u in rest]
-        labels = sorted({v for u in rest for v in u})
+        labels = sorted(set(itertools.chain.from_iterable(rest)))
         dense = {v: k + 1 for k, v in enumerate(labels)}
         tuples = [tuple(dense[v] for v in u) for u in rest]
     if not tuples:
         return [], max(free - 1, 0)
     return F.relabel(F.validate(tuples)), free
-
-
-def kinks_x(crs: list) -> int:
-    """Route X: the crossings with two equal adjacent labels."""
-    return sum(1 for c in crs if kink_tuple(F.tuple_of(c)) is not None)
 
 
 def main() -> int:
@@ -99,8 +106,12 @@ def main() -> int:
     cases = [(name, diagrams[name].crs) for name in CASES]
     for name in CLOSED:
         n, word = diagrams[name].braid
-        cases.append((f"{name}_k1", F.closure(n + 1, [*word, n])))
-        cases.append((f"{name}_k2", F.closure(n + 2, [*word, n, -(n + 1)])))
+        cases.extend(
+            (
+                (f"{name}_k1", F.closure(n + 1, [*word, n])),
+                (f"{name}_k2", F.closure(n + 2, [*word, n, -(n + 1)])),
+            )
+        )
     lines = [
         (
             "# generator: tools/oracle/gen_kinks.py 1; "
@@ -109,7 +120,8 @@ def main() -> int:
         "function\tcase\tpd\tbraid\tints\terror\to\tx",
     ]
     for name, crs in cases:
-        o_count, x_count = sum(1 for c in crs if is_kink(c)), kinks_x(crs)
+        o_count = sum(1 for c in crs if is_kink(c))
+        x_count = sum(1 for c in crs if kink_tuple(F.tuple_of(c)) >= 0)
         if o_count != x_count:
             msg = f"{name}: kink_count O {o_count} and X {x_count} differ"
             raise SystemExit(msg)
