@@ -6,3 +6,4 @@ I will run focused tests, a temporary position mutation, and the project gate.
 Read plan, provenance, C boundary macros and replay helpers; tests can cover the matrix without production changes.
 Added the full input matrix and a separate scoped-thread replay; focused tests now compiling and running.
 Thread replay passed: 669 rows, 77 InvalidInput, 2 NoValue, 8028 threaded comparisons in 8.82 s. Corrected the input test's count assertion from 174 to the actual 170.
+Replay passed: 170 input checks in 0.005 s and all 1853 existing rows (322 errors) in 4.739 s. Lint found forbidden unreachable macros and an unnecessary value borrow; correcting these without exemptions.

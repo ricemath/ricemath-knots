@@ -65,11 +65,11 @@ mod threads {
             "fox_coloring_count" => invoke!(rm_knots_fox_coloring_count(&raw const row.pd, row.p, &raw mut lo, &raw mut hi)),
             "braids_equal" => invoke!(rm_knots_braids_equal(&raw const row.braids[0], &raw const row.braids[1], &raw mut equal)),
             "handle_reduce" => invoke!(rm_knots_handle_reduce(&raw const row.braids[0], &raw mut braid)),
-            _ => unreachable!(),
+            _ => panic!("unexpected function {}", row.function),
         };
         let result = match row.function {
             "jones_polynomial" | "alexander_polynomial" => {
-                let mut result = vec![i128::from(polynomial.low)];
+                let mut result = if polynomial.len == 0 { Vec::new() } else { vec![i128::from(polynomial.low)] };
                 result.extend(polynomial.coeffs[..usize::try_from(polynomial.len).unwrap()].iter().copied().map(i128::from));
                 result
             }
@@ -80,7 +80,7 @@ mod threads {
                 result.extend(braid.letters[..usize::try_from(braid.len.min(64)).unwrap()].iter().copied().map(i128::from));
                 result
             }
-            _ => unreachable!(),
+            _ => panic!("unexpected function {}", row.function),
         };
         Answer { code, result, detail: d }
     }

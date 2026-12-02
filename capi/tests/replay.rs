@@ -384,14 +384,15 @@ mod replay {
         marker: O, expected: RmKnotsErrorDetail,
         call: impl FnOnce(&mut O, *mut RmKnotsErrorDetail) -> i32,
     ) {
-        let mut out = marker.clone();
+        let mut out = marker;
+        let unchanged = out.clone();
         let mut d = RmKnotsErrorDetail { code: -99, set: 31, expected: 1, found: 2, index: 3,
             expected_value: 4.0, found_value: 5.0, field: [1; 32], reason: [1; 128] };
         assert_eq!(call(&mut out, &raw mut d), expected.code);
         assert_eq!(d, expected);
         assert_eq!(d.expected_value.to_bits(), expected.expected_value.to_bits());
         assert_eq!(d.found_value.to_bits(), expected.found_value.to_bits());
-        assert_eq!(out, marker);
+        assert_eq!(out, unchanged);
     }
     fn null_detail(position: usize, field: &str) -> RmKnotsErrorDetail {
         let mut d = detail(3 + 256 * i32::try_from(position + 1).unwrap());
@@ -428,7 +429,7 @@ mod replay {
             bad_pd.push((raw, PdCode::new(&crossings).unwrap_err()));
         }
         let (raw, error) = fixture("component_count", "nonplanar").pd();
-        bad_pd.push((raw, pd_code(&raw).unwrap_err()));
+        bad_pd.push((raw, PdCode::new(&raw.crossings[..usize::try_from(raw.count).unwrap()]).unwrap_err()));
         assert_eq!(error.unwrap_err().detail(), fault_at(&bad_pd[4].1, 0).detail());
         let braid = braid_of(&BraidWord::new(2, &[1, 1, 1]).unwrap());
         let bad_braid: Vec<_> = [(0, vec![]), (1, vec![]), (17, vec![]), (2, vec![0]), (2, vec![2]), (2, vec![1; 65])]
@@ -490,7 +491,12 @@ mod replay {
         println!("{checks} input checks, {:.3} seconds", start.elapsed().as_secs_f64());
     }
     fn fox_checks(pd: &RmKnotsPd, bad: &[(RmKnotsPd, ricemath_knots::Error)]) -> usize {
-        let mut cases: Vec<_> = bad.iter().map(|(raw, e)| (*raw, 3, fault_at(e, 0).detail(), None)).collect();
+        let mut cases: Vec<_> = bad.iter().map(|(raw, e)| {
+            let expected = fault_at(e, 0).detail();
+            assert_eq!(expected.code, 257);
+            assert_eq!(expected.code, error_code(e, &["crossings"]));
+            (*raw, 3, expected, None)
+        }).collect();
         for p in [0, 1, 4, u32::MAX] {
             let e = ricemath_knots::fox_coloring_count(&pd_code(pd).unwrap(), p).unwrap_err();
             assert_eq!(error_code(&e, &["pd", "p"]), 513);
