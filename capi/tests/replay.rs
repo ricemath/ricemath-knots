@@ -15,7 +15,11 @@ macro_rules! scalar {
 scalar!(usize, i32, u64, u128, bool);
 impl Exact for Ordering {
     fn exact(&self) -> Vec<i128> {
-        vec![match self { Self::Less => -1, Self::Equal => 0, Self::Greater => 1 }]
+        vec![match self {
+            Self::Less => -1,
+            Self::Equal => 0,
+            Self::Greater => 1,
+        }]
     }
 }
 impl Exact for LaurentPoly {
@@ -29,9 +33,16 @@ impl Exact for LaurentPoly {
 }
 impl Exact for RmKnotsLaurent {
     fn exact(&self) -> Vec<i128> {
-        if self.len == 0 { return Vec::new(); }
+        if self.len == 0 {
+            return Vec::new();
+        }
         let mut v = vec![i128::from(self.low)];
-        v.extend(self.coeffs[..usize::try_from(self.len).unwrap()].iter().copied().map(i128::from));
+        v.extend(
+            self.coeffs[..usize::try_from(self.len).unwrap()]
+                .iter()
+                .copied()
+                .map(i128::from),
+        );
         v
     }
 }
@@ -40,24 +51,38 @@ fn window(coefficient: impl Fn(i32, i32) -> i64) -> Vec<i128> {
     for a in -32..=31 {
         for b in -12..=19 {
             if coefficient(a, b) != 0 {
-                bounds = Some(bounds.map_or((a, a, b, b), |(al, ah, bl, bh)|
-                    (al.min(a), ah.max(a), bl.min(b), bh.max(b))));
+                bounds = Some(bounds.map_or((a, a, b, b), |(al, ah, bl, bh)| {
+                    (al.min(a), ah.max(a), bl.min(b), bh.max(b))
+                }));
             }
         }
     }
-    let Some((al, ah, bl, bh)) = bounds else { return Vec::new(); };
-    let mut v = vec![al.into(), bl.into(), (ah - al + 1).into(), (bh - bl + 1).into()];
+    let Some((al, ah, bl, bh)) = bounds else {
+        return Vec::new();
+    };
+    let mut v = vec![
+        al.into(),
+        bl.into(),
+        (ah - al + 1).into(),
+        (bh - bl + 1).into(),
+    ];
     for a in al..=ah {
-        for b in bl..=bh { v.push(coefficient(a, b).into()); }
+        for b in bl..=bh {
+            v.push(coefficient(a, b).into());
+        }
     }
     v
 }
 impl Exact for Poly2 {
-    fn exact(&self) -> Vec<i128> { window(|a, b| self.coefficient(a, b)) }
+    fn exact(&self) -> Vec<i128> {
+        window(|a, b| self.coefficient(a, b))
+    }
 }
 impl Exact for Box<RmKnotsPoly2> {
     fn exact(&self) -> Vec<i128> {
-        window(|a, b| self.coeffs[usize::try_from(a + 32).unwrap()][usize::try_from(b + 12).unwrap()])
+        window(|a, b| {
+            self.coeffs[usize::try_from(a + 32).unwrap()][usize::try_from(b + 12).unwrap()]
+        })
     }
 }
 impl Exact for PdCode {
@@ -90,7 +115,12 @@ impl Exact for BraidWord {
 impl Exact for RmKnotsBraid {
     fn exact(&self) -> Vec<i128> {
         let mut v = vec![self.strands.into()];
-        v.extend(self.letters[..usize::try_from(self.len).unwrap()].iter().copied().map(i128::from));
+        v.extend(
+            self.letters[..usize::try_from(self.len).unwrap()]
+                .iter()
+                .copied()
+                .map(i128::from),
+        );
         v
     }
 }
@@ -100,7 +130,11 @@ impl Exact for (u64, u64) {
     }
 }
 fn integers(text: &str) -> Vec<i128> {
-    if text == "-" { Vec::new() } else { text.split(';').map(|n| n.parse().unwrap()).collect() }
+    if text == "-" {
+        Vec::new()
+    } else {
+        text.split(';').map(|n| n.parse().unwrap()).collect()
+    }
 }
 struct Row<'a> {
     function: &'a str,
@@ -110,6 +144,7 @@ struct Row<'a> {
     error: &'a str,
     oracle: Vec<i128>,
 }
+#[rustfmt::skip]
 impl Row<'_> {
     fn pd(&self) -> (RmKnotsPd, Result<PdCode, Fault>) {
         let crossings: Vec<[u8; 4]> = if self.pd == "-" { Vec::new() } else {
@@ -132,23 +167,47 @@ impl Row<'_> {
     }
 }
 fn detail(code: i32) -> RmKnotsErrorDetail {
-    RmKnotsErrorDetail { code, set: 0, expected: 0, found: 0, index: 0,
-        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+    RmKnotsErrorDetail {
+        code,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
 }
 fn check<O: Exact + Clone + PartialEq>(
-    row: &Row<'_>, core: Result<Vec<i128>, Fault>, marker: O,
+    row: &Row<'_>,
+    core: Result<Vec<i128>, Fault>,
+    marker: O,
     mut call: impl FnMut(&mut O, *mut RmKnotsErrorDetail) -> i32,
 ) -> (i32, Vec<String>) {
     let mut failures = Vec::new();
-    let mut d = RmKnotsErrorDetail { code: -99, set: 31, expected: 1, found: 2, index: 3,
-        expected_value: 4.0, found_value: 5.0, field: [1; 32], reason: [1; 128] };
+    let mut d = RmKnotsErrorDetail {
+        code: -99,
+        set: 31,
+        expected: 1,
+        found: 2,
+        index: 3,
+        expected_value: 4.0,
+        found_value: 5.0,
+        field: [1; 32],
+        reason: [1; 128],
+    };
     let mut out = marker.clone();
     let code = call(&mut out, &raw mut d);
     let expected = core.as_ref().err().map_or_else(|| detail(0), Fault::detail);
-    if code != expected.code { failures.push(format!("code {code}, expected {}", expected.code)); }
+    if code != expected.code {
+        failures.push(format!("code {code}, expected {}", expected.code));
+    }
     // Compare floating fields by bits as well, so success requires all-zero fields.
-    if d != expected || d.expected_value.to_bits() != expected.expected_value.to_bits()
-        || d.found_value.to_bits() != expected.found_value.to_bits() {
+    if d != expected
+        || d.expected_value.to_bits() != expected.expected_value.to_bits()
+        || d.found_value.to_bits() != expected.found_value.to_bits()
+    {
         failures.push("error detail differs".into());
     }
     match core {
@@ -158,7 +217,13 @@ fn check<O: Exact + Clone + PartialEq>(
             }
         }
         Err(_) => {
-            let kind = if row.error.starts_with("InvalidInput:") { 1 } else if row.error == "NoValue" { 2 } else { 0 };
+            let kind = if row.error.starts_with("InvalidInput:") {
+                1
+            } else if row.error == "NoValue" {
+                2
+            } else {
+                0
+            };
             if code & 255 != kind || kind == 0 || out != marker {
                 failures.push("error kind or untouched output differs".into());
             }
@@ -170,6 +235,7 @@ fn check<O: Exact + Clone + PartialEq>(
     }
     (code, failures)
 }
+#[rustfmt::skip]
 fn replay(row: &Row<'_>) -> (i32, Vec<String>) {
     let laurent = RmKnotsLaurent { low: -99, len: 99, coeffs: [99; 128] };
     let pd = RmKnotsPd { count: 99, crossings: [[99; 4]; 64], signs: [99; 64] };
@@ -247,7 +313,9 @@ fn replay(row: &Row<'_>) -> (i32, Vec<String>) {
 #[test]
 fn replay_exact() {
     let start = Instant::now();
-    let mut lines = include_str!("../../tests/fixtures/exact.tsv").lines().filter(|l| !l.starts_with('#'));
+    let mut lines = include_str!("../../tests/fixtures/exact.tsv")
+        .lines()
+        .filter(|l| !l.starts_with('#'));
     let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
     let col = |name| columns.iter().position(|c| *c == name).unwrap();
     let mut counts = BTreeMap::new();
@@ -257,19 +325,48 @@ fn replay_exact() {
     for line in lines {
         let fields: Vec<_> = line.split('\t').collect();
         assert_eq!(fields.len(), columns.len());
-        let row = Row { function: fields[col("function")], pd: fields[col("pd")], braid: fields[col("braid")],
-            ints: integers(fields[col("ints")]), error: fields[col("error")], oracle: integers(fields[col("o")]) };
+        let row = Row {
+            function: fields[col("function")],
+            pd: fields[col("pd")],
+            braid: fields[col("braid")],
+            ints: integers(fields[col("ints")]),
+            error: fields[col("error")],
+            oracle: integers(fields[col("o")]),
+        };
         let (code, differences) = replay(&row);
         rows += 1;
         *counts.entry(row.function).or_insert(0) += 1;
-        if code != 0 { errors[usize::try_from(code & 255).unwrap()] += 1; }
+        if code != 0 {
+            errors[usize::try_from(code & 255).unwrap()] += 1;
+        }
         if !differences.is_empty() {
-            failures.push(format!("{} {}: {}", row.function, fields[col("case")], differences.join(", ")));
+            failures.push(format!(
+                "{} {}: {}",
+                row.function,
+                fields[col("case")],
+                differences.join(", ")
+            ));
         }
     }
-    println!("{rows} replayed rows, {} error rows ({} InvalidInput, {} NoValue), {} functions, {:.3} seconds",
-        errors[1] + errors[2], errors[1], errors[2], counts.len(), start.elapsed().as_secs_f64());
-    assert!(failures.is_empty(), "{} failed rows:\n{}", failures.len(), failures.iter().take(20).cloned().collect::<Vec<_>>().join("\n"));
+    println!(
+        "{rows} replayed rows, {} error rows ({} InvalidInput, {} NoValue), {} functions, {:.3} seconds",
+        errors[1] + errors[2],
+        errors[1],
+        errors[2],
+        counts.len(),
+        start.elapsed().as_secs_f64()
+    );
+    assert!(
+        failures.is_empty(),
+        "{} failed rows:\n{}",
+        failures.len(),
+        failures
+            .iter()
+            .take(20)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
     assert_eq!((rows, counts.len(), errors), (1853, 20, [0, 320, 2]));
     assert!(counts.values().all(|n| *n > 0));
 }

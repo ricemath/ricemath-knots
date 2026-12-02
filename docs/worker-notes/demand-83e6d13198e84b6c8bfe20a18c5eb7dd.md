@@ -3,3 +3,4 @@ Read the repository rules, shared fixture encoding, and C error detail API first
 Verify core/C/fixture equality, untouched outputs on errors, and error detail with null retries.
 Run a failing-first check, Jones mutation check, focused timing, and tools/gate.sh.
 Added independent parsers, exact encoders, and the shared output/detail checker; running the replay test with dispatch absent to establish a failing first test.
+Replay now passes all 1853 rows across 20 functions in 4.930 seconds: 322 errors, split 320 InvalidInput and 2 NoValue; every error also passes detail and null-detail retry checks. Next check lints and the deliberate Jones mutation.
