@@ -27,10 +27,15 @@ func TestFoxColoringCountIsTricolorableFoxColoringCountModIsFoxColorableReplay(t
 				n = parse[uint32](t, row[4])
 			}
 			functions := map[string]any{
-				"fox_coloring_count":     func(p *PdCode) (*big.Int, error) { return FoxColoringCount(p, n) },
-				"is_tricolorable":        IsTricolorable,
-				"fox_coloring_count_mod": func(p *PdCode) (*big.Int, error) { return FoxColoringCountMod(p, n) },
-				"is_fox_colorable":       func(p *PdCode) (bool, error) { return IsFoxColorable(p, n) },
+				"fox_coloring_count": func(p *PdCode) (*big.Int, error) { return FoxColoringCount(p, n) },
+				"is_tricolorable":    IsTricolorable,
+				"fox_coloring_count_mod": func(p *PdCode) (*big.Int, error) {
+					if n == 2 && row[5] == "-" {
+						coloringRouteP(t, p)
+					}
+					return FoxColoringCountMod(p, n)
+				},
+				"is_fox_colorable": func(p *PdCode) (bool, error) { return IsFoxColorable(p, n) },
 			}
 			got, e := replayCall(t, row, functions[row[0]])
 			r := reports[row[0]]
@@ -119,32 +124,18 @@ func TestFoxColoringCountRefusedPAndIsFoxColorableRefusedN(t *testing.T) {
 	}
 }
 
-// Given valid composite fixture diagrams, when route P runs, then prime agreement, CRT and determinant identities hold.
-func TestFoxColoringCountModRoutePIdentities(t *testing.T) {
-	table, err := fixture.Read("../tests/data/coloring_mod.tsv")
-	require(t, err == nil, err)
-	for _, row := range table.Rows {
-		if row[5] != "-" || row[4] != "2" || row[0] != "fox_coloring_count_mod" {
-			continue
-		}
-		text := strings.ReplaceAll("["+row[2]+"]", "[-]", "")
-		pd, e := NewPdCode(parse[[][4]uint8](t, "["+strings.ReplaceAll(text, ";", "],[")+"]"))
-		require(t, e == nil, e)
-		for _, p := range []uint32{2, 3, 5, 7, 65521} {
-			a, ae := FoxColoringCountMod(&pd, p)
-			b, be := FoxColoringCount(&pd, p)
-			require(t, (ae == nil && be == nil && a.Cmp(b) == 0) || (errors.Is(ae, ErrNoValue) && errors.Is(be, ErrNoValue)), row[1])
-		}
-		coloringCompositeIdentities(t, &pd)
-		for _, pair := range [][2]uint32{{3, 4}, {8, 9}, {25, 27}, {255, 257}} {
-			a, b := coloringCount(t, &pd, pair[0], FoxColoringCountMod), coloringCount(t, &pd, pair[1], FoxColoringCountMod)
-			require(t, coloringCount(t, &pd, pair[0]*pair[1], FoxColoringCountMod).Cmp(new(big.Int).Mul(a, b)) == 0, pair)
-		}
-	}
-}
-
-func coloringCompositeIdentities(t *testing.T, pd *PdCode) {
+// Given composite fixture diagrams, when route P runs, then prime agreement, CRT and determinant identities hold.
+func coloringRouteP(t *testing.T, pd *PdCode) {
 	t.Helper()
+	for _, p := range []uint32{2, 3, 5, 7, 65521} {
+		a, ae := FoxColoringCountMod(pd, p)
+		b, be := FoxColoringCount(pd, p)
+		require(t, (ae == nil && be == nil && a.Cmp(b) == 0) || (errors.Is(ae, ErrNoValue) && errors.Is(be, ErrNoValue)), p)
+	}
+	for _, pair := range [][2]uint32{{3, 4}, {8, 9}, {25, 27}, {255, 257}} {
+		a, b := coloringCount(t, pd, pair[0], FoxColoringCountMod), coloringCount(t, pd, pair[1], FoxColoringCountMod)
+		require(t, coloringCount(t, pd, pair[0]*pair[1], FoxColoringCountMod).Cmp(new(big.Int).Mul(a, b)) == 0, pair)
+	}
 	for _, n := range []uint32{4, 6, 8, 9, 12, 15, 25, 27, 32768, 59049, 65534, 65535} {
 		count := coloringCount(t, pd, n, FoxColoringCountMod)
 		modulus := big.NewInt(int64(n))
