@@ -4,7 +4,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
-use ricemath_knots::{BraidWord, Error, PdCode};
+use ricemath_knots::{BraidWord, Error, LaurentPoly, PdCode};
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -586,6 +586,131 @@ mod tests {
             let mut d = dirty_detail(); failed_call(case, &raw mut d); expected_detail(case, &d);
         })).collect();
         for thread in threads { thread.join().unwrap(); }
+    }
+
+    fn check_laurent(out: &RmKnotsLaurent, p: &LaurentPoly) {
+        assert_eq!(out.low, p.low_exponent().unwrap_or(0));
+        assert_eq!(usize::try_from(out.len).unwrap(), p.coefficients().len());
+        for (k, c) in out.coeffs.iter().enumerate() {
+            assert_eq!(*c, p.coefficient(out.low + i32::try_from(k).unwrap()));
+        }
+    }
+    #[test] fn polynomial_layouts_and_constants() {
+        use ricemath_knots::poly::*;
+        assert_eq!(usize::try_from(RM_KNOTS_LAURENT_TERMS).unwrap(), LAURENT_TERMS);
+        assert_eq!((RM_KNOTS_POLY2_V_MIN, RM_KNOTS_POLY2_V_MAX), (POLY2_V_MIN, POLY2_V_MAX));
+        assert_eq!((RM_KNOTS_POLY2_Z_MIN, RM_KNOTS_POLY2_Z_MAX), (POLY2_Z_MIN, POLY2_Z_MAX));
+        assert_eq!(size_of::<RmKnotsLaurent>(), 1032); assert_eq!(offset_of!(RmKnotsLaurent, len), 4);
+        assert_eq!(offset_of!(RmKnotsLaurent, coeffs), 8); assert_eq!(size_of::<RmKnotsPoly2>(), 16384);
+        let zero = laurent_of(&LaurentPoly::zero()); check_laurent(&zero, &LaurentPoly::zero());
+        assert_eq!((zero.low, zero.len), (0, 0));
+    }
+    #[test] fn remaining_diagram_functions_equal_core() {
+        for p in [trefoil(), diagram(&[[3, 2, 4, 1], [2, 3, 1, 4]]), diagram(&[])] {
+            let core = pd_code(&p).unwrap();
+            let initial = laurent_of(&LaurentPoly::monomial(99, -7)); let mut out = initial;
+            macro_rules! polynomial {
+                ($f:ident, $core:ident) => {
+                    let expected = ricemath_knots::$core(&core);
+                    let status = call!($f(&raw const p, &raw mut out));
+                    match expected { Ok(v) => { assert_eq!(status, 0); check_laurent(&out, &v); },
+                        Err(e) => { assert_eq!(status, error_code(&e, &["pd"])); assert_eq!(out, initial); } }
+                    out = initial;
+                };
+            }
+            polynomial!(rm_knots_alexander_polynomial, alexander_polynomial);
+            polynomial!(rm_knots_conway_polynomial, conway_polynomial);
+            polynomial!(rm_knots_kauffman_bracket, kauffman_bracket);
+            polynomial!(rm_knots_jones_polynomial, jones_polynomial);
+            assert_eq!(out, initial);
+            let mut det = 99;
+            let status = call!(rm_knots_knot_determinant(&raw const p, &raw mut det));
+            match ricemath_knots::knot_determinant(&core) {
+                Ok(v) => { assert_eq!(status, 0); assert_eq!(det, v); },
+                Err(e) => { assert_eq!(status, error_code(&e, &["pd"])); assert_eq!(det, 99); }
+            }
+            let (mut lo, mut hi, mut tri) = (99, 99, 99);
+            assert_eq!(call!(rm_knots_fox_coloring_count(&raw const p, 3, &raw mut lo, &raw mut hi)), 0);
+            assert_eq!(u128::from(lo) | (u128::from(hi) << 64), ricemath_knots::fox_coloring_count(&core, 3).unwrap());
+            assert_eq!(call!(rm_knots_is_tricolorable(&raw const p, &raw mut tri)), 0);
+            assert_eq!(tri, i32::from(ricemath_knots::is_tricolorable(&core)));
+            let mut two = RmKnotsPoly2 { coeffs: [[99; 32]; 64] };
+            assert_eq!(call!(rm_knots_homfly_polynomial(&raw const p, &raw mut two)), 0);
+            let expected = ricemath_knots::homfly_polynomial(&core).unwrap();
+            for (a, row) in (-32..=31).zip(two.coeffs.iter()) {
+                for (b, c) in (-12..=19).zip(row) { assert_eq!(*c, expected.coefficient(a, b)); }
+            }
+        }
+    }
+    #[test] fn remaining_trefoil_values() {
+        let t = trefoil(); let mut out = laurent_of(&LaurentPoly::zero());
+        assert_eq!(call!(rm_knots_alexander_polynomial(&raw const t, &raw mut out)), 0);
+        assert_eq!(out.low, -1); assert_eq!(out.len, 3); assert_eq!(out.coeffs.get(..3).unwrap(), &[1, -1, 1]);
+        assert_eq!(call!(rm_knots_conway_polynomial(&raw const t, &raw mut out)), 0);
+        assert_eq!(out.low, 0); assert_eq!(out.len, 3); assert_eq!(out.coeffs.get(..3).unwrap(), &[1, 0, 1]);
+        let (mut det, mut lo, mut hi, mut tri) = (0, 0, 99, 0);
+        assert_eq!(call!(rm_knots_knot_determinant(&raw const t, &raw mut det)), 0); assert_eq!(det, 3);
+        assert_eq!(call!(rm_knots_fox_coloring_count(&raw const t, 3, &raw mut lo, &raw mut hi)), 0);
+        assert_eq!((lo, hi), (9, 0));
+        assert_eq!(call!(rm_knots_is_tricolorable(&raw const t, &raw mut tri)), 0); assert_eq!(tri, 1);
+    }
+    #[test] fn dehornoy_functions_equal_core() {
+        for (n, letters) in [(2, &[1, 1, 1][..]), (3, &[1, -1][..]), (3, &[1, 2, 1, -2, -1, -2][..])] {
+            let core = BraidWord::new(n, letters).unwrap(); let b = braid_of(&core);
+            let (mut reduced, mut trivial, mut equal, mut order) = (b, 99, 99, 99);
+            assert_eq!(call!(rm_knots_handle_reduce(&raw const b, &raw mut reduced)), 0);
+            assert_eq!(reduced, braid_of(&ricemath_knots::handle_reduce(&core).unwrap()));
+            assert_eq!(call!(rm_knots_is_trivial_braid(&raw const b, &raw mut trivial)), 0);
+            assert_eq!(trivial, i32::from(ricemath_knots::is_trivial_braid(&core).unwrap()));
+            if n == 3 { assert_eq!(reduced.len, 0); assert_eq!(trivial, 1); }
+            for other in [core, BraidWord::new(n, &[]).unwrap(), BraidWord::new(n, &[1]).unwrap()] {
+                let a = braid_of(&other);
+                assert_eq!(call!(rm_knots_braids_equal(&raw const a, &raw const b, &raw mut equal)), 0);
+                assert_eq!(equal, i32::from(ricemath_knots::braids_equal(&other, &core).unwrap()));
+                assert_eq!(call!(rm_knots_sigma_compare(&raw const a, &raw const b, &raw mut order)), 0);
+                assert_eq!(order, ordering_of(ricemath_knots::sigma_compare(&other, &core).unwrap()));
+            }
+        }
+        let a = braid_of(&BraidWord::new(2, &[1]).unwrap()); let b = braid_of(&BraidWord::new(2, &[]).unwrap()); let mut out = 99;
+        assert_eq!(call!(rm_knots_sigma_compare(&raw const a, &raw const b, &raw mut out)), 0);
+        assert_eq!(out, ordering_of(ricemath_knots::sigma_compare(&braid_word(&a).unwrap(), &braid_word(&b).unwrap()).unwrap()));
+    }
+    #[test] fn new_errors_details_and_nulls() {
+        let t = trefoil(); let a = braid_of(&BraidWord::new(2, &[1]).unwrap());
+        let bad = RmKnotsBraid { strands: 1, ..a }; let different = RmKnotsBraid { strands: 3, ..a };
+        for detail in [true, false] {
+            let mut d = dirty_detail(); let dp = if detail { &raw mut d } else { ptr::null_mut() };
+            let (mut lo, mut hi, mut out) = (123, 456, 789);
+            assert_eq!(detail_call!(rm_knots_fox_coloring_count(&raw const t, 0, &raw mut lo, &raw mut hi, dp)), 513);
+            if detail { check_detail(&d, 513, "p", "must be a prime below 2^16"); }
+            assert_eq!(detail_call!(rm_knots_braids_equal(&raw const a, &raw const bad, &raw mut out, dp)), 513);
+            if detail { check_detail(&d, 513, "strands", "must be in 2..=MAX_STRANDS"); }
+            assert_eq!(detail_call!(rm_knots_fox_coloring_count(&raw const t, 3, &raw mut lo, ptr::null_mut(), dp)), 1027);
+            if detail { check_detail(&d, 1027, "out_hi", "the pointer is null"); }
+            assert_eq!((lo, hi, out), (123, 456, 789));
+        }
+        let mut out = 789;
+        for b in [bad, different] {
+            for code in [call!(rm_knots_braids_equal(&raw const a, &raw const b, &raw mut out)), call!(rm_knots_sigma_compare(&raw const a, &raw const b, &raw mut out))] { assert_eq!(code, 513); }
+            assert_eq!(out, 789);
+        }
+        let big = pd_of(&ricemath_knots::braid_closure(&BraidWord::new(2, &[1; 21]).unwrap()).unwrap());
+        let mut poly = laurent_of(&LaurentPoly::one()); let before = poly;
+        assert_eq!(call!(rm_knots_alexander_polynomial(&raw const big, &raw mut poly)), 257); assert_eq!(poly, before);
+        let mut two = RmKnotsPoly2 { coeffs: [[99; 32]; 64] };
+        assert_eq!(call!(rm_knots_homfly_polynomial(&raw const big, &raw mut two)), 257); assert!(two.coeffs.iter().flatten().all(|c| *c == 99));
+        macro_rules! null_single { ($f:ident, $p:expr) => { assert_eq!(call!($f($p, ptr::null_mut())), 515); assert_eq!(call!($f(ptr::null(), ptr::null_mut())), 259); }; }
+        null_single!(rm_knots_alexander_polynomial, &raw const t); null_single!(rm_knots_conway_polynomial, &raw const t);
+        null_single!(rm_knots_knot_determinant, &raw const t); null_single!(rm_knots_kauffman_bracket, &raw const t);
+        null_single!(rm_knots_jones_polynomial, &raw const t); null_single!(rm_knots_homfly_polynomial, &raw const t);
+        null_single!(rm_knots_is_tricolorable, &raw const t); null_single!(rm_knots_handle_reduce, &raw const a); null_single!(rm_knots_is_trivial_braid, &raw const a);
+        for code in [call!(rm_knots_braids_equal(ptr::null(), &raw const a, &raw mut out)), call!(rm_knots_sigma_compare(ptr::null(), &raw const a, &raw mut out))] { assert_eq!(code, 259); }
+        for code in [call!(rm_knots_braids_equal(&raw const a, ptr::null(), &raw mut out)), call!(rm_knots_sigma_compare(&raw const a, ptr::null(), &raw mut out))] { assert_eq!(code, 515); }
+        for code in [call!(rm_knots_braids_equal(&raw const a, &raw const a, ptr::null_mut())), call!(rm_knots_sigma_compare(&raw const a, &raw const a, ptr::null_mut()))] { assert_eq!(code, 771); }
+        let mut lo = 123;
+        assert_eq!(call!(rm_knots_fox_coloring_count(&raw const t, 3, ptr::null_mut(), &raw mut lo)), 771);
+        assert_eq!(call!(rm_knots_fox_coloring_count(ptr::null(), 3, &raw mut lo, ptr::null_mut())), 259);
+        assert_eq!(lo, 123); assert_eq!(out, 789);
     }
 
 }
