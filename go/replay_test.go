@@ -96,29 +96,23 @@ func one[V any](v V) []string    { return vectors(v) }
 func flag(b bool) []string       { return one(map[bool]int{false: 0, true: 1}[b]) }
 func order(o int) []string       { return one(max(-1, min(1, o))) }
 
-// replayPD and replayBraid pass constructor failures through before invoking a function.
+// replayValue propagates constructor and function errors before serialization.
+func replayValue[A, V any](a A, err error, f func(*A) (V, error), encode func(V) []string) ([]string, error) {
+	if err != nil {
+		return nil, err
+	}
+	v, e := f(&a)
+	return encode(v), e
+}
+
 func replayPD[V any](r *replayRow, f func(*PdCode) (V, error), encode func(V) []string) ([]string, error) {
-	p, err := r.PD()
-	if err != nil {
-		return nil, err
-	}
-	v, err := f(&p)
-	if err != nil {
-		return nil, err
-	}
-	return encode(v), nil
+	p, e := r.PD()
+	return replayValue(p, e, f, encode)
 }
 
 func replayBraid[V any](r *replayRow, f func(*BraidWord) (V, error), encode func(V) []string) ([]string, error) {
-	b, err := r.Braid(0)
-	if err != nil {
-		return nil, err
-	}
-	v, err := f(&b)
-	if err != nil {
-		return nil, err
-	}
-	return encode(v), nil
+	b, e := r.Braid(0)
+	return replayValue(b, e, f, encode)
 }
 
 type replayTesting interface {
@@ -155,16 +149,13 @@ func compareExact(got []string, want string, worst *big.Int) bool {
 		if !ok {
 			return false
 		}
-		if i >= len(expected) {
-			continue
-		}
-		diff := new(big.Int).Sub(v, expected[i])
-		diff.Abs(diff)
-		if diff.Sign() != 0 {
-			equal = false
-		}
-		if diff.Cmp(worst) > 0 {
-			worst.Set(diff)
+		if i < len(expected) {
+			diff := new(big.Int).Sub(v, expected[i])
+			diff.Abs(diff)
+			equal = equal && diff.Sign() == 0
+			if diff.Cmp(worst) > 0 {
+				worst.Set(diff)
+			}
 		}
 	}
 	return equal
@@ -197,17 +188,12 @@ func replayExact(t replayTesting, function string, f func(*replayRow) ([]string,
 			}
 			continue
 		}
-		if e != nil {
-			failures = append(failures, fmt.Sprintf("%s: expected value, got %v", at, e))
-			continue
-		}
+
 		if r.x != "-" {
 			report.XRows++
 		}
-		for _, route := range []struct{ name, value string }{{"O", r.oracle}, {"X", r.x}} {
-			if (route.name == "O" || route.value != "-") && !compareExact(got, route.value, &report.WorstError) {
-				failures = append(failures, fmt.Sprintf("%s: route %s: got %v, oracle %s", at, route.name, got, route.value))
-			}
+		if e != nil || !compareExact(got, r.oracle, &report.WorstError) || (r.x != "-" && !compareExact(got, r.x, &report.WorstError)) {
+			failures = append(failures, fmt.Sprintf("%s: got %v (%v), O=%s X=%s", at, got, e, r.oracle, r.x))
 		}
 	}
 	if report.Rows == 0 {
