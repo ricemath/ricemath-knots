@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -18,13 +19,7 @@ func crossings(t *testing.T, field string) [][4]uint8 {
 	if field == "-" {
 		return nil
 	}
-	raw := parse[[][]uint8](t, "[["+strings.ReplaceAll(field, ";", "],[")+"]]")
-	out := make([][4]uint8, len(raw))
-	for i, c := range raw {
-		require(t, len(c) == 4, "a crossing needs four labels")
-		out[i] = [4]uint8(c)
-	}
-	return out
+	return parse[[][4]uint8](t, "[["+strings.ReplaceAll(field, ";", "],[")+"]]")
 }
 
 func exact(t *testing.T, field string) []*big.Int {
@@ -120,13 +115,9 @@ type replayReport struct {
 
 func finish(t *testing.T, failures []string) {
 	t.Helper()
-	if len(failures) > 0 {
-		t.Errorf("%s", failureText(failures))
+	if len(failures) != 0 {
+		t.Errorf("failed rows: %v", failures)
 	}
-}
-
-func failureText(failures []string) string {
-	return fmt.Sprintf("failed rows (%d):\n%s", len(failures), strings.Join(failures, "\n"))
 }
 
 func errorOK(want string, err error) bool {
@@ -140,25 +131,27 @@ func errorOK(want string, err error) bool {
 // compareExact checks length and every integer, recording maximum absolute error.
 func compareExact(t *testing.T, got []string, want string, worst *big.Int) bool {
 	expected := exact(t, want)
-	equal := len(got) == len(expected)
-	for i, s := range got {
+	return slices.EqualFunc(got, vectors(expected), func(s, w string) bool {
 		v, ok := new(big.Int).SetString(s, 10)
 		if !ok {
 			return false
 		}
-		if i < len(expected) {
-			diff := new(big.Int).Sub(v, expected[i])
-			diff.Abs(diff)
-			equal = equal && diff.Sign() == 0
-			if diff.Cmp(worst) > 0 {
-				worst.Set(diff)
-			}
-		}
-	}
-	return equal
+		other, _ := new(big.Int).SetString(w, 10)
+		diff := new(big.Int).Sub(v, other)
+		diff.Abs(diff)
+		worst.Set(maxBig(worst, diff))
+		return diff.Sign() == 0
+	})
 }
 
 // collectExact checks every O and present X value with integer equality; no tolerance.
+func maxBig(a, b *big.Int) *big.Int {
+	if a.Cmp(b) > 0 {
+		return a
+	}
+	return b
+}
+
 func collectExact(t *testing.T, function string, f func(*replayRow) ([]string, error)) replayReport {
 	var report replayReport
 	replay(t, func(row []string) {
@@ -168,10 +161,9 @@ func collectExact(t *testing.T, function string, f func(*replayRow) ([]string, e
 		report.Rows++
 		r := &replayRow{t, row[2], row[3], row[4], row[6], row[7]}
 		got, err := f(r)
-		ok := false
+		ok := errorOK(row[5], err)
 		if row[5] != "-" {
 			report.ErrorRows++
-			ok = errorOK(row[5], err)
 		} else {
 			if r.x != "-" {
 				report.XRows++
@@ -208,7 +200,7 @@ func TestReplayGuard(t *testing.T) {
 			}
 			return v, err
 		})
-		require(t, len(r.failures) > 0 && strings.HasPrefix(failureText(r.failures), "failed rows"), r)
+		require(t, len(r.failures) > 0, r)
 	}
 	require(t, len(poly2(Poly2One())) == 5 && len(braid(BraidWord{})) == 1 && flag(true)[0] == "1" && order(-7)[0] == "-1", "encodings")
 }
