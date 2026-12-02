@@ -35,7 +35,7 @@ fn replay_coloring_mod() {
             }
             "NoValue" => assert!(matches!(actual, Err(Error::NoValue { .. }))),
             "InvalidInput:n" => {
-                assert!(matches!(actual, Err(Error::InvalidInput { name: "n", .. })))
+                assert!(matches!(actual, Err(Error::InvalidInput { name: "n", .. })));
             }
             other => panic!("unexpected error {other}"),
         }
@@ -61,7 +61,7 @@ fn route_p_identities() {
         for p in [2, 3, 5, 7, 65521] {
             assert_eq!(fox_coloring_count_mod(&pd, p), fox_coloring_count(&pd, p));
         }
-        for n in [4, 6, 8, 9, 12, 15, 25, 27, 65535] {
+        for n in [4, 6, 8, 9, 12, 15, 25, 27, 32768, 59049, 65534, 65535] {
             let count = fox_coloring_count_mod(&pd, n).unwrap();
             assert_eq!(count % u128::from(n), 0);
             assert_eq!(is_fox_colorable(&pd, n).unwrap(), count > u128::from(n));
