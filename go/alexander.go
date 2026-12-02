@@ -8,7 +8,6 @@ import (
 // MaxAlexanderCrossings is the unitless crossing limit for knot invariants.
 const MaxAlexanderCrossings = 20
 
-// alexFault confines checked arithmetic failures to one computation.
 type alexFault struct{ error }
 
 func alexValue[V any](v V, err error) V {
@@ -74,7 +73,6 @@ func alexDeterminant(a *alexArithmetic, m [][19]big.Int) *big.Int {
 	return a.mul(&m[n-1][n-1], sign)
 }
 
-// Knot labels follow one cyclic edge order; each under-out starts the next arc.
 func alexArcs(pd *PdCode) [41]int {
 	var starts [41]int
 	for x := range pd.CrossingCount() {
@@ -109,9 +107,7 @@ func alexSample(a *alexArithmetic, pd *PdCode, arcs [41]int, t int) *big.Int {
 	return alexDeterminant(a, m)
 }
 
-// AlexanderPolynomial returns the exact, unitless symmetric Delta(t), Delta(1)=1.
-// InvalidInputError names pd for a link, then for more than 20 crossings.
-// NoValueError reports 128-bit intermediate overflow, inexact division or failed normalization.
+// AlexanderPolynomial returns unitless symmetric Delta(t), Delta(1)=1; InvalidInputError names pd for links or more than 20 crossings; NoValueError reports checked arithmetic or normalization failure.
 func AlexanderPolynomial(pd *PdCode) (p LaurentPoly, err error) {
 	defer alexRecover(&err)
 	return alexander(pd), nil
@@ -167,8 +163,7 @@ func alexNormalize(c [20]big.Int) LaurentPoly {
 	return alexValue(result.Shifted(-(high + low) / 2))
 }
 
-// ConwayPolynomial returns the exact, unitless nabla(z), Delta(t)=nabla(t^(1/2)-t^(-1/2)).
-// Errors match AlexanderPolynomial; NoValueError also reports polynomial storage overflow.
+// ConwayPolynomial returns unitless nabla(z), Delta(t)=nabla(t^(1/2)-t^(-1/2)); errors match AlexanderPolynomial, including polynomial overflow.
 func ConwayPolynomial(pd *PdCode) (p LaurentPoly, err error) {
 	defer alexRecover(&err)
 	delta := alexander(pd)
@@ -183,8 +178,7 @@ func ConwayPolynomial(pd *PdCode) (p LaurentPoly, err error) {
 	return result, nil
 }
 
-// KnotDeterminant returns the unitless exact |Delta(-1)| as uint64.
-// Errors match AlexanderPolynomial; NoValueError also reports evaluation or uint64 overflow.
+// KnotDeterminant returns unitless |Delta(-1)|; errors match AlexanderPolynomial, including evaluation and uint64 overflow.
 func KnotDeterminant(pd *PdCode) (v uint64, err error) {
 	defer alexRecover(&err)
 	value := alexValue(alexander(pd).Evaluate(-1))
@@ -193,10 +187,9 @@ func KnotDeterminant(pd *PdCode) (v uint64, err error) {
 	return value.Uint64(), nil
 }
 
-// ArfInvariant returns the unitless Conway z^2 coefficient modulo two, in {0,1}.
-// Errors match ConwayPolynomial, including InvalidInputError naming pd and NoValueError.
-func ArfInvariant(pd *PdCode) (v uint8, err error) {
-	defer alexRecover(&err)
-	c := alexValue(ConwayPolynomial(pd)).Coefficient(2)
-	return uint8((c%2 + 2) % 2), nil
+// ArfInvariant returns unitless Conway z^2 coefficient modulo two, in {0,1}; errors match ConwayPolynomial.
+func ArfInvariant(pd *PdCode) (uint8, error) {
+	p, err := ConwayPolynomial(pd)
+	c := p.Coefficient(2)
+	return uint8((c%2 + 2) % 2), err
 }

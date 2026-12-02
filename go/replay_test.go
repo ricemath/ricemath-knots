@@ -67,8 +67,8 @@ func replayCall(t *testing.T, row []string, f any) ([]string, error) {
 }
 
 type replayReport struct {
-	Rows, ErrorRows, XRows int
-	failures               []string
+	Rows, ErrorRows int
+	failures        []string
 }
 
 func errorOK(want string, err error) bool {
@@ -101,9 +101,6 @@ func collectExact(t *testing.T, function string, f any) replayReport {
 		} else {
 			o := compareExact(got, row[6])
 			x := row[7] == "-" || compareExact(got, row[7])
-			if row[7] != "-" {
-				report.XRows++
-			}
 			ok = err == nil && o && x
 		}
 		if !ok {
@@ -122,7 +119,7 @@ func replayExact(t *testing.T, function string, f any) replayReport {
 	if len(r.failures) > 0 {
 		t.Errorf("failed rows: %v", r.failures)
 	}
-	t.Logf("%s rows=%d error_rows=%d x_rows=%d", function, r.Rows, r.ErrorRows, r.XRows)
+	t.Logf("%s rows=%d error_rows=%d ", function, r.Rows, r.ErrorRows)
 	return r
 }
 
