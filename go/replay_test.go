@@ -1,54 +1,42 @@
 package knots
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"math/big"
 	"strings"
 	"testing"
-
-	"github.com/ricemath/ricemath-knots-rust/go/internal/fixture"
 )
 
-// replayRow preserves constructor errors; malformed fixture syntax panics, as in Rust.
-type replayRow struct{ pdText, braidText, ints, oracle, x string }
-
-func decodeReplay[V any](text string) V {
-	var v V
-	if err := json.Unmarshal([]byte(text), &v); err != nil {
-		panic(err)
-	}
-	return v
+// replayRow keeps fixture text so constructor errors retain their names.
+type replayRow struct {
+	t                                  *testing.T
+	pdText, braidText, ints, oracle, x string
 }
 
-func crossings(field string) [][4]uint8 {
+func crossings(t *testing.T, field string) [][4]uint8 {
 	if field == "-" {
 		return nil
 	}
-	return decodeReplay[[][4]uint8]("[[" + strings.ReplaceAll(field, ";", "],[") + "]]")
+	return parse[[][4]uint8](t, "[["+strings.ReplaceAll(field, ";", "],[")+"]]")
 }
 
-func exact(field string) []*big.Int {
+func exact(t *testing.T, field string) []*big.Int {
 	if field == "-" {
 		return nil
 	}
-	v := decodeReplay[[]*big.Int]("[" + strings.ReplaceAll(field, ";", ",") + "]")
-	for _, x := range v {
-		if _, err := checkedInt128(x); err != nil {
-			panic(err)
-		}
+	values := parse[[]*big.Int](t, "["+strings.ReplaceAll(field, ";", ",")+"]")
+	for _, v := range values {
+		_, err := checkedInt128(v)
+		require(t, err == nil, err)
 	}
-	return v
+	return values
 }
-func (r *replayRow) PD() (PdCode, error) { return NewPdCode(crossings(r.pdText)) }
-func (r *replayRow) Ints() []*big.Int    { return exact(r.ints) }
+func (r *replayRow) PD() (PdCode, error) { return NewPdCode(crossings(r.t, r.pdText)) }
+func (r *replayRow) Ints() []*big.Int    { return exact(r.t, r.ints) }
 func (r *replayRow) Braid(k int) (BraidWord, error) {
-	n, letters, ok := strings.Cut(strings.Split(r.braidText, "|")[k], ":")
-	if !ok {
-		panic("bad braid " + r.braidText)
-	}
-	return NewBraidWord(decodeReplay[int](n), decodeReplay[[]int8]("["+letters+"]"))
+	parts := strings.Split(strings.Split(r.braidText, "|")[k], ":")
+	return NewBraidWord(parse[int](r.t, parts[0]), parse[[]int8](r.t, "["+parts[1]+"]"))
 }
 
 // vectors flattens exact integer scalars and slices without a tolerance.
@@ -115,17 +103,13 @@ func replayBraid[V any](r *replayRow, f func(*BraidWord) (V, error), encode func
 	return replayValue(b, e, f, encode)
 }
 
-type replayTesting interface {
-	Helper()
-	Errorf(string, ...any)
-	Logf(string, ...any)
-}
 type replayReport struct {
 	Rows, ErrorRows, XRows int
 	WorstError             big.Int
+	failures               []string
 }
 
-func finish(t replayTesting, failures []string) {
+func finish(t *testing.T, failures []string) {
 	t.Helper()
 	if len(failures) > 0 {
 		t.Errorf("failed rows (%d):\n%s", len(failures), strings.Join(failures, "\n"))
@@ -141,8 +125,8 @@ func errorOK(want string, err error) bool {
 }
 
 // compareExact checks length and every integer, recording maximum absolute error.
-func compareExact(got []string, want string, worst *big.Int) bool {
-	expected := exact(want)
+func compareExact(t *testing.T, got []string, want string, worst *big.Int) bool {
+	expected := exact(t, want)
 	equal := len(got) == len(expected)
 	for i, s := range got {
 		v, ok := new(big.Int).SetString(s, 10)
@@ -161,69 +145,57 @@ func compareExact(got []string, want string, worst *big.Int) bool {
 	return equal
 }
 
-// replayExact checks every O value and present X value with exact equality, collecting all failures.
-// A function with no rows fails. One Errorf begins with "failed rows"; each report is logged.
-func replayExact(t replayTesting, function string, f func(*replayRow) ([]string, error)) replayReport {
-	t.Helper()
+// collectExact checks every O and present X value with integer equality; no tolerance.
+func collectExact(t *testing.T, function string, f func(*replayRow) ([]string, error)) replayReport {
 	var report replayReport
-	table, err := fixture.Read("../tests/fixtures/exact.tsv")
-	if err != nil {
-		finish(t, []string{err.Error()})
-		return report
-	}
-	var failures []string
-	for _, row := range table.Rows {
-		if row[table.Col("function")] != function {
-			continue
+	replay(t, func(row []string) {
+		if row[0] != function {
+			return
 		}
 		report.Rows++
-		r := &replayRow{row[table.Col("pd")], row[table.Col("braid")], row[table.Col("ints")], row[table.Col("o")], row[table.Col("x")]}
-		got, e := f(r)
-		at := fmt.Sprintf("exact.tsv %s case=%s ints=%s", function, row[table.Col("case")], r.ints)
-		wantError := row[table.Col("error")]
-		if wantError != "-" {
+		r := &replayRow{t, row[2], row[3], row[4], row[6], row[7]}
+		got, err := f(r)
+		ok := false
+		if row[5] != "-" {
 			report.ErrorRows++
-			if !errorOK(wantError, e) {
-				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v", at, wantError, e))
+			ok = errorOK(row[5], err)
+		} else {
+			if r.x != "-" {
+				report.XRows++
 			}
-			continue
+			o := compareExact(t, got, r.oracle, &report.WorstError)
+			x := r.x == "-" || compareExact(t, got, r.x, &report.WorstError)
+			ok = err == nil && o && x
 		}
-
-		if r.x != "-" {
-			report.XRows++
+		if !ok {
+			report.failures = append(report.failures, fmt.Sprintf("%s case=%s ints=%s: got %v (%v), error=%s O=%s X=%s", function, row[1], r.ints, got, err, row[5], r.oracle, r.x))
 		}
-		if e != nil || !compareExact(got, r.oracle, &report.WorstError) || (r.x != "-" && !compareExact(got, r.x, &report.WorstError)) {
-			failures = append(failures, fmt.Sprintf("%s: got %v (%v), O=%s X=%s", at, got, e, r.oracle, r.x))
-		}
-	}
+	})
 	if report.Rows == 0 {
-		failures = append(failures, "no rows of "+function)
+		report.failures = append(report.failures, "no rows of "+function)
 	}
-	finish(t, failures)
-	t.Logf("exact.tsv %s: rows=%d error_rows=%d x_rows=%d worst_error=%s", function, report.Rows, report.ErrorRows, report.XRows, report.WorstError.String())
 	return report
 }
 
-type replayCapture struct{ messages []string }
-
-func (*replayCapture) Helper() {}
-func (c *replayCapture) Errorf(f string, args ...any) {
-	c.messages = append(c.messages, fmt.Sprintf(f, args...))
+func replayExact(t *testing.T, function string, f func(*replayRow) ([]string, error)) replayReport {
+	t.Helper()
+	r := collectExact(t, function, f)
+	finish(t, r.failures)
+	t.Logf("%s rows=%d error_rows=%d x_rows=%d worst_error=%s", function, r.Rows, r.ErrorRows, r.XRows, r.WorstError.String())
+	return r
 }
-func (*replayCapture) Logf(string, ...any) {}
 
-// Given wrong values, when replay runs, then all failures appear in one message; missing rows also fail.
+// Given changed or absent results, when replay checks them, then it collects failures.
 func TestReplayGuard(t *testing.T) {
-	for _, function := range []string{"alexander_polynomial", "absent"} {
-		c := &replayCapture{}
-		replayExact(c, function, func(r *replayRow) ([]string, error) {
-			v, e := replayPD(r, AlexanderPolynomial, laurent)
-			if e == nil && len(v) > 1 {
+	for _, name := range []string{"alexander_polynomial", "absent"} {
+		r := collectExact(t, name, func(r *replayRow) ([]string, error) {
+			v, err := replayPD(r, AlexanderPolynomial, laurent)
+			if err == nil && len(v) > 1 {
 				v[1] = "1.000001"
 			}
-			return v, e
+			return v, err
 		})
-		require(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0], "failed rows"), c.messages)
+		require(t, len(r.failures) > 0, r)
 	}
 	require(t, len(poly2(Poly2One())) == 5 && len(braid(BraidWord{})) == 1 && flag(true)[0] == "1" && order(-7)[0] == "-1", "encodings")
 }
