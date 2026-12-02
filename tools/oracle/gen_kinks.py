@@ -123,7 +123,7 @@ def main() -> int:
         pd = G.pd_text(crs)
         for fn, ov in (("kink_count", [o_count]), ("remove_kinks", o)):
             text = ";".join(str(v) for v in ov)
-            lines.append("\t".join((fn, name, pd, "-", "-", "-", text, text)))
+            lines.append(f"{fn}\t{name}\t{pd}\t-\t-\t-\t{text}\t{text}")
     path = ROOT / "tests" / "data" / "kinks.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {len(lines) - 2} rows to {path.relative_to(ROOT)}")
