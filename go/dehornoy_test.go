@@ -225,8 +225,8 @@ func TestSigmaCompareProperties(t *testing.T) {
 		r, e := SigmaCompare(&b, &a)
 		require(t, e == nil && f == -r, e)
 	}
-	for _, w := range [][]int8{{1, 1, 1}, {1, 2, 1}, {1, 2, 3, 1}} {
-		b, empty := testWord(t, 5, w), testWord(t, 5, nil)
+	for i, w := range [][]int8{{1, 1, 1}, {1, 2, 1}, {1, 2, 3, 1}} {
+		b, empty := testWord(t, i+2, w), testWord(t, i+2, nil)
 		v, e := SigmaCompare(&b, &empty)
 		require(t, e == nil && v == 1, e)
 	}

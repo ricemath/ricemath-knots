@@ -34,14 +34,14 @@ func TestAllAStateCirclesAllBStateCirclesIsPlusAdequateIsMinusAdequateReplay(t *
 // Given a Markov stabilization, when Jones runs, then either stabilization sign preserves it.
 func TestJonesPolynomialMarkovStabilization(t *testing.T) {
 	for _, tc := range []struct {
-		n int
+		n int8
 		w []int8
 	}{{2, []int8{1}}, {2, []int8{1, 1, 1}}, {3, []int8{1, -2, 1, -2}}, {3, []int8{1, 1, 2, 2}}} {
-		p := testClosure(t, tc.n, tc.w)
+		p := testClosure(t, int(tc.n), tc.w)
 		want, e := JonesPolynomial(&p)
 		require(t, e == nil, e)
 		for _, sign := range []int8{-1, 1} {
-			p = testClosure(t, tc.n+1, append(tc.w, sign*int8(tc.n)))
+			p = testClosure(t, int(tc.n)+1, append(tc.w, sign*tc.n))
 			got, e := JonesPolynomial(&p)
 			require(t, e == nil && got == want, e)
 		}

@@ -51,7 +51,11 @@ func TestComponentCountCrossingChangesAndTorusLinks(t *testing.T) {
 			s, e := p.Switched(x)
 			require(t, e == nil, e)
 			sign, _ := p.Sign(x)
-			require(t, Writhe(&s) == Writhe(&p)-2*int32(sign), "switch writhe")
+			delta := int32(2)
+			if sign < 0 {
+				delta = -2
+			}
+			require(t, Writhe(&s) == Writhe(&p)-delta, "switch writhe")
 			back, e := s.Switched(x)
 			require(t, e == nil && back == p, e)
 			all, e = all.Switched(x)

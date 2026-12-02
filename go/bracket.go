@@ -53,7 +53,7 @@ func smoothingState(pd *PdCode, state uint32) (int, int) {
 // NoValueError reports intermediate integer overflow or polynomial capacity.
 func KauffmanBracket(pd *PdCode) (LaurentPoly, error) {
 	n := pd.CrossingCount()
-	if n > MaxBracketCrossings {
+	if n < 0 || n > MaxBracketCrossings {
 		return LaurentPoly{}, &InvalidInputError{"pd", "too many crossings for the bracket state sum"}
 	}
 	if n == 0 {
@@ -80,7 +80,7 @@ func KauffmanBracket(pd *PdCode) (LaurentPoly, error) {
 			if err != nil {
 				return LaurentPoly{}, err
 			}
-			term, err = term.Shifted(int32(2*as - n))
+			term, err = term.Shifted(2*int32(as) - int32(n))
 			if err != nil {
 				return LaurentPoly{}, err
 			}
