@@ -8,6 +8,7 @@ use ricemath_knots::{Error, PdCode, knot_determinant};
 #[test]
 fn replay_coloring_mod() {
     let table = common::Table::read_file("../data/coloring_mod.tsv");
+    assert_eq!(table.rows.len(), 274);
     for fields in &table.rows {
         let field = |name| fields[table.col(name)].as_str();
         let row = common::Row {
