@@ -61,6 +61,21 @@ func TestPdCodeRefusals(t *testing.T) {
 	}
 }
 
+func TestPdCodeOrientedLabels(t *testing.T) {
+	r := Roles{255, 200, 200, 255, true}
+	p, err := PdCodeFromOriented([]Roles{r})
+	require(t, err == nil && p.CrossingCount() == 1 && p.ComponentCount() == 1, err)
+	require(t, p.Crossings()[0] == [4]uint8{2, 2, 1, 1}, p.Crossings())
+	copy := p.Crossings()
+	copy[0][0] = 0
+	require(t, p.Crossings()[0][0] == 2, "Crossings aliases stored tuples")
+	for _, edge := range []uint8{0, 3, 128, 255} {
+		_, ok := p.NextEdge(edge)
+		_, component := p.ComponentOf(edge)
+		require(t, !ok && !component, edge)
+	}
+}
+
 func TestPdCodeReplay(t *testing.T) {
 	replay(t, func(r []string) {
 		text := "[]"
