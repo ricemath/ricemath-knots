@@ -7,6 +7,7 @@
 //! ```text
 //! pub const MAX_HOMFLY_CROSSINGS: usize = 20;
 //! pub fn homfly_polynomial(pd: &PdCode) -> Result<Poly2, Error>
+//! pub fn braid_index_lower_bound(pd: &PdCode) -> Result<usize, Error>
 //! ```
 //!
 //! Input rule: `pd.crossing_count() <= MAX_HOMFLY_CROSSINGS`, else `Error::InvalidInput`
@@ -36,7 +37,7 @@
 //!
 //! Cost: at most `2^n` leaves; the fixture diagrams have at most 15 crossings.
 
-use crate::error::{Error, invalid, overflow};
+use crate::error::{Error, invalid, no_value, overflow};
 use crate::pd::PdCode;
 use crate::poly::Poly2;
 
@@ -118,6 +119,43 @@ pub fn homfly_polynomial(pd: &PdCode) -> Result<Poly2, Error> {
         &mut acc,
     )?;
     Ok(acc)
+}
+
+/// The Morton–Franks–Williams lower bound on the braid index of `pd`.
+///
+/// The value is `span_v(P) / 2 + 1`, where `P` is the HOMFLY-PT polynomial. The unknot
+/// therefore gives 1. The input and arithmetic limits are those of [`homfly_polynomial`].
+///
+/// # Usage
+///
+/// Use this value as a lower bound for the number of strands in any braid whose closure is
+/// the given link. It does not in general determine the braid index exactly.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] (`pd`) above [`MAX_HOMFLY_CROSSINGS`] crossings and
+/// [`Error::NoValue`] when the HOMFLY-PT polynomial cannot be represented.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_knots::{BraidWord, braid_closure};
+/// use ricemath_knots::homfly::braid_index_lower_bound;
+/// let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1]).unwrap()).unwrap();
+/// assert_eq!(braid_index_lower_bound(&trefoil), Ok(2));
+/// ```
+///
+/// # See also
+///
+/// [`homfly_polynomial`] provides the polynomial whose `v` span defines this bound.
+pub fn braid_index_lower_bound(pd: &PdCode) -> Result<usize, Error> {
+    let polynomial = homfly_polynomial(pd)?;
+    let Some((vlo, vhi)) = polynomial.v_range() else {
+        return Err(no_value("HOMFLY-PT polynomial has no v range"));
+    };
+    let span = vhi.checked_sub(vlo).ok_or_else(overflow)?;
+    let half = usize::try_from(span / 2).map_err(|_| overflow())?;
+    half.checked_add(1).ok_or_else(overflow)
 }
 
 fn descend(pd: &PdCode, term: Monomial, extra: usize, acc: &mut Poly2) -> Result<(), Error> {
