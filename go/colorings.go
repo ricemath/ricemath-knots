@@ -25,9 +25,7 @@ func IsTricolorable(pd *PdCode) bool {
 // FoxColoringCountMod returns the unitless product of prime-power kernel sizes
 // modulo n, including constant colorings. InvalidInputError names n outside
 // 2 <= n < 2^16; NoValueError reports a count exceeding uint128.
-func FoxColoringCountMod(pd *PdCode, n uint32) (*big.Int, error) {
-	return coloringMod(pd, n, true)
-}
+func FoxColoringCountMod(pd *PdCode, n uint32) (*big.Int, error) { return coloringMod(pd, n, true) }
 
 // IsFoxColorable reports whether a unitless Fox coloring modulo n uses more
 // than one color, by comparing kernel exponents with constant-color exponents.
@@ -141,9 +139,6 @@ type coloringRows [64][128]uint16
 
 func coloringMatrix(pd *PdCode, modulus uint32) (coloringRows, int) {
 	var matrix coloringRows
-	if pd.CrossingCount() == 0 {
-		return matrix, 1
-	}
 	owner, width := coloringArcs(pd)
 	for x := range pd.CrossingCount() {
 		r, _ := pd.Roles(x)
@@ -155,12 +150,7 @@ func coloringMatrix(pd *PdCode, modulus uint32) (coloringRows, int) {
 			matrix[x][arc] = coloringResidue(uint32(matrix[x][arc])+term.add, modulus)
 		}
 	}
-	return matrix, width
-}
-
-func coloringModPower(base, exponent, modulus uint32) uint32 {
-	value := new(big.Int).Exp(big.NewInt(int64(base)), big.NewInt(int64(exponent)), big.NewInt(int64(modulus)))
-	return uint32(value.Uint64() & 0xffff)
+	return matrix, max(1, width)
 }
 
 func coloringRank(matrix *coloringRows, height, width int, p uint32) int {
@@ -174,7 +164,7 @@ func coloringRank(matrix *coloringRows, height, width int, p uint32) int {
 			continue
 		}
 		matrix[rank], matrix[pivot] = matrix[pivot], matrix[rank]
-		inverse := coloringModPower(uint32(matrix[rank][column]), p-2, p)
+		inverse := coloringInverse(uint32(matrix[rank][column]), p)
 		for c := range width {
 			matrix[rank][c] = coloringResidue(uint32(matrix[rank][c])*inverse, p)
 		}
@@ -203,8 +193,7 @@ func coloringValuation(value, prime uint32) uint32 {
 }
 
 func coloringInverse(value, q uint32) uint32 {
-	inverse := new(big.Int).ModInverse(big.NewInt(int64(value)), big.NewInt(int64(q)))
-	return uint32(inverse.Uint64() & 0xffff)
+	return uint32(new(big.Int).ModInverse(big.NewInt(int64(value)), big.NewInt(int64(q))).Uint64() & 0xffff)
 }
 
 // Choose the first minimum-valuation entry, preserving row-major tie order.
@@ -240,10 +229,8 @@ func coloringKernel(pd *PdCode, prime, q, exponent uint32) uint32 {
 			matrix[r][rank], matrix[r][col] = matrix[r][col], matrix[r][rank]
 		}
 		v := coloringValuation(uint32(matrix[rank][rank]), prime)
-		divisor := uint32(1)
-		for range v {
-			divisor *= prime
-		}
+		part, _ := coloringPower(prime, v) // A pivot p-part is below q, so it fits uint128.
+		divisor := uint32(part.Uint64() & 0xffff)
 		inverse := coloringInverse(uint32(matrix[rank][rank])/divisor, q)
 		for c := rank; c < width; c++ {
 			matrix[rank][c] = coloringResidue(uint32(matrix[rank][c])*inverse, q)

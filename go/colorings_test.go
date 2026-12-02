@@ -81,10 +81,9 @@ func coloringCount(t *testing.T, pd *PdCode, n uint32, f func(*PdCode, uint32) (
 func TestFoxColoringCountProperties(t *testing.T) {
 	unknot := PdCodeUnknot()
 	for _, tc := range []struct {
-		pd          PdCode
-		determinant int64
-		factors     int64
-		tri         bool
+		pd                   PdCode
+		determinant, factors int64
+		tri                  bool
 	}{
 		{unknot, 1, 1, false},
 		{coloringClosure(t, 2, []int8{1, 1, 1}), 3, 1, true},
