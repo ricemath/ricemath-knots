@@ -144,7 +144,7 @@ func braid(b BraidWord) []string {
 	return v
 }
 
-func one[V ~int | ~int8 | ~int32 | ~int64 | ~uint8 | ~uint32 | ~uint64](v V) []string {
+func one[V ~int | ~int8 | ~int16 | ~int32 | ~int64 | ~uint | ~uint8 | ~uint16 | ~uint32 | ~uint64](v V) []string {
 	return []string{fmt.Sprint(v)}
 }
 
@@ -155,15 +155,7 @@ func flag(b bool) []string {
 	return one(0)
 }
 
-func order(o int) []string {
-	if o < 0 {
-		return one(-1)
-	}
-	if o > 0 {
-		return one(1)
-	}
-	return one(0)
-}
+func order(o int) []string { return one(max(-1, min(1, o))) }
 
 // replayPD and replayBraid pass constructor failures through before invoking a function.
 func replayPD[V any](r *replayRow, f func(*PdCode) (V, error), encode func(V) []string) ([]string, error) {
@@ -297,15 +289,13 @@ func TestReplayGuard(t *testing.T) {
 	for _, function := range []string{"alexander_polynomial", "absent"} {
 		c := &replayCapture{}
 		replayExact(c, function, func(r *replayRow) ([]string, error) {
-			return replayPD(r, func(p *PdCode) (LaurentPoly, error) {
-				v, e := AlexanderPolynomial(p)
-				if e != nil {
-					return v, e
-				}
-				return v.CheckedScale(2)
-			}, laurent)
+			v, e := replayPD(r, AlexanderPolynomial, laurent)
+			if e == nil && len(v) > 1 {
+				v[1] = "1.000001"
+			}
+			return v, e
 		})
 		require(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0], "failed rows"), c.messages)
 	}
-	require(t, !compareExact([]string{"1.000001"}, "1", new(big.Int)), "fractional perturbation accepted")
+	require(t, len(poly2(Poly2One())) == 5 && len(braid(BraidWord{})) == 1 && flag(true)[0] == "1" && order(-7)[0] == "-1", "encodings")
 }
