@@ -371,29 +371,3 @@ pub fn arf_invariant(pd: &PdCode) -> Result<u8, Error> {
     let coefficient = conway_polynomial(pd)?.coefficient(2).rem_euclid(2);
     u8::try_from(coefficient).map_err(|_| overflow())
 }
-
-/// The Arf invariant of a knot, the Conway coefficient of `z^2` modulo 2.
-/// Accepts knots with at most [`MAX_ALEXANDER_CROSSINGS`] crossings.
-///
-/// # Usage
-///
-/// Use this for the Arf invariant of a knot diagram, including the unknot.
-///
-/// # Errors
-///
-/// Returns the same errors as [`conway_polynomial`].
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_knots::{PdCode, arf_invariant};
-/// assert_eq!(arf_invariant(&PdCode::unknot()), Ok(0));
-/// ```
-///
-/// # See also
-///
-/// [`conway_polynomial`] gives the full polynomial; [`knot_determinant`] gives its value at `-1`.
-pub fn arf_invariant(pd: &PdCode) -> Result<u8, Error> {
-    let coefficient = conway_polynomial(pd)?.coefficient(2).rem_euclid(2);
-    u8::try_from(coefficient).map_err(|_| overflow())
-}
