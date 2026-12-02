@@ -307,20 +307,16 @@ pub fn sigma_compare(a: &BraidWord, b: &BraidWord) -> Result<Ordering, Error> {
 ///
 /// # See also
 ///
-/// [`braids_equal`] decides braid equality; equal matrices alone do not decide it.
-/// [`crate::LaurentPoly`] provides checked polynomial arithmetic.
+/// [`braids_equal`] decides equality; [`crate::LaurentPoly`] provides checked arithmetic.
 pub fn burau_matrix(b: &BraidWord, out: &mut [LaurentPoly]) -> Result<usize, Error> {
     let n = b.strands();
     let count = n * n;
     let matrix = out
         .get_mut(..count)
         .ok_or_else(|| invalid("out", "the matrix needs strands squared entries"))?;
-    for (k, entry) in matrix.iter_mut().enumerate() {
-        *entry = if k / n == k % n {
-            LaurentPoly::one()
-        } else {
-            LaurentPoly::zero()
-        };
+    matrix.fill(LaurentPoly::zero());
+    for entry in matrix.iter_mut().step_by(n + 1) {
+        *entry = LaurentPoly::one();
     }
     for &letter in b.letters() {
         let i = usize::from(letter.unsigned_abs()) - 1;
