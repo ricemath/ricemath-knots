@@ -137,10 +137,7 @@ func (p LaurentPoly) Evaluate(t int64) (*big.Int, error) {
 }
 
 func evaluationFactor(t int64, low int32) (*big.Int, error) {
-	n := int64(low)
-	if n < 0 {
-		n = -n
-	}
+	n := max(int64(low), -int64(low))
 	if t == -1 {
 		return big.NewInt(1 - 2*(n%2)), nil
 	}
@@ -236,9 +233,7 @@ func Poly2Zero() Poly2 { return Poly2{} }
 
 // Poly2One returns 1*v^0*z^0; no units or errors.
 func Poly2One() Poly2 {
-	p := Poly2Zero()
-	p.coeffs[-Poly2VMin*32-Poly2ZMin] = 1
-	return p
+	return Poly2{coeffs: [64 * 32]int64{-Poly2VMin*32 - Poly2ZMin: 1}}
 }
 
 func poly2Index(v, z int32) (int, bool) {
