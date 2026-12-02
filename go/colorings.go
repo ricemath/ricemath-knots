@@ -108,11 +108,10 @@ func coloringArcs(pd *PdCode) ([129]int, int) {
 		r, _ := pd.Roles(x)
 		opens[r.UnderOut] = true
 	}
-	count := 0
+	count := pd.CrossingCount()
 	for x := range pd.CrossingCount() {
 		r, _ := pd.Roles(x)
-		coloringPaint(pd, &opens, &owner, r.UnderOut, count)
-		count++
+		coloringPaint(pd, &opens, &owner, r.UnderOut, x)
 	}
 	for start := 1; start <= pd.EdgeCount(); start++ {
 		if owner[start] != 0 {
@@ -227,7 +226,7 @@ func coloringPivot(matrix *coloringRows, height, width, rank int, prime uint32) 
 }
 
 // Minimum valuation makes every remaining entry divisible by the pivot p-part.
-// Unit normalization and row/column operations preserve the kernel size.
+// Unit normalization and elimination preserve the kernel size; finished rows are ignored.
 func coloringKernel(pd *PdCode, prime, q, exponent uint32) uint32 {
 	matrix, width := coloringMatrix(pd, q)
 	rank, total := 0, uint32(0)
@@ -255,9 +254,6 @@ func coloringKernel(pd *PdCode, prime, q, exponent uint32) uint32 {
 				product := (factor * uint32(matrix[rank][c])) % q
 				matrix[r][c] = coloringResidue(uint32(matrix[r][c])+q-product, q)
 			}
-		}
-		for c := rank + 1; c < width; c++ {
-			matrix[rank][c] = 0
 		}
 		total += v
 		rank++
