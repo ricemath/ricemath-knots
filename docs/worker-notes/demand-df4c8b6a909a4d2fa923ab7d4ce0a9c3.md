@@ -8,3 +8,4 @@ Added tests first and observed missing-function/type compilation failures; imple
 Host no_std rlib build passed. The first gate stopped on documentation backticks; corrected those references and restarted the gate without adding lint exceptions.
 Clippy requested smaller test functions; split the error/null coverage and extracted polynomial result assertions. No lint exception or baseline edit is needed. Restarted the gate.
 Refined test helpers to satisfy complexity and large-argument lints, and added a diagram-generated coloring count with a nonzero high half. The complete change remains below 400 added source lines; full gate is running again.
+Clippy and lint baselines pass unchanged; workspace tests pass, including all 20 C API tests in 0.01 seconds. Confirmed the source exposes the requested 20 invariant names plus 3 metadata names; the gate is checking no_std and documentation next.
