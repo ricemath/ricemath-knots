@@ -1,4 +1,3 @@
-# Exact unreduced Burau representation.
 name: burau
 module: dehornoy
 status: implemented
