@@ -2,7 +2,7 @@ package knots
 
 import (
 	"errors"
-	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -10,39 +10,37 @@ import (
 	"github.com/ricemath/ricemath-knots-rust/go/internal/fixture"
 )
 
+func require(t *testing.T, ok bool, detail any) {
+	t.Helper()
+	if !ok {
+		t.Fatal(detail)
+	}
+}
+
 func checkInput(t *testing.T, err error, name string) {
 	t.Helper()
 	var e *InvalidInputError
-	if !errors.As(err, &e) || e.Name != name {
-		t.Fatalf("want InvalidInput:%s, got %v", name, err)
-	}
+	require(t, errors.As(err, &e) && e.Name == name, err)
 }
 
 func integers(t *testing.T, text, sep string) []int {
 	t.Helper()
 	var out []int
-	if text == "-" || text == "" {
-		return out
-	}
-	for _, s := range strings.Split(text, sep) {
-		v, err := strconv.Atoi(s)
-		if err != nil {
-			t.Fatal(err)
+	if text != "-" && text != "" {
+		for _, s := range strings.Split(text, sep) {
+			v, err := strconv.Atoi(s)
+			require(t, err == nil, err)
+			out = append(out, v)
 		}
-		out = append(out, v)
 	}
 	return out
 }
 
 func TestBraidWordWords(t *testing.T) {
 	w, err := NewBraidWord(3, []int8{1, -2, 2})
-	if err != nil || w.Strands() != 3 || w.Len() != 3 || w.IsEmpty() || !reflect.DeepEqual(w.Inverse().Letters(), []int8{-2, 2, -1}) || w.Inverse().Inverse() != w {
-		t.Fatalf("word: %+v %v", w, err)
-	}
+	require(t, err == nil && w.Strands() == 3 && w.Len() == 3 && !w.IsEmpty() && slices.Equal(w.Inverse().Letters(), []int8{-2, 2, -1}) && w.Inverse().Inverse() == w, err)
 	empty, err := NewBraidWord(4, nil)
-	if err != nil || !empty.IsEmpty() {
-		t.Fatal(empty, err)
-	}
+	require(t, err == nil && empty.IsEmpty(), err)
 	for _, c := range []struct {
 		n    int
 		w    []int8
@@ -55,9 +53,7 @@ func TestBraidWordWords(t *testing.T) {
 
 func TestBraidWordReplay(t *testing.T) {
 	table, err := fixture.Read("../tests/fixtures/exact.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	require(t, err == nil, err)
 	rows, refused := 0, 0
 	for _, r := range table.Rows {
 		if r[3] == "-" {
@@ -67,30 +63,20 @@ func TestBraidWordReplay(t *testing.T) {
 			parts := strings.Split(text, ":")
 			n := integers(t, parts[0], ",")[0]
 			var letters []int8
-			if parts[1] != "" && parts[1] != "-" {
-				for _, text := range strings.Split(parts[1], ",") {
-					v, err := strconv.ParseInt(text, 10, 8)
-					if err != nil {
-						t.Fatal(err)
-					}
-					letters = append(letters, int8(v))
-				}
+			for _, v := range integers(t, parts[1], ",") {
+				require(t, v >= -128 && v <= 127, text)
+				letters = append(letters, int8(v))
 			}
-
 			w, err := NewBraidWord(n, letters)
 			rows++
 			if r[5] == "InvalidInput:strands" || r[5] == "InvalidInput:letters" {
 				checkInput(t, err, strings.TrimPrefix(r[5], "InvalidInput:"))
 				refused++
-				continue
-			}
-			if err != nil || w.Len() != len(letters) || w.Strands() != n || !reflect.DeepEqual(w.Letters(), append([]int8{}, letters...)) || w.Inverse().Inverse() != w {
-				t.Fatalf("%s: %v", r[1], err)
+			} else {
+				require(t, err == nil && w.Len() == len(letters) && w.Strands() == n && slices.Equal(w.Letters(), letters) && w.Inverse().Inverse() == w, r[1])
 			}
 		}
 	}
-	if rows == 0 || refused == 0 {
-		t.Fatal("empty replay")
-	}
+	require(t, rows > 0 && refused > 0, "empty replay")
 	t.Logf("BraidWord replay: %d words, %d refused", rows, refused)
 }
