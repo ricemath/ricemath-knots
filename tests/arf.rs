@@ -37,9 +37,7 @@ fn pd_field(field: &str) -> Vec<[u8; 4]> {
 }
 
 fn mirror(pd: &PdCode) -> PdCode {
-    (0..pd.crossing_count()).fold(pd.clone(), |image, crossing| {
-        image.switched(crossing).unwrap()
-    })
+    (0..pd.crossing_count()).fold(*pd, |image, crossing| image.switched(crossing).unwrap())
 }
 
 fn knot(strands: usize, letters: &[i8]) -> PdCode {
