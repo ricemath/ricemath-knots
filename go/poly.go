@@ -65,7 +65,11 @@ func (p LaurentPoly) HighExponent() (int32, bool) {
 	if p.IsZero() {
 		return 0, false
 	}
-	return int32(int64(p.low) + int64(p.length) - 1), true
+	high := int64(p.low) + int64(p.length) - 1
+	if high < math.MinInt32 || high > math.MaxInt32 {
+		return 0, false
+	}
+	return int32(high), true
 }
 
 // Coefficients returns a copy of c_low through c_high (empty for zero).
@@ -281,7 +285,7 @@ func combineLaurent(a, b LaurentPoly, sign int64) (LaurentPoly, error) {
 		offset := int64(p.low) - low
 		for i, c := range p.coeffs[:p.length] {
 			at := offset + int64(i)
-			if at >= int64(len(out)) {
+			if at < 0 || at >= int64(len(out)) {
 				return LaurentPoly{}, polynomialTooLong()
 			}
 			v, err := multiplyCoefficient(c, s)

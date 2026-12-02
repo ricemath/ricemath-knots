@@ -151,10 +151,10 @@ func TestLaurentPolyReplay(t *testing.T) {
 			}
 			c := parse[[]int64](t, "["+strings.ReplaceAll(text, ";", ",")+"]")
 			require(t, c[0] >= math.MinInt32 && c[0] <= math.MaxInt32, r[1])
-			p := lp(t, int32(c[0]), c[1:])
+			p := lp(t, fixtureExponent(t, c[0]), c[1:])
 			require(t, slices.Equal(p.Coefficients(), c[1:]), r[1])
 			for i, want := range c[1:] {
-				require(t, p.Coefficient(int32(c[0])+int32(i)) == want, r[1])
+				require(t, p.Coefficient(fixtureExponent(t, c[0]+int64(i))) == want, r[1])
 			}
 			count++
 		}
@@ -174,13 +174,13 @@ func TestPoly2Replay(t *testing.T) {
 		p := Poly2Zero()
 		for i := int64(0); i < c[2]; i++ {
 			for j := int64(0); j < c[3]; j++ {
-				err := p.AddTerm(c[4+i*c[3]+j], int32(c[0]+i), int32(c[1]+j))
+				err := p.AddTerm(c[4+i*c[3]+j], fixtureExponent(t, c[0]+i), fixtureExponent(t, c[1]+j))
 				require(t, err == nil, err)
 			}
 		}
 		for i := int64(0); i < c[2]; i++ {
 			for j := int64(0); j < c[3]; j++ {
-				require(t, p.Coefficient(int32(c[0]+i), int32(c[1]+j)) == c[4+i*c[3]+j], r[1])
+				require(t, p.Coefficient(fixtureExponent(t, c[0]+i), fixtureExponent(t, c[1]+j)) == c[4+i*c[3]+j], r[1])
 			}
 		}
 		count++
@@ -227,4 +227,13 @@ func TestLaurentPolyEvaluation128(t *testing.T) {
 		}
 		require(t, err == nil && got.Int64() == want, err)
 	}
+}
+
+func fixtureExponent(t *testing.T, n int64) int32 {
+	t.Helper()
+	if n < math.MinInt32 || n > math.MaxInt32 {
+		t.Fatalf("fixture exponent outside int32: %d", n)
+		return 0
+	}
+	return int32(n)
 }
