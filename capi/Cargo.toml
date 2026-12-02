@@ -1,0 +1,21 @@
+[package]
+name = "ricemath-knots-capi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Allocation-free C boundary for exact knot and braid invariants."
+
+[lib]
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-knots = { path = "..", default-features = false }
+
+[features]
+default = ["std"]
+std = ["ricemath-knots/std"]
+
+[lints]
+workspace = true
