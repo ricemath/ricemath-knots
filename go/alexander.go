@@ -2,6 +2,7 @@ package knots
 
 import (
 	"math/big"
+	"slices"
 )
 
 // MaxAlexanderCrossings is the unitless crossing limit for knot invariants.
@@ -17,17 +18,19 @@ func alexValue[V any](v V, err error) V {
 	return v
 }
 
-func alexTry[V any](f func() V) (v V, err error) {
-	defer func() {
-		if p := recover(); p != nil {
-			if fault, ok := p.(alexFault); ok {
-				err = fault.error
-			} else {
-				panic(p)
-			}
+func alexRecover(err *error) {
+	if p := recover(); p != nil {
+		if fault, ok := p.(alexFault); ok {
+			*err = fault.error
+		} else {
+			panic(p)
 		}
-	}()
-	return f(), nil
+	}
+}
+func alexRequire(ok bool, err error) {
+	if !ok {
+		panic(alexFault{err})
+	}
 }
 
 type alexArithmetic struct{}
@@ -37,9 +40,7 @@ func (a *alexArithmetic) add(x, y *big.Int) *big.Int { return a.check(new(big.In
 func (a *alexArithmetic) sub(x, y *big.Int) *big.Int { return a.check(new(big.Int).Sub(x, y)) }
 func (a *alexArithmetic) mul(x, y *big.Int) *big.Int { return a.check(new(big.Int).Mul(x, y)) }
 func (a *alexArithmetic) div(x, y *big.Int) *big.Int {
-	if y.Sign() == 0 || new(big.Int).Rem(x, y).Sign() != 0 {
-		panic(alexFault{&NoValueError{"the determinant division is not exact"}})
-	}
+	alexRequire(y.Sign() != 0 && new(big.Int).Rem(x, y).Sign() == 0, &NoValueError{"the determinant division is not exact"})
 	return a.check(new(big.Int).Quo(x, y))
 }
 
@@ -50,13 +51,11 @@ func alexDeterminant(a *alexArithmetic, m [][]*big.Int) *big.Int {
 	}
 	previous, sign := big.NewInt(1), big.NewInt(1)
 	for k := 0; k < n-1; k++ {
-		pivotRow := k
-		for pivotRow < n && m[pivotRow][k].Sign() == 0 {
-			pivotRow++
-		}
-		if pivotRow == n {
+		pivotRow := slices.IndexFunc(m[k:], func(row []*big.Int) bool { return row[k].Sign() != 0 })
+		if pivotRow < 0 {
 			return big.NewInt(0)
 		}
+		pivotRow += k
 		if pivotRow != k {
 			m[k], m[pivotRow] = m[pivotRow], m[k]
 			sign = a.sub(big.NewInt(0), sign)
@@ -65,9 +64,7 @@ func alexDeterminant(a *alexArithmetic, m [][]*big.Int) *big.Int {
 		for i := k + 1; i < n; i++ {
 			left := m[i][k]
 			for j := k + 1; j < n; j++ {
-				product := a.mul(m[i][j], pivot)
-				other := a.mul(left, top[j])
-				m[i][j] = a.div(a.sub(product, other), previous)
+				m[i][j] = a.div(a.sub(a.mul(m[i][j], pivot), a.mul(left, top[j])), previous)
 			}
 			m[i][k] = big.NewInt(0)
 		}
@@ -120,17 +117,14 @@ func alexSample(a *alexArithmetic, pd *PdCode, arcs [41]int, t int) *big.Int {
 // AlexanderPolynomial returns the exact, unitless symmetric Delta(t), Delta(1)=1.
 // InvalidInputError names pd for a link, then for more than 20 crossings.
 // NoValueError reports 128-bit intermediate overflow, inexact division or failed normalization.
-func AlexanderPolynomial(pd *PdCode) (LaurentPoly, error) {
-	return alexTry(func() LaurentPoly { return alexander(pd) })
+func AlexanderPolynomial(pd *PdCode) (p LaurentPoly, err error) {
+	defer alexRecover(&err)
+	return alexander(pd), nil
 }
 
 func alexander(pd *PdCode) LaurentPoly {
-	if pd.ComponentCount() != 1 {
-		panic(alexFault{&InvalidInputError{"pd", "the diagram must be a knot"}})
-	}
-	if pd.CrossingCount() > MaxAlexanderCrossings {
-		panic(alexFault{&InvalidInputError{"pd", "too many crossings for the Alexander polynomial"}})
-	}
+	alexRequire(pd.ComponentCount() == 1, &InvalidInputError{"pd", "the diagram must be a knot"})
+	alexRequire(pd.CrossingCount() <= MaxAlexanderCrossings, &InvalidInputError{"pd", "too many crossings for the Alexander polynomial"})
 	if pd.CrossingCount() == 0 {
 		return LaurentPolyOne()
 	}
@@ -154,8 +148,7 @@ func alexander(pd *PdCode) LaurentPoly {
 	for k := n - 1; k >= 0; k-- {
 		previous := big.NewInt(0)
 		for j, old := range c {
-			product := a.mul(old, big.NewInt(int64(k)))
-			c[j] = a.sub(previous, product)
+			c[j] = a.sub(previous, a.mul(old, big.NewInt(int64(k))))
 			previous = old
 		}
 		c[0] = a.add(c[0], d[k])
@@ -166,58 +159,48 @@ func alexander(pd *PdCode) LaurentPoly {
 func alexNormalize(c [20]*big.Int) LaurentPoly {
 	var out [20]int64
 	for j, v := range c {
-		if !v.IsInt64() {
-			panic(alexFault{polynomialOverflow()})
-		}
+		alexRequire(v.IsInt64(), polynomialOverflow())
 		out[j] = v.Int64()
 	}
 	result := alexValue(LaurentPolyFromCoefficients(0, out[:]))
 	low, nonzero := result.LowExponent()
 	high, _ := result.HighExponent()
 	sum := alexValue(result.Evaluate(1))
-	if !nonzero || (sum.Cmp(big.NewInt(1)) != 0 && sum.Cmp(big.NewInt(-1)) != 0) || (high-low)%2 != 0 {
-		panic(alexFault{&NoValueError{"the Alexander minor cannot be normalized"}})
-	}
+	alexRequire(nonzero && (sum.Cmp(big.NewInt(1)) == 0 || sum.Cmp(big.NewInt(-1)) == 0) && (high-low)%2 == 0, &NoValueError{"the Alexander minor cannot be normalized"})
 	result = alexValue(result.CheckedScale(sum.Int64()))
 	return alexValue(result.Shifted(-(high + low) / 2))
 }
 
 // ConwayPolynomial returns the exact, unitless nabla(z), Delta(t)=nabla(t^(1/2)-t^(-1/2)).
 // Errors match AlexanderPolynomial; NoValueError also reports polynomial storage overflow.
-func ConwayPolynomial(pd *PdCode) (LaurentPoly, error) {
-	return alexTry(func() LaurentPoly {
-		delta := alexander(pd)
-		u := alexValue(LaurentPolyFromCoefficients(0, []int64{2, 0, 1}))
-		previous, current := LaurentPolyMonomial(2, 0), u
-		result := LaurentPolyMonomial(delta.Coefficient(0), 0)
-		high, _ := delta.HighExponent()
-		for k := int32(1); k <= high; k++ {
-			result = alexValue(result.CheckedAdd(alexValue(current.CheckedScale(delta.Coefficient(k)))))
-			next := alexValue(alexValue(u.CheckedMul(current)).CheckedSub(previous))
-			previous, current = current, next
-		}
-		return result
-	})
+func ConwayPolynomial(pd *PdCode) (p LaurentPoly, err error) {
+	defer alexRecover(&err)
+	delta := alexander(pd)
+	u := alexValue(LaurentPolyFromCoefficients(0, []int64{2, 0, 1}))
+	previous, current := LaurentPolyMonomial(2, 0), u
+	result := LaurentPolyMonomial(delta.Coefficient(0), 0)
+	high, _ := delta.HighExponent()
+	for k := int32(1); k <= high; k++ {
+		result = alexValue(result.CheckedAdd(alexValue(current.CheckedScale(delta.Coefficient(k)))))
+		previous, current = current, alexValue(alexValue(u.CheckedMul(current)).CheckedSub(previous))
+	}
+	return result, nil
 }
 
 // KnotDeterminant returns the unitless exact |Delta(-1)| as uint64.
 // Errors match AlexanderPolynomial; NoValueError also reports evaluation or uint64 overflow.
-func KnotDeterminant(pd *PdCode) (uint64, error) {
-	return alexTry(func() uint64 {
-		value := alexValue(alexander(pd).Evaluate(-1))
-		value = alexValue(checkedInt128(value.Abs(value)))
-		if !value.IsUint64() {
-			panic(alexFault{polynomialOverflow()})
-		}
-		return value.Uint64()
-	})
+func KnotDeterminant(pd *PdCode) (v uint64, err error) {
+	defer alexRecover(&err)
+	value := alexValue(alexander(pd).Evaluate(-1))
+	value = alexValue(checkedInt128(value.Abs(value)))
+	alexRequire(value.IsUint64(), polynomialOverflow())
+	return value.Uint64(), nil
 }
 
 // ArfInvariant returns the unitless Conway z^2 coefficient modulo two, in {0,1}.
 // Errors match ConwayPolynomial, including InvalidInputError naming pd and NoValueError.
-func ArfInvariant(pd *PdCode) (uint8, error) {
-	return alexTry(func() uint8 {
-		c := alexValue(ConwayPolynomial(pd)).Coefficient(2)
-		return uint8((c%2 + 2) % 2)
-	})
+func ArfInvariant(pd *PdCode) (v uint8, err error) {
+	defer alexRecover(&err)
+	c := alexValue(ConwayPolynomial(pd)).Coefficient(2)
+	return uint8((c%2 + 2) % 2), nil
 }
