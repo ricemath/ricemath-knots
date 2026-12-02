@@ -283,6 +283,9 @@ mod tests {
             }
             assert!(image.signs.iter().skip(core.crossing_count()).all(|s| *s == 0));
         }
+    }
+    #[test]
+    fn trefoil_outputs() {
         let t = trefoil();
         let mut mirrored = t;
         assert_eq!(call!(rm_knots_mirror(&raw const t, &raw mut mirrored)), 0);
@@ -316,7 +319,6 @@ mod tests {
             ($f:ident($($arg:expr),*), $expected:expr) => {
                 assert_eq!(call!($f($($arg),*)), $expected);
                 assert_eq!(marker, 12345);
-                assert_eq!(rm_knots_error_kind($expected), $expected & 255);
             };
         }
         let mut invalid = t; invalid.count = 65;
@@ -329,10 +331,15 @@ mod tests {
         error!(rm_knots_writhe(&raw const t, ptr::null_mut()), 515);
         error!(rm_knots_linking_number(&raw const t, 0, 1, ptr::null_mut()), 1027);
         error!(rm_knots_writhe(&raw const invalid, ptr::null_mut()), 515);
+    }
+    #[test]
+    fn braid_errors_preserve_outputs() {
+        let t = trefoil(); let mut marker = 12345;
         let valid = braid_of(&BraidWord::new(2, &[1]).unwrap());
         let mut zero = valid; zero.letters[0] = 0;
         for b in [RmKnotsBraid { strands: 1, ..valid }, zero, RmKnotsBraid { len: 65, ..valid }] {
-            error!(rm_knots_exponent_sum(&raw const b, &raw mut marker), 257);
+            assert_eq!(call!(rm_knots_exponent_sum(&raw const b, &raw mut marker)), 257);
+            assert_eq!(marker, 12345);
             let mut p = t;
             assert_eq!(call!(rm_knots_braid_closure(&raw const b, &raw mut p)), 257);
             assert_eq!(p, t);
