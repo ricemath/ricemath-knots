@@ -1,0 +1,165 @@
+//go:build cgo
+
+package knotscgo
+
+import (
+	"encoding/json"
+	"errors"
+	"reflect"
+	"strings"
+	"sync"
+	"testing"
+
+	knots "github.com/ricemath/ricemath-knots-rust/go"
+	"github.com/ricemath/ricemath-knots-rust/go/internal/fixture"
+)
+
+var functions = map[string][2]any{
+	"component_count":      {knots.ComponentCount, ComponentCount},
+	"writhe":               {knots.Writhe, Writhe},
+	"linking_number":       {knots.LinkingNumber, LinkingNumber},
+	"braid_closure":        {knots.BraidClosure, BraidClosure},
+	"exponent_sum":         {knots.ExponentSum, ExponentSum},
+	"kauffman_bracket":     {knots.KauffmanBracket, KauffmanBracket},
+	"jones_polynomial":     {knots.JonesPolynomial, JonesPolynomial},
+	"alexander_polynomial": {knots.AlexanderPolynomial, AlexanderPolynomial},
+	"conway_polynomial":    {knots.ConwayPolynomial, ConwayPolynomial},
+	"knot_determinant":     {knots.KnotDeterminant, KnotDeterminant},
+	"homfly_polynomial":    {knots.HomflyPolynomial, HomflyPolynomial},
+	"handle_reduce":        {knots.HandleReduce, HandleReduce},
+	"is_trivial_braid":     {knots.IsTrivialBraid, IsTrivialBraid},
+	"braids_equal":         {knots.BraidsEqual, BraidsEqual},
+	"sigma_compare":        {knots.SigmaCompare, SigmaCompare},
+	"fox_coloring_count":   {knots.FoxColoringCount, FoxColoringCount},
+	"is_tricolorable":      {knots.IsTricolorable, IsTricolorable},
+	"mirror":               {knots.Mirror, Mirror},
+	"seifert_circle_count": {knots.SeifertCircleCount, SeifertCircleCount},
+	"is_alternating":       {knots.IsAlternating, IsAlternating},
+}
+
+func decode[T any](text string) T {
+	var v T
+	err := json.Unmarshal([]byte(text), &v)
+	return must(v, err)
+}
+
+func parsePD(text string) (knots.PdCode, error) {
+	if text == "-" {
+		return knots.PdCodeUnknot(), nil
+	}
+	return knots.NewPdCode(decode[[][4]uint8]("[[" + strings.ReplaceAll(text, ";", "],[") + "]]"))
+}
+
+func parseBraid(text string) (knots.BraidWord, error) {
+	p := strings.Split(text, ":")
+	return knots.NewBraidWord(decode[int](p[0]), decode[[]int8]("["+p[1]+"]"))
+}
+
+func callRow(t testing.TB, row []string, f any) (any, error) {
+	t.Helper()
+	fn := reflect.ValueOf(f)
+	var args []reflect.Value
+	if fn.Type().In(0) == reflect.TypeFor[*knots.PdCode]() {
+		pd, err := parsePD(row[2])
+		if err != nil {
+			return nil, err
+		}
+		args = append(args, reflect.ValueOf(&pd))
+	} else {
+		for _, text := range strings.Split(row[3], "|") {
+			b, err := parseBraid(text)
+			if err != nil {
+				return nil, err
+			}
+			args = append(args, reflect.ValueOf(&b))
+		}
+	}
+	ints := strings.ReplaceAll(strings.TrimSuffix(row[4], "-"), ";", ",")
+	for _, n := range decode[[]int64]("[" + ints + "]") {
+		args = append(args, reflect.ValueOf(n).Convert(fn.Type().In(len(args))))
+	}
+	out := fn.Call(args)
+	if len(out) > 1 && !out[1].IsNil() {
+		return nil, out[1].Interface().(error)
+	}
+	return out[0].Interface(), nil
+}
+
+func errorKind(err error) string {
+	if err == nil {
+		return "-"
+	}
+	var invalid *knots.InvalidInputError
+	if errors.As(err, &invalid) {
+		return "InvalidInput:" + invalid.Name
+	}
+	if errors.Is(err, knots.ErrNoValue) {
+		return "NoValue"
+	}
+	return "unexpected: " + err.Error()
+}
+
+func checkRow(t *testing.T, r []string, f [2]any) int {
+	t.Helper()
+	a, ae := callRow(t, r, f[0])
+	b, be := callRow(t, r, f[1])
+	if errorKind(ae) != r[5] || errorKind(be) != r[5] {
+		t.Fatalf("%s/%s: Go=%v cgo=%v want %s", r[0], r[1], ae, be, r[5])
+	}
+	if ae != nil {
+		return 0
+	}
+	// The pure Go replay suite checks O/X. Structural equality transfers its
+	// exact row checks to C results, including every polynomial coefficient.
+	if !reflect.DeepEqual(a, b) {
+		t.Fatalf("%s/%s: Go=%v cgo=%v", r[0], r[1], a, b)
+	}
+	return 1
+}
+
+// replay partitions fixture rows so the concurrent check exercises distinct inputs.
+func replay(t *testing.T, id, stride int) {
+	t.Helper()
+	rows := must(fixture.Read("../../tests/fixtures/exact.tsv")).Rows
+	equal, total := 0, 0
+	for i := id; i < len(rows); i += stride {
+		equal += checkRow(t, rows[i], functions[rows[i][0]])
+		total++
+	}
+	t.Logf("equal bits: %d successful rows; %d total rows", equal, total)
+}
+
+// Given every fixture row, when both packages run, then values and errors match the oracle.
+func TestFixtureAgreement(t *testing.T) { replay(t, 0, 1) }
+
+// Given eight callers with distinct valid and invalid rows, when calls overlap, then each retains its result and error name.
+func TestConcurrentCalls(t *testing.T) {
+	var wg sync.WaitGroup
+	for id := range 8 {
+		wg.Add(1)
+		go func() { defer wg.Done(); replay(t, id, 8) }()
+	}
+	wg.Wait()
+}
+
+func benchmark[T any](b *testing.B, name string, fn func(*knots.PdCode) (T, error)) {
+	for _, r := range must(fixture.Read("../../tests/fixtures/exact.tsv")).Rows {
+		if r[0] != name || r[5] != "-" {
+			continue
+		}
+		pd := must(parsePD(r[2]))
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			must(fn(&pd))
+		}
+		return
+	}
+	b.Fatal("no successful fixture row for " + name)
+}
+
+const homfly, alexander = "homfly_polynomial", "alexander_polynomial"
+
+func BenchmarkHomflyPolynomialGo(b *testing.B)     { benchmark(b, homfly, knots.HomflyPolynomial) }
+func BenchmarkHomflyPolynomialCgo(b *testing.B)    { benchmark(b, homfly, HomflyPolynomial) }
+func BenchmarkAlexanderPolynomialGo(b *testing.B)  { benchmark(b, alexander, knots.AlexanderPolynomial) }
+func BenchmarkAlexanderPolynomialCgo(b *testing.B) { benchmark(b, alexander, AlexanderPolynomial) }
