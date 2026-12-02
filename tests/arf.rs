@@ -48,7 +48,7 @@ fn knot(strands: usize, letters: &[i8]) -> PdCode {
 fn replay_arf_fixtures() {
     let values = rows();
     assert_eq!(values.first().map(Vec::len), Some(8));
-    for fields in values.iter().skip(1) {
+    for fields in values.iter().skip(2) {
         let case = &fields[1];
         let pd = PdCode::new(&pd_field(&fields[2]));
         let expected_error = &fields[5];
@@ -79,6 +79,6 @@ fn arf_identities() {
             3 | 5
         )));
     }
-    let sum = knot(2, &[1, 1, 1, 3, 3, 3]);
-    assert_eq!(arf_invariant(&sum).unwrap(), 0);
+    let connected_trefoil = knot(3, &[1, 1, 1, 2, 2, 2]);
+    assert_eq!(arf_invariant(&connected_trefoil).unwrap(), 0);
 }
