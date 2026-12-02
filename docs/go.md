@@ -9,11 +9,11 @@ and braid words. It uses only the Go standard library and is unpublished.
 | Part | Work | Status |
 |---:|---|---|
 | 1 | Module, errors and fixture reader | Done |
-| 2 | Diagram, braid and polynomial types | Done |
-| 3 | Components, writhe, linking and braid closure | Done |
-| 4 | Bracket, Jones and adequacy | Done |
-| 5 | Alexander, Conway, determinant and Arf invariant | Done |
-| 6 | Handle reduction, Burau matrix and Fox colorings | Done |
+| 2 | Diagram and braid types | Done |
+| 3 | Polynomial types | Done |
+| 4 | Replay helper, Alexander, Conway, determinant, Arf and braids | Done |
+| 5 | Fox colorings | Done |
+| 6 | Handle reduction, Burau matrix, diagram functions, bracket and Jones | Done |
 | 7 | HOMFLY-PT and diagram moves; all 31 functions ported | Done |
 | 8 | This document, checked examples and README link | Done |
 | 9 | cgo package | Planned |
@@ -35,7 +35,7 @@ replace github.com/ricemath/ricemath-knots-rust/go => ../ricemath-knots-rust/go
 Then import it in Go source:
 
 ```go
-import "github.com/ricemath/ricemath-knots-rust/go"
+import knots "github.com/ricemath/ricemath-knots-rust/go"
 ```
 
 Construct diagrams with `NewPdCode` or `PdCodeFromOriented`, and braid words
