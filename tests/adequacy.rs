@@ -13,13 +13,7 @@ fn replay_adequacy() {
     assert_eq!(table.rows.len(), 68);
     for fields in &table.rows {
         let field = |name| fields[table.col(name)].as_str();
-        let pd = common::Row {
-            pd: field("pd"),
-            braid: "-",
-            ints: "-",
-        }
-        .pd()
-        .unwrap();
+        let pd = ricemath_knots::PdCode::new(&common::crossings(field("pd"))).unwrap();
         let actual = match field("function") {
             "all_a_state_circles" => common::one(all_a_state_circles(&pd)),
             "all_b_state_circles" => common::one(all_b_state_circles(&pd)),
@@ -46,13 +40,7 @@ fn bracket_degrees_and_mirror() {
         if field("function") != "all_a_state_circles" {
             continue;
         }
-        let pd = common::Row {
-            pd: field("pd"),
-            braid: "-",
-            ints: "-",
-        }
-        .pd()
-        .unwrap();
+        let pd = ricemath_knots::PdCode::new(&common::crossings(field("pd"))).unwrap();
         let (sa, sb) = (all_a_state_circles(&pd), all_b_state_circles(&pd));
         let image = mirror(&pd);
         assert_eq!(all_a_state_circles(&image), sb);
