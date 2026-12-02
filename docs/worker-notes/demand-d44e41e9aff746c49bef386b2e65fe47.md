@@ -16,3 +16,4 @@ Go lint now reports zero issues. The gate passed Rust tests, no_std, documentati
 Rerunning the unchanged project gate with process-local tool caches in /tmp; no repository configuration changes are needed.
 The rerun passes staticcheck, golangci-lint (zero issues), all race-enabled Go tests, and benchmarks. The gate is now checking all five cross-build targets.
 The fixture input audit confirms the first matching rows; a README audit script needed its blank-line removal corrected, with no document change.
+Cross builds are still running. The direct README diff confirms only the requested paragraph; git object reads are output-filtered here, so they cannot support byte-for-byte audits.
