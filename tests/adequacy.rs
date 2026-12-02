@@ -45,14 +45,16 @@ fn replay_adequacy_degrees_and_mirror() {
         let bracket = kauffman_bracket(&pd).unwrap();
         assert!(bracket.high_exponent().unwrap() <= top);
         assert!(bracket.low_exponent().unwrap() >= bottom);
-        let sign = |s| if s % 2 == 1 { 1 } else { -1 };
-        if is_plus_adequate(&pd) {
-            assert_eq!(bracket.high_exponent(), Some(top));
-            assert_eq!(bracket.coefficient(top), sign(sa));
-        }
-        if is_minus_adequate(&pd) {
-            assert_eq!(bracket.low_exponent(), Some(bottom));
-            assert_eq!(bracket.coefficient(bottom), sign(sb));
+        for (_, exponent, observed, circles) in [
+            (is_plus_adequate(&pd), top, bracket.high_exponent(), sa),
+            (is_minus_adequate(&pd), bottom, bracket.low_exponent(), sb),
+        ]
+        .into_iter()
+        .filter(|(adequate, ..)| *adequate)
+        {
+            assert_eq!(observed, Some(exponent));
+            let sign = 2 * i64::try_from(circles % 2).unwrap() - 1;
+            assert_eq!(bracket.coefficient(exponent), sign);
         }
     }
 }
