@@ -18,7 +18,13 @@ func crossings(t *testing.T, field string) [][4]uint8 {
 	if field == "-" {
 		return nil
 	}
-	return parse[[][4]uint8](t, "[["+strings.ReplaceAll(field, ";", "],[")+"]]")
+	raw := parse[[][]uint8](t, "[["+strings.ReplaceAll(field, ";", "],[")+"]]")
+	out := make([][4]uint8, len(raw))
+	for i, c := range raw {
+		require(t, len(c) == 4, "a crossing needs four labels")
+		out[i] = [4]uint8(c)
+	}
+	return out
 }
 
 func exact(t *testing.T, field string) []*big.Int {
@@ -90,7 +96,10 @@ func replayValue[A, V any](a A, err error, f func(*A) (V, error), encode func(V)
 		return nil, err
 	}
 	v, e := f(&a)
-	return encode(v), e
+	if e != nil {
+		return nil, e
+	}
+	return encode(v), nil
 }
 
 func replayPD[V any](r *replayRow, f func(*PdCode) (V, error), encode func(V) []string) ([]string, error) {
