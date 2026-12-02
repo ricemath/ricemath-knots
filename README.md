@@ -115,6 +115,8 @@ a generated header and a `no_std` static library; it is not published.
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 See [docs/c-api.md](docs/c-api.md).
 
+A pure Go port of every function is in `go/` (package `knots`, standard library only); see [docs/go.md](docs/go.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record the citations below as `read: none` with `locator: missing`

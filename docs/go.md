@@ -216,3 +216,48 @@ Their `Output` comments are checked by `go test`; `TestDocsGoHoldsTheExample`
 also checks these Go blocks and the combined output block. Import `errors`,
 `fmt` and the module as `knots`, as in that file. Integers print exactly;
 no significant digits are discarded.
+
+```go
+func ExampleAlexanderPolynomial() {
+	// First successful alexander_polynomial row in exact.tsv: unknot.
+	pd := knots.PdCodeUnknot()
+	poly, err := knots.AlexanderPolynomial(&pd)
+	if err != nil {
+		panic(err)
+	}
+	low, _ := poly.LowExponent()
+	fmt.Printf("Alexander (t): low=%d coeffs=%v\n", low, poly.Coefficients())
+	// Output:
+	// Alexander (t): low=0 coeffs=[1]
+}
+```
+
+```go
+func Example_errors() {
+	// First linking_number error row in exact.tsv: t2_2, i=0, j=0.
+	pd, err := knots.NewPdCode([][4]uint8{{3, 2, 4, 1}, {2, 3, 1, 4}})
+	if err != nil {
+		panic(err)
+	}
+	_, err = knots.LinkingNumber(&pd, 0, 0)
+	fmt.Printf("invalid input: %t\n", errors.Is(err, knots.ErrInvalidInput))
+	var detail *knots.InvalidInputError
+	if errors.As(err, &detail) {
+		fmt.Printf("argument: %s\nreason: %s\nerror: %s\n", detail.Name, detail.Reason, detail)
+	}
+	// Output:
+	// invalid input: true
+	// argument: j
+	// reason: must be below the component count and differ from i
+	// error: invalid input j: must be below the component count and differ from i
+}
+```
+
+<!-- expected output of go/example_test.go -->
+```text
+Alexander (t): low=0 coeffs=[1]
+invalid input: true
+argument: j
+reason: must be below the component count and differ from i
+error: invalid input j: must be below the component count and differ from i
+```
