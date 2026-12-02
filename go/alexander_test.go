@@ -1,10 +1,6 @@
 package knots
 
-import (
-	"math/big"
-	"strings"
-	"testing"
-)
+import "testing"
 
 // Given oracle diagrams, when knot invariants run, then exact values and named errors agree.
 func TestReplayAlexanderPolynomial(t *testing.T) {
@@ -16,26 +12,12 @@ func TestReplayAlexanderPolynomial(t *testing.T) {
 
 // Given Conway oracle rows, when Arf runs, then it equals the z^2 coefficient modulo two.
 func TestReplayArfInvariant(t *testing.T) {
-	replay(t, func(row []string) {
-		if row[0] != "conway_polynomial" {
-			return
-		}
-		got, err := replayCall(t, row, ArfInvariant)
-		if row[5] != "-" {
-			require(t, errorOK(row[5], err), err)
-			return
-		}
-		text := row[6]
-		if text == "-" {
-			text = ""
-		}
-		c, want := parse[[]*big.Int](t, "["+strings.ReplaceAll(text, ";", ",")+"]"), int64(0)
-		if len(c) > 0 {
-			i := 3 - c[0].Int64()
-			if i >= 1 && i < int64(len(c)) {
-				want = c[i].Int64()
-			}
-		}
-		require(t, err == nil && got[0] == vectors((want%2 + 2) % 2)[0], row[1])
+	r := replayExact(t, "conway_polynomial", func(p *PdCode) (LaurentPoly, error) {
+		c, e := ConwayPolynomial(p)
+		got, err := ArfInvariant(p)
+		require(t, (e == nil) == (err == nil), err)
+		require(t, e != nil || got == uint8((c.Coefficient(2)%2+2)%2), got)
+		return c, e
 	})
+	require(t, r.Rows == 72 && r.ErrorRows == 35, r)
 }
