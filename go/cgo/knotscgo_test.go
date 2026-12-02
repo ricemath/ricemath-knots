@@ -37,25 +37,22 @@ var functions = map[string][2]any{
 	"is_alternating":       {knots.IsAlternating, IsAlternating},
 }
 
-func decode[T any](t testing.TB, text string) T {
-	t.Helper()
+func decode[T any](text string) T {
 	var v T
-	if err := json.Unmarshal([]byte(text), &v); err != nil {
-		t.Fatal(err)
-	}
-	return v
+	err := json.Unmarshal([]byte(text), &v)
+	return must(v, err)
 }
 
-func parsePD(t testing.TB, text string) (knots.PdCode, error) {
+func parsePD(text string) (knots.PdCode, error) {
 	if text == "-" {
 		return knots.PdCodeUnknot(), nil
 	}
-	return knots.NewPdCode(decode[[][4]uint8](t, "[["+strings.ReplaceAll(text, ";", "],[")+"]]"))
+	return knots.NewPdCode(decode[[][4]uint8]("[[" + strings.ReplaceAll(text, ";", "],[") + "]]"))
 }
 
-func parseBraid(t testing.TB, text string) (knots.BraidWord, error) {
+func parseBraid(text string) (knots.BraidWord, error) {
 	p := strings.Split(text, ":")
-	return knots.NewBraidWord(decode[int](t, p[0]), decode[[]int8](t, "["+p[1]+"]"))
+	return knots.NewBraidWord(decode[int](p[0]), decode[[]int8]("["+p[1]+"]"))
 }
 
 func callRow(t testing.TB, row []string, f any) (any, error) {
@@ -63,14 +60,14 @@ func callRow(t testing.TB, row []string, f any) (any, error) {
 	fn := reflect.ValueOf(f)
 	var args []reflect.Value
 	if fn.Type().In(0) == reflect.TypeFor[*knots.PdCode]() {
-		pd, err := parsePD(t, row[2])
+		pd, err := parsePD(row[2])
 		if err != nil {
 			return nil, err
 		}
 		args = append(args, reflect.ValueOf(&pd))
 	} else {
 		for _, text := range strings.Split(row[3], "|") {
-			b, err := parseBraid(t, text)
+			b, err := parseBraid(text)
 			if err != nil {
 				return nil, err
 			}
@@ -78,7 +75,7 @@ func callRow(t testing.TB, row []string, f any) (any, error) {
 		}
 	}
 	ints := strings.ReplaceAll(strings.TrimSuffix(row[4], "-"), ";", ",")
-	for _, n := range decode[[]int64](t, "["+ints+"]") {
+	for _, n := range decode[[]int64]("[" + ints + "]") {
 		args = append(args, reflect.ValueOf(n).Convert(fn.Type().In(len(args))))
 	}
 	out := fn.Call(args)
@@ -150,7 +147,7 @@ func benchmark[T any](b *testing.B, name string, fn func(*knots.PdCode) (T, erro
 		if r[0] != name || r[5] != "-" {
 			continue
 		}
-		pd := must(parsePD(b, r[2]))
+		pd := must(parsePD(r[2]))
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
 			must(fn(&pd))
@@ -160,15 +157,9 @@ func benchmark[T any](b *testing.B, name string, fn func(*knots.PdCode) (T, erro
 	b.Fatal("no successful fixture row for " + name)
 }
 
-const (
-	homfly    = "homfly_polynomial"
-	alexander = "alexander_polynomial"
-)
+const homfly, alexander = "homfly_polynomial", "alexander_polynomial"
 
-func BenchmarkHomflyPolynomialGo(b *testing.B) { benchmark(b, homfly, knots.HomflyPolynomial) }
-
-func BenchmarkHomflyPolynomialCgo(b *testing.B) { benchmark(b, homfly, HomflyPolynomial) }
-
-func BenchmarkAlexanderPolynomialGo(b *testing.B) { benchmark(b, alexander, knots.AlexanderPolynomial) }
-
+func BenchmarkHomflyPolynomialGo(b *testing.B)     { benchmark(b, homfly, knots.HomflyPolynomial) }
+func BenchmarkHomflyPolynomialCgo(b *testing.B)    { benchmark(b, homfly, HomflyPolynomial) }
+func BenchmarkAlexanderPolynomialGo(b *testing.B)  { benchmark(b, alexander, knots.AlexanderPolynomial) }
 func BenchmarkAlexanderPolynomialCgo(b *testing.B) { benchmark(b, alexander, AlexanderPolynomial) }
