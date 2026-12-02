@@ -2,3 +2,4 @@ Implement the part 1 C ABI as a thin boundary over the existing exact core funct
 Read the plan and repository rules before changing implementation files.
 Write boundary tests first, preserve the specified layouts and error positions, and avoid allocation.
 Validate focused tests, the host no_std rlib build, and the declared gate; leave git writes to the launcher.
+Tests were written before the crate existed; the focused command failed with package not found. Added the boundary implementation and workspace member; next compile and lint.
