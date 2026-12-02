@@ -244,7 +244,11 @@ fn state_root(parent: &[usize; STATE_LABELS], mut edge: usize) -> usize {
 fn extreme_state(pd: &PdCode, all_a: bool) -> [usize; STATE_LABELS] {
     let mut parent = core::array::from_fn(|i| i);
     for &[a, b, c, d] in pd.crossings() {
-        let pairs = if all_a { [(a, b), (c, d)] } else { [(a, d), (b, c)] };
+        let pairs = if all_a {
+            [(a, b), (c, d)]
+        } else {
+            [(a, d), (b, c)]
+        };
         for (u, v) in pairs {
             let u = state_root(&parent, usize::from(u));
             let v = state_root(&parent, usize::from(v));
