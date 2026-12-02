@@ -5,7 +5,7 @@ mod common;
 use ricemath_knots::Error;
 use ricemath_knots::homfly::braid_index_lower_bound;
 use ricemath_knots::moves::mirror;
-use ricemath_knots::{BraidWord, braid_closure, seifert_circle_count};
+use ricemath_knots::{BraidWord, PdCode, braid_closure, seifert_circle_count};
 use std::fs;
 use std::path::PathBuf;
 
@@ -35,7 +35,7 @@ fn pd_field(field: &str) -> Vec<[u8; 4]> {
 fn replay_braid_index_fixtures() {
     for fields in rows() {
         let case = &fields[1];
-        let result = ricemath_knots::PdCode::new(&pd_field(&fields[2]))
+        let result = PdCode::new(&pd_field(&fields[2]))
             .and_then(|pd| braid_index_lower_bound(&pd).map(|v| i128::try_from(v).unwrap()));
         if fields[5] == "-" {
             let actual = common::one(result.unwrap());
@@ -51,7 +51,7 @@ fn replay_braid_index_fixtures() {
 fn route_p_bounds_and_mirror() {
     let values = rows();
     for fields in values.iter().filter(|row| row[5] == "-") {
-        let pd = ricemath_knots::PdCode::new(&pd_field(&fields[2])).unwrap();
+        let pd = PdCode::new(&pd_field(&fields[2])).unwrap();
         let bound = braid_index_lower_bound(&pd).unwrap();
         assert!(bound <= seifert_circle_count(&pd), "case {}", fields[1]);
         assert_eq!(bound, braid_index_lower_bound(&mirror(&pd)).unwrap(), "mirror {}", fields[1]);
