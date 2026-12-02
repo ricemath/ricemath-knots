@@ -40,7 +40,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 				break
 			}
 			output.WriteString(strings.TrimPrefix(strings.TrimPrefix(line, "//"), " "))
-			output.WriteByte(n)
+			output.WriteByte('\n')
 		}
 	}
 	marker := "<!-- expected output of go/example_test.go -->\n```text\n"
