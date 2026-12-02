@@ -95,7 +95,7 @@ def exports(source: str) -> list[str]:
             require(r".*\bdetail: \*mut RmKnotsErrorDetail,?\s*", args, line)
         if name != "$name":
             functions.append((match.start(), name, args.split(",") if args else [], result))
-    for match in re.finditer(r'^(\w+)!\(\s*("[^"\n]*"),\s*(rm_knots_\w+)(.*?)\);',
+    for match in re.finditer(r'^(\w+)!\(\s*("[^"\n]*"),\s*(rm_knots_\w+)(.*?)\);$',
                              source, re.MULTILINE | re.DOTALL):
         shape, doc, name, tail = match.groups()
         line = source.count("\n", 0, match.start()) + 1
@@ -109,7 +109,8 @@ def exports(source: str) -> list[str]:
                   (require(r"(\w+):\s*(.+)", a.strip(), line).groups() for a in args if a.strip())]
         result.extend((f"/* {name.removeprefix('rm_knots_')}. */",
                        declaration(ty, f"{name}({', '.join(params) or 'void'});", line)))
-    require(r"(?:.*\n){46}", "\n".join(result) + "\n", 1)
+    if len(result) != 46:
+        sys.exit("capi/src/lib.rs:1: expected exactly 23 exports")
     return result
 
 
@@ -122,7 +123,8 @@ def generate(source: str) -> str:
                                      text, number).groups()
             doc = source.splitlines()[number - 2].removeprefix("/// ")
             lines.append(f"#define {name} ({value}) /* {doc} */")
-    for match in re.finditer(r'#\[repr\(C\)\]\s*#\[derive\([^\n]+\)\]\s*pub struct (\w+) \{(.*?)\n\}',
+    for match in re.finditer(r"#\[repr\(C\)\]\s*#\[derive\([^\n]+\)\]\s*"
+                             r"pub struct (\w+) \{(.*?)\n\}",
                              source, re.DOTALL):
         name, body = match.groups()
         line = source.count("\n", 0, match.start()) + 1
@@ -134,7 +136,7 @@ def generate(source: str) -> str:
             line += 1
         lines.append(f"}} {TYPES[name]};")
     lines.extend(exports(source))
-    return "\n".join([*lines, '#ifdef __cplusplus\n}\n#endif\n#endif\n'])
+    return "\n".join([*lines, "#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 
 
 def main() -> None:

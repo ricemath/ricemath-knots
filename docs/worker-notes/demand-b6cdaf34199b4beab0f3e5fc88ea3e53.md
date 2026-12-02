@@ -3,3 +3,4 @@ I will preserve existing gate steps and append the four requested checks.
 I will test stale-header and layout-drift detection, then run the full project gate.
 Only task paths and this required worker record will change; no git writes are used.
 Read the Rust boundary, all macro shapes and layout tests; smoke compilation fails as expected before the generated header exists. Next: implement strict generation and append gate checks.
+Added smoke checks first, then generator and appended gate steps. Initial parser stopped at a conversion expression's closing parenthesis; anchored macro endings to complete invocation lines and am checking generation/lints/build.
