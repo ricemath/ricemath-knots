@@ -69,6 +69,9 @@ func TestBraidWordReplay(t *testing.T) {
 			values := integers(t, parts[1], ",")
 			letters := make([]int8, len(values))
 			for i, v := range values {
+				if v < -128 || v > 127 {
+					t.Fatal("letter out of range")
+				}
 				letters[i] = int8(v)
 			}
 			w, err := NewBraidWord(n, letters)
