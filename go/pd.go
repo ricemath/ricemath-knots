@@ -98,10 +98,14 @@ func pdDirection(cr [][4]uint8, occ *pdOccurrences, m uint8, h int) ([]int, erro
 		e2 := pdLabel(cr, tail)
 		h = occ.other(e2, tail)
 		if e2 == m {
-			if len(path) == 1 { return nil, pdBad("crossings", "a component has one edge") }
+			if len(path) == 1 {
+				return nil, pdBad("crossings", "a component has one edge")
+			}
 			return path, nil
 		}
-		if int(e2) != int(e)+1 || len(path) > 2*len(cr) { break }
+		if int(e2) != int(e)+1 || len(path) > 2*len(cr) {
+			break
+		}
 		e = e2
 	}
 	return nil, nil
@@ -125,7 +129,9 @@ func NewPdCode(crossings [][4]uint8) (PdCode, error) {
 		var paths [2][]int
 		for i, h := range occ[m] {
 			paths[i], err = pdDirection(crossings, &occ, uint8(m), h)
-			if err != nil { return PdCode{}, err }
+			if err != nil {
+				return PdCode{}, err
+			}
 		}
 		if (paths[0] == nil) == (paths[1] == nil) {
 			return PdCode{}, pdBad("crossings", "the orientation of a component is not defined by the labels and the under passes")
@@ -133,7 +139,7 @@ func NewPdCode(crossings [][4]uint8) (PdCode, error) {
 		component++
 		for _, h := range append(paths[0], paths[1]...) {
 			pd.components[m] = component
-			pd.positive |= uint64(h%4/3) << (h/4)
+			pd.positive |= uint64(h%4/3) << (h / 4)
 			m++
 		}
 	}
@@ -239,7 +245,9 @@ func (pd PdCode) Roles(crossing int) (Roles, bool) {
 
 // Sign returns the unitless crossing sign +1 or -1; false outside 0..n-1.
 func (pd PdCode) Sign(crossing int) (int, bool) {
-	if crossing < 0 || crossing >= pd.count { return 0, false }
+	if crossing < 0 || crossing >= pd.count {
+		return 0, false
+	}
 	return 2*int((pd.positive>>crossing)&1) - 1, true
 }
 
