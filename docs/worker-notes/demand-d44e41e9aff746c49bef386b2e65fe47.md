@@ -5,3 +5,4 @@ Inspected the existing examples and checks; shortened documentation prose while 
 All five examples and both document tests passed with the race detector; removed redundant prose and optional usage detail to meet the overall line budget.
 Mutation check rejected an altered Alexander output with its document line number; restored the document. Gate is running; trimmed optional method rows while retaining all required function/type/error mappings.
 Gate passed Rust and C checks but staticcheck could not write its read-only home cache; rerunning with tool caches under ignored target/.
+Complete: focused race tests passed, output-mutation check passed, README remains the single requested paragraph, and the full gate ended GATE GREEN with writable tool caches; 394 added lines including these notes.
