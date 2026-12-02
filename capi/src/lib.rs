@@ -582,7 +582,7 @@ mod tests {
     }
     #[cfg(feature = "std")]
     #[test] fn concurrent_details_are_independent() {
-        let threads: std::vec::Vec<_> = (0..4).map(|case| std::thread::spawn(move || {
+        let threads: Vec<_> = (0..4).map(|case| std::thread::spawn(move || {
             let mut d = dirty_detail(); failed_call(case, &raw mut d); expected_detail(case, &d);
         })).collect();
         for thread in threads { thread.join().unwrap(); }
