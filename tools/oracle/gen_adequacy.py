@@ -27,7 +27,7 @@ def _load(name: str) -> types.ModuleType:
     return module
 
 
-def union_state(tuples: list, all_a: bool) -> tuple[int, bool]:
+def union_state(tuples: list, *, all_a: bool) -> tuple[int, bool]:
     """Count label classes and test distinct smoothing arcs (route O)."""
     parent = list(range(2 * len(tuples) + 1))
 
@@ -44,7 +44,7 @@ def union_state(tuples: list, all_a: bool) -> tuple[int, bool]:
     return circles, adequate
 
 
-def walk_state(tuples: list, all_a: bool, flip: int = -1) -> int:
+def walk_state(tuples: list, *, all_a: bool, flip: int = -1) -> int:
     """Follow smoothing ports and opposite arc ends to count cycles (route X)."""
     ends: dict = {}
     smoothing = {}
@@ -77,19 +77,23 @@ def check_properties(formulas: types.ModuleType, diagram: object, values: tuple)
     sa, sb, plus, minus = values
     tuples = [formulas.tuple_of(c) for c in diagram.crs]
     reflected = [(d, a, b, c) for a, b, c, d in tuples]
-    assert union_state(reflected, True) == (sb, minus)
-    assert union_state(reflected, False) == (sa, plus)
+    assert union_state(reflected, all_a=True) == (sb, minus)
+    assert union_state(reflected, all_a=False) == (sa, plus)
     if diagram.case.startswith("t2_"):
-        assert plus and minus
+        assert plus
+        assert minus
     n = len(tuples)
     if n <= 15:
         bracket = formulas.bracket_state_sum(diagram.crs)
         top, bottom = n + 2 * sa - 2, -n - 2 * sb + 2
-        assert max(bracket) <= top and min(bracket) >= bottom
+        assert max(bracket) <= top
+        assert min(bracket) >= bottom
         if plus:
-            assert max(bracket) == top and bracket[top] == (-1) ** (sa - 1)
+            assert max(bracket) == top
+            assert bracket[top] == (-1) ** (sa - 1)
         if minus:
-            assert min(bracket) == bottom and bracket[bottom] == (-1) ** (sb - 1)
+            assert min(bracket) == bottom
+            assert bracket[bottom] == (-1) ** (sb - 1)
 
 
 def main() -> int:
@@ -99,8 +103,11 @@ def main() -> int:
     args = parser.parse_args()
     formulas, generator = _load("formulas"), _load("gen_fixtures")
     lines = [
-        "# generator: tools/oracle/gen_adequacy.py 1; "
-        f"Python {platform.python_version()}; sympy {formulas.sympy.__version__}; date {args.date}",
+        (
+            "# generator: tools/oracle/gen_adequacy.py 1; "
+            f"Python {platform.python_version()}; "
+            f"sympy {formulas.sympy.__version__}; date {args.date}"
+        ),
         "# O: label union-find; X: arc walks and single-crossing flips; exact equality.",
         "function\tcase\tpd\tbraid\tints\terror\to\tx",
     ]
@@ -108,18 +115,19 @@ def main() -> int:
     for case in CASES:
         diagram = diagrams[case]
         tuples = [formulas.tuple_of(c) for c in diagram.crs]
-        sa, plus = union_state(tuples, True)
-        sb, minus = union_state(tuples, False)
-        xa, xb = walk_state(tuples, True), walk_state(tuples, False)
-        xp = all(walk_state(tuples, True, x) == xa - 1 for x in range(len(tuples)))
-        xm = all(walk_state(tuples, False, x) == xb - 1 for x in range(len(tuples)))
+        sa, plus = union_state(tuples, all_a=True)
+        sb, minus = union_state(tuples, all_a=False)
+        xa, xb = walk_state(tuples, all_a=True), walk_state(tuples, all_a=False)
+        xp = all(walk_state(tuples, all_a=True, flip=x) == xa - 1 for x in range(len(tuples)))
+        xm = all(walk_state(tuples, all_a=False, flip=x) == xb - 1 for x in range(len(tuples)))
         values, walked = (sa, sb, plus, minus), (xa, xb, xp, xm)
         if values != walked:
             msg = f"{case}: O {values} differs from X {walked}"
             raise SystemExit(msg)
         check_properties(formulas, diagram, values)
         for function, o, x in zip(FUNCTIONS, values, walked, strict=True):
-            lines.append("\t".join((function, case, diagram.pd, "-", "-", "-", str(int(o)), str(int(x)))))
+            fields = (function, case, diagram.pd, "-", "-", "-", str(int(o)), str(int(x)))
+            lines.append("\t".join(fields))
     path = ROOT / "tests" / "data" / "adequacy.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {4 * len(CASES)} rows to {path.relative_to(ROOT)}")
