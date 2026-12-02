@@ -48,7 +48,6 @@ func KauffmanBracket(pd *PdCode) (p LaurentPoly, err error) {
 	if n == 0 {
 		return LaurentPolyOne(), nil
 	}
-	// Each count is at most 2^24, so accumulation fits int64.
 	var counts [49][25]int64
 	most := 0
 	for state := uint64(0); state < 1<<n; state++ {
