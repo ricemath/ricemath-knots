@@ -1,0 +1,27 @@
+name: coloring_mod
+module: colorings
+status: implemented
+row: COLORING-COUNT-MODULO-N
+functions: [fox_coloring_count_mod, is_fox_colorable]
+signatures: |
+  pub fn fox_coloring_count_mod(pd: &PdCode, n: u32) -> Result<u128, Error>
+  pub fn is_fox_colorable(pd: &PdCode, n: u32) -> Result<bool, Error>
+summary: "Fox colouring counts and nonconstant colourability for composite and prime moduli"
+fixture: ../data/coloring_mod.tsv fox_coloring_count_mod
+formula: "factor n into prime powers q=p^e; minimum-valuation pivots p^v contribute p^v and free columns contribute q; CRT multiplies kernel counts; colourable iff any kernel exponent exceeds e"
+range_note: "every valid PdCode; 2 <= n < 2^16, else InvalidInput:n; count overflow gives NoValue; colourability forms no powers"
+citations:
+  - source: "Fox, R. H., A quick trip through knot theory (1962)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Given generated diagrams and moduli, when replay_coloring_mod runs, then brute-force or prime-power counts and errors equal every O row"
+    test: tests/coloring_mod.rs
+  - route: X
+    what: "Given the same rows, when replay_coloring_mod runs, then results equal sympy integer Smith normal form kernel sizes"
+    test: tests/coloring_mod.rs
+  - route: P
+    what: "Given generated diagrams, when route_p_identities runs, then prime counts agree, n divides the count, coprime moduli multiply, and coprime knot determinants give n"
+    test: tests/coloring_mod.rs
+types: [u128, u32, bool]
