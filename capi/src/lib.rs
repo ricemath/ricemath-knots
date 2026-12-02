@@ -120,11 +120,12 @@ pub extern "C" fn rm_knots_error_kind_name(code: i32) -> *const c_char {
 pub extern "C" fn rm_knots_version() -> *const c_char {
     static VERSION: [u8; ricemath_knots::VERSION.len() + 1] = const {
         let mut bytes = [0; ricemath_knots::VERSION.len() + 1];
-        let source = ricemath_knots::VERSION.as_bytes();
-        let mut i = 0;
-        while i < source.len() {
-            if let (Some(dst), Some(src)) = (bytes.get_mut(i), source.get(i)) { *dst = *src; }
-            i += 1;
+        let mut source = ricemath_knots::VERSION.as_bytes();
+        let mut target = bytes.as_mut_slice();
+        while let (Some((dst, tail)), Some((src, rest))) = (target.split_first_mut(), source.split_first()) {
+            *dst = *src;
+            target = tail;
+            source = rest;
         }
         bytes
     };
