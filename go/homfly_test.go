@@ -40,7 +40,7 @@ func TestHomflyPolynomialBraidIndexLowerBoundReplay(t *testing.T) {
 	}, 72)
 	replayPort(t, "../tests/data/braid_index.tsv", func([]string) map[string]any {
 		return map[string]any{"braid_index_lower_bound": BraidIndexLowerBound}
-	}, 46)
+	}, 65)
 }
 
 // Given the unknot and every accepted one-crossing code, when evaluated, then P=1.
