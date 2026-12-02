@@ -18,8 +18,7 @@ func BraidClosure(b *BraidWord) (PdCode, error) {
 	fresh := cur[b.Strands()-1] + 1
 	roles := make([]Roles, b.Len())
 	for x, l := range b.Letters() {
-		i := max(int(l), -int(l))
-		i--
+		i := max(int(l), -int(l)) - 1
 		aIn, bIn := cur[i], cur[i+1]
 		aOut, bOut := fresh, fresh+1
 		fresh += 2
