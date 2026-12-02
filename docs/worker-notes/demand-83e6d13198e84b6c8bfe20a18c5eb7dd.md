@@ -8,3 +8,4 @@ Clippy initially treated unmarked helper items as production code; put the repla
 Workspace clippy passes with no lint exceptions; the replay remains under 400 lines. Running the Jones-to-bracket mutation in a wrapper that restores the original C source afterward.
 Jones mutation failed on 60 rows and named jones_polynomial as required (4.137 seconds); the original C implementation is restored. Added explicit assertions that the two NoValue rows are one Fox count and one handle reduction. Starting the full gate.
 The gate has passed fixture integrity, specs, rustdoc rules, formatting, workspace clippy, and lint checks; workspace tests are running. Only replay.rs and the required worker notes differ on disk.
+Workspace tests and doctests passed; the replay took 4.01 seconds in the gate. Validation report matches, and the gate is building host no_std tests next.
