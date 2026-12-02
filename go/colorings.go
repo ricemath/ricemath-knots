@@ -44,13 +44,7 @@ func coloringPrime(p uint32) bool {
 	if p < 2 || p >= 1<<16 {
 		return false
 	}
-	if p == 2 {
-		return true
-	}
-	if p%2 == 0 {
-		return false
-	}
-	for divisor := uint32(3); divisor*divisor <= p; divisor += 2 {
+	for divisor := uint32(2); divisor*divisor <= p; divisor++ {
 		if p%divisor == 0 {
 			return false
 		}
@@ -66,22 +60,9 @@ func coloringChecked(v *big.Int) error {
 }
 
 func coloringPower(base, exponent uint32) (*big.Int, error) {
-	acc, factor := big.NewInt(1), big.NewInt(int64(base))
-	for exponent > 0 {
-		if exponent&1 != 0 {
-			if err := coloringChecked(acc.Mul(acc, factor)); err != nil {
-				return nil, err
-			}
-		}
-		exponent >>= 1
-		if exponent == 0 {
-			break
-		}
-		if err := coloringChecked(factor.Mul(factor, factor)); err != nil {
-			return nil, err
-		}
-	}
-	return acc, nil
+	// Positive bases make the final power bound every intermediate product.
+	v := new(big.Int).Exp(big.NewInt(int64(base)), big.NewInt(int64(exponent)), nil)
+	return v, coloringChecked(v)
 }
 
 func coloringMod(pd *PdCode, n uint32, count bool) (*big.Int, error) {
@@ -143,15 +124,7 @@ func coloringArcs(pd *PdCode) ([129]int, int) {
 		if owner[start] != -1 {
 			continue
 		}
-		edge := uint8(start)
-		for range 128 {
-			owner[edge] = count
-			next, ok := pd.NextEdge(edge)
-			if !ok || int(next) == start {
-				break
-			}
-			edge = next
-		}
+		coloringPaint(pd, &[129]bool{}, &owner, uint8(start&255), count)
 		count++
 	}
 	return owner, count
@@ -193,17 +166,8 @@ func coloringMatrix(pd *PdCode, modulus uint32) (coloringRows, int) {
 }
 
 func coloringModPower(base, exponent, modulus uint32) uint32 {
-	acc := uint32(1)
-	for exponent > 0 {
-		if exponent&1 != 0 {
-			acc = (acc * base) % modulus
-		}
-		exponent >>= 1
-		if exponent > 0 {
-			base = (base * base) % modulus
-		}
-	}
-	return acc
+	value := new(big.Int).Exp(big.NewInt(int64(base)), big.NewInt(int64(exponent)), big.NewInt(int64(modulus)))
+	return uint32(value.Uint64() & 0xffff)
 }
 
 func coloringRank(matrix *coloringRows, height, width int, p uint32) int {
@@ -246,13 +210,8 @@ func coloringValuation(value, prime uint32) uint32 {
 }
 
 func coloringInverse(value, q uint32) uint32 {
-	a, b, x, y := int64(value), int64(q), int64(1), int64(0)
-	for b != 0 {
-		quotient := a / b
-		a, b = b, a%b
-		x, y = y, x-quotient*y
-	}
-	return uint32(((x%int64(q) + int64(q)) % int64(q)) & 0xffff)
+	inverse := new(big.Int).ModInverse(big.NewInt(int64(value)), big.NewInt(int64(q)))
+	return uint32(inverse.Uint64() & 0xffff)
 }
 
 // Choose the first minimum-valuation entry, preserving row-major tie order.
