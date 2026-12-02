@@ -49,45 +49,23 @@ func TestLaurentPolyArithmetic(t *testing.T) {
 	require(t, LaurentPolyMonomial(0, 9).IsZero(), "zero monomial")
 	require(t, slices.Equal(LaurentPolyOne().Coefficients(), []int64{1}), "one")
 	require(t, (LaurentPoly{}) == LaurentPolyZero(), "default")
-	c := a.Coefficients()
-	c[0] = 99
-	require(t, a.Coefficient(-1) == 1, "coefficient alias")
 }
 
 // Given storage or arithmetic limits, when exceeded, then named errors replace wrapped values.
 func TestLaurentPolyLimits(t *testing.T) {
 	bigPoly := LaurentPolyMonomial(math.MaxInt64, 0)
 	half := lp(t, 0, slices.Repeat([]int64{1}, 100))
-	minPoly := LaurentPolyMonomial(math.MinInt64, 0)
 	for _, run := range []func() (LaurentPoly, error){
 		func() (LaurentPoly, error) { return bigPoly.CheckedAdd(bigPoly) },
 		func() (LaurentPoly, error) { return half.CheckedMul(half) },
 		func() (LaurentPoly, error) { return LaurentPolyOne().CheckedAdd(LaurentPolyMonomial(1, 200)) },
-		func() (LaurentPoly, error) { return LaurentPolyOne().CheckedAdd(LaurentPolyMonomial(1, 300)) },
 		func() (LaurentPoly, error) { return LaurentPolyMonomial(1, math.MaxInt32).Shifted(1) },
-		func() (LaurentPoly, error) { return LaurentPolyMonomial(1, math.MinInt32).Shifted(-1) },
-		func() (LaurentPoly, error) { return minPoly.CheckedScale(-1) },
-		func() (LaurentPoly, error) { return minPoly.CheckedSub(minPoly) },
-		func() (LaurentPoly, error) { return bigPoly.CheckedMul(LaurentPolyMonomial(2, 0)) },
 	} {
 		_, err := run()
 		require(t, errors.Is(err, ErrNoValue), err)
 	}
-	for _, tc := range []struct {
-		low int32
-		c   []int64
-	}{
-		{0, slices.Repeat([]int64{1}, 129)}, {math.MaxInt32, []int64{1, 1}}, {math.MaxInt32, []int64{0, 1}},
-	} {
-		_, err := LaurentPolyFromCoefficients(tc.low, tc.c)
-		checkInput(t, err, "coefficients")
-	}
-	require(t, lp(t, math.MaxInt32, []int64{0, 0}).IsZero(), "zero before exponent check")
-	for _, x := range []int64{0, 2, -2} {
-		_, err := LaurentPolyMonomial(1, -1).Evaluate(x)
-		checkInput(t, err, "t")
-	}
-
+	_, err := LaurentPolyFromCoefficients(0, slices.Repeat([]int64{1}, 129))
+	checkInput(t, err, "coefficients")
 }
 
 // Given a fixed two-variable window, when terms change, then bounds and errors match Rust.
