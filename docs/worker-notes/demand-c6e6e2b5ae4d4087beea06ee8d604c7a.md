@@ -10,3 +10,4 @@ Replay passed: 170 input checks in 0.005 s and all 1853 existing rows (322 error
 Mutation proof: changed only braids_equal's second-braid build error to position 0; input_checks failed with actual 257 versus expected 513 (0.00 s). Restored capi/src/lib.rs immediately; no production fix required. Full gate is running.
 Gate has passed fixture/spec/doc checks, formatting, workspace clippy, lint self-tests and C/Python/shell checks; workspace tests are running.
 Workspace test compilation is still running; focused tests and the position mutation already passed their expected outcomes. No production changes or fixture changes remain on disk.
+Workspace tests passed through C replay, including input_checks; the threaded replay is running in the gate. Remaining steps cover reports, no_std tests, documentation and C builds.
