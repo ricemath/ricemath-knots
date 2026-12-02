@@ -7,3 +7,4 @@ Run focused C API checks and the declared tools/gate.sh gate.
 Added tests first and observed missing-function/type compilation failures; implemented polynomial layouts and twelve wrappers, and all 16 focused C API tests now pass. Next run lint, host no_std, and the full gate.
 Host no_std rlib build passed. The first gate stopped on documentation backticks; corrected those references and restarted the gate without adding lint exceptions.
 Clippy requested smaller test functions; split the error/null coverage and extracted polynomial result assertions. No lint exception or baseline edit is needed. Restarted the gate.
+Refined test helpers to satisfy complexity and large-argument lints, and added a diagram-generated coloring count with a nonzero high half. The complete change remains below 400 added source lines; full gate is running again.
