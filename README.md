@@ -108,6 +108,13 @@ Route O uses Python integer definitions; 425 report rows also match route X (sym
 As [PLAN.md](PLAN.md) and the [specifications](spec/) describe, route S uses independent methods such as Temperley-Lieb, Burau and Hecke algebra; route P checks closed forms and identities. Their counts are not recorded in this report.
 No floating-point tolerance or speed measurement is claimed; no knot table is shipped.
 
+## C library
+
+The C library `capi/` exposes every function with the result of the Rust crate,
+a generated header and a `no_std` static library; it is not published.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+See [docs/c-api.md](docs/c-api.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record the citations below as `read: none` with `locator: missing`
