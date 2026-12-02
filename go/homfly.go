@@ -11,14 +11,13 @@ type homflyWeight struct {
 // HomflyPolynomial returns dimensionless P(v,z), with v^-1 P(L+) - v P(L-) = z P(L0)
 // and P(unknot)=1. InvalidInputError names pd above 20 crossings; NoValueError
 // reports coefficient overflow or exponents outside the Poly2 window.
-func HomflyPolynomial(pd *PdCode) (Poly2, error) {
+func HomflyPolynomial(pd *PdCode) (p Poly2, err error) {
+	defer alexRecover(&err)
 	if pd.CrossingCount() > MaxHomflyCrossings {
 		return Poly2{}, &InvalidInputError{"pd", "more than MAX_HOMFLY_CROSSINGS crossings"}
 	}
 	acc := Poly2Zero()
-	if err := homflyDescend(pd, homflyWeight{coefficient: 1}, 0, &acc); err != nil {
-		return Poly2{}, err
-	}
+	homflyDescend(pd, homflyWeight{coefficient: 1}, 0, &acc)
 	return acc, nil
 }
 
@@ -37,22 +36,15 @@ func BraidIndexLowerBound(pd *PdCode) (int, error) {
 	return int((hi-lo)/2) + 1, nil
 }
 
-func homflyDescend(pd *PdCode, w homflyWeight, extra int, acc *Poly2) error {
-	x, err := homflyFirstBad(pd)
-	if err != nil {
-		return err
-	}
+func homflyDescend(pd *PdCode, w homflyWeight, extra int, acc *Poly2) {
+	x := homflyFirstBad(pd)
 	if x < 0 {
-		return homflyAddUnlink(w, pd.ComponentCount(), extra, acc)
+		homflyAddUnlink(w, pd.ComponentCount(), extra, acc)
+		return
 	}
 	r, ok := pd.Roles(x)
-	if !ok {
-		return polynomialOverflow()
-	}
-	switched, err := pd.Switched(x)
-	if err != nil {
-		return err
-	}
+	alexRequire(ok, polynomialOverflow())
+	switched := alexValue(pd.Switched(x))
 	delta := int32(2)
 	if !r.Positive {
 		delta = -2
@@ -60,13 +52,9 @@ func homflyDescend(pd *PdCode, w homflyWeight, extra int, acc *Poly2) error {
 	// Exponent sums and circle counts are bounded by the 20-crossing input.
 	switchedWeight := w
 	switchedWeight.v += delta
-	if err = homflyDescend(&switched, switchedWeight, extra, acc); err != nil {
-		return err
-	}
+	homflyDescend(&switched, switchedWeight, extra, acc)
 	smoothed, circles, err := pd.Smoothed(x)
-	if err != nil {
-		return err
-	}
+	alexRequire(err == nil, err)
 	if r.Positive {
 		w.v++
 	} else {
@@ -74,56 +62,41 @@ func homflyDescend(pd *PdCode, w homflyWeight, extra int, acc *Poly2) error {
 		w.coefficient = -w.coefficient
 	}
 	w.z++
-	return homflyDescend(&smoothed, w, extra+circles, acc)
+	homflyDescend(&smoothed, w, extra+circles, acc)
 }
 
-func homflyAddUnlink(w homflyWeight, components, extra int, acc *Poly2) error {
+func homflyProduct(a, b int64) int64 {
+	var product int64
+	err := accumulateCoefficient(&product, a, b)
+	alexRequire(err == nil, err)
+	return product
+}
+
+func homflyAddUnlink(w homflyWeight, components, extra int, acc *Poly2) {
 	degree := components + extra - 1
-	if degree < 0 || degree > 2*MaxHomflyCrossings {
-		return polynomialOverflow()
-	}
+	alexRequire(degree >= 0 && degree <= 2*MaxHomflyCrossings, polynomialOverflow())
 	sign := int64(1)
 	for j := 0; j <= degree; j++ {
-		choose, err := homflyBinomial(degree, j)
-		if err != nil {
-			return err
-		}
-		coefficient := int64(0)
-		if err = accumulateCoefficient(&coefficient, w.coefficient, choose); err != nil {
-			return err
-		}
-		signed := int64(0)
-		if err = accumulateCoefficient(&signed, coefficient, sign); err != nil {
-			return err
-		}
-		if err = acc.AddTerm(signed, w.v+int32(2*j)-int32(degree), w.z-int32(degree)); err != nil {
-			return err
-		}
+		coefficient := homflyProduct(homflyProduct(w.coefficient, homflyBinomial(degree, j)), sign)
+		err := acc.AddTerm(coefficient, w.v+int32(2*j)-int32(degree), w.z-int32(degree))
+		alexRequire(err == nil, err)
 		sign = -sign
 	}
-	return nil
 }
 
-func homflyBinomial(n, k int) (int64, error) {
-	k = min(k, n-k)
+func homflyBinomial(n, k int) int64 {
 	value := int64(1)
-	for i := 0; i < k; i++ {
-		product := int64(0)
-		if err := accumulateCoefficient(&product, value, int64(n-i)); err != nil {
-			return 0, err
-		}
-		denominator := int64(i + 1)
-		if product%denominator != 0 {
-			return 0, polynomialOverflow()
-		}
+	for i := 0; i < min(k, n-k); i++ {
+		product, denominator := homflyProduct(value, int64(n-i)), int64(i+1)
+		alexRequire(product%denominator == 0, polynomialOverflow())
 		value = product / denominator
 	}
-	return value, nil
+	return value
 }
 
-func homflyFirstBad(pd *PdCode) (int, error) {
+func homflyFirstBad(pd *PdCode) int {
 	if pd.CrossingCount() == 0 {
-		return -1, nil
+		return -1
 	}
 	var cross [2*MaxHomflyCrossings + 1]int
 	var under [2*MaxHomflyCrossings + 1]bool
@@ -132,9 +105,7 @@ func homflyFirstBad(pd *PdCode) (int, error) {
 	}
 	for x := 0; x < pd.CrossingCount(); x++ {
 		r, ok := pd.Roles(x)
-		if !ok {
-			return -1, polynomialOverflow()
-		}
+		alexRequire(ok, polynomialOverflow())
 		cross[r.UnderIn], under[r.UnderIn] = x, true
 		cross[r.OverIn] = x
 	}
@@ -146,26 +117,22 @@ func homflyFirstBad(pd *PdCode) (int, error) {
 				break
 			}
 		}
-		if int(start) > pd.EdgeCount() {
-			return -1, polynomialOverflow()
-		}
+		alexRequire(int(start) <= pd.EdgeCount(), polynomialOverflow())
 		for edge := start; ; {
 			x := cross[edge]
 			if x >= 0 && !seen[x] {
 				seen[x] = true
 				if under[edge] {
-					return x, nil
+					return x
 				}
 			}
 			next, ok := pd.NextEdge(edge)
-			if !ok {
-				return -1, polynomialOverflow()
-			}
+			alexRequire(ok, polynomialOverflow())
 			edge = next
 			if edge == start {
 				break
 			}
 		}
 	}
-	return -1, nil
+	return -1
 }
