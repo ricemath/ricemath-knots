@@ -102,7 +102,6 @@ func errorKind(err error) string {
 	return "unexpected: " + err.Error()
 }
 
-// checkRow returns one for a successful value and zero for an expected error.
 func checkRow(t *testing.T, r []string, f [2]any) int {
 	t.Helper()
 	a, ae := callRow(t, r, f[0])
@@ -147,7 +146,6 @@ func TestConcurrentCalls(t *testing.T) {
 }
 
 func benchmark[T any](b *testing.B, name string, fn func(*knots.PdCode) (T, error)) {
-	b.Helper()
 	for _, r := range must(fixture.Read("../../tests/fixtures/exact.tsv")).Rows {
 		if r[0] != name || r[5] != "-" {
 			continue

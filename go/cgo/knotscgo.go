@@ -8,13 +8,9 @@ package knotscgo
 #include "ricemath_knots.h"
 typedef int32_t (*call_fn)(const void *, const void *, size_t, size_t, void *, rm_knots_error_detail *);
 #define CALL(id, name) static int32_t call_##id(const void *a, const void *b, size_t i, size_t j, void *out, rm_knots_error_detail *d) { return rm_knots_##name(a, out, d); } static call_fn id(void) { return call_##id; }
-CALL(cc, component_count) CALL(wr, writhe) CALL(sc, seifert_circle_count) CALL(al, is_alternating)
-CALL(tc, is_tricolorable) CALL(dt, knot_determinant) CALL(ap, alexander_polynomial) CALL(cp, conway_polynomial)
-CALL(kb, kauffman_bracket) CALL(jp, jones_polynomial) CALL(mi, mirror) CALL(hp, homfly_polynomial)
-CALL(bc, braid_closure) CALL(es, exponent_sum) CALL(hr, handle_reduce) CALL(tb, is_trivial_braid)
+CALL(cc, component_count) CALL(wr, writhe) CALL(sc, seifert_circle_count) CALL(al, is_alternating) CALL(tc, is_tricolorable) CALL(dt, knot_determinant) CALL(ap, alexander_polynomial) CALL(cp, conway_polynomial) CALL(kb, kauffman_bracket) CALL(jp, jones_polynomial) CALL(mi, mirror) CALL(hp, homfly_polynomial) CALL(bc, braid_closure) CALL(es, exponent_sum) CALL(hr, handle_reduce) CALL(tb, is_trivial_braid)
 #define EXTRA(id, expression) static int32_t call_##id(const void *a, const void *b, size_t i, size_t j, void *out, rm_knots_error_detail *d) { return expression; } static call_fn id(void) { return call_##id; }
-EXTRA(ln, rm_knots_linking_number(a, i, j, out, d)) EXTRA(fc, rm_knots_fox_coloring_count(a, (uint32_t)i, out, (uint64_t *)out + 1, d))
-EXTRA(be, rm_knots_braids_equal(a, b, out, d)) EXTRA(co, rm_knots_sigma_compare(a, b, out, d))
+EXTRA(ln, rm_knots_linking_number(a, i, j, out, d)) EXTRA(fc, rm_knots_fox_coloring_count(a, (uint32_t)i, out, (uint64_t *)out + 1, d)) EXTRA(be, rm_knots_braids_equal(a, b, out, d)) EXTRA(co, rm_knots_sigma_compare(a, b, out, d))
 static int32_t invoke(call_fn fn, const void *a, const void *b, size_t i, size_t j, void *out, rm_knots_error_detail *d) { return fn(a, b, i, j, out, d); }
 */
 import "C"
@@ -70,11 +66,10 @@ func statusError(code C.int32_t, d *C.rm_knots_error_detail, names ...string) er
 	return fmt.Errorf("c library status %d: %s", int32(code), reason)
 }
 
-// call passes only pointer-free C records, with fresh output and detail per call.
+// call matches typed C adapters and converters over pointer-free records, with fresh output and detail.
 func call[O, G any](in input, fn C.call_fn, convert func(O) (G, error)) (G, error) {
 	var out O
 	var d C.rm_knots_error_detail
-	// The typed C adapters and converters select the same output representation.
 	dst := unsafe.Pointer(&out)
 	code := C.invoke(fn, in.a, in.b, in.i, in.j, dst, &d)
 	if err := statusError(code, &d, in.names...); err != nil {
