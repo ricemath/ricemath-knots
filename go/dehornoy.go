@@ -36,23 +36,18 @@ func reduceWords(w []int8) []int8 {
 			} else {
 				next = append(next, l)
 			}
-			alexRequire(len(next) <= MaxWorkLetters, workWordError())
 		}
 		next = append(next, w[k+1:]...)
-		alexRequire(len(next) <= MaxWorkLetters, workWordError())
+		alexRequire(len(next) <= MaxWorkLetters, &NoValueError{"the work word passes MAX_WORK_LETTERS letters"})
 		w = next
 	}
 }
-func workWordError() error { return &NoValueError{"the work word passes MAX_WORK_LETTERS letters"} }
 
-// HandleReduce applies earliest-ending handle substitutions, returning a word on b's strands (unitless).
-// NoValueError reports work above 4096 letters or a reduced result above 64 letters.
+// HandleReduce applies earliest-ending handle substitutions on b's strands (unitless); NoValueError reports work above 4096 or a result above 64 letters.
 func HandleReduce(b *BraidWord) (result BraidWord, err error) {
 	defer alexRecover(&err)
 	w := reduceWords(b.Letters())
-	if len(w) > 64 {
-		return BraidWord{}, &NoValueError{"the reduced word has more than MAX_LETTERS letters"}
-	}
+	alexRequire(len(w) <= 64, &NoValueError{"the reduced word has more than MAX_LETTERS letters"})
 	return NewBraidWord(b.Strands(), w)
 }
 
@@ -62,15 +57,13 @@ func IsTrivialBraid(b *BraidWord) (bool, error) {
 	return BraidsEqual(&empty, b)
 }
 
-// BraidsEqual tests whether a^-1*b reduces to empty, dimensionless.
-// InvalidInputError names b for differing strands; NoValueError reports work capacity.
+// BraidsEqual tests empty reduction of a^-1*b (unitless); InvalidInputError names b for differing strands, NoValueError reports capacity.
 func BraidsEqual(a, b *BraidWord) (bool, error) {
 	order, e := SigmaCompare(a, b)
 	return e == nil && order == 0, e
 }
 
-// SigmaCompare returns -1, 0 or 1 in the Dehornoy order, from the least-index sign of reduced a^-1*b.
-// The result is dimensionless; InvalidInputError names b for differing strands, NoValueError reports capacity.
+// SigmaCompare returns the unitless Dehornoy order (-1,0,1) from the least-index sign of reduced a^-1*b; InvalidInputError names b for differing strands, NoValueError reports capacity.
 func SigmaCompare(a, b *BraidWord) (order int, err error) {
 	defer alexRecover(&err)
 	if a.Strands() != b.Strands() {
@@ -88,13 +81,11 @@ func SigmaCompare(a, b *BraidWord) (order int, err error) {
 	return sign, nil
 }
 
-// BurauMatrix writes the unitless unreduced Burau representation in t, row-major, returning strands squared.
-// Right blocks are [[1-t,t],[1,0]] or [[0,1],[t^-1,1-t^-1]]. InvalidInputError names out
-// for short buffers; NoValueError reports intermediate polynomial overflow, possibly after partial writes.
-func BurauMatrix(b *BraidWord, out []LaurentPoly) (count int, err error) {
+// BurauMatrix writes unitless row-major Burau blocks [[1-t,t],[1,0]] or [[0,1],[t^-1,1-t^-1]], returning strands squared; InvalidInputError names short out, NoValueError reports overflow after possible partial writes.
+func BurauMatrix(b *BraidWord, out []LaurentPoly) (result int, err error) {
 	defer alexRecover(&err)
 	n := b.Strands()
-	count = n * n
+	count := n * n
 	if len(out) < count {
 		return 0, &InvalidInputError{"out", "the matrix needs strands squared entries"}
 	}

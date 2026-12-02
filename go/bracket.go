@@ -23,13 +23,6 @@ func stateJoin(parent []int, a, b uint8) int {
 	return 1
 }
 
-func statePairs(c [4]uint8, allA bool) [2][2]uint8 {
-	if allA {
-		return [2][2]uint8{{c[0], c[1]}, {c[2], c[3]}}
-	}
-	return [2][2]uint8{{c[0], c[3]}, {c[1], c[2]}}
-}
-
 func smoothingState(pd *PdCode, state uint64) ([129]int, int, int) {
 	var parent [129]int
 	for i := range parent {
@@ -41,16 +34,17 @@ func smoothingState(pd *PdCode, state uint64) ([129]int, int, int) {
 		if allA {
 			as++
 		}
-		for _, p := range statePairs(c, allA) {
+		if !allA {
+			c[1], c[3] = c[3], c[1]
+		}
+		for _, p := range [2][2]uint8{{c[0], c[1]}, {c[2], c[3]}} {
 			loops -= stateJoin(parent[:], p[0], p[1])
 		}
 	}
 	return parent, max(1, loops), as
 }
 
-// KauffmanBracket returns sum A^(#A-#B)*(-A^2-A^-2)^(loops-1), one circle normalized to 1.
-// Powers and coefficients are dimensionless. InvalidInputError names pd above 24 crossings;
-// NoValueError reports intermediate integer overflow or polynomial capacity.
+// KauffmanBracket returns unitless sum A^(#A-#B)*(-A^2-A^-2)^(loops-1), one circle normalized to 1; InvalidInputError names pd above 24 crossings, NoValueError reports overflow or capacity.
 func KauffmanBracket(pd *PdCode) (p LaurentPoly, err error) {
 	defer alexRecover(&err)
 	n := pd.CrossingCount()
@@ -85,15 +79,12 @@ func KauffmanBracket(pd *PdCode) (p LaurentPoly, err error) {
 	return out, nil
 }
 
-// JonesPolynomial returns (-A^3)^(-w)*<D> with A^k replaced by s^(-k/2), s=t^(1/2).
-// Exponents are dimensionless s powers. InvalidInputError names pd above 24 crossings;
-// NoValueError reports overflow, odd normalized powers, or polynomial capacity.
+// JonesPolynomial returns unitless (-A^3)^(-w)*<D>, A^k=s^(-k/2), s=t^(1/2); InvalidInputError names pd above 24 crossings, NoValueError reports overflow, odd powers or capacity.
 func JonesPolynomial(pd *PdCode) (p LaurentPoly, err error) {
 	defer alexRecover(&err)
 	bracket := alexValue(KauffmanBracket(pd))
-	low, ok := bracket.LowExponent()
-	alexRequire(ok, bracketInternal())
-	high, _ := bracket.HighExponent()
+	alexRequire(!bracket.IsZero(), bracketInternal())
+	low, high := bracket.low, bracket.low+int32(bracket.length)-1
 	w := Writhe(pd)
 	start := (3*w - high) / 2
 	var coefficients [LaurentTerms]int64
