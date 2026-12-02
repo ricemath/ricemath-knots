@@ -419,7 +419,9 @@ fn coloring_mod(pd: &PdCode, n: u32, count: bool) -> Result<u128, Error> {
         if exponent != 0 {
             let kernel = kernel_exponent(pd, prime, power, exponent);
             if count {
-                result = result.checked_mul(checked_pow(prime, kernel)?).ok_or_else(overflow)?;
+                result = result
+                    .checked_mul(checked_pow(prime, kernel)?)
+                    .ok_or_else(overflow)?;
             } else if kernel > exponent {
                 return Ok(1);
             }
@@ -441,12 +443,15 @@ fn kernel_exponent(pd: &PdCode, prime: u32, q: u32, exponent: u32) -> u32 {
     write_rows(pd, &owner, &mut matrix, q);
     let (mut rank, mut total) = (0, 0);
     while rank < pd.crossing_count().min(width) {
-        let pivot = (rank..pd.crossing_count()).flat_map(|r| (rank..width).map(move |c| (r, c)))
+        let pivot = (rank..pd.crossing_count())
+            .flat_map(|r| (rank..width).map(move |c| (r, c)))
             .filter(|&(r, c)| cell(&matrix, r, c) != 0)
             .min_by_key(|&(r, c)| valuation(u32::from(cell(&matrix, r, c)), prime));
         let Some((row, col)) = pivot else { break };
         matrix.swap(rank, row);
-        for line in &mut matrix { line.swap(rank, col); }
+        for line in &mut matrix {
+            line.swap(rank, col);
+        }
         let v = valuation(u32::from(cell(&matrix, rank, rank)), prime);
         let divisor = prime.pow(v); // At most q; this power cannot overflow.
         let inverse = unit_inverse(u32::from(cell(&matrix, rank, rank)) / divisor, q);
@@ -459,13 +464,18 @@ fn kernel_exponent(pd: &PdCode, prime: u32, q: u32, exponent: u32) -> u32 {
         for line in matrix.iter_mut().take(pd.crossing_count()).skip(rank + 1) {
             let factor = u32::from(line.get(rank).copied().unwrap_or(0)) / divisor;
             for (value, pivot_value) in line.iter_mut().zip(pivot_row).take(width).skip(rank) {
-                *value = mod_u16(u32::from(*value) + q - (factor * u32::from(pivot_value)) % q, q);
+                *value = mod_u16(
+                    u32::from(*value) + q - (factor * u32::from(pivot_value)) % q,
+                    q,
+                );
             }
         }
         // Clear the pivot row by column subtraction. Its column is already zero
         // below the pivot, so these operations leave the unused block unchanged.
         if let Some(line) = matrix.get_mut(rank) {
-            for value in line.iter_mut().take(width).skip(rank + 1) { *value = 0; }
+            for value in line.iter_mut().take(width).skip(rank + 1) {
+                *value = 0;
+            }
         }
         total += v;
         rank += 1;
