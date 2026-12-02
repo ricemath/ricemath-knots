@@ -31,10 +31,13 @@ static void values(const rm_knots_pd *t)
 {
     int32_t v = 0;
     size_t n = 0;
-    uint64_t lo = 0, hi = 0;
+    uint64_t lo = 0;
+    uint64_t hi = 0;
     rm_knots_laurent p = {0};
     rm_knots_pd image = {0};
-    rm_knots_braid b = {2, 3, {1, 1, 1}}, cancel = {3, 2, {1, -1}}, reduced = {0};
+    rm_knots_braid b = {2, 3, {1, 1, 1}};
+    rm_knots_braid cancel = {3, 2, {1, -1}};
+    rm_knots_braid reduced = {0};
     const rm_knots_pd hopf = {2, {{3, 2, 4, 1}, {2, 3, 1, 4}}, {0}};
     CHECK(rm_knots_writhe(t, &v, NULL) == 0 && v == 3);
     CHECK(rm_knots_component_count(t, &n, NULL) == 0 && n == 1);
@@ -60,7 +63,8 @@ static void values(const rm_knots_pd *t)
 static void errors(rm_knots_pd t)
 {
     int32_t v = 12345;
-    uint64_t lo = 123, hi = 456;
+    uint64_t lo = 123;
+    uint64_t hi = 456;
     const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
     CHECK(rm_knots_linking_number(&t, 0, 1, &v, NULL) == 769 && v == 12345);
     CHECK(rm_knots_fox_coloring_count(&t, 0, &lo, &hi, NULL) == 513 && lo == 123 && hi == 456);
