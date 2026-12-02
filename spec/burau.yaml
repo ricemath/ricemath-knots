@@ -1,0 +1,29 @@
+name: burau
+module: dehornoy
+status: implemented
+row: BURAU-MATRIX
+functions: [burau_matrix]
+signatures: |
+  pub fn burau_matrix(b: &BraidWord, out: &mut [LaurentPoly]) -> Result<usize, Error>
+summary: "unreduced Burau matrix over Z[t, t^-1] in a caller buffer"
+fixture: ../data/burau.tsv burau_matrix
+formula: "B starts as I; right multiply each +i block [[1-t,t],[1,0]] or -i block [[0,1],[t^-1,1-t^-1]] in word order"
+range_note: "2 to 16 strands, at most 64 letters; out needs n*n entries; intermediate term capacity or i64 overflow gives NoValue; buffer can be partially written on NoValue"
+citations:
+  - source: "Burau (1936)"
+    locator: "missing"
+    read: none
+  - source: "Birman, Braids, Links, and Mapping Class Groups (1974)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integer column updates; exact encoded matrix or checked-capacity error"
+    test: tests/burau.rs
+  - route: X
+    what: "sympy multiplication of full letter block matrices, compared with O before writing"
+    test: tests/burau.rs
+  - route: P
+    what: "row sums one; inverse product identity; braid relations and braids_equal pairs; evaluation at one gives a permutation matrix"
+    test: tests/burau.rs
+types: [LaurentPoly, usize]
