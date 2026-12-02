@@ -47,7 +47,7 @@
    crate-internal helpers `crate::error::{invalid, no_value, overflow}` and the seed functions.
 2. The stub module doc gives the signatures and the method to write. Keep them exactly.
 3. When the functions of a spec exist, set `status: implemented` in it. `tools/check_specs.py` checks this.
-4. A row adds at most 400 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
+4. A row adds at most 800 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
    `#[allow]` of a lint, no `todo!()`, no `unimplemented!()`, no allocation in `src/`. Indexing is denied
    in `src/` (`clippy::indexing_slicing`): use `get`, `get_mut` or iterators. A local array above
    16384 bytes fails `clippy::large_stack_arrays`: split it. Exception: the crate `capi/` (the C library) uses `unsafe` only at the C boundary, each time with a `// SAFETY:` comment; `src/lib.rs` keeps `#![forbid(unsafe_code)]`.
