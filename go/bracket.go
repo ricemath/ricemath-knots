@@ -6,12 +6,14 @@ const MaxBracketCrossings = 24
 func bracketInternal() error {
 	return &NoValueError{"the bracket state or polynomial exceeds its storage"}
 }
+
 func stateRoot(parent []int, edge int) int {
 	for parent[edge] != edge {
 		edge = parent[edge]
 	}
 	return edge
 }
+
 func stateJoin(parent []int, a, b uint8) int {
 	x, y := stateRoot(parent, int(a)), stateRoot(parent, int(b))
 	if x == y {
@@ -20,12 +22,14 @@ func stateJoin(parent []int, a, b uint8) int {
 	parent[max(x, y)] = min(x, y)
 	return 1
 }
+
 func statePairs(c [4]uint8, allA bool) [2][2]uint8 {
 	if allA {
 		return [2][2]uint8{{c[0], c[1]}, {c[2], c[3]}}
 	}
 	return [2][2]uint8{{c[0], c[3]}, {c[1], c[2]}}
 }
+
 func smoothingState(pd *PdCode, state uint32) (int, int) {
 	var parent [129]int
 	for i := range parent {
@@ -138,6 +142,7 @@ func JonesPolynomial(pd *PdCode) (LaurentPoly, error) {
 	}
 	return out, nil
 }
+
 func extremeState(pd *PdCode, allA bool) (int, bool) {
 	var parent [129]int
 	for i := range parent {

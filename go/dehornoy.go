@@ -19,6 +19,7 @@ func findHandle(w []int8) (int, int, bool) {
 	}
 	return 0, 0, false
 }
+
 func reduceWords(x, y []int8) ([]int8, error) {
 	w := make([]int8, len(x)+len(y))
 	copy(w, x)
@@ -69,6 +70,7 @@ func IsTrivialBraid(b *BraidWord) (bool, error) {
 	w, e := reduceWords(b.Letters(), nil)
 	return len(w) == 0, e
 }
+
 func braidQuotient(a, b *BraidWord) ([]int8, error) {
 	if a.Strands() != b.Strands() {
 		return nil, &InvalidInputError{"b", "must have the strands of a"}
@@ -123,6 +125,7 @@ func BurauMatrix(b *BraidWord, out []LaurentPoly) (int, error) {
 	}
 	return count, nil
 }
+
 func burauColumns(left, right LaurentPoly, positive bool) (LaurentPoly, LaurentPoly, error) {
 	if positive {
 		shift, e := left.Shifted(1)

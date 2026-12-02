@@ -2,10 +2,11 @@ package knots
 
 import (
 	"errors"
-	"github.com/ricemath/ricemath-knots-rust/go/internal/fixture"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/ricemath/ricemath-knots-rust/go/internal/fixture"
 )
 
 func rowWord(t *testing.T, text string) (BraidWord, error) {
@@ -13,6 +14,7 @@ func rowWord(t *testing.T, text string) (BraidWord, error) {
 	parts := strings.Split(text, ":")
 	return NewBraidWord(parse[int](t, parts[0]), parse[[]int8](t, "["+parts[1]+"]"))
 }
+
 func rowPD(t *testing.T, text string) (PdCode, error) {
 	t.Helper()
 	if text == "-" {
@@ -20,12 +22,14 @@ func rowPD(t *testing.T, text string) (PdCode, error) {
 	}
 	return NewPdCode(parse[[][4]uint8](t, "[["+strings.ReplaceAll(text, ";", "],[")+"]]"))
 }
+
 func flag(b bool) []string {
 	if b {
 		return vectors(1)
 	}
 	return vectors(0)
 }
+
 func rowResult(t *testing.T, row []string, got []string, err error) {
 	t.Helper()
 	if row[5] != "-" {
@@ -34,6 +38,7 @@ func rowResult(t *testing.T, row []string, got []string, err error) {
 	}
 	require(t, err == nil && compareExact(got, row[6]) && (row[7] == "-" || compareExact(got, row[7])), []any{row[:2], got, err, row[6:]})
 }
+
 func replayTable(t *testing.T, path string, f func([]string) ([]string, error)) int {
 	t.Helper()
 	table, err := fixture.Read(path)
@@ -45,6 +50,7 @@ func replayTable(t *testing.T, path string, f func([]string) ([]string, error)) 
 	t.Logf("%s rows=%d", path, len(table.Rows))
 	return len(table.Rows)
 }
+
 func dehornoyRow(t *testing.T, row []string) ([]string, error) {
 	a, err := rowWord(t, strings.Split(row[3], "|")[0])
 	if err != nil {
@@ -91,6 +97,7 @@ func TestHandleReduceIsTrivialBraidBraidsEqualSigmaCompareReplay(t *testing.T) {
 		t.Logf("%s rows=%d error_rows=%d", name, rows, errs)
 	}
 }
+
 func burauRow(t *testing.T, row []string) ([]string, error) {
 	b, err := rowWord(t, row[3])
 	if err != nil {
@@ -129,6 +136,7 @@ func burauRow(t *testing.T, row []string) ([]string, error) {
 	burauProperties(t, n, out[:count])
 	return got, nil
 }
+
 func burauProperties(t *testing.T, n int, out []LaurentPoly) {
 	t.Helper()
 	for r := 0; r < n; r++ {
@@ -159,6 +167,7 @@ func testWord(t *testing.T, n int, w []int8) BraidWord {
 	require(t, e == nil, e)
 	return b
 }
+
 func testClosure(t *testing.T, n int, w []int8) PdCode {
 	t.Helper()
 	b := testWord(t, n, w)
@@ -166,6 +175,7 @@ func testClosure(t *testing.T, n int, w []int8) PdCode {
 	require(t, e == nil, e)
 	return p
 }
+
 func testMatrix(t *testing.T, b *BraidWord) []LaurentPoly {
 	t.Helper()
 	m := make([]LaurentPoly, b.Strands()*b.Strands())
@@ -179,7 +189,7 @@ func TestHandleReduceInverseAndBraidRelations(t *testing.T) {
 	for _, tc := range []struct {
 		n int
 		w []int8
-	}{{3, nil}, {2, {1}}, {2, {1, 1, 1}}, {3, {1, 2, -1}}, {4, {1, 3, 2, -2}}, {5, {1, 2, 3, 4, -4, -1}}, {3, {1, -2, 1, 2}}, {16, slices.Repeat([]int8{-15}, 32)}, {3, slices.Repeat([]int8{1, -2}, 16)}} {
+	}{{3, nil}, {2, []int8{1}}, {2, []int8{1, 1, 1}}, {3, []int8{1, 2, -1}}, {4, []int8{1, 3, 2, -2}}, {5, []int8{1, 2, 3, 4, -4, -1}}, {3, []int8{1, -2, 1, 2}}, {16, slices.Repeat([]int8{-15}, 32)}, {3, slices.Repeat([]int8{1, -2}, 16)}} {
 		b := testWord(t, tc.n, tc.w)
 		inv := b.Inverse()
 		product := testWord(t, tc.n, append(b.Letters(), inv.Letters()...))
@@ -195,7 +205,7 @@ func TestHandleReduceInverseAndBraidRelations(t *testing.T) {
 	for _, tc := range []struct {
 		n    int
 		a, b []int8
-	}{{3, {1, 2, 1}, {2, 1, 2}}, {4, {1, 3}, {3, 1}}, {3, {1, 2, -1}, {-2, 1, 2}}, {3, {-1, -2, -1}, {-2, -1, -2}}} {
+	}{{3, []int8{1, 2, 1}, []int8{2, 1, 2}}, {4, []int8{1, 3}, []int8{3, 1}}, {3, []int8{1, 2, -1}, []int8{-2, 1, 2}}, {3, []int8{-1, -2, -1}, []int8{-2, -1, -2}}} {
 		a, b := testWord(t, tc.n, tc.a), testWord(t, tc.n, tc.b)
 		ok, e := BraidsEqual(&a, &b)
 		require(t, e == nil && ok, e)
@@ -208,7 +218,7 @@ func TestSigmaCompareProperties(t *testing.T) {
 	for _, tc := range []struct {
 		n    int
 		a, b []int8
-	}{{2, {1}, nil}, {2, {1, 1, 1}, {1}}, {3, {1, 2, 1}, {2, 1, 2}}, {3, {1}, {-2, -1}}, {3, {-1, -2}, nil}, {3, {1, -2}, {2, 1}}, {4, {1, 3}, {3, 1}}, {4, {1, 2, 3}, {-3, -2}}, {4, {2, 2}, {1, 3, 1}}, {5, {1, 2, 4}, {4, 1}}} {
+	}{{2, []int8{1}, nil}, {2, []int8{1, 1, 1}, []int8{1}}, {3, []int8{1, 2, 1}, []int8{2, 1, 2}}, {3, []int8{1}, []int8{-2, -1}}, {3, []int8{-1, -2}, nil}, {3, []int8{1, -2}, []int8{2, 1}}, {4, []int8{1, 3}, []int8{3, 1}}, {4, []int8{1, 2, 3}, []int8{-3, -2}}, {4, []int8{2, 2}, []int8{1, 3, 1}}, {5, []int8{1, 2, 4}, []int8{4, 1}}} {
 		a, b := testWord(t, tc.n, tc.a), testWord(t, tc.n, tc.b)
 		f, e := SigmaCompare(&a, &b)
 		require(t, e == nil, e)

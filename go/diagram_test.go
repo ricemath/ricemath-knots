@@ -44,14 +44,14 @@ func TestComponentCountCrossingChangesAndTorusLinks(t *testing.T) {
 	for _, tc := range []struct {
 		n int
 		w []int8
-	}{{2, {1, 1, 1}}, {3, {1, 1, 2, 2}}, {3, {1, -2, 1, -2, 1, -2}}} {
+	}{{2, []int8{1, 1, 1}}, {3, []int8{1, 1, 2, 2}}, {3, []int8{1, -2, 1, -2, 1, -2}}} {
 		p := testClosure(t, tc.n, tc.w)
 		all := p
 		for x := 0; x < p.CrossingCount(); x++ {
 			s, e := p.Switched(x)
 			require(t, e == nil, e)
 			sign, _ := p.Sign(x)
-			require(t, Writhe(&s) == Writhe(&p)-2*sign, "switch writhe")
+			require(t, Writhe(&s) == Writhe(&p)-2*int32(sign), "switch writhe")
 			back, e := s.Switched(x)
 			require(t, e == nil && back == p, e)
 			all, e = all.Switched(x)
@@ -88,7 +88,7 @@ func TestComponentCountSmoothingAndRelabelling(t *testing.T) {
 	for _, tc := range []struct {
 		n int
 		w []int8
-	}{{2, {1, 1, 1, 1, 1}}, {3, {1, -2, 1, -2}}, {4, {1, 1, 2, 2, 3, 3}}} {
+	}{{2, []int8{1, 1, 1, 1, 1}}, {3, []int8{1, -2, 1, -2}}, {4, []int8{1, 1, 2, 2, 3, 3}}} {
 		p := testClosure(t, tc.n, tc.w)
 		roles := make([]Roles, p.CrossingCount())
 		for x := range roles {
