@@ -26,7 +26,12 @@ fn replay_kinks() {
             values
         };
         assert_eq!(actual, common::exact(field("o")), "case {}", field("case"));
-        assert_eq!(actual, common::exact(field("x")), "route X {}", field("case"));
+        assert_eq!(
+            actual,
+            common::exact(field("x")),
+            "route X {}",
+            field("case")
+        );
     }
 }
 

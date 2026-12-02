@@ -206,9 +206,7 @@ fn is_kink(pd: &PdCode, x: usize) -> bool {
 /// [`PdCode::roles`] gives the roles that define a kink.
 #[must_use]
 pub fn kink_count(pd: &PdCode) -> usize {
-    (0..pd.crossing_count())
-        .filter(|x| is_kink(pd, *x))
-        .count()
+    (0..pd.crossing_count()).filter(|x| is_kink(pd, *x)).count()
 }
 
 /// Removes every Reidemeister I kink of `pd`, one at a time.
