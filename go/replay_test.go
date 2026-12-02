@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
-	"slices"
 	"strings"
 	"testing"
 )
@@ -53,22 +52,6 @@ func laurent(p LaurentPoly) []string {
 	return vectors(p.low, " ", p.Coefficients())
 }
 
-// poly2 emits vlo,zlo,vn,zn, then coefficients with v outermost.
-func poly2(p Poly2) []string {
-	vlo, vhi, vok := p.VRange()
-	zlo, zhi, zok := p.ZRange()
-	if !vok || !zok {
-		return nil
-	}
-	v := vectors([]int32{vlo, zlo, vhi - vlo + 1, zhi - zlo + 1})
-	for a := vlo; a <= vhi; a++ {
-		for b := zlo; b <= zhi; b++ {
-			v = append(v, one(p.Coefficient(a, b))...)
-		}
-	}
-	return v
-}
-
 // pd emits n, then a,b,c,d,sign per crossing.
 func pd(p PdCode) []string {
 	v := one(p.CrossingCount())
@@ -79,11 +62,7 @@ func pd(p PdCode) []string {
 	return v
 }
 
-// braid emits strands followed by signed letters.
-func braid(b BraidWord) []string { return vectors(b.Strands(), " ", b.Letters()) }
-func one[V any](v V) []string    { return vectors(v) }
-func flag(b bool) []string       { return one(map[bool]int{false: 0, true: 1}[b]) }
-func order(o int) []string       { return one(max(-1, min(1, o))) }
+func one[V any](v V) []string { return vectors(v) }
 
 // replayValue propagates constructor and function errors before serialization.
 func replayValue[A, V any](a A, err error, f func(*A) (V, error), encode func(V) []string) ([]string, error) {
@@ -131,17 +110,22 @@ func errorOK(want string, err error) bool {
 // compareExact checks length and every integer, recording maximum absolute error.
 func compareExact(t *testing.T, got []string, want string, worst *big.Int) bool {
 	expected := exact(t, want)
-	return slices.EqualFunc(got, vectors(expected), func(s, w string) bool {
+	equal := len(got) == len(expected)
+	for i, s := range got {
 		v, ok := new(big.Int).SetString(s, 10)
 		if !ok {
 			return false
 		}
-		other, _ := new(big.Int).SetString(w, 10)
-		diff := new(big.Int).Sub(v, other)
-		diff.Abs(diff)
-		worst.Set(maxBig(worst, diff))
-		return diff.Sign() == 0
-	})
+		if i < len(expected) {
+			diff := new(big.Int).Sub(v, expected[i])
+			diff.Abs(diff)
+			equal = equal && diff.Sign() == 0
+			if diff.Cmp(worst) > 0 {
+				worst.Set(diff)
+			}
+		}
+	}
+	return equal
 }
 
 // collectExact checks every O and present X value with integer equality; no tolerance.
@@ -192,15 +176,13 @@ func replayExact(t *testing.T, function string, f func(*replayRow) ([]string, er
 
 // Given changed or absent results, when replay checks them, then it collects failures.
 func TestReplayGuard(t *testing.T) {
-	for _, name := range []string{"alexander_polynomial", "absent"} {
-		r := collectExact(t, name, func(r *replayRow) ([]string, error) {
-			v, err := replayPD(r, AlexanderPolynomial, laurent)
-			if err == nil && len(v) > 1 {
-				v[1] = "1.000001"
-			}
-			return v, err
-		})
-		require(t, len(r.failures) > 0, r)
-	}
-	require(t, len(poly2(Poly2One())) == 5 && len(braid(BraidWord{})) == 1 && flag(true)[0] == "1" && order(-7)[0] == "-1", "encodings")
+	r := collectExact(t, "alexander_polynomial", func(r *replayRow) ([]string, error) {
+		v, err := replayPD(r, AlexanderPolynomial, laurent)
+		if err == nil && len(v) > 1 {
+			v[1] = "1.000001"
+		}
+		return v, err
+	})
+	require(t, len(r.failures) > 0, r)
+	require(t, len(collectExact(t, "absent", nil).failures) > 0, "missing rows")
 }
