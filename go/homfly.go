@@ -79,7 +79,7 @@ func homflyDescend(pd *PdCode, w homflyWeight, extra int, acc *Poly2) error {
 
 func homflyAddUnlink(w homflyWeight, components, extra int, acc *Poly2) error {
 	degree := components + extra - 1
-	if degree < 0 {
+	if degree < 0 || degree > 2*MaxHomflyCrossings {
 		return polynomialOverflow()
 	}
 	sign := int64(1)
