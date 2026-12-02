@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = ROOT / "capi/include/ricemath_knots.h"
-TYPES = dict(zip(
+TYPES: dict[str, str] = dict(zip(
     ("i8", "u8", "i32", "u32", "i64", "u64", "usize", "f64", "c_char"),
     ("int8_t", "uint8_t", "int32_t", "uint32_t", "int64_t", "uint64_t", "size_t", "double", "char"),
     strict=True,
