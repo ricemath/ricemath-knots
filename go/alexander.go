@@ -5,26 +5,38 @@ import "math/big"
 // MaxAlexanderCrossings is the unitless crossing limit for knot invariants.
 const MaxAlexanderCrossings = 20
 
-// alexArithmetic checks every intermediate against Rust's signed 128-bit range.
-type alexArithmetic struct{ err error }
+// alexFault confines checked arithmetic failures to one computation.
+type alexFault struct{ error }
 
-func (a *alexArithmetic) check(v *big.Int) *big.Int {
-	if a.err != nil {
-		return big.NewInt(0)
+func alexValue[V any](v V, err error) V {
+	if err != nil {
+		panic(alexFault{err})
 	}
-	_, a.err = checkedInt128(v)
 	return v
 }
+
+func alexTry[V any](f func() V) (v V, err error) {
+	defer func() {
+		if p := recover(); p != nil {
+			if fault, ok := p.(alexFault); ok {
+				err = fault.error
+			} else {
+				panic(p)
+			}
+		}
+	}()
+	return f(), nil
+}
+
+type alexArithmetic struct{}
+
+func (*alexArithmetic) check(v *big.Int) *big.Int    { return alexValue(checkedInt128(v)) }
 func (a *alexArithmetic) add(x, y *big.Int) *big.Int { return a.check(new(big.Int).Add(x, y)) }
 func (a *alexArithmetic) sub(x, y *big.Int) *big.Int { return a.check(new(big.Int).Sub(x, y)) }
 func (a *alexArithmetic) mul(x, y *big.Int) *big.Int { return a.check(new(big.Int).Mul(x, y)) }
 func (a *alexArithmetic) div(x, y *big.Int) *big.Int {
-	if a.err != nil {
-		return big.NewInt(0)
-	}
 	if y.Sign() == 0 || new(big.Int).Rem(x, y).Sign() != 0 {
-		a.err = &NoValueError{"the determinant division is not exact"}
-		return big.NewInt(0)
+		panic(alexFault{&NoValueError{"the determinant division is not exact"}})
 	}
 	return a.check(new(big.Int).Quo(x, y))
 }
@@ -113,14 +125,18 @@ func alexSample(a *alexArithmetic, pd *PdCode, arcs [41]int, t int) *big.Int {
 // InvalidInputError names pd for a link, then for more than 20 crossings.
 // NoValueError reports 128-bit intermediate overflow, inexact division or failed normalization.
 func AlexanderPolynomial(pd *PdCode) (LaurentPoly, error) {
+	return alexTry(func() LaurentPoly { return alexander(pd) })
+}
+
+func alexander(pd *PdCode) LaurentPoly {
 	if pd.ComponentCount() != 1 {
-		return LaurentPoly{}, &InvalidInputError{"pd", "the diagram must be a knot"}
+		panic(alexFault{&InvalidInputError{"pd", "the diagram must be a knot"}})
 	}
 	if pd.CrossingCount() > MaxAlexanderCrossings {
-		return LaurentPoly{}, &InvalidInputError{"pd", "too many crossings for the Alexander polynomial"}
+		panic(alexFault{&InvalidInputError{"pd", "too many crossings for the Alexander polynomial"}})
 	}
 	if pd.CrossingCount() == 0 {
-		return LaurentPolyOne(), nil
+		return LaurentPolyOne()
 	}
 	n := pd.CrossingCount() - 1
 	arcs := alexArcs(pd)
@@ -148,13 +164,10 @@ func AlexanderPolynomial(pd *PdCode) (LaurentPoly, error) {
 		}
 		c[0] = a.add(c[0], d[k])
 	}
-	if a.err != nil {
-		return LaurentPoly{}, a.err
-	}
 	return alexNormalize(a, c)
 }
 
-func alexNormalize(a *alexArithmetic, c [20]*big.Int) (LaurentPoly, error) {
+func alexNormalize(a *alexArithmetic, c [20]*big.Int) LaurentPoly {
 	first, last := -1, -1
 	sum := big.NewInt(0)
 	for j, v := range c {
@@ -166,92 +179,59 @@ func alexNormalize(a *alexArithmetic, c [20]*big.Int) (LaurentPoly, error) {
 		}
 		sum = a.add(sum, v)
 	}
-	if a.err != nil {
-		return LaurentPoly{}, a.err
-	}
 	if first < 0 {
-		return LaurentPoly{}, polynomialOverflow()
+		panic(alexFault{polynomialOverflow()})
 	}
 	if (sum.Cmp(big.NewInt(1)) != 0 && sum.Cmp(big.NewInt(-1)) != 0) || (last-first)%2 != 0 {
-		return LaurentPoly{}, &NoValueError{"the Alexander minor cannot be normalized"}
+		panic(alexFault{&NoValueError{"the Alexander minor cannot be normalized"}})
 	}
 	var out [20]int64
 	for j := first; j <= last; j++ {
 		v := a.mul(c[j], sum)
-		if a.err != nil {
-			return LaurentPoly{}, a.err
-		}
 		if !v.IsInt64() {
-			return LaurentPoly{}, polynomialOverflow()
+			panic(alexFault{polynomialOverflow()})
 		}
 		out[j-first] = v.Int64()
 	}
-	return LaurentPolyFromCoefficients(-int32((last-first)/2), out[:])
+	return alexValue(LaurentPolyFromCoefficients(-int32((last-first)/2), out[:]))
 }
 
 // ConwayPolynomial returns the exact, unitless nabla(z), Delta(t)=nabla(t^(1/2)-t^(-1/2)).
 // Errors match AlexanderPolynomial; NoValueError also reports polynomial storage overflow.
 func ConwayPolynomial(pd *PdCode) (LaurentPoly, error) {
-	delta, err := AlexanderPolynomial(pd)
-	if err != nil {
-		return LaurentPoly{}, err
-	}
-	u, err := LaurentPolyFromCoefficients(0, []int64{2, 0, 1})
-	if err != nil {
-		return LaurentPoly{}, err
-	}
-	previous, current := LaurentPolyMonomial(2, 0), u
-	result := LaurentPolyMonomial(delta.Coefficient(0), 0)
-	high, _ := delta.HighExponent()
-	for k := int32(1); k <= high; k++ {
-		term, e := current.CheckedScale(delta.Coefficient(k))
-		if e != nil {
-			return LaurentPoly{}, e
+	return alexTry(func() LaurentPoly {
+		delta := alexander(pd)
+		u := alexValue(LaurentPolyFromCoefficients(0, []int64{2, 0, 1}))
+		previous, current := LaurentPolyMonomial(2, 0), u
+		result := LaurentPolyMonomial(delta.Coefficient(0), 0)
+		high, _ := delta.HighExponent()
+		for k := int32(1); k <= high; k++ {
+			result = alexValue(result.CheckedAdd(alexValue(current.CheckedScale(delta.Coefficient(k)))))
+			next := alexValue(alexValue(u.CheckedMul(current)).CheckedSub(previous))
+			previous, current = current, next
 		}
-		result, err = result.CheckedAdd(term)
-		if err != nil {
-			return LaurentPoly{}, err
-		}
-		next, e := u.CheckedMul(current)
-		if e != nil {
-			return LaurentPoly{}, e
-		}
-		next, err = next.CheckedSub(previous)
-		if err != nil {
-			return LaurentPoly{}, err
-		}
-		previous, current = current, next
-	}
-	return result, nil
+		return result
+	})
 }
 
 // KnotDeterminant returns the unitless exact |Delta(-1)| as uint64.
 // Errors match AlexanderPolynomial; NoValueError also reports evaluation or uint64 overflow.
 func KnotDeterminant(pd *PdCode) (uint64, error) {
-	delta, err := AlexanderPolynomial(pd)
-	if err != nil {
-		return 0, err
-	}
-	value, err := delta.Evaluate(-1)
-	if err != nil {
-		return 0, err
-	}
-	value, err = checkedInt128(value.Abs(value))
-	if err != nil {
-		return 0, err
-	}
-	if !value.IsUint64() {
-		return 0, polynomialOverflow()
-	}
-	return value.Uint64(), nil
+	return alexTry(func() uint64 {
+		value := alexValue(alexander(pd).Evaluate(-1))
+		value = alexValue(checkedInt128(value.Abs(value)))
+		if !value.IsUint64() {
+			panic(alexFault{polynomialOverflow()})
+		}
+		return value.Uint64()
+	})
 }
 
 // ArfInvariant returns the unitless Conway z^2 coefficient modulo two, in {0,1}.
 // Errors match ConwayPolynomial, including InvalidInputError naming pd and NoValueError.
 func ArfInvariant(pd *PdCode) (uint8, error) {
-	c, err := ConwayPolynomial(pd)
-	if err != nil {
-		return 0, err
-	}
-	return uint8((c.Coefficient(2)%2 + 2) % 2), nil
+	return alexTry(func() uint8 {
+		c := alexValue(ConwayPolynomial(pd)).Coefficient(2)
+		return uint8((c%2 + 2) % 2)
+	})
 }
