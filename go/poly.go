@@ -96,11 +96,9 @@ func (p LaurentPoly) CheckedMul(other LaurentPoly) (LaurentPoly, error) {
 	var out [2 * LaurentTerms]int64
 	for i, a := range p.coeffs[:p.length] {
 		for j, b := range other.coeffs[:other.length] {
-			v, err := accumulateCoefficient(out[i+j], a, b)
-			if err != nil {
+			if err := accumulateCoefficient(&out[i+j], a, b); err != nil {
 				return LaurentPoly{}, err
 			}
-			out[i+j] = v
 		}
 	}
 	return buildLaurent(int64(p.low)+int64(other.low), out[:p.length+other.length-1])
@@ -143,21 +141,17 @@ func evaluationFactor(t int64, low int32) (*big.Int, error) {
 	if n < 0 {
 		n = -n
 	}
-	// Avoid billions of identity operations at extreme exponents.
-	if n > 0 && (t == 0 || t == 1) {
-		return big.NewInt(t), nil
-	}
 	if t == -1 {
 		return big.NewInt(1 - 2*(n%2)), nil
 	}
-	factor, x := big.NewInt(1), big.NewInt(t)
-	for ; n > 0; n-- {
-		factor.Mul(factor, x)
-		if _, err := checkedInt128(factor); err != nil {
-			return nil, err
-		}
+	if n > 0 && (t == 0 || t == 1) {
+		return big.NewInt(t), nil
 	}
-	return factor, nil
+	// For |t| >= 2, magnitudes grow monotonically; powers beyond 127 cannot fit.
+	if n > 127 {
+		return nil, polynomialOverflow()
+	}
+	return checkedInt128(new(big.Int).Exp(big.NewInt(t), big.NewInt(n), nil))
 }
 
 func checkedInt128(v *big.Int) (*big.Int, error) {
@@ -175,19 +169,16 @@ func polynomialTooLong() error {
 	return &NoValueError{"the polynomial has more terms than LAURENT_TERMS"}
 }
 
-func addCoefficient(a, b int64) (int64, error) {
-	if (b > 0 && a > math.MaxInt64-b) || (b < 0 && a < math.MinInt64-b) {
-		return 0, polynomialOverflow()
-	}
-	return a + b, nil
-}
-
-func accumulateCoefficient(sum, a, b int64) (int64, error) {
+func accumulateCoefficient(sum *int64, a, b int64) error {
 	product := a * b
 	if (b != 0 && product/b != a) || (a == math.MinInt64 && b == -1) {
-		return 0, polynomialOverflow()
+		return polynomialOverflow()
 	}
-	return addCoefficient(sum, product)
+	if (product > 0 && *sum > math.MaxInt64-product) || (product < 0 && *sum < math.MinInt64-product) {
+		return polynomialOverflow()
+	}
+	*sum += product
+	return nil
 }
 
 func buildLaurent(low int64, raw []int64) (LaurentPoly, error) {
@@ -201,11 +192,8 @@ func buildLaurent(low int64, raw []int64) (LaurentPoly, error) {
 	for raw[last] == 0 {
 		last--
 	}
-	if last-first+1 > LaurentTerms {
-		return LaurentPoly{}, polynomialTooLong()
-	}
 	start, end := low+int64(first), low+int64(last)
-	if start < math.MinInt32 || start > math.MaxInt32 || end < math.MinInt32 || end > math.MaxInt32 {
+	if last-first+1 > LaurentTerms || start < math.MinInt32 || start > math.MaxInt32 || end < math.MinInt32 || end > math.MaxInt32 {
 		return LaurentPoly{}, polynomialTooLong()
 	}
 	p := LaurentPoly{low: int32(start), length: last - first + 1}
@@ -224,21 +212,16 @@ func combineLaurent(a, b LaurentPoly, sign int64) (LaurentPoly, error) {
 	var out [2 * LaurentTerms]int64
 	used := 0
 	for n, p := range [2]LaurentPoly{a, b} {
-		s := int64(1)
-		if n == 1 {
-			s = sign
-		}
+		s := [2]int64{1, sign}[n]
 		offset := int64(p.low) - low
 		for i, c := range p.coeffs[:p.length] {
 			at := offset + int64(i)
 			if at < 0 || at >= int64(len(out)) {
 				return LaurentPoly{}, polynomialTooLong()
 			}
-			v, err := accumulateCoefficient(out[at], c, s)
-			if err != nil {
+			if err := accumulateCoefficient(&out[at], c, s); err != nil {
 				return LaurentPoly{}, err
 			}
-			out[at] = v
 			used = max(used, int(at)+1)
 		}
 	}
@@ -275,23 +258,16 @@ func (p *Poly2) AddTerm(coefficient int64, vExp, zExp int32) error {
 	if !ok {
 		return &NoValueError{"an exponent is outside the window of Poly2"}
 	}
-	v, err := addCoefficient(p.coeffs[i], coefficient)
-	if err != nil {
-		return err
-	}
-	p.coeffs[i] = v
-	return nil
+	return accumulateCoefficient(&p.coeffs[i], coefficient, 1)
 }
 
 // CheckedAdd returns p+other in caller units and row-major order; overflow returns NoValueError.
 func (p Poly2) CheckedAdd(other Poly2) (Poly2, error) {
 	out := p
 	for i, c := range other.coeffs {
-		v, err := addCoefficient(out.coeffs[i], c)
-		if err != nil {
+		if err := accumulateCoefficient(&out.coeffs[i], c, 1); err != nil {
 			return Poly2{}, err
 		}
-		out.coeffs[i] = v
 	}
 	return out, nil
 }
@@ -315,7 +291,7 @@ func (p Poly2) VRange() (int32, int32, bool) { return p.exponentRange(true) }
 func (p Poly2) ZRange() (int32, int32, bool) { return p.exponentRange(false) }
 
 func (p Poly2) exponentRange(vAxis bool) (int32, int32, bool) {
-	low, high, used := int32(0), int32(0), false
+	low, high := int32(64), int32(-33)
 	for i, c := range p.coeffs {
 		if c == 0 {
 			continue
@@ -324,10 +300,7 @@ func (p Poly2) exponentRange(vAxis bool) (int32, int32, bool) {
 		if vAxis {
 			e = int32(i/32) + Poly2VMin
 		}
-		if !used {
-			low, high, used = e, e, true
-		}
 		low, high = min(low, e), max(high, e)
 	}
-	return low, high, used
+	return low, high, high >= low
 }
