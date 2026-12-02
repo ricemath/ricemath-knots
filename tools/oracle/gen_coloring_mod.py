@@ -6,18 +6,20 @@ import math
 import pathlib
 import platform
 import sys
+import types
 
-from sympy import Matrix, ZZ
+from sympy import ZZ, Matrix
 from sympy.matrices.normalforms import smith_normal_form
 
 HERE = pathlib.Path(__file__).resolve().parent
 
 
-def _load(name: str):
+def _load(name: str) -> types.ModuleType:
     """Load a sibling oracle without changing the isolated import path."""
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     if spec is None or spec.loader is None:
-        raise SystemExit(f"cannot load {name}")
+        msg = f"cannot load {name}"
+        raise SystemExit(msg)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
@@ -29,7 +31,7 @@ G = _load("gen_fixtures")
 MODULI = (2, 3, 4, 6, 8, 9, 12, 15, 25, 27, 65535)
 
 
-def prime_power(rows: list, cols: int, p: int, q: int) -> int:
+def prime_power(rows: list, cols: int, q: int) -> int:
     """Count a kernel by minimum-valuation elimination over Z/qZ."""
     a = [[v % q for v in row] for row in rows]
     rank, count = 0, 1
@@ -69,13 +71,14 @@ def counts(crs: list, n: int) -> tuple[int, int]:
                 remaining //= p
                 q *= p
             if q > 1:
-                oracle *= prime_power(rows, cols, p, q)
+                oracle *= prime_power(rows, cols, q)
             p += 1
     diagonal = smith_normal_form(Matrix(rows), domain=ZZ)
     nonzero = [abs(int(v)) for v in diagonal.diagonal() if v]
     independent = n ** (cols - len(nonzero)) * math.prod(math.gcd(v, n) for v in nonzero)
     if oracle != independent:
-        raise SystemExit(f"route mismatch for n={n}: {oracle} != {independent}")
+        msg = f"route mismatch for n={n}: {oracle} != {independent}"
+        raise SystemExit(msg)
     return oracle, independent
 
 
@@ -111,8 +114,8 @@ def main() -> None:
     split = F.validate([tuple(v + 4 * k for v in t) for k in range(9) for t in hopf])
     append_rows(lines, "hopf9_overflow", split, 65535)
     for n in (0, 1, 65536, 4294967295):
-        for fn in ("fox_coloring_count_mod", "is_fox_colorable"):
-            lines.append("\t".join((fn, "invalid_n", "-", "-", str(n), "InvalidInput:n", "-", "-")))
+        lines.extend("\t".join((fn, "invalid_n", "-", "-", str(n), "InvalidInput:n", "-", "-"))
+                     for fn in ("fox_coloring_count_mod", "is_fox_colorable"))
     output = HERE.parent.parent / "tests/data/coloring_mod.tsv"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
