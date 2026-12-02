@@ -36,11 +36,10 @@ func BraidClosure(b *BraidWord) (PdCode, error) {
 	}
 	for p, last := range cur[:b.Strands()] {
 		for x := range roles {
-			if roles[x].UnderOut == last {
-				roles[x].UnderOut = first[p]
-			}
-			if roles[x].OverOut == last {
-				roles[x].OverOut = first[p]
+			for _, edge := range []*uint8{&roles[x].UnderOut, &roles[x].OverOut} {
+				if *edge == last {
+					*edge = first[p]
+				}
 			}
 		}
 	}
@@ -52,11 +51,7 @@ func BraidClosure(b *BraidWord) (PdCode, error) {
 func ExponentSum(b *BraidWord) int32 {
 	var sum int32
 	for _, l := range b.Letters() {
-		if l > 0 {
-			sum++
-		} else {
-			sum--
-		}
+		sum += int32(l) / int32(max(l, -l))
 	}
 	return sum
 }

@@ -1,6 +1,9 @@
 package knots
 
-import "math/big"
+import (
+	"math/big"
+	"slices"
+)
 
 // MaxAlexanderCrossings is the unitless crossing limit for knot invariants.
 const MaxAlexanderCrossings = 20
@@ -74,6 +77,7 @@ func alexDeterminant(a *alexArithmetic, m [][]*big.Int) *big.Int {
 	return a.mul(m[n-1][n-1], sign)
 }
 
+// Knot labels follow one cyclic edge order; each under-out starts the next arc.
 func alexArcs(pd *PdCode) [41]int {
 	var starts [41]bool
 	for x := range pd.CrossingCount() {
@@ -81,19 +85,12 @@ func alexArcs(pd *PdCode) [41]int {
 		starts[r.UnderOut] = true
 	}
 	var arcs [41]int
-	arc := 0
-	for start := 1; start <= pd.EdgeCount(); start++ {
-		if !starts[start] {
-			continue
+	arc := pd.CrossingCount() - 1
+	for e := 1; e <= pd.EdgeCount(); e++ {
+		if starts[e] {
+			arc = (arc + 1) % pd.CrossingCount()
 		}
-		for edge := uint8(start); ; {
-			arcs[edge] = arc
-			edge, _ = pd.NextEdge(edge)
-			if starts[edge] {
-				break
-			}
-		}
-		arc++
+		arcs[e] = arc
 	}
 	return arcs
 }
@@ -168,19 +165,17 @@ func alexander(pd *PdCode) LaurentPoly {
 }
 
 func alexNormalize(a *alexArithmetic, c [20]*big.Int) LaurentPoly {
-	first, last := -1, -1
-	sum := big.NewInt(0)
-	for j, v := range c {
-		if v.Sign() != 0 {
-			if first < 0 {
-				first = j
-			}
-			last = j
-		}
-		sum = a.add(sum, v)
-	}
+	first := slices.IndexFunc(c[:], func(v *big.Int) bool { return v.Sign() != 0 })
 	if first < 0 {
 		panic(alexFault{polynomialOverflow()})
+	}
+	last := len(c) - 1
+	for c[last].Sign() == 0 {
+		last--
+	}
+	sum := big.NewInt(0)
+	for _, v := range c {
+		sum = a.add(sum, v)
 	}
 	if (sum.Cmp(big.NewInt(1)) != 0 && sum.Cmp(big.NewInt(-1)) != 0) || (last-first)%2 != 0 {
 		panic(alexFault{&NoValueError{"the Alexander minor cannot be normalized"}})
