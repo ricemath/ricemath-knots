@@ -2,7 +2,6 @@ package knots
 
 import (
 	"math/big"
-	"slices"
 )
 
 // MaxAlexanderCrossings is the unitless crossing limit for knot invariants.
@@ -161,36 +160,26 @@ func alexander(pd *PdCode) LaurentPoly {
 		}
 		c[0] = a.add(c[0], d[k])
 	}
-	return alexNormalize(a, c)
+	return alexNormalize(c)
 }
 
-func alexNormalize(a *alexArithmetic, c [20]*big.Int) LaurentPoly {
-	first := slices.IndexFunc(c[:], func(v *big.Int) bool { return v.Sign() != 0 })
-	if first < 0 {
-		panic(alexFault{polynomialOverflow()})
-	}
-	last := len(c) - 1
-	for c[last].Sign() == 0 {
-		last--
-	}
-	sum := big.NewInt(0)
-	for _, v := range c {
-		sum = a.add(sum, v)
-	}
-	if (sum.Cmp(big.NewInt(1)) != 0 && sum.Cmp(big.NewInt(-1)) != 0) || (last-first)%2 != 0 {
-		panic(alexFault{&NoValueError{"the Alexander minor cannot be normalized"}})
-	}
+func alexNormalize(c [20]*big.Int) LaurentPoly {
 	var out [20]int64
-	for j := first; j <= last; j++ {
-		v := a.mul(c[j], sum)
+	for j, v := range c {
 		if !v.IsInt64() {
 			panic(alexFault{polynomialOverflow()})
 		}
-		out[j-first] = v.Int64()
+		out[j] = v.Int64()
 	}
 	result := alexValue(LaurentPolyFromCoefficients(0, out[:]))
+	low, nonzero := result.LowExponent()
 	high, _ := result.HighExponent()
-	return alexValue(result.Shifted(-high / 2))
+	sum := alexValue(result.Evaluate(1))
+	if !nonzero || (sum.Cmp(big.NewInt(1)) != 0 && sum.Cmp(big.NewInt(-1)) != 0) || (high-low)%2 != 0 {
+		panic(alexFault{&NoValueError{"the Alexander minor cannot be normalized"}})
+	}
+	result = alexValue(result.CheckedScale(sum.Int64()))
+	return alexValue(result.Shifted(-(high + low) / 2))
 }
 
 // ConwayPolynomial returns the exact, unitless nabla(z), Delta(t)=nabla(t^(1/2)-t^(-1/2)).
