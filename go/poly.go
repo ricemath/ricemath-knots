@@ -258,13 +258,12 @@ func (p *Poly2) AddTerm(coefficient int64, vExp, zExp int32) error {
 
 // CheckedAdd returns p+other in caller units and row-major order; overflow returns NoValueError.
 func (p Poly2) CheckedAdd(other Poly2) (Poly2, error) {
-	out := p
 	for i, c := range other.coeffs {
-		if err := accumulateCoefficient(&out.coeffs[i], c, 1); err != nil {
+		if err := accumulateCoefficient(&p.coeffs[i], c, 1); err != nil {
 			return Poly2{}, err
 		}
 	}
-	return out, nil
+	return p, nil
 }
 
 // Coefficient returns c_vExp,zExp in caller units, zero outside dimensionless window; no errors.
