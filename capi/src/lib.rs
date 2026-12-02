@@ -4,7 +4,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
-use ricemath_knots::{BraidWord, Error, LaurentPoly, PdCode};
+use ricemath_knots::{BraidWord, Error, LaurentPoly, PdCode, Poly2};
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -33,6 +33,72 @@ pub const RM_KNOTS_MAX_CROSSINGS: u32 = 64;
 pub const RM_KNOTS_MAX_LETTERS: u32 = 64;
 /// Maximum strands in a braid.
 pub const RM_KNOTS_MAX_STRANDS: u32 = 16;
+
+/// Maximum consecutive Laurent coefficients.
+pub const RM_KNOTS_LAURENT_TERMS: u32 = 128;
+/// Minimum two-variable v exponent.
+pub const RM_KNOTS_POLY2_V_MIN: i32 = -32;
+/// Maximum two-variable v exponent.
+pub const RM_KNOTS_POLY2_V_MAX: i32 = 31;
+/// Minimum two-variable z exponent.
+pub const RM_KNOTS_POLY2_Z_MIN: i32 = -12;
+/// Maximum two-variable z exponent.
+pub const RM_KNOTS_POLY2_Z_MAX: i32 = 19;
+
+/// A Laurent polynomial with consecutive coefficients and zero padding.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmKnotsLaurent {
+    /// Lowest exponent, or zero for the zero polynomial.
+    pub low: i32,
+    /// Number of coefficients in use, zero for the zero polynomial.
+    pub len: u32,
+    /// Coefficient of exponent `low + k` for `k < len`, then zeros.
+    pub coeffs: [i64; 128],
+}
+/// A polynomial in the fixed v and z exponent windows.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmKnotsPoly2 {
+    /// Coefficient of `v^a z^b` at `[a + 32][b + 12]`.
+    pub coeffs: [[i64; 32]; 64],
+}
+/// Convert a Laurent polynomial, filling unused coefficients with zeros.
+#[must_use]
+pub fn laurent_of(p: &LaurentPoly) -> RmKnotsLaurent {
+    let mut out = RmKnotsLaurent {
+        low: p.low_exponent().unwrap_or(0),
+        len: u32::try_from(p.coefficients().len()).unwrap_or(0),
+        coeffs: [0; 128],
+    };
+    for (dst, src) in out.coeffs.iter_mut().zip(p.coefficients()) {
+        *dst = *src;
+    }
+    out
+}
+
+// Both writers require a distinct, aligned, writable output of the declared type.
+unsafe fn write_output<T: Copy>(p: &T, out: *mut T) {
+    // SAFETY: the boundary caller checked null and guarantees validity and alignment.
+    unsafe {
+        out.write(*p);
+    }
+}
+unsafe fn write_poly2(p: &Poly2, out: *mut RmKnotsPoly2) {
+    let rows = out.cast::<[i64; 32]>();
+    for (i, a) in (RM_KNOTS_POLY2_V_MIN..=RM_KNOTS_POLY2_V_MAX).enumerate() {
+        let mut row = [0; 32];
+        for (b, dst) in (RM_KNOTS_POLY2_Z_MIN..=RM_KNOTS_POLY2_Z_MAX).zip(&mut row) {
+            *dst = p.coefficient(a, b);
+        }
+        // SAFETY: repr(C) places 64 contiguous rows at out; i is below 64.
+        let dst = unsafe { rows.add(i) };
+        // SAFETY: the boundary caller guarantees that the whole output is writable.
+        unsafe {
+            dst.write(row);
+        }
+    }
+}
 
 /// Validity bit for the expected integer.
 pub const RM_KNOTS_DETAIL_EXPECTED: u32 = 1;
@@ -296,10 +362,13 @@ fn value<I, C, O>(
     run: impl FnOnce(&C) -> Result<O, Error>,
     names: &[&str],
 ) -> Result<O, Fault> {
-    let work = || {
+    guarded(|| {
         let core = build(input).map_err(|e| fault_at(&e, 0))?;
         run(&core).map_err(|e| fault_of(&e, names))
-    };
+    })
+}
+
+fn guarded<T>(work: impl FnOnce() -> Result<T, Fault>) -> Result<T, Fault> {
     #[cfg(feature = "std")]
     let result =
         std::panic::catch_unwind(core::panic::AssertUnwindSafe(work)).map_err(|_| Fault {
@@ -314,6 +383,9 @@ fn value<I, C, O>(
 
 macro_rules! boundary {
     ($doc:literal, $name:ident, $input:ident: $ty:ty, $build:path, [$($arg:ident),*], $run:expr; $out:ty) => {
+        boundary!($doc, $name, $input: $ty, $build, [$($arg),*], $run; $out, write_output);
+    };
+    ($doc:literal, $name:ident, $input:ident: $ty:ty, $build:path, [$($arg:ident),*], $run:expr; $out:ty, $write:path) => {
         #[doc = $doc]
         ///
         /// # Safety
@@ -335,7 +407,7 @@ macro_rules! boundary {
                 let input = unsafe { $input.read() };
                 let v = value(&input, $build, $run, names)?;
                 // SAFETY: the caller supplies a distinct writable aligned output; null was checked.
-                unsafe { out.write(v); }
+                unsafe { $write(&v, out); }
                 Ok(())
             })();
             finish(result, detail)
@@ -367,6 +439,97 @@ macro_rules! braid_value {
         boundary!($doc, $name, $b: RmKnotsBraid, braid_word, [], |b| Ok($core(b)); $out);
     };
 }
+macro_rules! result_value {
+    ($doc:literal, $name:ident, $input:ident: $ty:ty, $build:path, $core:path, $convert:expr; $out:ty) => {
+        boundary!($doc, $name, $input: $ty, $build, [], |p| $core(p).map($convert); $out);
+    };
+}
+macro_rules! extra_boundary {
+    ($doc:literal, $name:ident, ($($arg:ident: $ty:ty),*), [$($ptr:ident: $position:literal),*], $work:expr, |$v:ident| $write:block) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Pointers must be null or aligned and valid for their declared types.
+        /// Outputs must be writable and distinct from each other and the inputs.
+        /// `detail` may be null; otherwise it is aligned, writable and distinct from
+        /// every other argument. Use one detail struct per call in progress.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $ty,)* detail: *mut RmKnotsErrorDetail) -> i32 {
+            let result = (|| {
+                $(if $ptr.is_null() {
+                    return Err(Fault { code: RM_KNOTS_NULL_POINTER + 256 * ($position + 1), field: stringify!($ptr), reason: "the pointer is null" });
+                })*
+                let $v = guarded($work)?;
+                $write
+                Ok(())
+            })();
+            finish(result, detail)
+        }
+    };
+}
+macro_rules! braid_pair {
+    ($doc:literal, $name:ident, $core:path, $convert:expr) => {
+        extra_boundary!($doc, $name, (a: *const RmKnotsBraid, b: *const RmKnotsBraid, out: *mut i32), [a: 0, b: 1, out: 2], || {
+            // SAFETY: the caller guarantees a valid aligned input; null was checked.
+            let a = unsafe { a.read() };
+            // SAFETY: the caller guarantees a valid aligned input; null was checked.
+            let b = unsafe { b.read() };
+            let a = braid_word(&a).map_err(|e| fault_at(&e, 0))?;
+            let b = braid_word(&b).map_err(|e| fault_at(&e, 1))?;
+            $core(&a, &b).map($convert).map_err(|e| fault_of(&e, &["a", "b"]))
+        }, |v| {
+            // SAFETY: out is nonnull and the caller guarantees a distinct writable output.
+            unsafe { out.write(v); }
+        });
+    };
+}
+macro_rules! fox_count {
+    ($doc:literal, $name:ident) => {
+        extra_boundary!($doc, $name, (pd: *const RmKnotsPd, p: u32, out_lo: *mut u64, out_hi: *mut u64), [pd: 0, out_lo: 2, out_hi: 3], || {
+            // SAFETY: the caller guarantees a valid aligned input; null was checked.
+            let input = unsafe { pd.read() };
+            value(&input, pd_code, |pd| ricemath_knots::fox_coloring_count(pd, p), &["pd", "p"])
+        }, |v| {
+            let mask = u128::from(u64::MAX);
+            // SAFETY: out_lo is nonnull and the caller guarantees a distinct writable output.
+            unsafe { out_lo.write(u64::try_from(v & mask).unwrap_or(0)); }
+            // SAFETY: out_hi is nonnull and the caller guarantees a distinct writable output.
+            unsafe { out_hi.write(u64::try_from(v >> 64).unwrap_or(0)); }
+        });
+    };
+}
+fn ordering_of(order: core::cmp::Ordering) -> i32 {
+    match order {
+        core::cmp::Ordering::Less => -1,
+        core::cmp::Ordering::Equal => 0,
+        core::cmp::Ordering::Greater => 1,
+    }
+}
+result_value!("Alexander polynomial in t; knots up to MAX_ALEXANDER_CROSSINGS crossings.", rm_knots_alexander_polynomial, pd: RmKnotsPd, pd_code, ricemath_knots::alexander_polynomial, |p| laurent_of(&p); RmKnotsLaurent);
+result_value!("Conway polynomial in z; knots up to MAX_ALEXANDER_CROSSINGS crossings.", rm_knots_conway_polynomial, pd: RmKnotsPd, pd_code, ricemath_knots::conway_polynomial, |p| laurent_of(&p); RmKnotsLaurent);
+result_value!("Knot determinant; knots up to MAX_ALEXANDER_CROSSINGS crossings.", rm_knots_knot_determinant, pd: RmKnotsPd, pd_code, ricemath_knots::knot_determinant, core::convert::identity; u64);
+result_value!("Kauffman bracket in A; up to MAX_BRACKET_CROSSINGS crossings.", rm_knots_kauffman_bracket, pd: RmKnotsPd, pd_code, ricemath_knots::kauffman_bracket, |p| laurent_of(&p); RmKnotsLaurent);
+result_value!("Jones polynomial in t^(1/2); up to MAX_BRACKET_CROSSINGS crossings.", rm_knots_jones_polynomial, pd: RmKnotsPd, pd_code, ricemath_knots::jones_polynomial, |p| laurent_of(&p); RmKnotsLaurent);
+pd_value!("Test nonconstant 3-colourability; up to MAX_CROSSINGS crossings.", rm_knots_is_tricolorable, ricemath_knots::is_tricolorable, pd; i32);
+result_value!("Handle-reduced braid; at most MAX_WORK_LETTERS work letters and MAX_LETTERS output letters.", rm_knots_handle_reduce, b: RmKnotsBraid, braid_word, ricemath_knots::handle_reduce, |b| braid_of(&b); RmKnotsBraid);
+result_value!("Test braid identity; at most MAX_WORK_LETTERS work letters.", rm_knots_is_trivial_braid, b: RmKnotsBraid, braid_word, ricemath_knots::is_trivial_braid, i32::from; i32);
+braid_pair!(
+    "Test braid equality; at most MAX_WORK_LETTERS work letters.",
+    rm_knots_braids_equal,
+    ricemath_knots::braids_equal,
+    i32::from
+);
+braid_pair!(
+    "Dehornoy order as -1, 0, 1; at most MAX_WORK_LETTERS work letters.",
+    rm_knots_sigma_compare,
+    ricemath_knots::sigma_compare,
+    ordering_of
+);
+fox_count!(
+    "Fox colourings modulo prime p below 2^16, split into low and high 64 bits; up to MAX_CROSSINGS crossings.",
+    rm_knots_fox_coloring_count
+);
+boundary!("HOMFLY-PT polynomial in v and z; up to MAX_HOMFLY_CROSSINGS crossings.", rm_knots_homfly_polynomial, pd: RmKnotsPd, pd_code, [], ricemath_knots::homfly_polynomial; RmKnotsPoly2, write_poly2);
 pd_value!("Count the components.", rm_knots_component_count, ricemath_knots::diagram::component_count, pd; usize);
 pd_value!("The writhe: the sum of the crossing signs.", rm_knots_writhe, ricemath_knots::diagram::writhe, pd; i32);
 pd_indices!("The linking number of two components.", rm_knots_linking_number, ricemath_knots::diagram::linking_number, pd, i, j; i32);
@@ -596,7 +759,7 @@ mod tests {
         }
     }
     #[test] fn polynomial_layouts_and_constants() {
-        use ricemath_knots::poly::*;
+        use ricemath_knots::{LAURENT_TERMS, POLY2_V_MIN, POLY2_V_MAX, POLY2_Z_MIN, POLY2_Z_MAX};
         assert_eq!(usize::try_from(RM_KNOTS_LAURENT_TERMS).unwrap(), LAURENT_TERMS);
         assert_eq!((RM_KNOTS_POLY2_V_MIN, RM_KNOTS_POLY2_V_MAX), (POLY2_V_MIN, POLY2_V_MAX));
         assert_eq!((RM_KNOTS_POLY2_Z_MIN, RM_KNOTS_POLY2_Z_MAX), (POLY2_Z_MIN, POLY2_Z_MAX));
