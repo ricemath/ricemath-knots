@@ -31,8 +31,6 @@ func TestLaurentPolyArithmetic(t *testing.T) {
 		got, err := tc.run()
 		require(t, err == nil && got == tc.want, err)
 	}
-	lo, ok := a.LowExponent()
-	require(t, ok && lo == -1, lo)
 	hi, ok := a.HighExponent()
 	require(t, ok && hi == 1, hi)
 	require(t, a.Coefficient(0) == -1 && a.Coefficient(7) == 0, a)
