@@ -8,7 +8,7 @@ func Writhe(pd *PdCode) int32 {
 	var sum int32
 	for x := 0; x < pd.CrossingCount(); x++ {
 		s, _ := pd.Sign(x)
-		sum += s
+		sum += int32(s)
 	}
 	return sum
 }

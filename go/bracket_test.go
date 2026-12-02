@@ -30,3 +30,36 @@ func TestAllAStateCirclesAllBStateCirclesIsPlusAdequateIsMinusAdequateReplay(t *
 	})
 	require(t, rows == 68, rows)
 }
+
+// Given a Markov stabilization, when Jones runs, then either stabilization sign preserves it.
+func TestJonesPolynomialMarkovStabilization(t *testing.T) {
+	for _, tc := range []struct {
+		n int
+		w []int8
+	}{{2, {1}}, {2, {1, 1, 1}}, {3, {1, -2, 1, -2}}, {3, {1, 1, 2, 2}}} {
+		p := testClosure(t, tc.n, tc.w)
+		want, e := JonesPolynomial(&p)
+		require(t, e == nil, e)
+		for _, sign := range []int8{-1, 1} {
+			p = testClosure(t, tc.n+1, append(tc.w, sign*int8(tc.n)))
+			got, e := JonesPolynomial(&p)
+			require(t, e == nil && got == want, e)
+		}
+	}
+}
+
+// Given the unknot or an excessive crossing count, when state sums run, then normalization or pd errors result.
+func TestKauffmanBracketCrossingLimit(t *testing.T) {
+	w := make([]int8, 25)
+	for i := range w {
+		w[i] = 1
+	}
+	large := testClosure(t, 2, w)
+	empty := PdCodeUnknot()
+	for _, f := range []func(*PdCode) (LaurentPoly, error){KauffmanBracket, JonesPolynomial} {
+		p, e := f(&empty)
+		require(t, e == nil && p == LaurentPolyOne(), e)
+		_, e = f(&large)
+		require(t, errorOK("InvalidInput:pd", e), e)
+	}
+}

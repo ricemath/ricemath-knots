@@ -1,7 +1,9 @@
 package knots
 
 import (
+	"errors"
 	"github.com/ricemath/ricemath-knots-rust/go/internal/fixture"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -149,4 +151,81 @@ func burauProperties(t *testing.T, n int, out []LaurentPoly) {
 // Given Burau oracle rows, when matrices are written, then entries, errors and untouched tails agree.
 func TestBurauMatrixReplay(t *testing.T) {
 	require(t, replayTable(t, "../tests/data/burau.tsv", func(r []string) ([]string, error) { return burauRow(t, r) }) == 66, "rows")
+}
+
+func testWord(t *testing.T, n int, w []int8) BraidWord {
+	t.Helper()
+	b, e := NewBraidWord(n, w)
+	require(t, e == nil, e)
+	return b
+}
+func testClosure(t *testing.T, n int, w []int8) PdCode {
+	t.Helper()
+	b := testWord(t, n, w)
+	p, e := BraidClosure(&b)
+	require(t, e == nil, e)
+	return p
+}
+func testMatrix(t *testing.T, b *BraidWord) []LaurentPoly {
+	t.Helper()
+	m := make([]LaurentPoly, b.Strands()*b.Strands())
+	_, e := BurauMatrix(b, m)
+	require(t, e == nil, e)
+	return m
+}
+
+// Given words and inverses or braid relations, when reduced or represented, then group identities hold.
+func TestHandleReduceInverseAndBraidRelations(t *testing.T) {
+	for _, tc := range []struct {
+		n int
+		w []int8
+	}{{3, nil}, {2, {1}}, {2, {1, 1, 1}}, {3, {1, 2, -1}}, {4, {1, 3, 2, -2}}, {5, {1, 2, 3, 4, -4, -1}}, {3, {1, -2, 1, 2}}, {16, slices.Repeat([]int8{-15}, 32)}, {3, slices.Repeat([]int8{1, -2}, 16)}} {
+		b := testWord(t, tc.n, tc.w)
+		inv := b.Inverse()
+		product := testWord(t, tc.n, append(b.Letters(), inv.Letters()...))
+		ok, e := IsTrivialBraid(&product)
+		require(t, e == nil && ok, e)
+		empty := testWord(t, tc.n, nil)
+		require(t, slices.Equal(testMatrix(t, &product), testMatrix(t, &empty)), "inverse matrix")
+		reduced, e := HandleReduce(&b)
+		require(t, e == nil, e)
+		_, _, found := findHandle(reduced.Letters())
+		require(t, !found, "remaining handle")
+	}
+	for _, tc := range []struct {
+		n    int
+		a, b []int8
+	}{{3, {1, 2, 1}, {2, 1, 2}}, {4, {1, 3}, {3, 1}}, {3, {1, 2, -1}, {-2, 1, 2}}, {3, {-1, -2, -1}, {-2, -1, -2}}} {
+		a, b := testWord(t, tc.n, tc.a), testWord(t, tc.n, tc.b)
+		ok, e := BraidsEqual(&a, &b)
+		require(t, e == nil && ok, e)
+		require(t, slices.Equal(testMatrix(t, &a), testMatrix(t, &b)), "relation matrix")
+	}
+}
+
+// Given ordered pairs, positive words and mismatched strands, when compared, then signs reverse and errors identify b.
+func TestSigmaCompareProperties(t *testing.T) {
+	for _, tc := range []struct {
+		n    int
+		a, b []int8
+	}{{2, {1}, nil}, {2, {1, 1, 1}, {1}}, {3, {1, 2, 1}, {2, 1, 2}}, {3, {1}, {-2, -1}}, {3, {-1, -2}, nil}, {3, {1, -2}, {2, 1}}, {4, {1, 3}, {3, 1}}, {4, {1, 2, 3}, {-3, -2}}, {4, {2, 2}, {1, 3, 1}}, {5, {1, 2, 4}, {4, 1}}} {
+		a, b := testWord(t, tc.n, tc.a), testWord(t, tc.n, tc.b)
+		f, e := SigmaCompare(&a, &b)
+		require(t, e == nil, e)
+		r, e := SigmaCompare(&b, &a)
+		require(t, e == nil && f == -r, e)
+	}
+	for _, w := range [][]int8{{1, 1, 1}, {1, 2, 1}, {1, 2, 3, 1}} {
+		b, empty := testWord(t, 5, w), testWord(t, 5, nil)
+		v, e := SigmaCompare(&b, &empty)
+		require(t, e == nil && v == 1, e)
+	}
+	a, b := testWord(t, 3, []int8{1, 2}), testWord(t, 4, []int8{1, 2, 3})
+	for _, pair := range [][2]*BraidWord{{&a, &b}, {&b, &a}} {
+		_, e := BraidsEqual(pair[0], pair[1])
+		var invalid *InvalidInputError
+		require(t, errors.As(e, &invalid) && invalid.Name == "b", e)
+		_, e = SigmaCompare(pair[0], pair[1])
+		require(t, errors.As(e, &invalid) && invalid.Name == "b", e)
+	}
 }
