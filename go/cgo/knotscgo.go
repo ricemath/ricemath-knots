@@ -40,21 +40,16 @@ type input struct {
 	names []string
 }
 
-func pd(d *k.PdCode, indices ...int) input {
+func pd(d *k.PdCode) input {
 	var out *C.rm_knots_pd
 	if d != nil {
 		out = &C.rm_knots_pd{count: C.uint32_t(d.CrossingCount())}
 		copy((*[64][4]uint8)(unsafe.Pointer(&out.crossings))[:], d.Crossings())
 	}
-	in := input{a: unsafe.Pointer(out), names: []string{"pd", "i", "j"}}
-	if len(indices) > 0 {
-		in.i = C.size_t(indices[0])
-	}
-	if len(indices) > 1 {
-		in.j = C.size_t(indices[1])
-	}
-	return in
+	return input{a: unsafe.Pointer(out), names: []string{"pd", "i", "j"}}
 }
+
+func (in input) indices(i, j int) input { in.i, in.j = C.size_t(i), C.size_t(j); return in }
 
 func braid(a *k.BraidWord, second ...*k.BraidWord) input {
 	var out *C.rm_knots_braid
@@ -171,7 +166,9 @@ func JonesPolynomial(d *k.PdCode) (k.LaurentPoly, error) { return call(pd(d), C.
 func Mirror(d *k.PdCode) k.PdCode { return must(call(pd(d), C.mi(), diagram)) }
 
 // LinkingNumber returns the Rust linking number, with errors naming pd, i or j.
-func LinkingNumber(d *k.PdCode, i, j int) (int32, error) { return call(pd(d, i, j), C.ln(), integer) }
+func LinkingNumber(d *k.PdCode, i, j int) (int32, error) {
+	return call(pd(d).indices(i, j), C.ln(), integer)
+}
 
 // FoxColoringCount returns the Rust exact count as a pure Go big.Int.
 func FoxColoringCount(d *k.PdCode, p uint32) (*big.Int, error) {

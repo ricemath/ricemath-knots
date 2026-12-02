@@ -5,7 +5,6 @@ package knotscgo
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"reflect"
 	"strings"
 	"sync"
@@ -15,32 +14,27 @@ import (
 	"github.com/ricemath/ricemath-knots-rust/go/internal/fixture"
 )
 
-type agreement struct {
-	name        string
-	goFn, cgoFn any
-}
-
-var functions = []agreement{
-	{"component_count", knots.ComponentCount, ComponentCount},
-	{"writhe", knots.Writhe, Writhe},
-	{"linking_number", knots.LinkingNumber, LinkingNumber},
-	{"braid_closure", knots.BraidClosure, BraidClosure},
-	{"exponent_sum", knots.ExponentSum, ExponentSum},
-	{"kauffman_bracket", knots.KauffmanBracket, KauffmanBracket},
-	{"jones_polynomial", knots.JonesPolynomial, JonesPolynomial},
-	{"alexander_polynomial", knots.AlexanderPolynomial, AlexanderPolynomial},
-	{"conway_polynomial", knots.ConwayPolynomial, ConwayPolynomial},
-	{"knot_determinant", knots.KnotDeterminant, KnotDeterminant},
-	{"homfly_polynomial", knots.HomflyPolynomial, HomflyPolynomial},
-	{"handle_reduce", knots.HandleReduce, HandleReduce},
-	{"is_trivial_braid", knots.IsTrivialBraid, IsTrivialBraid},
-	{"braids_equal", knots.BraidsEqual, BraidsEqual},
-	{"sigma_compare", knots.SigmaCompare, SigmaCompare},
-	{"fox_coloring_count", knots.FoxColoringCount, FoxColoringCount},
-	{"is_tricolorable", knots.IsTricolorable, IsTricolorable},
-	{"mirror", knots.Mirror, Mirror},
-	{"seifert_circle_count", knots.SeifertCircleCount, SeifertCircleCount},
-	{"is_alternating", knots.IsAlternating, IsAlternating},
+var functions = map[string][2]any{
+	"component_count":      {knots.ComponentCount, ComponentCount},
+	"writhe":               {knots.Writhe, Writhe},
+	"linking_number":       {knots.LinkingNumber, LinkingNumber},
+	"braid_closure":        {knots.BraidClosure, BraidClosure},
+	"exponent_sum":         {knots.ExponentSum, ExponentSum},
+	"kauffman_bracket":     {knots.KauffmanBracket, KauffmanBracket},
+	"jones_polynomial":     {knots.JonesPolynomial, JonesPolynomial},
+	"alexander_polynomial": {knots.AlexanderPolynomial, AlexanderPolynomial},
+	"conway_polynomial":    {knots.ConwayPolynomial, ConwayPolynomial},
+	"knot_determinant":     {knots.KnotDeterminant, KnotDeterminant},
+	"homfly_polynomial":    {knots.HomflyPolynomial, HomflyPolynomial},
+	"handle_reduce":        {knots.HandleReduce, HandleReduce},
+	"is_trivial_braid":     {knots.IsTrivialBraid, IsTrivialBraid},
+	"braids_equal":         {knots.BraidsEqual, BraidsEqual},
+	"sigma_compare":        {knots.SigmaCompare, SigmaCompare},
+	"fox_coloring_count":   {knots.FoxColoringCount, FoxColoringCount},
+	"is_tricolorable":      {knots.IsTricolorable, IsTricolorable},
+	"mirror":               {knots.Mirror, Mirror},
+	"seifert_circle_count": {knots.SeifertCircleCount, SeifertCircleCount},
+	"is_alternating":       {knots.IsAlternating, IsAlternating},
 }
 
 func decode[T any](t testing.TB, text string) T {
@@ -53,7 +47,6 @@ func decode[T any](t testing.TB, text string) T {
 }
 
 func parsePD(t testing.TB, text string) (knots.PdCode, error) {
-	t.Helper()
 	if text == "-" {
 		return knots.PdCodeUnknot(), nil
 	}
@@ -61,7 +54,6 @@ func parsePD(t testing.TB, text string) (knots.PdCode, error) {
 }
 
 func parseBraid(t testing.TB, text string) (knots.BraidWord, error) {
-	t.Helper()
 	p := strings.Split(text, ":")
 	return knots.NewBraidWord(decode[int](t, p[0]), decode[[]int8](t, "["+p[1]+"]"))
 }
@@ -85,11 +77,9 @@ func callRow(t testing.TB, row []string, f any) (any, error) {
 			args = append(args, reflect.ValueOf(&b))
 		}
 	}
-	if row[4] != "-" {
-		for _, text := range strings.Split(row[4], ";") {
-			n := decode[int64](t, text)
-			args = append(args, reflect.ValueOf(n).Convert(fn.Type().In(len(args))))
-		}
+	ints := strings.ReplaceAll(strings.TrimSuffix(row[4], "-"), ";", ",")
+	for _, n := range decode[[]int64](t, "["+ints+"]") {
+		args = append(args, reflect.ValueOf(n).Convert(fn.Type().In(len(args))))
 	}
 	out := fn.Call(args)
 	if len(out) > 1 && !out[1].IsNil() {
@@ -113,10 +103,10 @@ func errorKind(err error) string {
 }
 
 // checkRow returns one for a successful value and zero for an expected error.
-func checkRow(t *testing.T, r []string, f agreement) int {
+func checkRow(t *testing.T, r []string, f [2]any) int {
 	t.Helper()
-	a, ae := callRow(t, r, f.goFn)
-	b, be := callRow(t, r, f.cgoFn)
+	a, ae := callRow(t, r, f[0])
+	b, be := callRow(t, r, f[1])
 	if errorKind(ae) != r[5] || errorKind(be) != r[5] {
 		t.Fatalf("%s/%s: Go=%v cgo=%v want %s", r[0], r[1], ae, be, r[5])
 	}
@@ -137,8 +127,8 @@ func replay(t *testing.T, id, stride int) {
 	rows := must(fixture.Read("../../tests/fixtures/exact.tsv")).Rows
 	equal, total := 0, 0
 	for i := id; i < len(rows); i += stride {
-		for _, f := range functions {
-			if rows[i][0] == f.name {
+		for name, f := range functions {
+			if rows[i][0] == name {
 				equal += checkRow(t, rows[i], f)
 				total++
 			}
@@ -169,9 +159,7 @@ func benchmark[T any](b *testing.B, name string, fn func(*knots.PdCode) (T, erro
 		pd := must(parsePD(b, r[2]))
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
-			if _, err := fn(&pd); err != nil {
-				b.Fatal(err)
-			}
+			must(fn(&pd))
 		}
 		return
 	}
