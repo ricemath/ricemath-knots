@@ -10,13 +10,11 @@ import (
 )
 
 func rowWord(t *testing.T, text string) (BraidWord, error) {
-	t.Helper()
 	parts := strings.Split(text, ":")
 	return NewBraidWord(parse[int](t, parts[0]), parse[[]int8](t, "["+parts[1]+"]"))
 }
 
 func rowPD(t *testing.T, text string) (PdCode, error) {
-	t.Helper()
 	if text == "-" {
 		return PdCodeUnknot(), nil
 	}
@@ -166,14 +164,12 @@ func TestBurauMatrixReplay(t *testing.T) {
 }
 
 func testWord(t *testing.T, n int, w []int8) BraidWord {
-	t.Helper()
 	b, e := NewBraidWord(n, w)
 	require(t, e == nil, e)
 	return b
 }
 
 func testClosure(t *testing.T, n int, w []int8) PdCode {
-	t.Helper()
 	b := testWord(t, n, w)
 	p, e := BraidClosure(&b)
 	require(t, e == nil, e)
@@ -181,7 +177,6 @@ func testClosure(t *testing.T, n int, w []int8) PdCode {
 }
 
 func testMatrix(t *testing.T, b *BraidWord) []LaurentPoly {
-	t.Helper()
 	m := make([]LaurentPoly, b.Strands()*b.Strands())
 	_, e := BurauMatrix(b, m)
 	require(t, e == nil, e)
