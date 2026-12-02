@@ -58,7 +58,7 @@ fn internal() -> Error {
     no_value("the bracket state or polynomial exceeds its storage")
 }
 
-fn root(parent: &[usize; LABELS], mut edge: usize) -> Result<usize, Error> {
+fn root(parent: &[usize], mut edge: usize) -> Result<usize, Error> {
     loop {
         let next = *parent.get(edge).ok_or_else(internal)?;
         if next == edge {
@@ -68,7 +68,7 @@ fn root(parent: &[usize; LABELS], mut edge: usize) -> Result<usize, Error> {
     }
 }
 
-fn join(parent: &mut [usize; LABELS], a: u8, b: u8) -> Result<usize, Error> {
+fn join(parent: &mut [usize], a: u8, b: u8) -> Result<usize, Error> {
     let a = root(parent, usize::from(a))?;
     let b = root(parent, usize::from(b))?;
     if a == b {
@@ -123,7 +123,7 @@ pub fn kauffman_bracket(pd: &PdCode) -> Result<LaurentPoly, Error> {
     let mut counts = [[0_u64; MAX_BRACKET_CROSSINGS + 1]; LABELS];
     let mut most_loops = 0;
     for state in 0..(1_u32 << n) {
-        let mut parent = core::array::from_fn(|i| i);
+        let mut parent: [usize; LABELS] = core::array::from_fn(|i| i);
         let mut loops = 2 * n;
         let mut a_count = 0;
         for (x, &[a, b, c, d]) in pd.crossings().iter().enumerate() {
@@ -227,18 +227,9 @@ pub fn jones_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
 
 const STATE_LABELS: usize = 2 * crate::pd::MAX_CROSSINGS + 1;
 
-fn state_root(parent: &[usize; STATE_LABELS], mut edge: usize) -> usize {
-    while let Some(&next) = parent.get(edge) {
-        if next == edge {
-            break;
-        }
-        edge = next;
-    }
-    edge
-}
-
-fn extreme_state(pd: &PdCode, all_a: bool) -> [usize; STATE_LABELS] {
-    let mut parent = core::array::from_fn(|i| i);
+fn extreme_state(pd: &PdCode, all_a: bool) -> (usize, bool) {
+    let mut parent: [usize; STATE_LABELS] = core::array::from_fn(|i| i);
+    let mut circles = pd.edge_count();
     for &[a, b, c, d] in pd.crossings() {
         let pairs = if all_a {
             [(a, b), (c, d)]
@@ -246,22 +237,16 @@ fn extreme_state(pd: &PdCode, all_a: bool) -> [usize; STATE_LABELS] {
             [(a, d), (b, c)]
         };
         for (u, v) in pairs {
-            let u = state_root(&parent, usize::from(u));
-            let v = state_root(&parent, usize::from(v));
-            if let Some(slot) = parent.get_mut(u.max(v)) {
-                *slot = u.min(v);
+            // Valid PdCode labels fit the full-size parent array, so joins cannot fail.
+            if let Ok(merged) = join(&mut parent, u, v) {
+                circles -= merged;
             }
         }
     }
-    parent
-}
-
-fn state_circles(pd: &PdCode, all_a: bool) -> usize {
-    let parent = extreme_state(pd, all_a);
-    (1..=pd.edge_count())
-        .filter(|&edge| state_root(&parent, edge) == edge)
-        .count()
-        .max(1)
+    let adequate = pd.crossings().iter().all(|&[a, b, c, _]| {
+        root(&parent, usize::from(a)) != root(&parent, usize::from(if all_a { c } else { b }))
+    });
+    (circles.max(1), adequate)
 }
 
 /// Counts circles after the A-smoothing `(a, b), (c, d)` at every crossing.
@@ -276,7 +261,7 @@ fn state_circles(pd: &PdCode, all_a: bool) -> usize {
 /// [`all_b_state_circles`], [`is_plus_adequate`], [`kauffman_bracket`].
 #[must_use]
 pub fn all_a_state_circles(pd: &PdCode) -> usize {
-    state_circles(pd, true)
+    extreme_state(pd, true).0
 }
 
 /// Counts circles after the B-smoothing `(a, d), (b, c)` at every crossing.
@@ -291,7 +276,7 @@ pub fn all_a_state_circles(pd: &PdCode) -> usize {
 /// [`all_a_state_circles`], [`is_minus_adequate`], [`kauffman_bracket`].
 #[must_use]
 pub fn all_b_state_circles(pd: &PdCode) -> usize {
-    state_circles(pd, false)
+    extreme_state(pd, false).0
 }
 
 /// Tests whether the two A-smoothing arcs lie on distinct circles at every crossing.
@@ -306,10 +291,7 @@ pub fn all_b_state_circles(pd: &PdCode) -> usize {
 /// [`all_a_state_circles`], [`is_minus_adequate`], [`kauffman_bracket`].
 #[must_use]
 pub fn is_plus_adequate(pd: &PdCode) -> bool {
-    let parent = extreme_state(pd, true);
-    pd.crossings().iter().all(|&[a, _, c, _]| {
-        state_root(&parent, usize::from(a)) != state_root(&parent, usize::from(c))
-    })
+    extreme_state(pd, true).1
 }
 
 /// Tests whether the two B-smoothing arcs lie on distinct circles at every crossing.
@@ -324,8 +306,5 @@ pub fn is_plus_adequate(pd: &PdCode) -> bool {
 /// [`all_b_state_circles`], [`is_plus_adequate`], [`kauffman_bracket`].
 #[must_use]
 pub fn is_minus_adequate(pd: &PdCode) -> bool {
-    let parent = extreme_state(pd, false);
-    pd.crossings().iter().all(|&[a, b, _, _]| {
-        state_root(&parent, usize::from(a)) != state_root(&parent, usize::from(b))
-    })
+    extreme_state(pd, false).1
 }
