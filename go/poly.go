@@ -60,10 +60,7 @@ func (p LaurentPoly) LowExponent() (int32, bool) { return p.low, !p.IsZero() }
 
 // HighExponent returns max{e:c_e!=0}, dimensionless, and false for zero; no errors.
 func (p LaurentPoly) HighExponent() (int32, bool) {
-	if p.IsZero() {
-		return 0, false
-	}
-	return p.low + int32(p.length-1), true
+	return int32(int64(p.low) + int64(max(0, p.length-1))), !p.IsZero()
 }
 
 // Coefficients returns copied c_low through c_high in caller units; empty for zero, no errors.
@@ -103,14 +100,11 @@ func (p LaurentPoly) CheckedMul(other LaurentPoly) (LaurentPoly, error) {
 	var out [2 * LaurentTerms]int64
 	for i, a := range p.coeffs[:p.length] {
 		for j, b := range other.coeffs[:other.length] {
-			v, err := multiplyCoefficient(a, b)
+			v, err := accumulateCoefficient(out[i+j], a, b)
 			if err != nil {
 				return LaurentPoly{}, err
 			}
-			out[i+j], err = addCoefficient(out[i+j], v)
-			if err != nil {
-				return LaurentPoly{}, err
-			}
+			out[i+j] = v
 		}
 	}
 	return buildLaurent(int64(p.low)+int64(other.low), out[:p.length+other.length-1])
@@ -158,8 +152,11 @@ func evaluationFactor(t int64, low int32) (*big.Int, error) {
 		n = -n
 	}
 	// Avoid billions of identity operations at extreme exponents.
-	if t >= -1 && t <= 1 && n > 0 {
-		return big.NewInt(t).Exp(big.NewInt(t), big.NewInt(n%2+2), nil), nil
+	if n > 0 && (t == 0 || t == 1) {
+		return big.NewInt(t), nil
+	}
+	if t == -1 {
+		return big.NewInt(1 - 2*(n%2)), nil
 	}
 	factor, x := big.NewInt(1), big.NewInt(t)
 	for ; n > 0; n-- {
@@ -199,18 +196,12 @@ func addCoefficient(a, b int64) (int64, error) {
 	return a + b, nil
 }
 
-func multiplyCoefficient(a, b int64) (int64, error) {
-	if a == 0 || b == 0 {
-		return 0, nil
-	}
-	if (a == math.MinInt64 && b == -1) || (b == math.MinInt64 && a == -1) {
+func accumulateCoefficient(sum, a, b int64) (int64, error) {
+	product := a * b
+	if (b != 0 && product/b != a) || (a == math.MinInt64 && b == -1) {
 		return 0, polynomialOverflow()
 	}
-	v := a * b
-	if v/b != a {
-		return 0, polynomialOverflow()
-	}
-	return v, nil
+	return addCoefficient(sum, product)
 }
 
 func buildLaurent(low int64, raw []int64) (LaurentPoly, error) {
@@ -257,14 +248,11 @@ func combineLaurent(a, b LaurentPoly, sign int64) (LaurentPoly, error) {
 			if at < 0 || at >= int64(len(out)) {
 				return LaurentPoly{}, polynomialTooLong()
 			}
-			v, err := multiplyCoefficient(c, s)
+			v, err := accumulateCoefficient(out[at], c, s)
 			if err != nil {
 				return LaurentPoly{}, err
 			}
-			out[at], err = addCoefficient(out[at], v)
-			if err != nil {
-				return LaurentPoly{}, err
-			}
+			out[at] = v
 			used = max(used, int(at)+1)
 		}
 	}
