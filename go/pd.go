@@ -89,28 +89,6 @@ func pdPlanar(cr [][4]uint8, o *pdOccurrences) bool {
 	return faces == int(2*pieces)+len(cr)
 }
 
-func pdDirection(cr [][4]uint8, o *pdOccurrences, m uint8, h0 int) ([]int, error) {
-	var path []int
-	for e, h := m, h0; ; {
-		if h%4 == 2 || o.other(e, h)%4 == 0 {
-			return nil, nil
-		}
-		path = append(path, h)
-		nt := int(4*(h/4)) + (h%4+2)%4
-		e2 := pdLabel(cr, nt)
-		h2 := o.other(e2, nt)
-		switch {
-		case e2 == m && len(path) == 1:
-			return nil, pdBad("crossings", "a component has one edge")
-		case e2 == m && h2 == h0:
-			return path, nil
-		case e2 == m || int(e2) != int(e)+1 || len(path) > 2*len(cr):
-			return nil, nil
-		}
-		e, h = e2, h2
-	}
-}
-
 // NewPdCode checks count, occurrences, planarity, then unique orientation; InvalidInputError identifies crossings. Labels are unitless and increase along components.
 func NewPdCode(crossings [][4]uint8) (PdCode, error) {
 	pd := PdCodeUnknot()
@@ -126,19 +104,35 @@ func NewPdCode(crossings [][4]uint8) (PdCode, error) {
 	}
 	var component uint8
 	for m := 1; m <= 2*len(crossings); {
-		a, err := pdDirection(crossings, &occ, uint8(m), occ[m][0])
-		if err != nil {
-			return PdCode{}, err
+		var paths [2][]int
+		for i, h0 := range occ[m] {
+			for e, h := uint8(m), h0; ; {
+				if h%4 == 2 || occ.other(e, h)%4 == 0 {
+					paths[i] = nil
+					break
+				}
+				paths[i] = append(paths[i], h)
+				nt := int(4*(h/4)) + (h%4+2)%4
+				e2 := pdLabel(crossings, nt)
+				h2 := occ.other(e2, nt)
+				if e2 == uint8(m) && len(paths[i]) == 1 {
+					return PdCode{}, pdBad("crossings", "a component has one edge")
+				}
+				if e2 == uint8(m) && h2 == h0 {
+					break
+				}
+				if e2 == uint8(m) || int(e2) != int(e)+1 || len(paths[i]) > 2*len(crossings) {
+					paths[i] = nil
+					break
+				}
+				e, h = e2, h2
+			}
 		}
-		b, err := pdDirection(crossings, &occ, uint8(m), occ[m][1])
-		if err != nil {
-			return PdCode{}, err
-		}
-		if (a == nil) == (b == nil) {
+		if (paths[0] == nil) == (paths[1] == nil) {
 			return PdCode{}, pdBad("crossings", "the orientation of a component is not defined by the labels and the under passes")
 		}
 		component++
-		for _, h := range append(a, b...) {
+		for _, h := range append(paths[0], paths[1]...) {
 			pd.components[m] = component
 			if h%4 == 3 {
 				pd.positive |= 1 << (h / 4)
@@ -151,33 +145,25 @@ func NewPdCode(crossings [][4]uint8) (PdCode, error) {
 	return pd, nil
 }
 
-func pdSuccessors(roles []Roles) ([256]uint8, error) {
-	var next [256]uint8
-	var ins, outs [256]bool
-	for _, r := range roles {
-		for _, pair := range [2][2]uint8{{r.UnderIn, r.UnderOut}, {r.OverIn, r.OverOut}} {
-			i, o := pair[0], pair[1]
-			if i == 0 || o == 0 || next[i] != 0 || outs[o] {
-				return next, pdBad("roles", "each id must be nonzero, once incoming and once outgoing")
-			}
-			next[i], ins[i], outs[o] = o, true, true
-		}
-	}
-	if ins != outs {
-		return next, pdBad("roles", "each id must be nonzero, once incoming and once outgoing")
-	}
-	return next, nil
-}
-
 // PdCodeFromOriented validates each id 1..255 once incoming/outgoing and planarity; errors identify roles. Components start at their smallest old id, then receive labels 1..2n.
 func PdCodeFromOriented(roles []Roles) (PdCode, error) {
 	pd := PdCodeUnknot()
 	if len(roles) > 64 {
 		return pd, pdBad("roles", "more than MAX_CROSSINGS crossings")
 	}
-	next, err := pdSuccessors(roles)
-	if err != nil {
-		return pd, err
+	var next [256]uint8
+	var ins, outs [256]bool
+	for _, r := range roles {
+		for _, pair := range [2][2]uint8{{r.UnderIn, r.UnderOut}, {r.OverIn, r.OverOut}} {
+			i, o := pair[0], pair[1]
+			if i == 0 || o == 0 || next[i] != 0 || outs[o] {
+				return pd, pdBad("roles", "each id must be nonzero, once incoming and once outgoing")
+			}
+			next[i], ins[i], outs[o] = o, true, true
+		}
+	}
+	if ins != outs {
+		return pd, pdBad("roles", "each id must be nonzero, once incoming and once outgoing")
 	}
 	var labels [256]uint8
 	label, component := uint8(1), uint8(0)
