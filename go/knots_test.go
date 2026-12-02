@@ -37,9 +37,9 @@ func TestErrors(t *testing.T) {
 	invalid := &InvalidInputError{Name: "crossings", Reason: "too many"}
 	missing := &NoValueError{Reason: "overflow"}
 	for _, tc := range []struct {
-		err error
+		err        error
 		own, other error
-		text string
+		text       string
 	}{
 		{invalid, ErrInvalidInput, ErrNoValue, "invalid input crossings: too many"},
 		{missing, ErrNoValue, ErrInvalidInput, "no value: overflow"},
