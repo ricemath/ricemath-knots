@@ -50,7 +50,7 @@ fn replay_burau_matrix() {
             .first()
             .map_or(n * n, |v| usize::try_from(*v).unwrap());
         let mut out = vec![LaurentPoly::monomial(7, 3); size + 1];
-        let result = burau_matrix(&b, &mut out[..size]);
+        let result = burau_matrix(&b, &mut out[..size + usize::from(size == n * n)]);
         assert_eq!(out[size], LaurentPoly::monomial(7, 3));
         match fields[t.col("error")].as_str() {
             "InvalidInput:out" => {
