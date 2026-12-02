@@ -6,3 +6,4 @@ Added independent parsers, exact encoders, and the shared output/detail checker;
 Replay now passes all 1853 rows across 20 functions in 4.930 seconds: 322 errors, split 320 InvalidInput and 2 NoValue; every error also passes detail and null-detail retry checks. Next check lints and the deliberate Jones mutation.
 Clippy initially treated unmarked helper items as production code; put the replay helpers in a cfg(test) module to apply the repository test lint policy, and corrected naming and value-consumption lints without exceptions.
 Workspace clippy passes with no lint exceptions; the replay remains under 400 lines. Running the Jones-to-bracket mutation in a wrapper that restores the original C source afterward.
+Jones mutation failed on 60 rows and named jones_polynomial as required (4.137 seconds); the original C implementation is restored. Added explicit assertions that the two NoValue rows are one Fox count and one handle reduction. Starting the full gate.
