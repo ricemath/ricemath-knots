@@ -3,6 +3,7 @@ package knots
 import (
 	"math"
 	"math/big"
+	"slices"
 )
 
 // LaurentTerms is the maximum unitless exponent span of a LaurentPoly.
@@ -58,7 +59,11 @@ func (p LaurentPoly) LowExponent() (int32, bool) { return p.low, !p.IsZero() }
 
 // HighExponent returns max{e:c_e!=0}, dimensionless, and false for zero; no errors.
 func (p LaurentPoly) HighExponent() (int32, bool) {
-	return int32(int64(p.low) + int64(max(0, p.length-1))), !p.IsZero()
+	high := int64(p.low) + int64(p.length) - 1
+	if p.IsZero() || high < math.MinInt32 || high > math.MaxInt32 {
+		return 0, false
+	}
+	return int32(high), true
 }
 
 // Coefficients returns copied c_low through c_high in caller units; empty for zero, no errors.
@@ -179,11 +184,8 @@ func accumulateCoefficient(sum *int64, a, b int64) error {
 }
 
 func buildLaurent(low int64, raw []int64) (LaurentPoly, error) {
-	first, last := 0, len(raw)-1
-	for first <= last && raw[first] == 0 {
-		first++
-	}
-	if first > last {
+	first, last := slices.IndexFunc(raw, func(c int64) bool { return c != 0 }), len(raw)-1
+	if first < 0 {
 		return LaurentPolyZero(), nil
 	}
 	for raw[last] == 0 {
