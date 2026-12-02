@@ -1,161 +1,100 @@
 package knots
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math/big"
-	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-knots-rust/go/internal/fixture"
 )
 
-// replayRow keeps raw arguments so refused constructors retain their named errors.
+// replayRow preserves constructor errors; malformed fixture syntax panics, as in Rust.
 type replayRow struct{ pdText, braidText, ints, oracle, x string }
 
-func (r *replayRow) PD() (PdCode, error) {
-	c, err := crossings(r.pdText)
-	if err != nil {
-		return PdCode{}, err
-	}
-	return NewPdCode(c)
-}
-
-func (r *replayRow) Braid(k int) (BraidWord, error) {
-	parts := strings.Split(r.braidText, "|")
-	if k < 0 || k >= len(parts) {
-		return BraidWord{}, fmt.Errorf("no braid %d", k)
-	}
-	n, letters, ok := strings.Cut(parts[k], ":")
-	if !ok {
-		return BraidWord{}, fmt.Errorf("bad braid %q", parts[k])
-	}
-	strands, err := strconv.Atoi(n)
-	if err != nil {
-		return BraidWord{}, err
-	}
-	word := make([]int8, 0, 64)
-	for _, s := range strings.Split(letters, ",") {
-		if s == "" {
-			continue
-		}
-		v, e := strconv.ParseInt(s, 10, 8)
-		if e != nil {
-			return BraidWord{}, e
-		}
-		word = append(word, int8(v))
-	}
-	return NewBraidWord(strands, word)
-}
-func (r *replayRow) Ints() ([]*big.Int, error) { return exact(r.ints) }
-
-// crossings parses four uint8 labels per crossing; '-' means the unknot.
-func crossings(field string) ([][4]uint8, error) {
-	if field == "-" {
-		return nil, nil
-	}
-	parts := strings.Split(field, ";")
-	out := make([][4]uint8, len(parts))
-	for i, c := range parts {
-		labels := strings.Split(c, ",")
-		if len(labels) != 4 {
-			return nil, fmt.Errorf("bad crossing %q", c)
-		}
-		for j, s := range labels {
-			v, err := strconv.ParseUint(s, 10, 8)
-			if err != nil {
-				return nil, err
-			}
-			out[i][j] = uint8(v)
-		}
-	}
-	return out, nil
-}
-
-// exact parses signed 128-bit integers; '-' means no values. No tolerance applies.
-func exact(field string) ([]*big.Int, error) {
-	if field == "-" {
-		return nil, nil
-	}
-	parts := strings.Split(field, ";")
-	out := make([]*big.Int, len(parts))
-	for i, s := range parts {
-		v, ok := new(big.Int).SetString(s, 10)
-		if !ok {
-			return nil, fmt.Errorf("bad integer %q", s)
-		}
-		if _, err := checkedInt128(v); err != nil {
-			return nil, err
-		}
-		out[i] = v
-	}
-	return out, nil
-}
-
-// laurent emits the lowest exponent followed by coefficients; zero is empty.
-func laurent(p LaurentPoly) []string {
-	low, ok := p.LowExponent()
-	if !ok {
-		return nil
-	}
-	v := one(low)
-	for _, c := range p.Coefficients() {
-		v = append(v, strconv.FormatInt(c, 10))
+func decodeReplay[V any](text string) V {
+	var v V
+	if err := json.Unmarshal([]byte(text), &v); err != nil {
+		panic(err)
 	}
 	return v
 }
 
-// poly2 emits vlo,zlo,vn,zn followed by coefficients, with v outermost.
+func crossings(field string) [][4]uint8 {
+	if field == "-" {
+		return nil
+	}
+	return decodeReplay[[][4]uint8]("[[" + strings.ReplaceAll(field, ";", "],[") + "]]")
+}
+
+func exact(field string) []*big.Int {
+	if field == "-" {
+		return nil
+	}
+	v := decodeReplay[[]*big.Int]("[" + strings.ReplaceAll(field, ";", ",") + "]")
+	for _, x := range v {
+		if _, err := checkedInt128(x); err != nil {
+			panic(err)
+		}
+	}
+	return v
+}
+func (r *replayRow) PD() (PdCode, error) { return NewPdCode(crossings(r.pdText)) }
+func (r *replayRow) Ints() []*big.Int    { return exact(r.ints) }
+func (r *replayRow) Braid(k int) (BraidWord, error) {
+	n, letters, ok := strings.Cut(strings.Split(r.braidText, "|")[k], ":")
+	if !ok {
+		panic("bad braid " + r.braidText)
+	}
+	return NewBraidWord(decodeReplay[int](n), decodeReplay[[]int8]("["+letters+"]"))
+}
+
+// vectors flattens exact integer scalars and slices without a tolerance.
+func vectors(v ...any) []string {
+	return strings.Fields(strings.NewReplacer("[", " ", "]", " ").Replace(fmt.Sprint(v...)))
+}
+
+// laurent emits low, then coefficients; zero is empty.
+func laurent(p LaurentPoly) []string {
+	if p.IsZero() {
+		return nil
+	}
+	return vectors(p.low, " ", p.Coefficients())
+}
+
+// poly2 emits vlo,zlo,vn,zn, then coefficients with v outermost.
 func poly2(p Poly2) []string {
 	vlo, vhi, vok := p.VRange()
 	zlo, zhi, zok := p.ZRange()
 	if !vok || !zok {
 		return nil
 	}
-	v := []string{one(vlo)[0], one(zlo)[0], one(vhi - vlo + 1)[0], one(zhi - zlo + 1)[0]}
+	v := vectors([]int32{vlo, zlo, vhi - vlo + 1, zhi - zlo + 1})
 	for a := vlo; a <= vhi; a++ {
 		for b := zlo; b <= zhi; b++ {
-			v = append(v, one(p.Coefficient(a, b))[0])
+			v = append(v, one(p.Coefficient(a, b))...)
 		}
 	}
 	return v
 }
 
-// pd emits n followed by a,b,c,d,sign per crossing.
+// pd emits n, then a,b,c,d,sign per crossing.
 func pd(p PdCode) []string {
 	v := one(p.CrossingCount())
 	for x, c := range p.Crossings() {
-		for _, e := range c {
-			v = append(v, one(e)[0])
-		}
-		s, _ := p.Sign(x)
-		v = append(v, one(s)[0])
+		sign, _ := p.Sign(x)
+		v = append(v, vectors(c, " ", sign)...)
 	}
 	return v
 }
 
 // braid emits strands followed by signed letters.
-func braid(b BraidWord) []string {
-	v := one(b.Strands())
-	for _, l := range b.Letters() {
-		v = append(v, one(l)[0])
-	}
-	return v
-}
-
-func one[V ~int | ~int8 | ~int16 | ~int32 | ~int64 | ~uint | ~uint8 | ~uint16 | ~uint32 | ~uint64](v V) []string {
-	return []string{fmt.Sprint(v)}
-}
-
-func flag(b bool) []string {
-	if b {
-		return one(1)
-	}
-	return one(0)
-}
-
-func order(o int) []string { return one(max(-1, min(1, o))) }
+func braid(b BraidWord) []string { return vectors(b.Strands(), " ", b.Letters()) }
+func one[V any](v V) []string    { return vectors(v) }
+func flag(b bool) []string       { return one(map[bool]int{false: 0, true: 1}[b]) }
+func order(o int) []string       { return one(max(-1, min(1, o))) }
 
 // replayPD and replayBraid pass constructor failures through before invoking a function.
 func replayPD[V any](r *replayRow, f func(*PdCode) (V, error), encode func(V) []string) ([]string, error) {
@@ -209,10 +148,7 @@ func errorOK(want string, err error) bool {
 
 // compareExact checks length and every integer, recording maximum absolute error.
 func compareExact(got []string, want string, worst *big.Int) bool {
-	expected, err := exact(want)
-	if err != nil {
-		return false
-	}
+	expected := exact(want)
 	equal := len(got) == len(expected)
 	for i, s := range got {
 		v, ok := new(big.Int).SetString(s, 10)
