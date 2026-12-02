@@ -4,7 +4,6 @@ import argparse
 import importlib.util
 import pathlib
 import platform
-import random
 
 import sympy
 
@@ -78,14 +77,17 @@ def main() -> None:
     cases = [(d.case, *d.braid) for d in G.DIAGRAMS if d.braid]
     cases += [("empty2", 2, []), ("empty16", 16, []), ("positive64", 2, [1] * 64),
               ("negative64", 16, [-15] * 64), ("mixed64", 3, [1, -2] * 32)]
-    rng = random.Random(20261201)  # deterministic input search, never security material
+    seed = 20261201
     for k in range(64):
-        word = [rng.choice((1, -1, 2, -2)) for _ in range(64)]
+        word = []
+        for _ in range(64):
+            seed = (1664525 * seed + 1013904223) % (1 << 32)
+            word.append((1, -1, 2, -2)[seed >> 30])
         if integer_matrix(3, word)[1]:
             cases.append((f"capacity{k}", 3, word))
             break
-    lines = [f"# gen_burau.py version 1.0; Python {platform.python_version()}; "
-             f"sympy {sympy.__version__}; date {args.date}",
+    lines = [(f"# gen_burau.py version 1.0; Python {platform.python_version()}; "
+             f"sympy {sympy.__version__}; date {args.date}"),
              "# O: exact integer column updates; X: sympy block products; equality required.",
              "# o/x: n; then width; and, for nonzero entries, low exponent and coefficients.",
              "function\tcase\tpd\tbraid\tints\terror\to\tx"]
@@ -99,8 +101,7 @@ def main() -> None:
         error = "NoValue" if failed else "-"
         lines.append("\t".join(["burau_matrix", case, "-", G.braid_text(n, word), "-",
                                 error, value, value]))
-    lines.append("\t".join(["burau_matrix", "out_short", "-", "2:1", "3",
-                            "InvalidInput:out", "-", "-"]))
+    lines.append("burau_matrix\tout_short\t-\t2:1\t3\tInvalidInput:out\t-\t-")
     path = HERE.parent.parent / "tests" / "data" / "burau.tsv"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
