@@ -48,15 +48,12 @@ func homflyDescend(pd *PdCode, w homflyWeight, extra int, acc *Poly2) {
 		delta = -2
 	}
 	// Exponent sums and circle counts are bounded by the 20-crossing input.
-	switchedWeight := w
-	switchedWeight.v += delta
+	switchedWeight := homflyWeight{w.coefficient, w.v + delta, w.z}
 	homflyDescend(&switched, switchedWeight, extra, acc)
 	smoothed, circles, err := pd.Smoothed(x)
 	alexRequire(err == nil, err)
-	if r.Positive {
-		w.v++
-	} else {
-		w.v--
+	w.v += delta / 2
+	if !r.Positive {
 		w.coefficient = -w.coefficient
 	}
 	w.z++
