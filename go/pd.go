@@ -1,15 +1,11 @@
 package knots
 
+import "slices"
+
 // Roles describes oriented strands by unitless edge ids; Tuple does not validate ids.
 type Roles struct {
-	// UnderIn is the incoming under edge id (unitless, unchecked until construction).
-	UnderIn uint8
-	// UnderOut is the outgoing under edge id (unitless, unchecked until construction).
-	UnderOut uint8
-	// OverIn is the incoming over edge id (unitless, unchecked until construction).
-	OverIn uint8
-	// OverOut is the outgoing over edge id (unitless, unchecked until construction).
-	OverOut uint8
+	// UnderIn, UnderOut, OverIn and OverOut are unitless incoming/outgoing edge ids, checked by constructors.
+	UnderIn, UnderOut, OverIn, OverOut uint8
 	// Positive selects the unitless sign +1 rather than -1; no errors.
 	Positive bool
 }
@@ -29,10 +25,10 @@ func (r Roles) Switched() Roles {
 
 // PdCode stores n <= 64 planar crossings with consecutive oriented edge labels 1..2n; construct with NewPdCode or PdCodeFromOriented.
 type PdCode struct {
-	crossings [64][4]uint8
-	count     int
-	positive  uint64
-	starts    [129]bool
+	crossings  [64][4]uint8
+	count      int
+	positive   uint64
+	components [256]uint8
 }
 
 // PdCodeUnknot returns one circle with zero crossings and edges; no errors.
@@ -147,6 +143,7 @@ func NewPdCode(crossings [][4]uint8) (PdCode, error) {
 	if !pdPlanar(crossings, &occ) {
 		return pd, pdBad("crossings", "the diagram is not planar")
 	}
+	var component uint8
 	var head [129]int
 	for i := range head {
 		head[i] = -1
@@ -155,7 +152,7 @@ func NewPdCode(crossings [][4]uint8) (PdCode, error) {
 		if head[m] != -1 {
 			continue
 		}
-		pd.starts[m] = true
+		component++
 		a, err := pdDirection(crossings, &occ, uint8(m), occ[m][0])
 		if err != nil {
 			return PdCode{}, err
@@ -173,6 +170,7 @@ func NewPdCode(crossings [][4]uint8) (PdCode, error) {
 		}
 		for e := uint8(m); head[e] == -1; {
 			head[e] = h
+			pd.components[e] = component
 			nt := int(4*(h/4)) + (h%4+2)%4
 			e = pdLabel(crossings, nt)
 			h = occ.other(e, nt)
@@ -220,19 +218,20 @@ func PdCodeFromOriented(roles []Roles) (PdCode, error) {
 		return pd, err
 	}
 	var labels [256]uint8
-	label := uint8(1)
+	label, component := uint8(1), uint8(0)
 	for id := 1; id < 256; id++ {
 		if next[id] == 0 || labels[id] != 0 {
 			continue
 		}
-		pd.starts[label] = true
+		component++
 		for e := uint8(id); labels[e] == 0; e = next[e] {
 			labels[e] = label
+			pd.components[label] = component
 			label++
 		}
 	}
 	for x, r := range roles {
-		pd.crossings[x] = (Roles{labels[r.UnderIn], labels[r.UnderOut], labels[r.OverIn], labels[r.OverOut], r.Positive}).Tuple()
+		pd.crossings[x] = pdRelabel(r, &labels).Tuple()
 		if r.Positive {
 			pd.positive |= 1 << x
 		}
@@ -258,45 +257,23 @@ func (pd PdCode) CrossingCount() int { return pd.count }
 func (pd PdCode) EdgeCount() int { return 2 * pd.count }
 
 // ComponentCount counts component starts, or one for the unknot; no units or errors.
-func (pd PdCode) ComponentCount() int {
-	n := 0
-	for _, s := range pd.starts {
-		if s {
-			n++
-		}
-	}
-	if pd.count == 0 {
-		return 1
-	}
-	return n
-}
+func (pd PdCode) ComponentCount() int { return max(1, int(pd.components[pd.EdgeCount()])) }
 
 // ComponentOf returns the zero-based component of an edge label; false outside 1..2n.
 func (pd PdCode) ComponentOf(edge uint8) (int, bool) {
-	if edge == 0 || int(edge) > pd.EdgeCount() {
-		return 0, false
-	}
-	n := -1
-	for _, s := range pd.starts[1 : int(edge)+1] {
-		if s {
-			n++
-		}
-	}
-	return n, true
+	return int(pd.components[edge]) - 1, pd.components[edge] != 0
 }
 
 // NextEdge returns edge+1 or the component's first label at its end; false outside 1..2n. Labels have no units.
 func (pd PdCode) NextEdge(edge uint8) (uint8, bool) {
-	if edge == 0 || int(edge) > pd.EdgeCount() {
+	c := pd.components[edge]
+	if c == 0 {
 		return 0, false
 	}
-	if int(edge) < pd.EdgeCount() && !pd.starts[int(edge)+1] {
+	if pd.components[edge+1] == c {
 		return edge + 1, true
 	}
-	for !pd.starts[edge] {
-		edge--
-	}
-	return edge, true
+	return uint8(slices.Index(pd.components[:], c)), true
 }
 
 // Roles returns the oriented crossing at a zero-based index; false outside 0..n-1. Edge ids have no units.
@@ -335,55 +312,45 @@ func (pd PdCode) Switched(crossing int) (PdCode, error) {
 	return pd, nil
 }
 
-func pdSubstitute(roles []Roles, old, newID uint8) {
-	for i := range roles {
-		r := &roles[i]
-		for _, e := range []*uint8{&r.UnderIn, &r.UnderOut, &r.OverIn, &r.OverOut} {
-			if *e == old {
-				*e = newID
-			}
-		}
-	}
-}
-
 // Smoothed joins incoming under to outgoing over and incoming over to outgoing under; returns relabelled diagram and extra circles (unitless). InvalidInputError identifies crossing outside 0..n-1.
 func (pd PdCode) Smoothed(crossing int) (PdCode, int, error) {
 	r, ok := pd.Roles(crossing)
 	if !ok {
 		return PdCode{}, 0, pdBad("crossing", "must be below the crossing count")
 	}
+	var labels [256]uint8
+	for i := range labels {
+		labels[i] = uint8(i)
+	}
+	loops := 0
+	for _, pair := range [2][2]uint8{{r.UnderIn, r.OverOut}, {r.OverIn, r.UnderOut}} {
+		a, b := labels[pair[0]], labels[pair[1]]
+		if a == b {
+			loops++
+		} else {
+			for i, v := range labels {
+				if v == b {
+					labels[i] = a
+				}
+			}
+		}
+	}
 	var rest [64]Roles
 	m := 0
 	for x := 0; x < pd.count; x++ {
 		if x != crossing {
-			rest[m], _ = pd.Roles(x)
+			rx, _ := pd.Roles(x)
+			rest[m] = pdRelabel(rx, &labels)
 			m++
 		}
 	}
-	roles := rest[:m]
-	oi, uo, loops := r.OverIn, r.UnderOut, 0
-	if r.UnderIn == r.OverOut {
-		loops++
-	} else {
-		pdSubstitute(roles, r.OverOut, r.UnderIn)
-		if oi == r.OverOut {
-			oi = r.UnderIn
-		}
-		if uo == r.OverOut {
-			uo = r.UnderIn
-		}
-	}
-	if oi == uo {
-		loops++
-	} else {
-		pdSubstitute(roles, uo, oi)
-	}
 	if m == 0 {
-		if loops > 0 {
-			loops--
-		}
-		return PdCodeUnknot(), loops, nil
+		return PdCodeUnknot(), max(0, loops-1), nil
 	}
-	out, err := PdCodeFromOriented(roles)
+	out, err := PdCodeFromOriented(rest[:m])
 	return out, loops, err
+}
+
+func pdRelabel(r Roles, labels *[256]uint8) Roles {
+	return Roles{labels[r.UnderIn], labels[r.UnderOut], labels[r.OverIn], labels[r.OverOut], r.Positive}
 }
