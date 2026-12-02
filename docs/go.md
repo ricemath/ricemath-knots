@@ -15,7 +15,7 @@ It computes exact integers and integer polynomials from caller-given diagrams an
 | 6 | Handle reduction, Burau matrix, diagram functions, bracket and Jones | Done |
 | 7 | HOMFLY-PT and diagram moves; all 31 functions ported | Done |
 | 8 | This document, checked examples and README link | Done |
-| 9 | cgo package | Planned |
+| 9 | cgo package | Done |
 
 ## Use
 
@@ -114,6 +114,42 @@ Rust `usize` maps to Go `int`; evaluation's `i128` and coloring counts' `u128` m
 checked against their 128-bit ranges. Overflow returns `ErrNoValue`. Go may allocate.
 Go tests replay Rust's generated fixture rows, comparing exact results, errors and independent oracle values.
 Bracket and HOMFLY-PT have exponential cost; input limits do not bound execution time.
+
+## cgo package
+
+The optional package `github.com/ricemath/ricemath-knots-rust/go/cgo` (package name `knotscgo`)
+returns the Rust results through the C library. It uses the pure Go package's input, output and error
+types. Build the static library from the repository root before building a Go application that imports it:
+
+```sh
+cargo build --release -p ricemath-knots-capi
+```
+
+A C compiler and `CGO_ENABLED=1` are required. The package links the static library at
+`target/release/libricemath_knots_capi.a` and the host libraries `dl`, `pthread` and `m`.
+Each call owns its output and error detail record; concurrent calls share no error state.
+`errors.Is` and `errors.As` work with the same error types and input names as the pure Go package.
+The package covers all 20 invariant functions exposed by the C header. Its package documentation
+lists the 11 additional invariant functions available only in pure Go. With cgo disabled, only the
+package documentation builds; the cgo functions are absent, so applications that import those
+functions need their own cgo build tags or must choose pure Go.
+
+One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/` on
+Intel(R) Xeon(R) CPU @ 2.80GHz gave:
+
+| Benchmark | ns/op |
+|---|---:|
+| BenchmarkHomflyPolynomialGo | 48017 |
+| BenchmarkHomflyPolynomialCgo | 209804 |
+| BenchmarkAlexanderPolynomialGo | 12141 |
+| BenchmarkAlexanderPolynomialCgo | 28182 |
+
+Each benchmark uses the first successful row of its function in `exact.tsv`, the unknot.
+These single-iteration measurements include call and result conversion costs and are not a throughput
+prediction for larger diagrams. Choose pure Go by default for simpler builds, cross compilation,
+and the full 31-function API. Choose cgo when the Rust implementation's results are required and
+the native build and link requirements fit the application. Measure representative diagrams before
+choosing a package for speed.
 
 ## Tests
 
