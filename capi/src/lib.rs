@@ -268,7 +268,7 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
 pub fn pd_code(p: &RmKnotsPd) -> Result<PdCode, Error> {
     let bad = Error::InvalidInput {
         name: "crossings",
-        reason: "more than MAX_CROSSINGS crossings",
+        reason: "more than `MAX_CROSSINGS` crossings",
     };
     let count = usize::try_from(p.count).map_err(|_| bad)?;
     PdCode::new(p.crossings.get(..count).ok_or(bad)?)
@@ -296,12 +296,12 @@ pub fn pd_of(pd: &PdCode) -> RmKnotsPd {
 pub fn braid_word(b: &RmKnotsBraid) -> Result<BraidWord, Error> {
     let bad = Error::InvalidInput {
         name: "letters",
-        reason: "more than MAX_LETTERS letters",
+        reason: "more than `MAX_LETTERS` letters",
     };
     let len = usize::try_from(b.len).map_err(|_| bad)?;
     let strands = usize::try_from(b.strands).map_err(|_| Error::InvalidInput {
         name: "strands",
-        reason: "more than MAX_STRANDS strands",
+        reason: "more than `MAX_STRANDS` strands",
     })?;
     BraidWord::new(strands, b.letters.get(..len).ok_or(bad)?)
 }
@@ -505,31 +505,31 @@ fn ordering_of(order: core::cmp::Ordering) -> i32 {
         core::cmp::Ordering::Greater => 1,
     }
 }
-result_value!("Alexander polynomial in t; knots up to MAX_ALEXANDER_CROSSINGS crossings.", rm_knots_alexander_polynomial, pd: RmKnotsPd, pd_code, ricemath_knots::alexander_polynomial, |p| laurent_of(&p); RmKnotsLaurent);
-result_value!("Conway polynomial in z; knots up to MAX_ALEXANDER_CROSSINGS crossings.", rm_knots_conway_polynomial, pd: RmKnotsPd, pd_code, ricemath_knots::conway_polynomial, |p| laurent_of(&p); RmKnotsLaurent);
-result_value!("Knot determinant; knots up to MAX_ALEXANDER_CROSSINGS crossings.", rm_knots_knot_determinant, pd: RmKnotsPd, pd_code, ricemath_knots::knot_determinant, core::convert::identity; u64);
-result_value!("Kauffman bracket in A; up to MAX_BRACKET_CROSSINGS crossings.", rm_knots_kauffman_bracket, pd: RmKnotsPd, pd_code, ricemath_knots::kauffman_bracket, |p| laurent_of(&p); RmKnotsLaurent);
-result_value!("Jones polynomial in t^(1/2); up to MAX_BRACKET_CROSSINGS crossings.", rm_knots_jones_polynomial, pd: RmKnotsPd, pd_code, ricemath_knots::jones_polynomial, |p| laurent_of(&p); RmKnotsLaurent);
-pd_value!("Test nonconstant 3-colourability; up to MAX_CROSSINGS crossings.", rm_knots_is_tricolorable, ricemath_knots::is_tricolorable, pd; i32);
-result_value!("Handle-reduced braid; at most MAX_WORK_LETTERS work letters and MAX_LETTERS output letters.", rm_knots_handle_reduce, b: RmKnotsBraid, braid_word, ricemath_knots::handle_reduce, |b| braid_of(&b); RmKnotsBraid);
-result_value!("Test braid identity; at most MAX_WORK_LETTERS work letters.", rm_knots_is_trivial_braid, b: RmKnotsBraid, braid_word, ricemath_knots::is_trivial_braid, i32::from; i32);
+result_value!("Alexander polynomial in t; knots up to `MAX_ALEXANDER_CROSSINGS` crossings.", rm_knots_alexander_polynomial, pd: RmKnotsPd, pd_code, ricemath_knots::alexander_polynomial, |p| laurent_of(&p); RmKnotsLaurent);
+result_value!("Conway polynomial in z; knots up to `MAX_ALEXANDER_CROSSINGS` crossings.", rm_knots_conway_polynomial, pd: RmKnotsPd, pd_code, ricemath_knots::conway_polynomial, |p| laurent_of(&p); RmKnotsLaurent);
+result_value!("Knot determinant; knots up to `MAX_ALEXANDER_CROSSINGS` crossings.", rm_knots_knot_determinant, pd: RmKnotsPd, pd_code, ricemath_knots::knot_determinant, core::convert::identity; u64);
+result_value!("Kauffman bracket in A; up to `MAX_BRACKET_CROSSINGS` crossings.", rm_knots_kauffman_bracket, pd: RmKnotsPd, pd_code, ricemath_knots::kauffman_bracket, |p| laurent_of(&p); RmKnotsLaurent);
+result_value!("Jones polynomial in t^(1/2); up to `MAX_BRACKET_CROSSINGS` crossings.", rm_knots_jones_polynomial, pd: RmKnotsPd, pd_code, ricemath_knots::jones_polynomial, |p| laurent_of(&p); RmKnotsLaurent);
+pd_value!("Test nonconstant 3-colourability; up to `MAX_CROSSINGS` crossings.", rm_knots_is_tricolorable, ricemath_knots::is_tricolorable, pd; i32);
+result_value!("Handle-reduced braid; at most `MAX_WORK_LETTERS` work letters and `MAX_LETTERS` output letters.", rm_knots_handle_reduce, b: RmKnotsBraid, braid_word, ricemath_knots::handle_reduce, |b| braid_of(&b); RmKnotsBraid);
+result_value!("Test braid identity; at most `MAX_WORK_LETTERS` work letters.", rm_knots_is_trivial_braid, b: RmKnotsBraid, braid_word, ricemath_knots::is_trivial_braid, i32::from; i32);
 braid_pair!(
-    "Test braid equality; at most MAX_WORK_LETTERS work letters.",
+    "Test braid equality; at most `MAX_WORK_LETTERS` work letters.",
     rm_knots_braids_equal,
     ricemath_knots::braids_equal,
     i32::from
 );
 braid_pair!(
-    "Dehornoy order as -1, 0, 1; at most MAX_WORK_LETTERS work letters.",
+    "Dehornoy order as -1, 0, 1; at most `MAX_WORK_LETTERS` work letters.",
     rm_knots_sigma_compare,
     ricemath_knots::sigma_compare,
     ordering_of
 );
 fox_count!(
-    "Fox colourings modulo prime p below 2^16, split into low and high 64 bits; up to MAX_CROSSINGS crossings.",
+    "Fox colourings modulo prime p below 2^16, split into low and high 64 bits; up to `MAX_CROSSINGS` crossings.",
     rm_knots_fox_coloring_count
 );
-boundary!("HOMFLY-PT polynomial in v and z; up to MAX_HOMFLY_CROSSINGS crossings.", rm_knots_homfly_polynomial, pd: RmKnotsPd, pd_code, [], ricemath_knots::homfly_polynomial; RmKnotsPoly2, write_poly2);
+boundary!("HOMFLY-PT polynomial in v and z; up to `MAX_HOMFLY_CROSSINGS` crossings.", rm_knots_homfly_polynomial, pd: RmKnotsPd, pd_code, [], ricemath_knots::homfly_polynomial; RmKnotsPoly2, write_poly2);
 pd_value!("Count the components.", rm_knots_component_count, ricemath_knots::diagram::component_count, pd; usize);
 pd_value!("The writhe: the sum of the crossing signs.", rm_knots_writhe, ricemath_knots::diagram::writhe, pd; i32);
 pd_indices!("The linking number of two components.", rm_knots_linking_number, ricemath_knots::diagram::linking_number, pd, i, j; i32);
@@ -706,7 +706,7 @@ mod tests {
         let (code, field, reason) = match case {
             0 => (257, "crossings", "a label is outside 1..=2n"),
             1 => (769, "j", "must be below the component count and differ from i"),
-            2 => (257, "strands", "must be in 2..=MAX_STRANDS"),
+            2 => (257, "strands", "must be in 2..=`MAX_STRANDS`"),
             _ => (1027, "out", "the pointer is null"),
         };
         check_detail(d, code, field, reason);
@@ -847,7 +847,7 @@ mod tests {
             assert_eq!(detail_call!(rm_knots_fox_coloring_count(&raw const t, 0, &raw mut lo, &raw mut hi, dp)), 513);
             if detail { check_detail(&d, 513, "p", "must be a prime below 2^16"); }
             assert_eq!(detail_call!(rm_knots_braids_equal(&raw const a, &raw const bad, &raw mut out, dp)), 513);
-            if detail { check_detail(&d, 513, "strands", "must be in 2..=MAX_STRANDS"); }
+            if detail { check_detail(&d, 513, "strands", "must be in 2..=`MAX_STRANDS`"); }
             assert_eq!(detail_call!(rm_knots_fox_coloring_count(&raw const t, 3, &raw mut lo, ptr::null_mut(), dp)), 1027);
             if detail { check_detail(&d, 1027, "out_hi", "the pointer is null"); }
             assert_eq!((lo, hi, out), (123, 456, 789));
