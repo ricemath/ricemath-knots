@@ -52,9 +52,6 @@ func pdOcc(cr [][4]uint8) (pdOccurrences, error) {
 			counts[e]++
 		}
 	}
-	if slices.ContainsFunc(counts[1:2*len(cr)+1], func(n int) bool { return n != 2 }) {
-		return occ, pdBad("crossings", "a label appears once")
-	}
 	return occ, nil
 }
 func (o *pdOccurrences) other(e uint8, d int) int { return o[e][0] ^ o[e][1] ^ d }
@@ -158,21 +155,18 @@ func NewPdCode(crossings [][4]uint8) (PdCode, error) {
 
 func pdSuccessors(roles []Roles) ([256]uint8, error) {
 	var next [256]uint8
-	var outs [256]bool
+	var ins, outs [256]bool
 	for _, r := range roles {
 		for _, pair := range [2][2]uint8{{r.UnderIn, r.UnderOut}, {r.OverIn, r.OverOut}} {
 			i, o := pair[0], pair[1]
 			if i == 0 || o == 0 || next[i] != 0 || outs[o] {
 				return next, pdBad("roles", "each id must be nonzero, once incoming and once outgoing")
 			}
-			next[i] = o
-			outs[o] = true
+			next[i], ins[i], outs[o] = o, true, true
 		}
 	}
-	for i, n := range next {
-		if (n != 0) != outs[i] {
-			return next, pdBad("roles", "each id must be nonzero, once incoming and once outgoing")
-		}
+	if ins != outs {
+		return next, pdBad("roles", "each id must be nonzero, once incoming and once outgoing")
 	}
 	return next, nil
 }
@@ -305,19 +299,17 @@ func (pd PdCode) Smoothed(crossing int) (PdCode, int, error) {
 			}
 		}
 	}
-	var rest [64]Roles
-	m := 0
+	rest := make([]Roles, 0, pd.count-1)
 	for x := 0; x < pd.count; x++ {
 		if x != crossing {
 			rx, _ := pd.Roles(x)
-			rest[m] = pdRelabel(rx, &labels)
-			m++
+			rest = append(rest, pdRelabel(rx, &labels))
 		}
 	}
-	if m == 0 {
+	if len(rest) == 0 {
 		return PdCodeUnknot(), max(0, loops-1), nil
 	}
-	out, err := PdCodeFromOriented(rest[:m])
+	out, err := PdCodeFromOriented(rest)
 	return out, loops, err
 }
 
