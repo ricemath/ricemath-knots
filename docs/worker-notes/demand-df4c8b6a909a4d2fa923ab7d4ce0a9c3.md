@@ -2,3 +2,4 @@ Implement the twelve remaining C API wrappers and polynomial result layouts.
 Read the repository plan and existing error-detail boundary before changing code.
 Add failing unit tests first, then implement within capi/src/lib.rs.
 Run focused C API checks and the declared tools/gate.sh gate.
+- 2026-12-02T09:48:38Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-df4c8b6a909a4d2fa923ab7d4ce0a9c3.md.
