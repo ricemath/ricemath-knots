@@ -2,8 +2,16 @@ package knots
 
 // Roles describes oriented strands by unitless edge ids; Tuple does not validate ids.
 type Roles struct {
-	UnderIn, UnderOut, OverIn, OverOut uint8 // Incoming/outgoing under/over edge ids.
-	Positive                           bool  // Positive selects sign +1 rather than -1.
+	// UnderIn is the incoming under edge id (unitless, unchecked until construction).
+	UnderIn uint8
+	// UnderOut is the outgoing under edge id (unitless, unchecked until construction).
+	UnderOut uint8
+	// OverIn is the incoming over edge id (unitless, unchecked until construction).
+	OverIn uint8
+	// OverOut is the outgoing over edge id (unitless, unchecked until construction).
+	OverOut uint8
+	// Positive selects the unitless sign +1 rather than -1; no errors.
+	Positive bool
 }
 
 // Tuple returns [under-in, over-out, under-out, over-in] for positive crossings, swapping over positions for negative; no errors.
