@@ -107,20 +107,7 @@ func TestPdCodeReplay(t *testing.T) {
 	}
 	rows, refused := 0, 0
 	for _, r := range table.Rows {
-		var crossings [][4]uint8
-		if r[2] != "-" {
-			for _, s := range strings.Split(r[2], ";") {
-				var tuple [4]uint8
-				for i, part := range strings.Split(s, ",") {
-					v, err := strconv.ParseUint(part, 10, 8)
-					if err != nil {
-						t.Fatal(err)
-					}
-					tuple[i] = uint8(v)
-				}
-				crossings = append(crossings, tuple)
-			}
-		}
+		crossings := pdFixture(t, r[2])
 		p, err := NewPdCode(crossings)
 		rows++
 		if r[5] == "InvalidInput:crossings" {
@@ -156,4 +143,24 @@ func TestPdCodeReplay(t *testing.T) {
 		t.Fatal("empty replay")
 	}
 	t.Logf("PdCode replay: %d rows, %d refused", rows, refused)
+}
+
+func pdFixture(t *testing.T, text string) [][4]uint8 {
+	t.Helper()
+	var crossings [][4]uint8
+	if text == "-" {
+		return crossings
+	}
+	for _, s := range strings.Split(text, ";") {
+		var tuple [4]uint8
+		for i, part := range strings.Split(s, ",") {
+			v, err := strconv.ParseUint(part, 10, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			tuple[i] = uint8(v)
+		}
+		crossings = append(crossings, tuple)
+	}
+	return crossings
 }

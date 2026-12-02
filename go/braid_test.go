@@ -66,14 +66,17 @@ func TestBraidWordReplay(t *testing.T) {
 		for _, text := range strings.Split(r[3], "|") {
 			parts := strings.Split(text, ":")
 			n := integers(t, parts[0], ",")[0]
-			values := integers(t, parts[1], ",")
-			letters := make([]int8, len(values))
-			for i, v := range values {
-				if v < -128 || v > 127 {
-					t.Fatal("letter out of range")
+			var letters []int8
+			if parts[1] != "" && parts[1] != "-" {
+				for _, text := range strings.Split(parts[1], ",") {
+					v, err := strconv.ParseInt(text, 10, 8)
+					if err != nil {
+						t.Fatal(err)
+					}
+					letters = append(letters, int8(v))
 				}
-				letters[i] = int8(v)
 			}
+
 			w, err := NewBraidWord(n, letters)
 			rows++
 			if r[5] == "InvalidInput:strands" || r[5] == "InvalidInput:letters" {
@@ -81,7 +84,7 @@ func TestBraidWordReplay(t *testing.T) {
 				refused++
 				continue
 			}
-			if err != nil || w.Len() != len(letters) || w.Strands() != n || !reflect.DeepEqual(w.Letters(), letters) || w.Inverse().Inverse() != w {
+			if err != nil || w.Len() != len(letters) || w.Strands() != n || !reflect.DeepEqual(w.Letters(), append([]int8{}, letters...)) || w.Inverse().Inverse() != w {
 				t.Fatalf("%s: %v", r[1], err)
 			}
 		}
