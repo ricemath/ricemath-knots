@@ -112,8 +112,12 @@ type replayReport struct {
 func finish(t *testing.T, failures []string) {
 	t.Helper()
 	if len(failures) > 0 {
-		t.Errorf("failed rows (%d):\n%s", len(failures), strings.Join(failures, "\n"))
+		t.Errorf("%s", failureText(failures))
 	}
+}
+
+func failureText(failures []string) string {
+	return fmt.Sprintf("failed rows (%d):\n%s", len(failures), strings.Join(failures, "\n"))
 }
 
 func errorOK(want string, err error) bool {
@@ -195,7 +199,7 @@ func TestReplayGuard(t *testing.T) {
 			}
 			return v, err
 		})
-		require(t, len(r.failures) > 0, r)
+		require(t, len(r.failures) > 0 && strings.HasPrefix(failureText(r.failures), "failed rows"), r)
 	}
 	require(t, len(poly2(Poly2One())) == 5 && len(braid(BraidWord{})) == 1 && flag(true)[0] == "1" && order(-7)[0] == "-1", "encodings")
 }
