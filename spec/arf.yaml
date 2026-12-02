@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: arf
+module: alexander
+status: implemented
+row: KNOTS-ARF-INVARIANT
+functions: [arf_invariant]
+signatures: |
+  pub fn arf_invariant(pd: &PdCode) -> Result<u8, Error>
+summary: "the Arf invariant of a knot from the z^2 coefficient of its Conway polynomial"
+fixture: ../data/arf.tsv arf_invariant
+formula: "the z^2 coefficient of the Conway polynomial modulo 2; equivalently Levine's rule from the Alexander polynomial evaluated at -1: residues 1 or 7 modulo 8 give 0, residues 3 or 5 give 1"
+range_note: "knots (one component) of at most 20 crossings"
+citations:
+  - source: "Robertello, R. A., An invariant of knot cobordism (1965) (not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Levine, J., Polynomial invariants of knots of higher genus (1966) (not read in the seed session)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the z^2 Conway coefficient modulo 2 using conway_from_alexander(alexander_bareiss(crs))"
+    test: tests/arf.rs
+  - route: X
+    what: "Levine rule using sympy's Alexander polynomial: Delta(-1) modulo 8"
+    test: tests/arf.rs
+  - route: P
+    what: "unknot 0; trefoil and figure-eight 1; mirror invariance; additivity modulo 2; determinant residues modulo 8"
+    test: tests/arf.rs
+types: [u8]
