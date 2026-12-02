@@ -1,4 +1,7 @@
 //! Replay every exact fixture through independent core inputs and the exported C API.
+#[cfg(test)]
+#[rustfmt::skip]
+mod replay {
 use core::{cmp::Ordering, ptr};
 use ricemath_knots::{BraidWord, LaurentPoly, PdCode, Poly2};
 use ricemath_knots_capi::*;
@@ -144,7 +147,6 @@ struct Row<'a> {
     error: &'a str,
     oracle: Vec<i128>,
 }
-#[rustfmt::skip]
 impl Row<'_> {
     fn pd(&self) -> (RmKnotsPd, Result<PdCode, Fault>) {
         let crossings: Vec<[u8; 4]> = if self.pd == "-" { Vec::new() } else {
@@ -181,7 +183,7 @@ fn detail(code: i32) -> RmKnotsErrorDetail {
 }
 fn check<O: Exact + Clone + PartialEq>(
     row: &Row<'_>,
-    core: Result<Vec<i128>, Fault>,
+    reference: Result<Vec<i128>, Fault>,
     marker: O,
     mut call: impl FnMut(&mut O, *mut RmKnotsErrorDetail) -> i32,
 ) -> (i32, Vec<String>) {
@@ -199,7 +201,7 @@ fn check<O: Exact + Clone + PartialEq>(
     };
     let mut out = marker.clone();
     let code = call(&mut out, &raw mut d);
-    let expected = core.as_ref().err().map_or_else(|| detail(0), Fault::detail);
+    let expected = reference.as_ref().err().map_or_else(|| detail(0), Fault::detail);
     if code != expected.code {
         failures.push(format!("code {code}, expected {}", expected.code));
     }
@@ -210,13 +212,11 @@ fn check<O: Exact + Clone + PartialEq>(
     {
         failures.push("error detail differs".into());
     }
-    match core {
-        Ok(value) => {
+    if let Ok(value) = reference {
             if row.error != "-" || code != 0 || out.exact() != value || value != row.oracle {
                 failures.push("C/core/oracle values differ".into());
             }
-        }
-        Err(_) => {
+    } else {
             let kind = if row.error.starts_with("InvalidInput:") {
                 1
             } else if row.error == "NoValue" {
@@ -227,15 +227,13 @@ fn check<O: Exact + Clone + PartialEq>(
             if code & 255 != kind || kind == 0 || out != marker {
                 failures.push("error kind or untouched output differs".into());
             }
-            let mut fresh = marker.clone();
-            if call(&mut fresh, ptr::null_mut()) != code || fresh != marker {
+            let mut fresh = marker;
+            if call(&mut fresh, ptr::null_mut()) != code || fresh != out {
                 failures.push("null detail retry differs or wrote output".into());
             }
-        }
     }
     (code, failures)
 }
-#[rustfmt::skip]
 fn replay(row: &Row<'_>) -> (i32, Vec<String>) {
     let laurent = RmKnotsLaurent { low: -99, len: 99, coeffs: [99; 128] };
     let pd = RmKnotsPd { count: 99, crossings: [[99; 4]; 64], signs: [99; 64] };
@@ -369,4 +367,5 @@ fn replay_exact() {
     );
     assert_eq!((rows, counts.len(), errors), (1853, 20, [0, 320, 2]));
     assert!(counts.values().all(|n| *n > 0));
+}
 }
