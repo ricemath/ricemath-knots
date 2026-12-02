@@ -76,6 +76,17 @@ func TestFixtureRead(t *testing.T) {
 	if table.Col("absent") != -1 {
 		t.Fatal("absent column found")
 	}
+	path := filepath.Join(t.TempDir(), "valid.tsv")
+	if err := os.WriteFile(path, []byte("# comment\r\na\tb\r\n# between rows\r\nx\t"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	valid, err := fixture.Read(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(valid.Columns, []string{"a", "b"}) || !reflect.DeepEqual(valid.Rows, [][]string{{"x", ""}}) {
+		t.Fatalf("comments, CRLF, empty fields, or final newline: %+v", valid)
+	}
 	for _, text := range []string{"a\tb\nmissing\n", "a\tb\nx\ty\tz\n", "# comments only\n", ""} {
 		path := filepath.Join(t.TempDir(), "bad.tsv")
 		if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
