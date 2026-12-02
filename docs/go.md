@@ -29,15 +29,8 @@ require github.com/ricemath/ricemath-knots-rust/go v0.0.0
 replace github.com/ricemath/ricemath-knots-rust/go => ../ricemath-knots-rust/go
 ```
 
-Then import it in Go source:
-
-```go
-import knots "github.com/ricemath/ricemath-knots-rust/go"
-```
-
-Construct validated inputs with `NewPdCode`, `PdCodeFromOriented` or `NewBraidWord`.
-`PdCodeUnknot` and a zero `PdCode` represent one circle without crossings; other crossing-free components
-cannot be represented. A zero `BraidWord` is not validated.
+Import the module as `knots`. Construct validated inputs with `NewPdCode`, `PdCodeFromOriented` or
+`NewBraidWord`; `PdCodeUnknot` represents one circle without crossings.
 
 ## API
 
@@ -78,41 +71,28 @@ Fallible functions return a value and `error`; `RemoveKinks` and `Smoothed` also
 | `kink_count` | `KinkCount` | Number of removable kinks |
 | `remove_kinks` | `RemoveKinks` | Diagram after successive kink removal and extra crossing-free circle count |
 
-Shared types, constructors and methods map as follows; methods keep the corresponding receiver type.
+Shared types and constructors map as follows.
 
 | Rust type or member | Go name |
 |---|---|
 | `PdCode` | `PdCode` |
 | `PdCode::new`, `unknot`, `from_oriented` | `NewPdCode`, `PdCodeUnknot`, `PdCodeFromOriented` |
-| `PdCode::crossings`, `crossing_count`, `edge_count` | `Crossings`, `CrossingCount`, `EdgeCount` |
-| `PdCode::component_count`, `component_of`, `next_edge` | `ComponentCount`, `ComponentOf`, `NextEdge` |
-| `PdCode::roles`, `sign`, `switched`, `smoothed` | `Roles`, `Sign`, `Switched`, `Smoothed` |
 | `Roles` | `Roles` |
 | `Roles` fields `under_in`, `under_out`, `over_in`, `over_out`, `positive` | `UnderIn`, `UnderOut`, `OverIn`, `OverOut`, `Positive` |
-| `Roles::tuple`, `switched` | `Tuple`, `Switched` |
 | `BraidWord` | `BraidWord` |
 | `BraidWord::new` | `NewBraidWord` |
-| `BraidWord::strands`, `letters`, `len`, `is_empty`, `inverse` | `Strands`, `Letters`, `Len`, `IsEmpty`, `Inverse` |
 | `LaurentPoly` | `LaurentPoly` |
 | `LaurentPoly::zero`, `one`, `monomial`, `from_coefficients` | `LaurentPolyZero`, `LaurentPolyOne`, `LaurentPolyMonomial`, `LaurentPolyFromCoefficients` |
-| `LaurentPoly::is_zero`, `low_exponent`, `high_exponent`, `coefficients`, `coefficient` | `IsZero`, `LowExponent`, `HighExponent`, `Coefficients`, `Coefficient` |
-| `LaurentPoly::checked_add`, `checked_sub`, `checked_scale`, `checked_mul`, `shifted`, `evaluate` | `CheckedAdd`, `CheckedSub`, `CheckedScale`, `CheckedMul`, `Shifted`, `Evaluate` |
 | `Poly2` | `Poly2` |
 | `Poly2::zero`, `one`, `add_term`, `checked_add` | `Poly2Zero`, `Poly2One`, `AddTerm`, `CheckedAdd` |
-| `Poly2::coefficient`, `is_zero`, `v_range`, `z_range` | `Coefficient`, `IsZero`, `VRange`, `ZRange` |
 | `Error` | Built-in `error` interface |
 | `Error::InvalidInput { name, reason }` | `*InvalidInputError { Name, Reason }`, `ErrInvalidInput` |
 | `Error::NoValue { reason }` | `*NoValueError { Reason }`, `ErrNoValue` |
 | `core::cmp::Ordering` | `int` (-1, 0, 1) |
 
-Rust `Option<T>` maps to `(T, bool)`. PD tuples are `[4]uint8`, counterclockwise from incoming under edge
-a in `[a,b,c,d]`; c is outgoing under. Constructors check at most 64 crossings, labels `1..=2n` occurring
-twice, planarity and consecutive oriented labels.
-Braid letters are `int8`, nonzero with absolute value below the strand count (2 to 16); at most 64 letters.
-Positive letters follow Rust `braid_closure`. Handle reduction uses `MaxWorkLetters = 4096` work letters.
-`LaurentPoly` holds at most `LaurentTerms = 128` `int64` coefficients with `int32` exponents.
-`Poly2` holds `int64` coefficients in `Poly2VMin = -32` through `Poly2VMax = 31` and
-`Poly2ZMin = -12` through `Poly2ZMax = 19`. Zero polynomials have no exponent range.
+Rust `Option<T>` maps to `(T, bool)`. PD labels are `uint8`; braid letters are `int8`.
+`LaurentPoly` holds at most 128 `int64` coefficients with `int32` exponents.
+`Poly2` holds `int64` coefficients in v = -32..31, z = -12..19. Zero polynomials have no exponent range.
 
 ## Errors
 
@@ -129,13 +109,11 @@ no value: {reason}
 
 ## Results
 
-Go follows the Rust steps, matching signed and unsigned integer widths and checked arithmetic limits.
-Neither API uses floats. Rust `usize` maps to Go `int`; polynomial evaluation's `i128` and coloring
-counts' `u128` map to `*big.Int`, checked against their 128-bit ranges. Coefficients remain `int64`.
-Overflow returns `ErrNoValue`. Go may allocate (including `math/big`); Rust's allocation-free guarantee
-is not shared. Bracket and HOMFLY-PT have exponential cost; input limits do not bound execution time.
-Go tests replay the same generated rows as Rust, comparing exact results, errors and available independent
-oracle values. No floating-point tolerance or knot table data is used.
+Go follows the Rust steps with matching integer widths and checked arithmetic. Neither API uses floats.
+Rust `usize` maps to Go `int`; evaluation's `i128` and coloring counts' `u128` map to `*big.Int`,
+checked against their 128-bit ranges. Overflow returns `ErrNoValue`. Go may allocate.
+Go tests replay Rust's generated fixture rows, comparing exact results, errors and independent oracle values.
+Bracket and HOMFLY-PT have exponential cost; input limits do not bound execution time.
 
 ## Tests
 
@@ -172,13 +150,6 @@ CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 The gate requires empty gofumpt/goimports output and no library `require` entries or `go.sum`.
 It uses `go/.golangci.yml`; optional tools are skipped when absent. Without a C compiler, tests and
 benchmarks run with `CGO_ENABLED=0` instead of the race detector. Cross builds compile without running tests.
-
-Run the examples and document checks alone with:
-
-```sh
-cd go
-go test -race -run 'Example|Docs' -v ./...
-```
 
 ## Example
 
