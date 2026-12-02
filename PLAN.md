@@ -49,7 +49,7 @@ Later, not in 0.1: DT and Gauss codes as input (they need a planar realization s
 diagrams with crossing-free components; the multivariable Alexander polynomial; the Kauffman
 two-variable polynomial; Khovanov homology; faster bracket algorithms (tree width); the Burau and
 Lawrence-Krammer representations as functions; knot tables (owner licence decision); the Python
-package, calculator pages, a C ABI and other languages, the platform matrix.
+package, calculator pages, other languages, the platform matrix.
 
 ## Design points
 
@@ -120,6 +120,7 @@ owner then decides on a new generator run.
 | MIRROR-SEIFERT-ALTERNATING | `moves`: 3 functions | - | done |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 20 functions, error details, generated header, C test, no_std static library, fixture replay through C, input checks, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so
 the six rows run in parallel with disjoint file sets. They call only the public API and the seed
