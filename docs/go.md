@@ -15,7 +15,7 @@ It computes exact integers and integer polynomials from caller-given diagrams an
 | 6 | Handle reduction, Burau matrix, diagram functions, bracket and Jones | Done |
 | 7 | HOMFLY-PT and diagram moves; all 31 functions ported | Done |
 | 8 | This document, checked examples and README link | Done |
-| 9 | cgo package | Planned |
+| 9 | cgo package | Done |
 
 ## Use
 
@@ -114,6 +114,21 @@ Rust `usize` maps to Go `int`; evaluation's `i128` and coloring counts' `u128` m
 checked against their 128-bit ranges. Overflow returns `ErrNoValue`. Go may allocate.
 Go tests replay Rust's generated fixture rows, comparing exact results, errors and independent oracle values.
 Bracket and HOMFLY-PT have exponential cost; input limits do not bound execution time.
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-knots-rust/go/cgo` as `knotscgo` for Rust results through the C library using pure Go types. First run `cargo build --release -p ricemath-knots-capi`; cgo needs a C compiler and links `target/release/libricemath_knots_capi.a` with `dl`, `pthread` and `m`. Calls own their error records; `errors.Is` and `errors.As` preserve Go error types and input names. The header covers 20 functions; package documentation lists the 11 pure Go functions omitted. Without cgo only documentation builds.
+
+One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/` on Intel(R) Xeon(R) CPU @ 2.80GHz:
+
+| Benchmark | ns/op |
+|---|---:|
+| BenchmarkHomflyPolynomialGo | 36702 |
+| BenchmarkHomflyPolynomialCgo | 227033 |
+| BenchmarkAlexanderPolynomialGo | 19683 |
+| BenchmarkAlexanderPolynomialCgo | 20903 |
+
+These single-iteration timings use each function's first successful fixture row (the unknot), including conversion costs. Choose pure Go by default for simple builds, cross compilation and all 31 functions; choose cgo for Rust results when native linking fits. Measure representative diagrams before choosing for speed; unknot timings do not predict larger-input performance.
 
 ## Tests
 
