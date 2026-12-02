@@ -6,3 +6,4 @@ Run focused C API checks and the declared tools/gate.sh gate.
 - 2026-12-02T09:50:08Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-df4c8b6a909a4d2fa923ab7d4ce0a9c3.md.
 Added tests first and observed missing-function/type compilation failures; implemented polynomial layouts and twelve wrappers, and all 16 focused C API tests now pass. Next run lint, host no_std, and the full gate.
 Host no_std rlib build passed. The first gate stopped on documentation backticks; corrected those references and restarted the gate without adding lint exceptions.
+Clippy requested smaller test functions; split the error/null coverage and extracted polynomial result assertions. No lint exception or baseline edit is needed. Restarted the gate.

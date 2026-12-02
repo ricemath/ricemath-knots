@@ -268,7 +268,7 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
 pub fn pd_code(p: &RmKnotsPd) -> Result<PdCode, Error> {
     let bad = Error::InvalidInput {
         name: "crossings",
-        reason: "more than `MAX_CROSSINGS` crossings",
+        reason: "more than MAX_CROSSINGS crossings",
     };
     let count = usize::try_from(p.count).map_err(|_| bad)?;
     PdCode::new(p.crossings.get(..count).ok_or(bad)?)
@@ -296,12 +296,12 @@ pub fn pd_of(pd: &PdCode) -> RmKnotsPd {
 pub fn braid_word(b: &RmKnotsBraid) -> Result<BraidWord, Error> {
     let bad = Error::InvalidInput {
         name: "letters",
-        reason: "more than `MAX_LETTERS` letters",
+        reason: "more than MAX_LETTERS letters",
     };
     let len = usize::try_from(b.len).map_err(|_| bad)?;
     let strands = usize::try_from(b.strands).map_err(|_| Error::InvalidInput {
         name: "strands",
-        reason: "more than `MAX_STRANDS` strands",
+        reason: "more than MAX_STRANDS strands",
     })?;
     BraidWord::new(strands, b.letters.get(..len).ok_or(bad)?)
 }
@@ -706,7 +706,7 @@ mod tests {
         let (code, field, reason) = match case {
             0 => (257, "crossings", "a label is outside 1..=2n"),
             1 => (769, "j", "must be below the component count and differ from i"),
-            2 => (257, "strands", "must be in 2..=`MAX_STRANDS`"),
+            2 => (257, "strands", "must be in 2..=MAX_STRANDS"),
             _ => (1027, "out", "the pointer is null"),
         };
         check_detail(d, code, field, reason);
@@ -768,6 +768,12 @@ mod tests {
         let zero = laurent_of(&LaurentPoly::zero()); check_laurent(&zero, &LaurentPoly::zero());
         assert_eq!((zero.low, zero.len), (0, 0));
     }
+    fn polynomial_result(status: i32, out: &RmKnotsLaurent, expected: Result<LaurentPoly, Error>, initial: &RmKnotsLaurent) {
+        match expected {
+            Ok(v) => { assert_eq!(status, 0); check_laurent(out, &v); },
+            Err(e) => { assert_eq!(status, error_code(&e, &["pd"])); assert_eq!(out, initial); }
+        }
+    }
     #[test] fn remaining_diagram_functions_equal_core() {
         for p in [trefoil(), diagram(&[[3, 2, 4, 1], [2, 3, 1, 4]]), diagram(&[])] {
             let core = pd_code(&p).unwrap();
@@ -776,8 +782,7 @@ mod tests {
                 ($f:ident, $core:ident) => {
                     let expected = ricemath_knots::$core(&core);
                     let status = call!($f(&raw const p, &raw mut out));
-                    match expected { Ok(v) => { assert_eq!(status, 0); check_laurent(&out, &v); },
-                        Err(e) => { assert_eq!(status, error_code(&e, &["pd"])); assert_eq!(out, initial); } }
+                    polynomial_result(status, &out, expected, &initial);
                     out = initial;
                 };
             }
@@ -840,18 +845,22 @@ mod tests {
     }
     #[test] fn new_errors_details_and_nulls() {
         let t = trefoil(); let a = braid_of(&BraidWord::new(2, &[1]).unwrap());
-        let bad = RmKnotsBraid { strands: 1, ..a }; let different = RmKnotsBraid { strands: 3, ..a };
+        let bad = RmKnotsBraid { strands: 1, ..a };
         for detail in [true, false] {
             let mut d = dirty_detail(); let dp = if detail { &raw mut d } else { ptr::null_mut() };
             let (mut lo, mut hi, mut out) = (123, 456, 789);
             assert_eq!(detail_call!(rm_knots_fox_coloring_count(&raw const t, 0, &raw mut lo, &raw mut hi, dp)), 513);
             if detail { check_detail(&d, 513, "p", "must be a prime below 2^16"); }
             assert_eq!(detail_call!(rm_knots_braids_equal(&raw const a, &raw const bad, &raw mut out, dp)), 513);
-            if detail { check_detail(&d, 513, "strands", "must be in 2..=`MAX_STRANDS`"); }
+            if detail { check_detail(&d, 513, "strands", "must be in 2..=MAX_STRANDS"); }
             assert_eq!(detail_call!(rm_knots_fox_coloring_count(&raw const t, 3, &raw mut lo, ptr::null_mut(), dp)), 1027);
             if detail { check_detail(&d, 1027, "out_hi", "the pointer is null"); }
             assert_eq!((lo, hi, out), (123, 456, 789));
         }
+    }
+    #[test] fn new_core_errors_preserve_outputs() {
+        let a = braid_of(&BraidWord::new(2, &[1]).unwrap());
+        let bad = RmKnotsBraid { strands: 1, ..a }; let different = RmKnotsBraid { strands: 3, ..a };
         let mut out = 789;
         for b in [bad, different] {
             for code in [call!(rm_knots_braids_equal(&raw const a, &raw const b, &raw mut out)), call!(rm_knots_sigma_compare(&raw const a, &raw const b, &raw mut out))] { assert_eq!(code, 513); }
@@ -862,6 +871,9 @@ mod tests {
         assert_eq!(call!(rm_knots_alexander_polynomial(&raw const big, &raw mut poly)), 257); assert_eq!(poly, before);
         let mut two = RmKnotsPoly2 { coeffs: [[99; 32]; 64] };
         assert_eq!(call!(rm_knots_homfly_polynomial(&raw const big, &raw mut two)), 257); assert!(two.coeffs.iter().flatten().all(|c| *c == 99));
+    }
+    #[test] fn new_null_pointer_codes() {
+        let t = trefoil(); let a = braid_of(&BraidWord::new(2, &[1]).unwrap()); let mut out = 789;
         macro_rules! null_single { ($f:ident, $p:expr) => { assert_eq!(call!($f($p, ptr::null_mut())), 515); assert_eq!(call!($f(ptr::null(), ptr::null_mut())), 259); }; }
         null_single!(rm_knots_alexander_polynomial, &raw const t); null_single!(rm_knots_conway_polynomial, &raw const t);
         null_single!(rm_knots_knot_determinant, &raw const t); null_single!(rm_knots_kauffman_bracket, &raw const t);
