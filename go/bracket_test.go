@@ -36,7 +36,7 @@ func TestJonesPolynomialMarkovStabilization(t *testing.T) {
 	for _, tc := range []struct {
 		n int
 		w []int8
-	}{{2, {1}}, {2, {1, 1, 1}}, {3, {1, -2, 1, -2}}, {3, {1, 1, 2, 2}}} {
+	}{{2, []int8{1}}, {2, []int8{1, 1, 1}}, {3, []int8{1, -2, 1, -2}}, {3, []int8{1, 1, 2, 2}}} {
 		p := testClosure(t, tc.n, tc.w)
 		want, e := JonesPolynomial(&p)
 		require(t, e == nil, e)
