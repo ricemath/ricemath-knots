@@ -16,10 +16,6 @@
 //! pub fn is_minus_adequate(pd: &PdCode) -> bool
 //! ```
 //!
-//! The state-circle and adequacy functions accept every valid diagram (up to 64 crossings).
-//! Plus adequacy requires distinct all-A circles at a and c at every crossing;
-//! minus adequacy requires distinct all-B circles at a and b. The unknot is adequate.
-//!
 //! Input rule (bracket and Jones functions): `pd.crossing_count() <= MAX_BRACKET_CROSSINGS`, else
 //! `Error::InvalidInput` with the name `pd`. The unknot code gives 1.
 //!
