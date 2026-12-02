@@ -194,3 +194,13 @@ checks a braid relation and reports an invalid component index with its field.
 The gate compiles it against both libraries and compares both outputs with this block.
 
 <!-- expected output of capi/examples/example.c -->
+```text
+closure: [4,2,5,1;1] [2,6,3,5;1] [6,4,1,3;1]
+writhe: 3
+Jones (s=t^(1/2)): low=2 coeffs=1,0,0,0,1,0,-1
+Alexander (t): low=-1 coeffs=1,-1,1
+determinant: 3
+Fox p=3: lo=9 hi=0
+trivial braid: 1
+linking: code=769 kind=1 name=invalid_input position=2 field=j
+```
