@@ -14,3 +14,5 @@ The Go linter identified variable-path file reading in the new helper; replaced 
 Go examples and document tests add 181 lines total; the README and authorized file scope remain unchanged.
 Go lint now reports zero issues. The gate passed Rust tests, no_std, documentation, and C checks, then staticcheck failed because its default cache is read-only.
 Rerunning the unchanged project gate with process-local tool caches in /tmp; no repository configuration changes are needed.
+The rerun passes staticcheck, golangci-lint (zero issues), all race-enabled Go tests, and benchmarks. The gate is now checking all five cross-build targets.
+The fixture input audit confirms the first matching rows; a README audit script needed its blank-line removal corrected, with no document change.
