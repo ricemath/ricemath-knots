@@ -9,7 +9,12 @@
 //!   gives 1.
 //! - `is_alternating`: true when every edge has one end at an under position (`a` or `c`) and
 //!   the other end at an over position (`b` or `d`). The unknot code gives true.
+//! - `kink_count`: the crossings that are Reidemeister I kinks: `under_out == over_in` or
+//!   `over_out == under_in` ([`PdCode::roles`]).
+//! - `remove_kinks`: smooths the first kink with [`PdCode::smoothed`] until none is left, and
+//!   returns the diagram and its crossing-free circles.
 
+use crate::error::Error;
 use crate::pd::{MAX_CROSSINGS, PdCode};
 
 /// The largest edge label a diagram can use (`2 * MAX_CROSSINGS`).
@@ -162,4 +167,89 @@ fn mark(ends: &mut [u8], edge: u8) {
     if let Some(slot) = ends.get_mut(usize::from(edge)) {
         *slot = slot.saturating_add(1);
     }
+}
+
+/// Whether the crossing `x` of `pd` is a Reidemeister I kink.
+fn is_kink(pd: &PdCode, x: usize) -> bool {
+    pd.roles(x)
+        .is_some_and(|r| r.under_out == r.over_in || r.over_out == r.under_in)
+}
+
+/// The number of Reidemeister I kinks of `pd`.
+///
+/// A kink is a crossing whose roles have `under_out == over_in` or `over_out == under_in`
+/// ([`PdCode::roles`]). The unknot code gives 0.
+///
+/// # Usage
+///
+/// Use to count the kinks of any valid diagram (at most 64 crossings) before simplifying.
+/// Removing one kink can make another crossing a kink, so the count after
+/// [`remove_kinks`] can be lower than the number of moves made.
+///
+/// # Errors
+///
+/// None: every [`PdCode`] is accepted.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_knots::PdCode;
+/// use ricemath_knots::moves::kink_count;
+/// let kink = PdCode::new(&[[1, 1, 2, 2]]).unwrap();
+/// assert_eq!(kink_count(&kink), 1);
+/// assert_eq!(kink_count(&PdCode::unknot()), 0);
+/// ```
+///
+/// # See also
+///
+/// [`remove_kinks`] removes them;
+/// [`PdCode::roles`] gives the roles that define a kink.
+#[must_use]
+pub fn kink_count(pd: &PdCode) -> usize {
+    (0..pd.crossing_count())
+        .filter(|x| is_kink(pd, *x))
+        .count()
+}
+
+/// Removes every Reidemeister I kink of `pd`, one at a time.
+///
+/// While a kink exists, the first one is smoothed with [`PdCode::smoothed`] (labels as from
+/// [`PdCode::from_oriented`]) and one of the circles it closes is dropped, because the move
+/// leaves one circle fewer. The result is the diagram and its crossing-free circles, in the
+/// convention of [`PdCode::smoothed`]: when no crossing is left, the unknot code and the
+/// circles less one. The unknot code gives the unknot code and 0.
+///
+/// # Usage
+///
+/// Use as a first simplification: each kink costs the bracket and HOMFLY-PT methods a factor 2.
+/// Keep the circle count: the diagram alone omits split circles. A code without kinks
+/// comes back unchanged with 0.
+///
+/// # Errors
+///
+/// An error of [`PdCode::smoothed`] is passed on.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_knots::PdCode;
+/// use ricemath_knots::moves::remove_kinks;
+/// let kink = PdCode::new(&[[1, 1, 2, 2]]).unwrap();
+/// assert_eq!(remove_kinks(&kink).unwrap(), (PdCode::unknot(), 0));
+/// ```
+///
+/// # See also
+///
+/// [`kink_count`] counts the kinks;
+/// [`PdCode::smoothed`] is the move used for each kink.
+pub fn remove_kinks(pd: &PdCode) -> Result<(PdCode, usize), Error> {
+    let mut current = *pd;
+    let mut circles = 0_usize;
+    while let Some(x) = (0..current.crossing_count()).find(|x| is_kink(&current, *x)) {
+        let (next, extra) = current.smoothed(x)?;
+        // The kink loop is dropped; with no crossing left, `extra` is already one less.
+        circles += extra.saturating_sub(1);
+        current = next;
+    }
+    Ok((current, circles))
 }
