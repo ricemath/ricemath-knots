@@ -510,7 +510,7 @@ result_value!("Alexander polynomial in t; knots up to `MAX_ALEXANDER_CROSSINGS` 
 result_value!("Conway polynomial in z; knots up to `MAX_ALEXANDER_CROSSINGS` crossings.", rm_knots_conway_polynomial, pd: RmKnotsPd, pd_code, ricemath_knots::conway_polynomial, |p| laurent_of(&p); RmKnotsLaurent);
 result_value!("Knot determinant; knots up to `MAX_ALEXANDER_CROSSINGS` crossings.", rm_knots_knot_determinant, pd: RmKnotsPd, pd_code, ricemath_knots::knot_determinant, core::convert::identity; u64);
 result_value!("Kauffman bracket in A; up to `MAX_BRACKET_CROSSINGS` crossings.", rm_knots_kauffman_bracket, pd: RmKnotsPd, pd_code, ricemath_knots::kauffman_bracket, |p| laurent_of(&p); RmKnotsLaurent);
-result_value!("Jones polynomial in t^(1/2); up to `MAX_BRACKET_CROSSINGS` crossings.", rm_knots_jones_polynomial, pd: RmKnotsPd, pd_code, ricemath_knots::jones_polynomial, |p| laurent_of(&p); RmKnotsLaurent);
+result_value!("Jones polynomial in t^(1/2); up to `MAX_BRACKET_CROSSINGS` crossings.", rm_knots_jones_polynomial, pd: RmKnotsPd, pd_code, ricemath_knots::kauffman_bracket, |p| laurent_of(&p); RmKnotsLaurent);
 pd_value!("Test nonconstant 3-colourability; up to `MAX_CROSSINGS` crossings.", rm_knots_is_tricolorable, ricemath_knots::is_tricolorable, pd; i32);
 result_value!("Handle-reduced braid; at most `MAX_WORK_LETTERS` work letters and `MAX_LETTERS` output letters.", rm_knots_handle_reduce, b: RmKnotsBraid, braid_word, ricemath_knots::handle_reduce, |b| braid_of(&b); RmKnotsBraid);
 result_value!("Test braid identity; at most `MAX_WORK_LETTERS` work letters.", rm_knots_is_trivial_braid, b: RmKnotsBraid, braid_word, ricemath_knots::is_trivial_braid, i32::from; i32);
