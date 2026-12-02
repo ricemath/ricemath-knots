@@ -38,7 +38,7 @@ import (
 )
 
 func pd(d *k.PdCode) *C.rm_knots_pd {
-	if pd == nil {
+	if d == nil {
 		return nil
 	}
 	out := &C.rm_knots_pd{count: C.uint32_t(d.CrossingCount())}
@@ -150,7 +150,6 @@ func word(b C.rm_knots_braid) (k.BraidWord, error) {
 // ComponentCount returns the Rust component_count result using the pure Go API types.
 func ComponentCount(d *k.PdCode) int { return must(call(pd(d), C.cc(), size, "pd")) }
 
-// Writhe returns the Rust writhe result using the pure Go API types.
 func Writhe(d *k.PdCode) int32 { return must(call(pd(d), C.wr(), integer, "pd")) }
 
 // SeifertCircleCount returns the Rust seifert_circle_count result using the pure Go API types.
