@@ -316,5 +316,5 @@ func coloringKernel(pd *PdCode, prime, q, exponent uint32) uint32 {
 
 // All supported moduli are below 2^16; the mask states the residue bound.
 func coloringResidue(value, modulus uint32) uint16 {
- return uint16((value % modulus) & 0xffff)
+	return uint16((value % modulus) & 0xffff)
 }
