@@ -36,8 +36,10 @@ fn pd_field(field: &str) -> Vec<[u8; 4]> {
         .collect()
 }
 
-fn mirror(pd: PdCode) -> PdCode {
-    (0..pd.crossing_count()).fold(pd, |image, crossing| image.switched(crossing).unwrap())
+fn mirror(pd: &PdCode) -> PdCode {
+    (0..pd.crossing_count()).fold(pd.clone(), |image, crossing| {
+        image.switched(crossing).unwrap()
+    })
 }
 
 fn knot(strands: usize, letters: &[i8]) -> PdCode {
@@ -77,7 +79,7 @@ fn arf_identities() {
     assert_eq!(arf_invariant(&figure_eight).unwrap(), 1);
     for pd in [unknot, trefoil, figure_eight, knot(2, &[1, 1, 1, 1, 1])] {
         assert_eq!(
-            arf_invariant(&mirror(pd)).unwrap(),
+            arf_invariant(&mirror(&pd)).unwrap(),
             arf_invariant(&pd).unwrap()
         );
         assert_eq!(
