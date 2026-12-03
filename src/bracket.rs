@@ -86,7 +86,7 @@ fn join(parent: &mut [usize], a: u8, b: u8) -> Result<usize, Error> {
 fn two_strand_bracket(pd: &PdCode) -> Result<Option<LaurentPoly>, Error> {
     let mut letters = [0_i8; MAX_BRACKET_CROSSINGS];
     for (x, letter) in letters.iter_mut().enumerate().take(pd.crossing_count()) {
-        *letter = pd.sign(x).ok_or_else(internal)?;
+        *letter = i8::try_from(pd.sign(x).ok_or_else(internal)?).map_err(|_| internal())?;
     }
     let letters = letters.get(..pd.crossing_count()).ok_or_else(internal)?;
     let braid = crate::BraidWord::new(2, letters)?;
