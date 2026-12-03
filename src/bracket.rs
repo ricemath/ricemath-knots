@@ -45,7 +45,9 @@
 //! three positive crossings) gives `t + t^3 - t^4`, that is `s^2 + s^6 - s^8`.
 //!
 //! Cost: `2^n` states times `O(n)` union-find steps; 24 crossings take some seconds in a
-//! release build. The fixture diagrams have at most 15 crossings.
+//! release build. Canonically labelled two-strand closures instead combine the two
+//! smoothing connectivities in linear many polynomial operations. The fixture diagrams
+//! have at most 15 crossings.
 
 use crate::error::{invalid, no_value, overflow};
 use crate::{Error, LaurentPoly, PdCode};
@@ -77,6 +79,35 @@ fn join(parent: &mut [usize], a: u8, b: u8) -> Result<usize, Error> {
     // Always attach the larger root to the smaller root, keeping the forest acyclic.
     *parent.get_mut(a.max(b)).ok_or_else(internal)? = a.min(b);
     Ok(1)
+}
+
+// Recognize canonical two-strand closures before using their two smoothing connectivities.
+// Exact diagram equality keeps the general state sum as the fallback for other diagrams.
+fn two_strand_bracket(pd: &PdCode) -> Result<Option<LaurentPoly>, Error> {
+    let mut letters = [0_i8; MAX_BRACKET_CROSSINGS];
+    for (x, letter) in letters.iter_mut().enumerate().take(pd.crossing_count()) {
+        *letter = i8::try_from(pd.sign(x).ok_or_else(internal)?).map_err(|_| internal())?;
+    }
+    let letters = letters.get(..pd.crossing_count()).ok_or_else(internal)?;
+    let braid = crate::BraidWord::new(2, letters)?;
+    if crate::braids::braid_closure(&braid)? != *pd {
+        return Ok(None);
+    }
+    // Write the smoothing sum as u I + v E, where E^2 = delta E.
+    // A positive crossing is A I + A^-1 E; a negative crossing swaps A and A^-1.
+    // Since A^s + A^-s delta = -A^-3s, each step needs only shifts and subtraction.
+    let mut identity = LaurentPoly::one();
+    let mut joined = LaurentPoly::zero();
+    for &letter in letters {
+        let sign = i32::from(letter);
+        joined = identity
+            .shifted(-sign)?
+            .checked_sub(&joined.shifted(-3 * sign)?)?;
+        identity = identity.shifted(sign)?;
+    }
+    // Closing I gives two circles; closing E gives one.
+    let delta = LaurentPoly::from_coefficients(-2, &[-1, 0, 0, 0, -1])?;
+    Ok(Some(identity.checked_mul(&delta)?.checked_add(&joined)?))
 }
 
 /// The Kauffman bracket in `A`, with one circle equal to 1 and
@@ -119,6 +150,9 @@ pub fn kauffman_bracket(pd: &PdCode) -> Result<LaurentPoly, Error> {
     }
     if n == 0 {
         return Ok(LaurentPoly::one());
+    }
+    if let Some(bracket) = two_strand_bracket(pd)? {
+        return Ok(bracket);
     }
     let mut counts = [[0_u64; MAX_BRACKET_CROSSINGS + 1]; LABELS];
     let mut most_loops = 0;
