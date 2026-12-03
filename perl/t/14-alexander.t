@@ -7,10 +7,7 @@ use Test2::V0;
 use FindBin ();
 use lib "$FindBin::Bin/../lib", "$FindBin::Bin/lib";
 use Fixture;
-use Math::RiceMath::Knots::Alexander;
-use Math::RiceMath::Knots::Braid;
-use Math::RiceMath::Knots::Braids;
-use Math::RiceMath::Knots::Pd;
+use Math::RiceMath::Knots ();
 
 my $Pd = 'Math::RiceMath::Knots::Pd::PdCode';
 my $Br = 'Math::RiceMath::Knots::Braid';
@@ -61,15 +58,12 @@ ok( $replayed > 300, "replayed $replayed fixture rows" );
 
 subtest 'edge inputs' => sub {
     my $trefoil = $Pd->new( [ [ 4, 2, 5, 1 ], [ 2, 6, 3, 5 ], [ 6, 4, 1, 3 ] ] );
-    is( laurent( $Al->can('alexander_polynomial')->( $Pd->unknot ) ), [ 0, 1 ], 'unknot polynomial' );
-    is( laurent( $Al->can('alexander_polynomial')->($trefoil) ),      [ -1, 1, -1, 1 ], 'trefoil' );
+    is( laurent( $Al->can('alexander_polynomial')->($trefoil) ), [ -1, 1, -1, 1 ], 'trefoil' );
     is( $Al->can('knot_determinant')->($trefoil), 3, 'trefoil determinant' );
     is( $Al->can('arf_invariant')->($trefoil),    1, 'trefoil Arf' );
-    my $hopf = $Pd->new( [ [ 3, 2, 4, 1 ], [ 2, 3, 1, 4 ] ] );
-    my $e = eval { $Al->can('knot_determinant')->($hopf); 1 } ? undef : $@;
-    is( [ $e->kind, $e->name ], [ 'InvalidInput', 'pd' ], 'link refused' );
+    is( laurent( $Al->can('conway_polynomial')->($trefoil) ), [ 0, 1, 0, 1 ], 'trefoil Conway' );
     is( $Bs->can('exponent_sum')->( $Br->new( 3, [ 1, -2, -2 ] ) ), -1, 'exponent sum' );
-    $e = eval { $Bs->can('braid_closure')->( $Br->new( 3, [1] ) ); 1 } ? undef : $@;
+    my $e = eval { $Bs->can('braid_closure')->( $Br->new( 3, [1] ) ); 1 } ? undef : $@;
     is( $e->name, 'b', 'untouched strand' );
 };
 

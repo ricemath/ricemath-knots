@@ -18,11 +18,9 @@ my $LaurentPoly = 'Math::RiceMath::Knots::Poly::LaurentPoly';
 # A value is a native integer while it is small, else a Math::BigInt inside the i128 range.
 sub _norm {
     my ($v) = @_;
-    if ( ref $v ) {
-        Math::RiceMath::Knots::Poly::checked( $v, 128 );
-        return abs $v < $SMALL ? $v->numify : $v;
-    }
-    return $v;
+    return $v if !ref $v;
+    Math::RiceMath::Knots::Poly::checked( $v, 128 );
+    return abs $v < $SMALL ? $v->numify : $v;
 }
 
 sub _mul {
@@ -191,11 +189,10 @@ __END__
 
 Math::RiceMath::Knots::Alexander - Alexander and Conway polynomials, determinant, Arf invariant
 
-=head1 DESCRIPTION
+=head1 FUNCTIONS
 
 Port of the Rust module C<alexander>. A diagram must be a knot with at most 20 crossings,
-else an C<InvalidInput> error named C<pd> is thrown. An overflow of the 128-bit range is a
-C<NoValue> error.
+else an C<InvalidInput> error named C<pd> is thrown. An overflow is a C<NoValue> error.
 
 =head2 alexander_polynomial
 
