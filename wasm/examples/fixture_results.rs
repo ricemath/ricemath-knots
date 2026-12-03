@@ -8,7 +8,8 @@ use core::fmt::Write as _;
 use std::io::Write as _;
 use std::process::ExitCode;
 
-use ricemath_knots_wasm::{FUNCTION_NAMES, Fault, call};
+use ricemath_knots_wasm::call;
+use ricemath_knots_wasm::FUNCTION_NAMES;
 
 const FILES: [(&str, &str); 7] = [
     ("exact", include_str!("../../tests/fixtures/exact.tsv")),
@@ -27,7 +28,7 @@ const FILES: [(&str, &str); 7] = [
 ];
 
 fn number(text: &str) -> Result<f64, String> {
-    let n: i64 = text.parse().map_err(|e| format!("bad integer {text:?}: {e}"))?;
+    let n = text.parse::<i64>().map_err(|e| e.to_string())?;
     match i32::try_from(n) {
         Ok(small) => Ok(f64::from(small)),
         Err(_) => u32::try_from(n)
@@ -69,11 +70,12 @@ fn length(v: &[f64]) -> Result<f64, String> {
 /// The argument list of a function, in the layout of `docs/wasm.md`.
 fn arguments(function: usize, pd: &str, braids: &str, ints: &str) -> Result<Vec<f64>, String> {
     let mut v = Vec::new();
-    let words = if braids == "-" {
-        Vec::new()
-    } else {
-        braids.split('|').map(braid).collect::<Result<Vec<_>, _>>()?
-    };
+    let mut words = Vec::new();
+    if braids != "-" {
+        for b in braids.split('|') {
+            words.push(braid(b)?);
+        }
+    }
     match (function, words.as_slice()) {
         (4 | 5 | 10 | 11 | 14, [(n, letters), ..]) => {
             v.push(*n);
@@ -85,7 +87,7 @@ fn arguments(function: usize, pd: &str, braids: &str, ints: &str) -> Result<Vec<
             v.push(*nb);
             v.extend(b);
         }
-        (4 | 5 | 10..=14, _) => return Err(format!("function {function}: bad braids {braids:?}")),
+        (4 | 5 | 10..=14, _) => return Err(format!("bad braids {braids:?}")),
         _ => {
             v.extend(list(ints, ';', None)?);
             v.extend(list(pd, ';', Some(','))?);
@@ -98,8 +100,14 @@ fn hex(v: &[f64]) -> String {
     if v.is_empty() {
         return "-".to_owned();
     }
-    let parts: Vec<String> = v.iter().map(|x| format!("{:016x}", x.to_bits())).collect();
-    parts.join(",")
+    let mut s = String::new();
+    for (i, x) in v.iter().enumerate() {
+        if i > 0 {
+            s.push(',');
+        }
+        let _ = write!(s, "{:016x}", x.to_bits());
+    }
+    s
 }
 
 /// The detail field as text, from the C characters of the record.
@@ -132,12 +140,16 @@ fn run() -> Result<String, String> {
                 // The module has no caller-sized output buffer, so this native-API row has no call.
                 continue;
             }
-            let args = arguments(function, pd, braids, ints).map_err(|e| format!("{at}: {e}"))?;
+            let args = match arguments(function, pd, braids, ints) {
+                Ok(a) => a,
+                Err(e) => return Err(format!("{at}: {e}")),
+            };
             let mut result = Vec::new();
             let number = u32::try_from(function).map_err(|e| e.to_string())?;
-            let (status, detail) = match (call(number, &args, &mut result), *error) {
+            let outcome = call(number, &args, &mut result);
+            let (status, detail) = match (outcome, *error) {
                 (Ok(()), "-") => (0, "-".to_owned()),
-                (Err(Fault::Core(c)), want) if want != "-" => {
+                (Err(ricemath_knots_wasm::Fault::Core(c)), want) if want != "-" => {
                     let d = c.detail();
                     let field = text(&d.field);
                     let ok = match want.strip_prefix("InvalidInput:") {
@@ -145,23 +157,27 @@ fn run() -> Result<String, String> {
                         None => want == "NoValue" && d.code & 0xff == 2,
                     };
                     if !ok {
-                        return Err(format!("{at}: expected {want}, got {} {field:?}", d.code));
+                        return Err(format!("{at}: expected {want}, got {}", d.code));
                     }
-                    (d.code, if field.is_empty() { "-".to_owned() } else { field })
+                    let shown = if field.is_empty() {
+                        "-".to_owned()
+                    } else {
+                        field
+                    };
+                    (d.code, shown)
                 }
                 (got, want) => return Err(format!("{at}: expected {want}, got {got:?}")),
             };
-            writeln!(
+            let _ = writeln!(
                 out,
                 "R\t{file}\t{function}\t{case}\t{}\t{}\t{status}\t{detail}",
                 hex(&args),
                 hex(&result)
-            )
-            .map_err(|e| e.to_string())?;
+            );
             count += 1;
         }
     }
-    writeln!(out, "END {count}").map_err(|e| e.to_string())?;
+    let _ = writeln!(out, "END {count}");
     Ok(out)
 }
 
