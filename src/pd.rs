@@ -908,3 +908,29 @@ mod tests {
         assert_eq!(PdCode::default(), PdCode::unknot());
     }
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::{Roles, check_planar, direction, occurrences, successors};
+
+    #[test]
+    fn crossing_rotation_can_be_nonplanar() {
+        // Alternating endpoints on one vertex give one face, rather than three.
+        let cr = [[1, 2, 1, 2]];
+        let occ = occurrences(&cr).unwrap();
+        assert!(!check_planar(&cr, &occ));
+        assert_eq!(direction(&cr, &occ, 1, 2).unwrap(), None);
+    }
+
+    #[test]
+    fn zero_incoming_id_is_rejected_before_relabeling() {
+        let roles = [Roles {
+            under_in: 0,
+            under_out: 1,
+            over_in: 1,
+            over_out: 0,
+            positive: true,
+        }];
+        assert!(successors(&roles).is_none());
+    }
+}
