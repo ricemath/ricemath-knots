@@ -110,8 +110,8 @@ def exports(source: str) -> list[str]:
                   (require(r"(\w+):\s*(.+)", a.strip(), line).groups() for a in args if a.strip())]
         result.extend((f"/* {doc} */",
                        declaration(ty, f"{name}({', '.join(params) or 'void'});", line)))
-    if len(result) != 54:
-        sys.exit("capi/src/lib.rs:1: expected exactly 27 exports")
+    if len(result) != 68:
+        sys.exit("capi/src/lib.rs:1: expected exactly 34 exports")
     return result
 
 
