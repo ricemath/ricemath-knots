@@ -8,3 +8,4 @@ Initial test failed as required. Added four missing C exports and first table-dr
 Focused Python suite passes: 36 tests in 0.56 seconds. Ruff passes with configured ignores; full project gate is running.
 First gate caught unsafe-operation lint failures. Split pointer writes and moved Burau scratch storage to a separate caller-owned workspace to avoid large stack arrays; rerunning gate.
 C lint and Python lint pass. Gate is running workspace tests; added runtime type annotations and boundary checks for caller output preservation.
+Boundary tests pass with immutable sentinels preserved on an undersized Burau buffer. Rust workspace tests and C sanitizer smoke pass so far; gate continues.
