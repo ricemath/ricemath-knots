@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- WebAssembly module and private JavaScript wrapper, with build instructions and a gate-checked Node example in `docs/wasm.md` (not published).
+
 - C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_knots.h`, every function, not published).
 
 ## 0.1.0 (not yet published)
