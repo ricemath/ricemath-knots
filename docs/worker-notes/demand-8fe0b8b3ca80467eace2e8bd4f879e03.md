@@ -11,3 +11,4 @@ C lint and Python lint pass. Gate is running workspace tests; added runtime type
 Boundary tests pass with immutable sentinels preserved on an undersized Burau buffer. Rust workspace tests and C sanitizer smoke pass so far; gate continues.
 Gate passed Rust, C, docs, and embedded no_std builds, then staticcheck failed writing its read-only user cache. Rerunning with XDG_CACHE_HOME in /tmp; no repository setting changed.
 Final focused suite has 37 passing tests, including exact ctypes layouts and buffer boundaries. Full gate is rerunning with the temporary cache; no changes to fixtures, dependencies, or core Rust modules.
+Gate cache rerun remains active. Functional scope is written and tested; the source addition is larger than the original 400-line limit because it includes typed public models, tests, and four C exports.
