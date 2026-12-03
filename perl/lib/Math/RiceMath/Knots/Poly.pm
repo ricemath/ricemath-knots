@@ -55,7 +55,7 @@ sub from_coefficients {
 
 sub _build {
     my ( $class, $low, $raw ) = @_;
-    my @c = @{$raw};
+    my @c = map { Math::RiceMath::Knots::Poly::checked( Math::BigInt->new($_) ) } @{$raw};
     while ( @c && $c[0] == 0 ) { shift @c; $low++ }
     pop @c while @c && $c[-1] == 0;
     return $class->zero if !@c;
@@ -236,7 +236,9 @@ C<from_coefficients(low, coefficients)>, C<low_exponent>, C<high_exponent>,
 C<coefficients>, C<checked_sub(other)>, C<checked_mul(other)>, C<checked_scale(c)>,
 C<shifted(k)> and C<evaluate(t)>. Coefficients are returned as an array reference.
 Zero has undefined exponent bounds. Construction rejects a trimmed span above
-128 or exponents outside signed 32-bit range with C<InvalidInput:coefficients>.
+128, exponents outside signed 32-bit range, or coefficients outside signed
+64-bit range with C<InvalidInput:coefficients>. C<monomial> rejects an out-of-range
+coefficient with C<NoValue>.
 Evaluation at negative powers requires C<t> equal to 1 or -1, otherwise it
 throws C<InvalidInput:t>. Arithmetic returns a new polynomial.
 
