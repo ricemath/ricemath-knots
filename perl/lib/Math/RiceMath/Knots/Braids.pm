@@ -11,34 +11,19 @@ my $MAX_STRANDS = 16;
 
 sub _check_touched {
     my ($b) = @_;
-    my %touched;
-    for my $l ( @{ $b->letters } ) {
-        $touched{ abs($l) - 1 } = $touched{ abs $l } = 1;
-    }
-    for my $p ( 0 .. $b->strands - 1 ) {
-        next if $touched{$p};
-        Math::RiceMath::Knots::Error::InvalidInput->throw( 'b',
-            'every strand position must take part in a letter' );
-    }
-    return;
+    my %touched = map { ( abs($_) - 1 => 1, abs $_ => 1 ) } @{ $b->letters };
+    return if !grep { !$touched{$_} } 0 .. $b->strands - 1;
+    Math::RiceMath::Knots::Error::InvalidInput->throw( 'b',
+        'every strand position must take part in a letter' );
 }
 
 sub _roles {
-    my ( $l, $a_in, $b_in, $a_out, $b_out ) = @_;
-    my $roles = 'Math::RiceMath::Knots::Pd::Roles';
-    return $roles->new(
-        under_in  => $b_in,
-        under_out => $b_out,
-        over_in   => $a_in,
-        over_out  => $a_out,
-        positive  => 1
-    ) if $l > 0;
-    return $roles->new(
-        under_in  => $a_in,
-        under_out => $a_out,
-        over_in   => $b_in,
-        over_out  => $b_out,
-        positive  => 0
+    my ( $l, @e ) = @_;
+    my ( $a_in, $b_in, $a_out, $b_out ) = @e;
+    my ( $ui, $uo, $oi, $oo ) = $l > 0 ? ( $b_in, $b_out, $a_in, $a_out ) : @e[ 0, 2, 1, 3 ];
+    return Math::RiceMath::Knots::Pd::Roles->new(
+        under_in => $ui, under_out => $uo, over_in => $oi, over_out => $oo,
+        positive => $l > 0 ? 1 : 0
     );
 }
 
@@ -81,11 +66,6 @@ __END__
 =head1 NAME
 
 Math::RiceMath::Knots::Braids - closure of a braid word and its exponent sum
-
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Knots::Braids;
-    my $pd = Math::RiceMath::Knots::Braids::braid_closure($word);
 
 =head1 DESCRIPTION
 

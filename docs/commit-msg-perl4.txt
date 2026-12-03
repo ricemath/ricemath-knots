@@ -1,0 +1,10 @@
+KNOTS-PERL-4-ALEXANDER-BRAIDS: pure-Perl alexander and braids modules
+
+Add Alexander.pm (4 functions) and Braids.pm (2 functions), load them in
+Knots.pm, list them in MANIFEST, and add perl/t/14-alexander.t, which replays
+the exact.tsv and arf.tsv rows of the 6 functions.
+
+Not run: perl, prove and tools/gate.sh were refused in this session, so the
+count of replayed rows and the gate result are unknown.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
