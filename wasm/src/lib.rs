@@ -174,7 +174,9 @@ fn braid_call(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Faul
         _ => {
             let mut matrix = vec![LaurentPoly::zero(); b.strands() * b.strands()];
             dehornoy::burau_matrix(&b, &mut matrix).map_err(e)?;
-            matrix.iter().for_each(|p| laurent(out, p));
+            for p in &matrix {
+                laurent(out, p);
+            }
         }
     }
     Ok(())
@@ -310,6 +312,7 @@ fn addr<T>(p: *const T) -> u32 {
 }
 
 /// Run a function on the stored argument list; returns the status.
+#[must_use]
 pub fn run(function: u32) -> i32 {
     STATE.with(|s| {
         let mut s = s.borrow_mut();
@@ -419,14 +422,17 @@ mod tests {
         let with = |first: &[f64]| [first, &a].concat();
         same!(go(0, &a), lp(&alexander::alexander_polynomial(&pd).unwrap()));
         same!(go(1, &a), lp(&alexander::conway_polynomial(&pd).unwrap()));
-        same!(go(2, &a), vec![f64::from_bits(3)]);
+        same!(go(2, &a), [f64::from_bits(3)]);
         same!(go(3, &a), f(i32::from(alexander::arf_invariant(&pd).unwrap())));
-        same!(go(6, &with(&[3.0])), vec![f64::from_bits(9), 0.0]);
+        same!(go(6, &with(&[3.0])), [f64::from_bits(9), 0.0]);
         same!(go(7, &a), b(colorings::is_tricolorable(&pd)));
-        same!(go(8, &with(&[5.0])), vec![f64::from_bits(u64::try_from(colorings::fox_coloring_count_mod(&pd, 5).unwrap()).unwrap()), 0.0]);
+        same!(go(8, &with(&[5.0])), [f64::from_bits(u64::try_from(colorings::fox_coloring_count_mod(&pd, 5).unwrap()).unwrap()), 0.0]);
         same!(go(9, &with(&[3.0])), b(colorings::is_fox_colorable(&pd, 3).unwrap()));
         same!(go(15, &a), n(diagram::component_count(&pd)));
         same!(go(16, &a), f(diagram::writhe(&pd)));
+    }
+    #[test] fn pd_polynomials_and_images_equal_core() {
+        let pd = PdCode::new(&T).unwrap(); let a = flat(&T);
         same!(go(18, &a), lp(&bracket::kauffman_bracket(&pd).unwrap()));
         same!(go(19, &a), lp(&bracket::jones_polynomial(&pd).unwrap()));
         same!(go(20, &a), n(bracket::all_a_state_circles(&pd)));
@@ -463,12 +469,12 @@ mod tests {
         same!(go(17, &args), f(diagram::linking_number(&pd, 0, 1).unwrap()));
     }
     fn braid_pd(len: usize) -> Vec<f64> {
-        flat(&braids::braid_closure(&BraidWord::new(2, &vec![1; len]).unwrap()).unwrap().crossings().to_vec())
+        flat(braids::braid_closure(&BraidWord::new(2, &vec![1; len]).unwrap()).unwrap().crossings())
     }
     #[test] fn core_errors_give_c_code_and_detail() {
         let a = flat(&T);
         let (s, out, d) = exec(6, &[&[4.0][..], &a].concat());
-        assert_eq!((s, d.code, field(&d)), (513, 513, "p".to_owned())); assert!(out.is_empty());
+        assert_eq!((s, d.code, field(&d)), (513, 513, "p".to_owned())); assert_eq!(out.len(), 0);
         let (s, _, d) = exec(17, &[&[5.0, 0.0][..], &a].concat()); assert_eq!((s, field(&d)), (513, "i".to_owned()));
         let (s, _, d) = exec(5, &[1.0, 1.0]); assert_eq!((s, field(&d)), (257, "strands".to_owned()));
         let (s, _, d) = exec(12, &[1.0, 2.0, 1.0, 3.0, 1.0]); assert_eq!((s, field(&d)), (513, "b".to_owned()));
@@ -481,10 +487,10 @@ mod tests {
         let a = flat(&T);
         for (function, args) in [(0, vec![1.0, 2.0, 3.0]), (5, vec![]), (12, vec![1.0]), (6, vec![]), (31, a.clone()), (u32::MAX, a.clone()), (0, vec![f64::NAN; 4]), (0, vec![0.5; 4])] {
             let (s, out, d) = exec(function, &args);
-            assert_eq!((s, d.code), (100, 100)); assert!(out.is_empty());
+            assert_eq!((s, d.code), (100, 100)); assert_eq!(out.len(), 0);
         }
         let mut out = vec![1.0]; let long = vec![0.0; MAX_VALUES + 1];
-        assert!(matches!(call(0, &long, &mut out), Err(Fault::BadCall(_)))); assert!(out.is_empty());
+        assert!(matches!(call(0, &long, &mut out), Err(Fault::BadCall(_)))); assert_eq!(out.len(), 0);
     }
     #[test] fn names_and_exports() {
         assert_eq!(FUNCTION_NAMES.len(), 31); assert_eq!(rm_knots_wasm_function_count(), 31);
