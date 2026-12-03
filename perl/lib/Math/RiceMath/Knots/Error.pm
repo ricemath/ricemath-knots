@@ -3,6 +3,7 @@ package Math::RiceMath::Knots::Error;
 use strict;
 use warnings;
 
+use Carp qw(croak);
 use overload
     q{""}    => \&stringify,
     fallback => 1;
@@ -16,23 +17,23 @@ sub new {
 
 sub throw {
     my ( $class, %arg ) = @_;
-    die $class->new(%arg);
+    croak $class->new(%arg);
 }
 
-sub kind    { return $_[0]->{kind} }
-sub message { return $_[0]->{message} }
-sub name    { return $_[0]->{name} }
-sub reason  { return $_[0]->{reason} }
+sub kind { my ($s) = @_; return $s->{kind} }
+sub message { my ($s) = @_; return $s->{message} }
+sub name { my ($s) = @_; return $s->{name} }
+sub reason { my ($s) = @_; return $s->{reason} }
 
-sub stringify { return $_[0]->{message} }
+sub stringify { my ($s) = @_; return $s->{message} }
 
 ## no critic (Modules::ProhibitMultiplePackages) -- one subclass per Rust Error variant
 package Math::RiceMath::Knots::Error::InvalidInput;
-our @ISA = ('Math::RiceMath::Knots::Error');
+use parent -norequire, 'Math::RiceMath::Knots::Error';
 
 sub throw {
     my ( $class, $name, $reason ) = @_;
-    die $class->new(
+    croak $class->new(
         kind    => 'InvalidInput',
         name    => $name,
         reason  => $reason,
@@ -41,11 +42,11 @@ sub throw {
 }
 
 package Math::RiceMath::Knots::Error::NoValue;
-our @ISA = ('Math::RiceMath::Knots::Error');
+use parent -norequire, 'Math::RiceMath::Knots::Error';
 
 sub throw {
     my ( $class, $reason ) = @_;
-    die $class->new( kind => 'NoValue', reason => $reason, message => "no value: $reason" );
+    croak $class->new( kind => 'NoValue', reason => $reason, message => "no value: $reason" );
 }
 
 1;
