@@ -2,7 +2,35 @@ from collections.abc import Sequence
 from enum import IntEnum
 
 __version__: str
-__all__: list[str]
+__all__ = [
+    "BraidWord",
+    "InvalidInputError",
+    "KnotsError",
+    "LaurentPoly",
+    "LibraryNotFoundError",
+    "NoValueError",
+    "NullPointerError",
+    "Ordering",
+    "PanicError",
+    "PdCode",
+    "Poly2",
+    "UnknownError",
+    "alexander_polynomial",
+    "arf_invariant",
+    "braid_closure",
+    "braids_equal",
+    "burau_matrix",
+    "conway_polynomial",
+    "exponent_sum",
+    "fox_coloring_count",
+    "fox_coloring_count_mod",
+    "handle_reduce",
+    "is_fox_colorable",
+    "is_tricolorable",
+    "is_trivial_braid",
+    "knot_determinant",
+    "sigma_compare",
+]
 
 class PdCode:
     crossings: tuple[tuple[int, ...], ...]
