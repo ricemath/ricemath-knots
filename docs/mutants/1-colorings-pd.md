@@ -51,3 +51,23 @@ a TIMEOUT is a killed mutant. A finite loop may still exceed the runner timeout.
 | pd:243 `/` to `%` | At most 129 newly marked head slots are visited because each iteration marks a slot and any repeat breaks. |
 | pd:593 `<<` to `>>` | next_edge has no loop; incorrect successors can prevent callers' uncapped component traversals from returning to their start. |
 | pd:597 `-` to `/` | next_edge has no loop; an incorrect mask can prevent callers' uncapped component traversals from returning to their start. |
+
+## Regression coverage for the remaining 15 mutations
+
+| Location | Mutation | Given / When / Then proof |
+|---|---|---|
+| alexander:98 | `+` to `*` | Given an identity minor, when determinant is evaluated, then it is one (`src/alexander.rs`, `identity_minor_preserves_pivots`). |
+| alexander:153 | `<` to `<=` | Given a 20-crossing stabilized unknot, when its Alexander polynomial is evaluated, then it is one (`tests/mutants_1_colorings_pd.rs`, `alexander_accepts_twenty_crossing_unknot`). |
+| alexander:195 | `>` to `>=` | Given that same diagram exactly at the limit, when evaluated, then it is accepted (same test). |
+| alexander:204 | `-` to `+` | Given that same diagram, when interpolated at the capacity boundary, then it returns one (same test). |
+| alexander:204 | `-` to `/` | Given that same diagram, when interpolated at the capacity boundary, then it returns one (same test). |
+| alexander:252 | `||` to `&&` | Given coefficients with sum three or odd span, when normalized, then they are rejected (`src/alexander.rs`, `normalization_discards_monomial_factors`). |
+| colorings:135 | `+` to `*` | Given a 64-crossing two-component closure, when colored modulo two, then it has four colorings (`tests/mutants_1_colorings_pd.rs`, `coloring_includes_the_last_edge_at_capacity`). |
+| colorings:193 | `==` to `!=` | Given an unpainted two-edge component, when painted, then both edges have the same owner (`src/colorings.rs`, `free_component_is_painted_once`). |
+| colorings:198 | `+=` to `*=` | Given two prior arcs and one free component, when painted, then the arc count is three (same test). |
+| colorings:198 | `+=` to `-=` | Given two prior arcs and one free component, when painted, then the arc count is three (same test). |
+| colorings:342 | `%` to `+` | Given an even composite modulus such as six, when prime coloring is requested, then it is rejected (`tests/mutants_1_colorings_pd.rs`, `even_composites_are_not_prime_moduli`). |
+| colorings:342 | `%` to `/` | Given an even composite modulus such as six, when prime coloring is requested, then it is rejected (same test). |
+| colorings:489 | `/=` to `%=` | Given 81 and prime three, when its valuation is evaluated, then it is four (`src/colorings.rs`, `prime_powers_and_valuations`). |
+| pd:274 | function to `true` | Given alternating endpoints on one vertex, when planarity is checked, then it is false (`src/pd.rs`, `crossing_rotation_can_be_nonplanar`). |
+| pd:590 | `||` to `&&` | Given an edge outside the valid range, when its successor is requested, then it is None (`tests/mutants_1_colorings_pd.rs`, `edge_walk_rejects_labels_outside_the_diagram`). |
