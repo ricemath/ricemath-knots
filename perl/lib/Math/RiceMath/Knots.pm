@@ -8,13 +8,16 @@ use Exporter 'import';
 use Math::RiceMath::Knots::Error;
 use Math::RiceMath::Knots::Braid;
 use Math::RiceMath::Knots::Pd;
+use Math::RiceMath::Knots::Poly;
 
 our $VERSION   = '0.1.0';
-our @EXPORT_OK = qw(BraidWord PdCode Roles);
+our @EXPORT_OK = qw(BraidWord PdCode Roles LaurentPoly Poly2);
 
 sub BraidWord { return 'Math::RiceMath::Knots::Braid' }
 sub PdCode    { return 'Math::RiceMath::Knots::Pd::PdCode' }
 sub Roles     { return 'Math::RiceMath::Knots::Pd::Roles' }
+sub LaurentPoly { return 'Math::RiceMath::Knots::Poly::LaurentPoly' }
+sub Poly2       { return 'Math::RiceMath::Knots::Poly::Poly2' }
 
 1;
 
@@ -47,6 +50,18 @@ The class name of the PD code type.
 =head2 Roles
 
 The class name of the crossing roles type.
+
+=head1 LICENSE
+
+=head2 LaurentPoly
+
+The class name of the exact one-variable polynomial type. See
+L<Math::RiceMath::Knots::Poly> for construction and checked arithmetic.
+
+=head2 Poly2
+
+The class name of the exact two-variable polynomial type. See
+L<Math::RiceMath::Knots::Poly> for its exponent windows and methods.
 
 =head1 LICENSE
 
