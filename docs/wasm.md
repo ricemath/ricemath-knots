@@ -9,12 +9,49 @@ It has no import and no wasm-bindgen. Every argument and result is a list of f64
 | --- | --- | --- |
 | 1 | Module `wasm/` with the call export for 31 functions, and this document | done |
 | 2 | JavaScript wrapper | done |
-| 3 | Gate step with the types check and the fixture replay | not yet |
-| 4 | Document and example | not yet |
+| 3 | Gate step with the types check and the fixture replay | done |
+| 4 | Document and example | done |
+
+## Build
+
+The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
+From the repository root, build offline:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-knots-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_knots_wasm.wasm`.
+
+## Use from Node
+
+With Node 22, run the example from the repository root:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_knots_wasm.wasm
+```
+
+Import `load` from `wasm/js/knots.js` and pass bytes read by the host, as in
+[the example](../wasm/js/example.mjs). Await `load(bytes)`, then call members of
+`m.f64`; catch `KnotsError` to read `status`, `code`, `input`, and `reason`.
+The declarations in `wasm/js/knots.d.ts` describe the arguments and results.
+
+## Rules
+
+- Use one module instance per thread. Calls share the instance's argument, result,
+  and error buffers; finish each call before starting another on that instance.
+- The WebAssembly import list is empty (`[]`); no WASI or host functions are needed.
+  The Node example imports `readFileSync` from `node:fs`, and `load` and `KnotsError`
+  from `./knots.js`. The wrapper performs no I/O.
+- The wrapper exposes `f64`, with exact wide integers returned as `BigInt`.
+  There is no `f32` wrapper: converting a number with `Math.fround` rounds to f32
+  precision and can lose integer accuracy. Do not narrow integer bit-pattern slots.
+- The argument list limit is 16777216 f64 values. Larger lists report `bad_call`;
+  the core crossing, braid, polynomial, and arithmetic limits still apply.
+- A panic traps as a `WebAssembly.RuntimeError`; it is not a `KnotsError` status.
+- The package is private and is not published. Use the files from this checkout.
 
 ## Module ABI
-
-Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-knots-wasm`.
 
 ### Exports
 
@@ -224,4 +261,40 @@ for (const source of [ab, new DataView(ab), await WebAssembly.compile(bytes)]) {
 assert(Object.isFrozen(STATUS));
 console.log('31 functions; errors; 32 declaration members; frozen results; memory growth; sources: PASS');
 JS
+```
+
+## Tests and proof of equal bits
+
+`tools/gate.sh` has two WebAssembly steps. The first checks types and fixture replay.
+It is SKIPPED when `node` or the target `wasm32-unknown-unknown` is missing. Otherwise it builds the module, copies it to `target/wasm/`, and runs three checks:
+
+- `wasm/tests/check-types.mjs`: the value exports of `wasm/js/knots.js` equal the keys of the imported module,
+  each has a declaration in `knots.d.ts` and back, `Functions` equals `Object.keys(m.f64)`, and
+  `wasm/js/package.json` is private with no dependencies. It prints a `types check:` line.
+- `wasm/examples/fixture_results.rs` (native): calls the module crate once for every fixture row and writes
+  `target/wasm/fixture_results.tsv`, one `R` line per row (arguments and results as 16 hex digits of `to_bits`,
+  status, detail field) and a last `END <count>` line. A `BadCall` or an unexpected result is a failure.
+- `wasm/tests/replay.mjs`: loads the module, calls each `R` line through `call`, and compares status, bits (NaN
+  by bits) and detail field. It fails on a difference, on a count that differs from `END`, or on a function
+  number with no line. It prints `wasm replay: <n> fixture rows with equal bits`.
+
+If a result differs only in WebAssembly, no fixture changes: the fix is in `wasm/src/lib.rs` or
+`wasm/js/knots.js`.
+
+## Example
+
+[wasm/js/example.mjs](../wasm/js/example.mjs) closes a caller-supplied braid and
+prints five results from the braid, diagram, bracket, Alexander, and colouring
+modules, followed by an invalid-prime error. Every printed number comes from the
+module. The second WebAssembly gate step runs this example and compares its output
+with the block below, with the same SKIPPED conditions as the first step.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+exponent sum: 3
+writhe: 3
+Jones: low=2 coeffs=1,0,0,0,1,0,-1
+determinant: 3
+Fox p=3: 9
+error: status=513 code=invalid_input input=p reason=must be a prime below 2^16
 ```
