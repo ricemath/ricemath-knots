@@ -371,3 +371,27 @@ pub fn arf_invariant(pd: &PdCode) -> Result<u8, Error> {
     let coefficient = conway_polynomial(pd)?.coefficient(2).rem_euclid(2);
     u8::try_from(coefficient).map_err(|_| overflow())
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::{MINOR, determinant, normalize};
+    use crate::LaurentPoly;
+
+    #[test]
+    fn identity_minor_preserves_pivots() {
+        let mut matrix = [[0_i128; MINOR]; MINOR];
+        for (i, row) in matrix.iter_mut().enumerate() {
+            *row.get_mut(i).unwrap() = 1;
+        }
+        assert_eq!(determinant(matrix, MINOR).unwrap(), 1);
+    }
+
+    #[test]
+    fn normalization_discards_monomial_factors() {
+        let expected = LaurentPoly::from_coefficients(-1, &[1, -1, 1]).unwrap();
+        assert_eq!(normalize(&[0, 0, -1, 1, -1, 0]).unwrap(), expected);
+        assert_eq!(normalize(&[0, 0, 1]).unwrap(), LaurentPoly::one());
+        assert!(normalize(&[1, 1, 1]).is_err());
+        assert!(normalize(&[2, -1]).is_err());
+    }
+}
