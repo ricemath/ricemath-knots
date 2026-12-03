@@ -68,3 +68,59 @@ fn homfly_at_crossing_limit() {
     unlink.add_term(-1, 1, -1).unwrap();
     assert_eq!(homfly_polynomial(&pd), Ok(unlink));
 }
+
+// Given sixteen split kinks, when summed, then no unused thirty-second delta power is needed.
+#[test]
+fn bracket_last_needed_delta_power() {
+    let crossings: Vec<[u8; 4]> = (0..16_u8)
+        .map(|i| [2 * i + 1, 2 * i + 1, 2 * i + 2, 2 * i + 2])
+        .collect();
+    let pd = PdCode::new(&crossings).unwrap();
+    let delta = LaurentPoly::from_coefficients(-2, &[-1, 0, 0, 0, -1]).unwrap();
+    let mut expected = LaurentPoly::monomial(1, 48);
+    for _ in 0..15 {
+        expected = expected.checked_mul(&delta).unwrap();
+    }
+    assert_eq!(ricemath_knots::kauffman_bracket(&pd), Ok(expected));
+}
+
+// Given 24 crossings, acceptance must not fail immediately at the inclusive boundary.
+// The exhaustive result is deliberately cancelled after readiness to keep this test bounded.
+#[test]
+fn bracket_accepts_crossing_limit() {
+    use std::io::{BufRead, BufReader, Write};
+    use std::process::{Command, Stdio};
+    use std::time::Duration;
+
+    const PROBE: &str = "KNOTS_BRACKET_BOUNDARY_PROBE";
+    if std::env::var_os(PROBE).is_some() {
+        let pd = closure(2, &[1; 24]);
+        std::io::stdout().write_all(b"boundary ready\n").unwrap();
+        std::io::stdout().flush().unwrap();
+        assert!(ricemath_knots::kauffman_bracket(&pd).is_ok());
+        return;
+    }
+    let mut child = Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "bracket_accepts_crossing_limit", "--nocapture"])
+        .env(PROBE, "1")
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap();
+    let mut output = BufReader::new(child.stdout.take().unwrap());
+    let mut line = String::new();
+    loop {
+        line.clear();
+        assert!(output.read_line(&mut line).unwrap() != 0);
+        if line.trim() == "boundary ready" {
+            break;
+        }
+    }
+    std::thread::sleep(Duration::from_millis(200));
+    let status = child.try_wait().unwrap();
+    if status.is_none() {
+        child.kill().unwrap();
+    }
+    let final_status = child.wait().unwrap();
+    assert!(status.is_none() || final_status.success());
+}
