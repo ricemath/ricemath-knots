@@ -62,11 +62,8 @@ static void values(const rm_knots_pd *t)
     uint64_t lo = 0;
     uint64_t hi = 0;
     rm_knots_laurent p = {0};
-    rm_knots_pd image = {0};
     rm_knots_laurent matrix[4];
     rm_knots_braid b = {2, 3, {1, 1, 1}};
-    rm_knots_braid cancel = {3, 2, {1, -1}};
-    rm_knots_braid reduced = {0};
     CHECK(rm_knots_arf_invariant(t, &v, NULL) == 0);
     CHECK(rm_knots_fox_coloring_count_mod(t, 6, &lo, &hi, NULL) == 0);
     CHECK(rm_knots_is_fox_colorable(t, 6, &v, NULL) == 0);
@@ -80,6 +77,14 @@ static void values(const rm_knots_pd *t)
     CHECK(rm_knots_fox_coloring_count(t, 3, &lo, &hi, NULL) == 0 && lo == 9 && hi == 0);
     CHECK(rm_knots_alexander_polynomial(t, &p, NULL) == 0 && p.low == -1 && p.len == 3 && p.coeffs[0] == 1 && p.coeffs[1] == -1 && p.coeffs[2] == 1);
     CHECK(rm_knots_conway_polynomial(t, &p, NULL) == 0 && p.low == 0 && p.len == 3 && p.coeffs[0] == 1 && p.coeffs[1] == 0 && p.coeffs[2] == 1);
+}
+static void values_braids(const rm_knots_pd *t)
+{
+    int32_t v = 0;
+    rm_knots_pd image = {0};
+    rm_knots_braid b = {2, 3, {1, 1, 1}};
+    rm_knots_braid cancel = {3, 2, {1, -1}};
+    rm_knots_braid reduced = {0};
     CHECK(rm_knots_mirror(t, &image, NULL) == 0 && image.signs[0] == -1 && image.signs[1] == -1 && image.signs[2] == -1);
     CHECK(rm_knots_braid_closure(&b, &image, NULL) == 0 && image.count == t->count && memcmp(image.crossings, t->crossings, sizeof(t->crossings)) == 0);
     CHECK(rm_knots_exponent_sum(&b, &v, NULL) == 0 && v == 3);
@@ -131,7 +136,7 @@ int main(void)
     const rm_knots_pd t = {3, {{4, 2, 5, 1}, {2, 6, 3, 5}, {6, 4, 1, 3}}, {0}};
     layouts();
     details(&t);
-    if (!failed) { values(&t); values_more(&t); errors(t); }
+    if (!failed) { values(&t); values_braids(&t); values_more(&t); errors(t); }
     (void)printf("%u checks\n", checks);
     return failed;
 }
