@@ -121,6 +121,7 @@ owner then decides on a new generator run.
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 | C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 20 functions, error details, generated header, C test, no_std static library, fixture replay through C, input checks, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN | done |
+| PYTHON-1 to -4 | Private ctypes package, all public functions, exact fixture replay, thread checks, checked example and docs/python.md (not published; no wheel) | C-LIBRARY-1 to -7 | done |
 | WASM-1 to -4 | WebAssembly module, private JavaScript wrapper and types, fixture replay, gate-checked Node example, docs/wasm.md | C-LIBRARY-1 to -7 | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so

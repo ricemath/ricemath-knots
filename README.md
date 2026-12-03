@@ -123,6 +123,12 @@ build commands, calling rules and a Node example checked by the gate.
 
 A pure Go port of every function is in `go/` (package `knots`, standard library only); see [docs/go.md](docs/go.md).
 
+## Python
+
+The private, unpublished package `python/ricemath_knots` calls the C library through
+standard-library `ctypes`; no wheel is published. See [docs/python.md](docs/python.md)
+for setup, the public API, threads and a gate-checked example.
+
 ## Citations and licence
 
 The [specifications](spec/) record the citations below as `read: none` with `locator: missing`

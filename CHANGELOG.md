@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python ctypes package with exact fixture replay, thread checks and a gate-checked example in `docs/python.md` (not published; no wheel).
+
 - WebAssembly module and private JavaScript wrapper, with build instructions and a gate-checked Node example in `docs/wasm.md` (not published).
 
 - C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_knots.h`, every function, not published).
