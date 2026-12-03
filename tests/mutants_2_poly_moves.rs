@@ -118,7 +118,13 @@ fn bracket_accepts_crossing_limit() {
     for k in 1..=n {
         choose = choose * i64::from(n - k + 1) / i64::from(k);
         expected = expected
-            .checked_add(&power.checked_scale(choose).unwrap().shifted(n - 2 * k).unwrap())
+            .checked_add(
+                &power
+                    .checked_scale(choose)
+                    .unwrap()
+                    .shifted(n - 2 * k)
+                    .unwrap(),
+            )
             .unwrap();
         if k < n {
             power = power.checked_mul(&delta).unwrap();
