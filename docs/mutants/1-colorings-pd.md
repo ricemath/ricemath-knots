@@ -40,13 +40,13 @@ a TIMEOUT is a killed mutant. A finite loop may still exceed the runner timeout.
 
 | Location and mutation | Iteration limit / termination after mutation |
 |---|---|
-| colorings:302 `>` to `==` | No explicit cap, but exponent zero executes once and becomes zero again while the condition becomes false only for a nonzero exponent; with initial zero it therefore loops forever. |
+| colorings:302 `>` to `==` | No cap; a positive initial exponent skips the loop, while exponent zero shifts to zero forever. |
 | colorings:302 `>` to `>=` | No cap; exponent eventually reaches zero, whose right shift stays zero, so this mutation can loop forever. |
 | colorings:414 `%` to `+` | No explicit cap; remaining plus prime is positive within the validated range, so the factor loop is skipped and the outer loop can run indefinitely or overflow prime. |
-| colorings:414 `%` to `/` | No explicit cap; a zero quotient enters the loop without reducing remaining, but checked multiplication of power eventually overflows in debug tests. |
-| colorings:414 `==` to `!=` | No explicit cap; a nondividing prime can reduce remaining to zero, where the inner condition becomes false but the outer remaining condition then exits. |
+| colorings:414 `%` to `/` | No cap; the shortcut ensures prime is at most remaining, so the quotient never equals zero, no factor is removed, and the outer loop can repeat forever. |
+| colorings:414 `==` to `!=` | No cap; a prime modulus makes prime equal remaining, skips the inverted factor loop, and repeats the outer loop forever. |
 | colorings:429 `+=` to `*=` | No cap; prime starts at two and multiplication by one leaves it there, so an odd remaining factor greater than four can cause an infinite loop. |
-| colorings:481 `+=` to `*=` | No explicit cap; rank stays zero, but each pass clears its pivot row and column, so the finite matrix eventually has no pivot. |
+| colorings:481 `+=` to `*=` | No cap; rank remains zero and the normalized pivot stays nonzero, so the same pivot can be processed forever. |
 | pd:191 `==` to `!=` | No cap; a union-find root points to itself and the inverted condition prevents breaking there, producing an infinite loop. |
 | pd:243 `/` to `%` | At most 129 newly marked head slots are visited because each iteration marks a slot and any repeat breaks. |
 | pd:593 `<<` to `>>` | next_edge has no loop; incorrect successors can prevent callers' uncapped component traversals from returning to their start. |
