@@ -919,7 +919,9 @@ mod tests {
     fn index_rejects_upper_edges() {
         assert_eq!(Poly2::index(POLY2_V_MAX + 1, 0), None);
         assert_eq!(Poly2::index(0, super::POLY2_Z_MAX + 1), None);
-        assert_eq!(Poly2::index(POLY2_V_MAX, super::POLY2_Z_MAX), Some((63, 31)));
+        assert_eq!(
+            Poly2::index(POLY2_V_MAX, super::POLY2_Z_MAX),
+            Some((63, 31))
+        );
     }
-
 }
