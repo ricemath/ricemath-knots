@@ -22,6 +22,22 @@ fn full_laurent_window() {
     assert!(matches!(p.checked_mul(&p), Err(Error::NoValue { .. })));
 }
 
+// Given a wide product with late overflow, the checked arithmetic error retains its detail.
+#[test]
+fn wide_product_preserves_overflow_detail() {
+    let mut a = [0; 128];
+    let mut b = [0; 128];
+    *a.first_mut().unwrap() = 1;
+    *a.last_mut().unwrap() = i64::MAX;
+    *b.first_mut().unwrap() = -1;
+    *b.last_mut().unwrap() = 2;
+    let left = LaurentPoly::from_coefficients(0, &a).unwrap();
+    let right = LaurentPoly::from_coefficients(0, &b).unwrap();
+    let overflow = LaurentPoly::monomial(i64::MAX, 0).checked_mul(&LaurentPoly::monomial(2, 0));
+    assert!(matches!(overflow, Err(Error::NoValue { .. })));
+    assert_eq!(left.checked_mul(&right), overflow);
+}
+
 // Given leading padding at the exponent limit, when trimmed, then only occupied powers count.
 #[test]
 fn trimmed_exponent_limits() {
