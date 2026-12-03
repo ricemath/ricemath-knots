@@ -6,9 +6,9 @@ use Math::BigInt;
 use Math::RiceMath::Knots::Error;
 
 our $VERSION = '0.1.0';
-my $NO = 'Math::RiceMath::Knots::Error::NoValue';
+my $NO      = 'Math::RiceMath::Knots::Error::NoValue';
 my $INVALID = 'Math::RiceMath::Knots::Error::InvalidInput';
-my %LIMIT = map { $_ => Math::BigInt->new(2)->bpow( $_ - 1 ) } ( 64, 128 );
+my %LIMIT   = map { $_ => Math::BigInt->new(2)->bpow( $_ - 1 ) } ( 64, 128 );
 
 sub checked {
     my ( $n, $bits ) = @_;
@@ -33,22 +33,26 @@ sub mul {
 package Math::RiceMath::Knots::Poly::LaurentPoly;
 
 sub zero { my ($class) = @_; return bless { low => 0, len => 0, coeffs => [] }, $class }
+
 sub new {
     my ( $class, $low, $coefficients ) = @_;
     return $class->zero if !defined $low;
     return $class->from_coefficients( $low, $coefficients );
 }
 sub one { my ($class) = @_; return $class->monomial( 1, 0 ) }
+
 sub monomial {
     my ( $class, $coefficient, $exponent ) = @_;
     return $class->_build( $exponent, [$coefficient] );
 }
+
 sub from_coefficients {
     my ( $class, $low, $coefficients ) = @_;
     my $p = eval { $class->_build( $low, $coefficients ) };
     return $p if $p;
-    $INVALID->throw( 'coefficients', 'too many terms or an exponent above i32' );
+    return $INVALID->throw( 'coefficients', 'too many terms or an exponent above i32' );
 }
+
 sub _build {
     my ( $class, $low, $raw ) = @_;
     my @c = @{$raw};
@@ -60,21 +64,23 @@ sub _build {
     }
     return bless { low => $low, len => scalar @c, coeffs => \@c }, $class;
 }
-sub is_zero { my ($s) = @_; return $s->{len} == 0 }
-sub low_exponent { my ($s) = @_; return $s->{len} ? $s->{low} : undef }
+sub is_zero       { my ($s) = @_; return $s->{len} == 0 }
+sub low_exponent  { my ($s) = @_; return $s->{len} ? $s->{low}                 : undef }
 sub high_exponent { my ($s) = @_; return $s->{len} ? $s->{low} + $s->{len} - 1 : undef }
-sub coefficients { my ($s) = @_; return [ @{ $s->{coeffs} } ] }
+sub coefficients  { my ($s) = @_; return [ @{ $s->{coeffs} } ] }
+
 sub coefficient {
     my ( $s, $exponent ) = @_;
     my $i = $exponent - $s->{low};
     return $i >= 0 && $i < $s->{len} ? $s->{coeffs}[$i] : 0;
 }
-sub checked_add { my ( $s, $other ) = @_; return $s->_combine( $other, 1 ) }
+sub checked_add { my ( $s, $other ) = @_; return $s->_combine( $other,  1 ) }
 sub checked_sub { my ( $s, $other ) = @_; return $s->_combine( $other, -1 ) }
+
 sub _combine {
     my ( $s, $other, $sign ) = @_;
     return ref($s)->_build( $s->{low}, $s->{coeffs} ) if $other->is_zero;
-    return $other->checked_scale($sign) if $s->is_zero;
+    return $other->checked_scale($sign)               if $s->is_zero;
     my $low = $s->{low} < $other->{low} ? $s->{low} : $other->{low};
     my @out;
     for my $pair ( [ $s, 1 ], [ $other, $sign ] ) {
@@ -88,11 +94,15 @@ sub _combine {
     }
     return ref($s)->_build( $low, [ map { $_ // 0 } @out ] );
 }
+
 sub checked_scale {
     my ( $s, $c ) = @_;
-    return ref($s)->_build( $s->{low},
+    return
+        ref($s)
+        ->_build( $s->{low},
         [ map { Math::RiceMath::Knots::Poly::mul( $_, $c ) } @{ $s->{coeffs} } ] );
 }
+
 sub checked_mul {
     my ( $s, $other ) = @_;
     return ref($s)->zero if $s->is_zero || $other->is_zero;
@@ -105,10 +115,12 @@ sub checked_mul {
     }
     return ref($s)->_build( $s->{low} + $other->{low}, \@out );
 }
+
 sub shifted {
     my ( $s, $k ) = @_;
     return ref($s)->_build( $s->{low} + $k, $s->{coeffs} );
 }
+
 sub evaluate {
     my ( $s, $t ) = @_;
     return 0 if $s->is_zero;
@@ -116,11 +128,11 @@ sub evaluate {
         if $s->{low} < 0 && $t != 1 && $t != -1;
     my $acc = 0;
     for my $c ( reverse @{ $s->{coeffs} } ) {
-        $acc = Math::RiceMath::Knots::Poly::add(
-            Math::RiceMath::Knots::Poly::mul( $acc, $t, 128 ), $c, 128 );
+        $acc = Math::RiceMath::Knots::Poly::add( Math::RiceMath::Knots::Poly::mul( $acc, $t, 128 ),
+            $c, 128 );
     }
     my $factor = 1;
-    if ( $t == 1 || $t == -1 ) { $factor = $s->{low} % 2 ? $t : 1 }
+    if    ( $t == 1 || $t == -1 )       { $factor = $s->{low} % 2 ? $t : 1 }
     elsif ( $t == 0 && $s->{low} != 0 ) { $factor = 0 }
     else {
         for ( 1 .. abs $s->{low} ) {
@@ -133,36 +145,45 @@ sub evaluate {
 package Math::RiceMath::Knots::Poly::Poly2;
 
 sub new { my ($class) = @_; return $class->zero }
-sub zero { my ($class) = @_; return bless { coeffs => [ map { [ (0) x 32 ] } 1 .. 64 ] }, $class }
+
+sub zero {
+    my ($class) = @_;
+    return bless { coeffs => [ map { [ (0) x 32 ] } 1 .. 64 ] }, $class;
+}
+
 sub one {
     my ($class) = @_;
     my $p = $class->zero;
     $p->add_term( 1, 0, 0 );
     return $p;
 }
+
 sub _inside {
     my ( $v, $z ) = @_;
     return $v >= -32 && $v <= 31 && $z >= -12 && $z <= 19;
 }
+
 sub add_term {
     my ( $s, $coefficient, $v_exp, $z_exp ) = @_;
-    return if $coefficient == 0;
+    return                                                   if $coefficient == 0;
     $NO->throw('an exponent is outside the window of Poly2') if !_inside( $v_exp, $z_exp );
     my $row = $s->{coeffs}[ $v_exp + 32 ];
     $row->[ $z_exp + 12 ] = Math::RiceMath::Knots::Poly::add( $row->[ $z_exp + 12 ], $coefficient );
     return;
 }
+
 sub coefficient {
     my ( $s, $v_exp, $z_exp ) = @_;
     return _inside( $v_exp, $z_exp ) ? $s->{coeffs}[ $v_exp + 32 ][ $z_exp + 12 ] : 0;
 }
+
 sub checked_add {
     my ( $s, $other ) = @_;
     my $p = ref($s)->zero;
     for my $i ( 0 .. 63 ) {
         for my $j ( 0 .. 31 ) {
-            $p->{coeffs}[$i][$j] = Math::RiceMath::Knots::Poly::add(
-                $s->{coeffs}[$i][$j], $other->{coeffs}[$i][$j] );
+            $p->{coeffs}[$i][$j] = Math::RiceMath::Knots::Poly::add( $s->{coeffs}[$i][$j],
+                $other->{coeffs}[$i][$j] );
         }
     }
     return $p;
@@ -170,6 +191,7 @@ sub checked_add {
 sub is_zero { my ($s) = @_; return !defined $s->v_range }
 sub v_range { my ($s) = @_; return $s->_range(1) }
 sub z_range { my ($s) = @_; return $s->_range(0) }
+
 sub _range {
     my ( $s, $v_axis ) = @_;
     my ( $low, $high );
@@ -177,7 +199,7 @@ sub _range {
         for my $j ( 0 .. 31 ) {
             next if $s->{coeffs}[$i][$j] == 0;
             my $e = $v_axis ? $i - 32 : $j - 12;
-            $low = $e if !defined $low || $e < $low;
+            $low  = $e if !defined $low  || $e < $low;
             $high = $e if !defined $high || $e > $high;
         }
     }
