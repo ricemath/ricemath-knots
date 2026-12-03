@@ -90,6 +90,7 @@ PROTOTYPES += [
             ct.POINTER(Laurent),
             ct.c_size_t,
             ct.POINTER(ct.c_size_t),
+            ct.POINTER(ct.c_uint64),
             ct.POINTER(Detail),
         ],
         ct.c_int32,

@@ -577,6 +577,9 @@ pub unsafe extern "C" fn rm_knots_fox_coloring_count_mod(
         // SAFETY: both outputs were checked and are distinct aligned writable pointers.
         unsafe {
             out_lo.write(u64::try_from(v & u128::from(u64::MAX)).unwrap_or(0));
+        }
+        // SAFETY: out_hi was checked and is a distinct aligned writable pointer.
+        unsafe {
             out_hi.write(u64::try_from(v >> 64).unwrap_or(0));
         }
         Ok(())
@@ -624,13 +627,15 @@ pub unsafe extern "C" fn rm_knots_is_fox_colorable(
 ///
 /// # Safety
 /// Pointers are null or aligned and valid; out holds capacity writable entries.
-/// All outputs and detail are distinct from each other and the input.
+/// Workspace holds 33280 writable u64 words, aligned for LaurentPoly (at most 8 bytes).
+/// All outputs, workspace and detail are distinct from each other and the input.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_knots_burau_matrix(
     b: *const RmKnotsBraid,
     out: *mut RmKnotsLaurent,
     capacity: usize,
     written: *mut usize,
+    workspace: *mut u64,
     detail: *mut RmKnotsErrorDetail,
 ) -> i32 {
     let result = (|| {
@@ -638,6 +643,7 @@ pub unsafe extern "C" fn rm_knots_burau_matrix(
             (b.is_null(), 0, "b"),
             (out.is_null(), 1, "out"),
             (written.is_null(), 3, "written"),
+            (workspace.is_null(), 4, "workspace"),
         ] {
             if null {
                 return Err(Fault {
@@ -647,34 +653,37 @@ pub unsafe extern "C" fn rm_knots_burau_matrix(
                 });
             }
         }
-        let matrix = guarded(|| {
+        let count = guarded(|| {
             // SAFETY: b was checked and the caller guarantees a valid aligned input.
             let input = unsafe { b.read() };
             let b = braid_word(&input).map_err(|e| fault_at(&e, 0))?;
-            if capacity < b.strands() * b.strands() {
-                return Err(fault_at(
-                    &Error::InvalidInput {
-                        name: "out",
-                        reason: "the matrix needs strands squared entries",
-                    },
-                    1,
-                ));
+            let count = b.strands() * b.strands();
+            if capacity < count {
+                return Err(fault_at(&Error::InvalidInput {
+                    name: "out", reason: "the matrix needs strands squared entries",
+                }, 1));
             }
-            let mut matrix = core::array::from_fn::<_, 256, _>(|_| LaurentPoly::zero());
-            let count = ricemath_knots::dehornoy::burau_matrix(&b, &mut matrix)
+            let matrix = workspace.cast::<LaurentPoly>();
+            for i in 0..count {
+                // SAFETY: workspace holds 33280 u64 words, enough for 256 core entries.
+                let entry = unsafe { matrix.add(i) };
+                // SAFETY: entry is aligned and writable; LaurentPoly has no destructor.
+                unsafe { entry.write(LaurentPoly::zero()); }
+            }
+            // SAFETY: initialized count entries above, with exclusive caller-owned storage.
+            let matrix = unsafe { core::slice::from_raw_parts_mut(matrix, count) };
+            ricemath_knots::dehornoy::burau_matrix(&b, matrix)
                 .map_err(|e| fault_of(&e, &["b", "out"]))?;
-            Ok((matrix, count))
-        })?;
-        for (i, entry) in matrix.0.iter().take(matrix.1).enumerate() {
-            // SAFETY: capacity was checked and the caller supplies distinct writable entries.
-            unsafe {
-                out.add(i).write(laurent_of(entry));
+            for (i, entry) in matrix.iter().enumerate() {
+                // SAFETY: capacity was checked and out is a distinct writable array.
+                let dst = unsafe { out.add(i) };
+                // SAFETY: dst is an aligned writable output entry.
+                unsafe { dst.write(laurent_of(entry)); }
             }
-        }
+            Ok(count)
+        })?;
         // SAFETY: written was checked and is a distinct aligned writable pointer.
-        unsafe {
-            written.write(matrix.1);
-        }
+        unsafe { written.write(count); }
         Ok(())
     })();
     finish(result, detail)

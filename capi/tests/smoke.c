@@ -8,6 +8,7 @@
 static unsigned checks;
 static int failed;
 static rm_knots_poly2 two;
+static uint64_t workspace[33280];
 static void check(int ok, const char *name)
 {
     ++checks;
@@ -70,7 +71,7 @@ static void values(const rm_knots_pd *t)
     CHECK(rm_knots_arf_invariant(t, &v, NULL) == 0);
     CHECK(rm_knots_fox_coloring_count_mod(t, 6, &lo, &hi, NULL) == 0);
     CHECK(rm_knots_is_fox_colorable(t, 6, &v, NULL) == 0);
-    CHECK(rm_knots_burau_matrix(&b, matrix, 4, &n, NULL) == 0 && n == 4);
+    CHECK(rm_knots_burau_matrix(&b, matrix, 4, &n, workspace, NULL) == 0 && n == 4);
     CHECK(rm_knots_writhe(t, &v, NULL) == 0 && v == 3);
     CHECK(rm_knots_component_count(t, &n, NULL) == 0 && n == 1);
     CHECK(rm_knots_seifert_circle_count(t, &n, NULL) == 0 && n == 2);
