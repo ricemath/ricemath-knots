@@ -104,43 +104,92 @@ fn bracket_last_needed_delta_power() {
     assert_eq!(ricemath_knots::kauffman_bracket(&pd), Ok(expected));
 }
 
-// Given 24 crossings, acceptance must not fail immediately at the inclusive boundary.
-// The exhaustive result is deliberately cancelled after readiness to keep this test bounded.
+// Given 24 two-strand crossings of either sign, when evaluated, then the state sum is exact.
 #[test]
 fn bracket_accepts_crossing_limit() {
-    use core::time::Duration;
-    use std::io::{BufRead, BufReader, Write};
-    use std::process::{Command, Stdio};
-
-    const PROBE: &str = "KNOTS_BRACKET_BOUNDARY_PROBE";
-    if std::env::var_os(PROBE).is_some() {
-        let pd = closure(2, &[1; 24]);
-        std::io::stdout().write_all(b"boundary ready\n").unwrap();
-        std::io::stdout().flush().unwrap();
-        assert!(ricemath_knots::kauffman_bracket(&pd).is_ok());
-        return;
+    let n = 24;
+    let delta = LaurentPoly::from_coefficients(-2, &[-1, 0, 0, 0, -1]).unwrap();
+    for sign in [1_i8, -1] {
+        let pd = closure(2, &[sign; 24]);
+        let sign = i32::from(sign);
+        // For positive crossings the all-A state has two circles. With k
+        // B-smoothings there are k circles and binomial(n, k) such states.
+        // Mirroring swaps A and B, negating every smoothing weight exponent.
+        let mut expected = delta.shifted(sign * n).unwrap();
+        let mut power = LaurentPoly::one();
+        let mut choose = 1_i64;
+        for k in 1..=n {
+            choose = choose * i64::from(n - k + 1) / i64::from(k);
+            expected = expected
+                .checked_add(
+                    &power
+                        .checked_scale(choose)
+                        .unwrap()
+                        .shifted(sign * (n - 2 * k))
+                        .unwrap(),
+                )
+                .unwrap();
+            if k < n {
+                power = power.checked_mul(&delta).unwrap();
+            }
+        }
+        assert_eq!(ricemath_knots::kauffman_bracket(&pd), Ok(expected));
     }
-    let mut child = Command::new(std::env::current_exe().unwrap())
-        .args(["--exact", "bracket_accepts_crossing_limit", "--nocapture"])
-        .env(PROBE, "1")
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .unwrap();
-    let mut output = BufReader::new(child.stdout.take().unwrap());
-    let mut line = String::new();
-    loop {
-        line.clear();
-        assert!(output.read_line(&mut line).unwrap() != 0);
-        if line.trim() == "boundary ready" {
-            break;
+}
+
+// Given short signed two-strand words, when evaluated, then every smoothing state agrees.
+#[test]
+fn two_strand_bracket_matches_explicit_states() {
+    let delta = LaurentPoly::from_coefficients(-2, &[-1, 0, 0, 0, -1]).unwrap();
+    for n in 1..=5 {
+        for signs in 0..(1 << n) {
+            let letters: Vec<i8> = (0..n)
+                .map(|x| if signs & (1 << x) == 0 { 1 } else { -1 })
+                .collect();
+            let pd = closure(2, &letters);
+            let mut expected = LaurentPoly::zero();
+            for state in 0_u32..(1 << n) {
+                // Track equivalence classes directly, independently of the product union-find.
+                let mut classes: Vec<usize> = (0..=pd.edge_count()).collect();
+                for (x, &[a, b, c, d]) in pd.crossings().iter().enumerate() {
+                    let pairs = if state & (1 << x) == 0 {
+                        [(a, b), (c, d)]
+                    } else {
+                        [(a, d), (b, c)]
+                    };
+                    for (a, b) in pairs {
+                        let old = classes[usize::from(b)];
+                        let new = classes[usize::from(a)];
+                        for class in &mut classes {
+                            if *class == old {
+                                *class = new;
+                            }
+                        }
+                    }
+                }
+                let mut labels = classes[1..].to_vec();
+                labels.sort_unstable();
+                labels.dedup();
+                let mut term = LaurentPoly::one();
+                for _ in 1..labels.len() {
+                    term = term.checked_mul(&delta).unwrap();
+                }
+                let exponent = n - 2 * i32::try_from(state.count_ones()).unwrap();
+                expected = expected
+                    .checked_add(&term.shifted(exponent).unwrap())
+                    .unwrap();
+            }
+            assert_eq!(ricemath_knots::kauffman_bracket(&pd), Ok(expected));
         }
     }
-    std::thread::sleep(Duration::from_millis(200));
-    let status = child.try_wait().unwrap();
-    if status.is_none() {
-        child.kill().unwrap();
-    }
-    let final_status = child.wait().unwrap();
-    assert!(status.is_none() || final_status.success());
+}
+
+// Given inverse pairs at the limit, when evaluated, then cancellation leaves the two-circle unlink.
+#[test]
+fn two_strand_boundary_cancellation() {
+    let delta = LaurentPoly::from_coefficients(-2, &[-1, 0, 0, 0, -1]).unwrap();
+    assert_eq!(
+        ricemath_knots::kauffman_bracket(&closure(2, &[1, -1].repeat(12))),
+        Ok(delta)
+    );
 }
