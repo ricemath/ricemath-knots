@@ -1,7 +1,7 @@
 """Table-driven functions and immutable exact results."""
 
 import ctypes as ct
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
@@ -68,7 +68,25 @@ def _result(value: object) -> object:
 
 
 def _factory(name: str, params: list[str]) -> Callable[..., object]:
-    signature = Signature([Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in params])
+    kinds = {
+        "pd": PdCode | Sequence[Sequence[int]],
+        "a": BraidWord,
+        "b": BraidWord,
+        "out": list[LaurentPoly],
+    }
+    returns = {
+        "alexander_polynomial": LaurentPoly,
+        "conway_polynomial": LaurentPoly,
+        "braid_closure": PdCode,
+        "handle_reduce": BraidWord,
+        "sigma_compare": Ordering,
+    }
+    answer = returns.get(name, bool if name.startswith("is_") or name == "braids_equal" else int)
+    annotations = {p: kinds.get(p, int) for p in params}
+    signature = Signature(
+        [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=annotations[p]) for p in params],
+        return_annotation=answer,
+    )
 
     def call(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
@@ -117,6 +135,8 @@ def _factory(name: str, params: list[str]) -> Callable[..., object]:
         f"Call {name}; raise KnotsError on C failure.",
         signature,
     )
+    call.__annotations__ = dict(annotations, return_annotation=answer)
+    call.__annotations__["return"] = call.__annotations__.pop("return_annotation")
     return call
 
 
