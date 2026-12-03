@@ -225,4 +225,21 @@ else
   node wasm/tests/replay.mjs target/wasm/ricemath_knots_wasm.wasm target/wasm/fixture_results.tsv
 fi
 
+step "WebAssembly: example of docs/wasm.md, output as in the document"
+if ! have node; then :
+elif [ ! -d "$(rustc --print sysroot)/lib/rustlib/wasm32-unknown-unknown" ]; then
+  echo "SKIPPED: the target wasm32-unknown-unknown is not installed"
+else
+  mkdir -p target/wasm
+  node wasm/js/example.mjs target/wasm/ricemath_knots_wasm.wasm > target/wasm/example.out
+  awk '
+    $0 == "<!-- expected output of wasm/js/example.mjs -->" { marked = 1; next }
+    marked && $0 == "```text" { block = 1; marked = 0; next }
+    block && $0 == "```" { exit }
+    block { print }
+  ' docs/wasm.md > target/wasm/example.expected
+  test -s target/wasm/example.expected
+  diff -u target/wasm/example.expected target/wasm/example.out
+fi
+
 printf '\nGATE GREEN\n'
