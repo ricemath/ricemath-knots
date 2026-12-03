@@ -29,6 +29,10 @@ fn trimmed_exponent_limits() {
         LaurentPoly::from_coefficients(i32::MAX - 1, &[0, 7]),
         Ok(LaurentPoly::monomial(7, i32::MAX))
     );
+    assert_eq!(
+        LaurentPoly::from_coefficients(i32::MAX - 2, &[0, 0, 7]),
+        Ok(LaurentPoly::monomial(7, i32::MAX))
+    );
     assert!(LaurentPoly::from_coefficients(i32::MAX - 1, &[0, 7, 9]).is_err());
     assert!(LaurentPoly::from_coefficients(i32::MAX - 2, &[7, 0, 0, 9]).is_err());
     assert!(LaurentPoly::from_coefficients(i32::MAX, &[7, 9]).is_err());
@@ -88,9 +92,9 @@ fn bracket_last_needed_delta_power() {
 // The exhaustive result is deliberately cancelled after readiness to keep this test bounded.
 #[test]
 fn bracket_accepts_crossing_limit() {
+    use core::time::Duration;
     use std::io::{BufRead, BufReader, Write};
     use std::process::{Command, Stdio};
-    use std::time::Duration;
 
     const PROBE: &str = "KNOTS_BRACKET_BOUNDARY_PROBE";
     if std::env::var_os(PROBE).is_some() {
