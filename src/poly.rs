@@ -913,4 +913,15 @@ mod tests {
         assert!(p.add_term(i64::MAX, 3, -1).is_err());
         assert_eq!(Poly2::default(), Poly2::zero());
     }
+
+    // Given exponents just outside either axis, indexing must reject both coordinates.
+    #[test]
+    fn index_rejects_upper_edges() {
+        assert_eq!(Poly2::index(POLY2_V_MAX + 1, 0), None);
+        assert_eq!(Poly2::index(0, super::POLY2_Z_MAX + 1), None);
+        assert_eq!(
+            Poly2::index(POLY2_V_MAX, super::POLY2_Z_MAX),
+            Some((63, 31))
+        );
+    }
 }
