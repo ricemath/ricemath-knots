@@ -239,9 +239,12 @@ def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | 
                if p.relative_to(root).parts[0] in {"tools", "tests"}]
     if not targets:
         return set()
-    cmd = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
-           *targets]
-    done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False)
+    # A fixed command (env finds ruff on PATH, which `which` showed above); ruff walks the
+    # two folders itself and skips what .gitignore hides.
+    done = subprocess.run(
+        ["/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff.toml",
+         "--output-format", "json", "tools", "tests"],
+        cwd=root, capture_output=True, text=True, check=False)
     try:
         found = json.loads(done.stdout or "[]")
     except ValueError:
