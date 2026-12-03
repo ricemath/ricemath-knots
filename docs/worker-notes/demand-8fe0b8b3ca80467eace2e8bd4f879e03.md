@@ -9,3 +9,4 @@ Focused Python suite passes: 36 tests in 0.56 seconds. Ruff passes with configur
 First gate caught unsafe-operation lint failures. Split pointer writes and moved Burau scratch storage to a separate caller-owned workspace to avoid large stack arrays; rerunning gate.
 C lint and Python lint pass. Gate is running workspace tests; added runtime type annotations and boundary checks for caller output preservation.
 Boundary tests pass with immutable sentinels preserved on an undersized Burau buffer. Rust workspace tests and C sanitizer smoke pass so far; gate continues.
+Gate passed Rust, C, docs, and embedded no_std builds, then staticcheck failed writing its read-only user cache. Rerunning with XDG_CACHE_HOME in /tmp; no repository setting changed.
