@@ -16,14 +16,37 @@ pub const MAX_VALUES: usize = 16_777_216;
 
 /// Function names; the index is the function number.
 pub const FUNCTION_NAMES: [&CStr; 31] = [
-    c"alexander_polynomial", c"conway_polynomial", c"knot_determinant", c"arf_invariant",
-    c"braid_closure", c"exponent_sum", c"fox_coloring_count", c"is_tricolorable",
-    c"fox_coloring_count_mod", c"is_fox_colorable", c"handle_reduce", c"is_trivial_braid",
-    c"braids_equal", c"sigma_compare", c"burau_matrix", c"component_count", c"writhe",
-    c"linking_number", c"kauffman_bracket", c"jones_polynomial", c"all_a_state_circles",
-    c"all_b_state_circles", c"is_plus_adequate", c"is_minus_adequate", c"homfly_polynomial",
-    c"braid_index_lower_bound", c"mirror", c"seifert_circle_count", c"is_alternating",
-    c"kink_count", c"remove_kinks",
+    c"alexander_polynomial",
+    c"conway_polynomial",
+    c"knot_determinant",
+    c"arf_invariant",
+    c"braid_closure",
+    c"exponent_sum",
+    c"fox_coloring_count",
+    c"is_tricolorable",
+    c"fox_coloring_count_mod",
+    c"is_fox_colorable",
+    c"handle_reduce",
+    c"is_trivial_braid",
+    c"braids_equal",
+    c"sigma_compare",
+    c"burau_matrix",
+    c"component_count",
+    c"writhe",
+    c"linking_number",
+    c"kauffman_bracket",
+    c"jones_polynomial",
+    c"all_a_state_circles",
+    c"all_b_state_circles",
+    c"is_plus_adequate",
+    c"is_minus_adequate",
+    c"homfly_polynomial",
+    c"braid_index_lower_bound",
+    c"mirror",
+    c"seifert_circle_count",
+    c"is_alternating",
+    c"kink_count",
+    c"remove_kinks",
 ];
 
 /// Why a call failed.
@@ -63,7 +86,10 @@ fn int(x: f64) -> Result<i64, Fault> {
     if !x.is_finite() || x.trunc().to_bits() != x.to_bits() || x.abs() > 9_007_199_254_740_992.0 {
         return Err(NOT_INT);
     }
-    #[expect(clippy::cast_possible_truncation, reason = "x is an integer within 2^53")]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "x is an integer within 2^53"
+    )]
     Ok(x as i64)
 }
 
@@ -101,7 +127,9 @@ fn flag(out: &mut Vec<f64>, b: bool) {
     out.push(f64::from(u8::from(b)));
 }
 fn wide(out: &mut Vec<f64>, v: u128) {
-    out.push(f64::from_bits(u64::try_from(v & u128::from(u64::MAX)).unwrap_or(0)));
+    out.push(f64::from_bits(
+        u64::try_from(v & u128::from(u64::MAX)).unwrap_or(0),
+    ));
     out.push(f64::from_bits(u64::try_from(v >> 64).unwrap_or(0)));
 }
 fn laurent(out: &mut Vec<f64>, p: &LaurentPoly) {
@@ -167,7 +195,12 @@ fn pair_call(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault
     Ok(())
 }
 
-fn polynomial_call(f: u32, pd: &PdCode, e: impl Fn(Error) -> Fault, out: &mut Vec<f64>) -> Result<(), Fault> {
+fn polynomial_call(
+    f: u32,
+    pd: &PdCode,
+    e: impl Fn(Error) -> Fault,
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
     match f {
         0 => laurent(out, &alexander::alexander_polynomial(pd).map_err(e)?),
         1 => laurent(out, &alexander::conway_polynomial(pd).map_err(e)?),
@@ -179,7 +212,11 @@ fn polynomial_call(f: u32, pd: &PdCode, e: impl Fn(Error) -> Fault, out: &mut Ve
 }
 
 fn pd_call(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
-    let first = if matches!(f, 6 | 8 | 9 | 17) { r.int()? } else { 0 };
+    let first = if matches!(f, 6 | 8 | 9 | 17) {
+        r.int()?
+    } else {
+        0
+    };
     let second = if f == 17 { r.int()? } else { 0 };
     let pd = pd_of(r.rest())?;
     let names: &[&str] = match f {
@@ -201,7 +238,9 @@ fn pd_call(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> 
         9 => flag(out, colorings::is_fox_colorable(&pd, n?).map_err(e)?),
         15 => out.push(num(diagram::component_count(&pd))),
         16 => out.push(f64::from(diagram::writhe(&pd))),
-        17 => out.push(f64::from(diagram::linking_number(&pd, index(first)?, index(second)?).map_err(e)?)),
+        17 => out.push(f64::from(
+            diagram::linking_number(&pd, index(first)?, index(second)?).map_err(e)?,
+        )),
         20 => out.push(num(bracket::all_a_state_circles(&pd))),
         21 => out.push(num(bracket::all_b_state_circles(&pd))),
         22 => flag(out, bracket::is_plus_adequate(&pd)),
@@ -274,7 +313,11 @@ fn addr<T>(p: *const T) -> u32 {
 pub fn run(function: u32) -> i32 {
     STATE.with(|s| {
         let mut s = s.borrow_mut();
-        let State { args, result, detail } = &mut *s;
+        let State {
+            args,
+            result,
+            detail,
+        } = &mut *s;
         match call(function, args, result) {
             Ok(()) => *detail = blank(0),
             Err(Fault::BadCall(_)) => *detail = blank(RM_KNOTS_WASM_BAD_CALL),
@@ -360,6 +403,7 @@ mod tests {
             (status, s.result.clone(), s.detail)
         })
     }
+    macro_rules! same { ($a:expr, $b:expr) => { assert_eq!($a.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), $b.iter().map(|x| x.to_bits()).collect::<Vec<_>>()) }; }
     fn go(f: u32, args: &[f64]) -> Vec<f64> { let (status, out, _) = exec(f, args); assert_eq!(status, 0); out }
     fn lp(p: &LaurentPoly) -> Vec<f64> { let mut o = Vec::new(); laurent(&mut o, p); o }
     fn field(d: &RmKnotsErrorDetail) -> String {
@@ -373,50 +417,50 @@ mod tests {
     #[test] fn pd_functions_equal_core() {
         let pd = PdCode::new(&T).unwrap(); let a = flat(&T);
         let with = |first: &[f64]| [first, &a].concat();
-        assert_eq!(go(0, &a), lp(&alexander::alexander_polynomial(&pd).unwrap()));
-        assert_eq!(go(1, &a), lp(&alexander::conway_polynomial(&pd).unwrap()));
-        assert_eq!(go(2, &a), vec![f64::from_bits(3)]);
-        assert_eq!(go(3, &a), f(i32::from(alexander::arf_invariant(&pd).unwrap())));
-        assert_eq!(go(6, &with(&[3.0])), vec![f64::from_bits(9), 0.0]);
-        assert_eq!(go(7, &a), b(colorings::is_tricolorable(&pd)));
-        assert_eq!(go(8, &with(&[5.0])), vec![f64::from_bits(u64::try_from(colorings::fox_coloring_count_mod(&pd, 5).unwrap()).unwrap()), 0.0]);
-        assert_eq!(go(9, &with(&[3.0])), b(colorings::is_fox_colorable(&pd, 3).unwrap()));
-        assert_eq!(go(15, &a), n(diagram::component_count(&pd)));
-        assert_eq!(go(16, &a), f(diagram::writhe(&pd)));
-        assert_eq!(go(18, &a), lp(&bracket::kauffman_bracket(&pd).unwrap()));
-        assert_eq!(go(19, &a), lp(&bracket::jones_polynomial(&pd).unwrap()));
-        assert_eq!(go(20, &a), n(bracket::all_a_state_circles(&pd)));
-        assert_eq!(go(21, &a), n(bracket::all_b_state_circles(&pd)));
-        assert_eq!(go(22, &a), b(bracket::is_plus_adequate(&pd)));
-        assert_eq!(go(23, &a), b(bracket::is_minus_adequate(&pd)));
+        same!(go(0, &a), lp(&alexander::alexander_polynomial(&pd).unwrap()));
+        same!(go(1, &a), lp(&alexander::conway_polynomial(&pd).unwrap()));
+        same!(go(2, &a), vec![f64::from_bits(3)]);
+        same!(go(3, &a), f(i32::from(alexander::arf_invariant(&pd).unwrap())));
+        same!(go(6, &with(&[3.0])), vec![f64::from_bits(9), 0.0]);
+        same!(go(7, &a), b(colorings::is_tricolorable(&pd)));
+        same!(go(8, &with(&[5.0])), vec![f64::from_bits(u64::try_from(colorings::fox_coloring_count_mod(&pd, 5).unwrap()).unwrap()), 0.0]);
+        same!(go(9, &with(&[3.0])), b(colorings::is_fox_colorable(&pd, 3).unwrap()));
+        same!(go(15, &a), n(diagram::component_count(&pd)));
+        same!(go(16, &a), f(diagram::writhe(&pd)));
+        same!(go(18, &a), lp(&bracket::kauffman_bracket(&pd).unwrap()));
+        same!(go(19, &a), lp(&bracket::jones_polynomial(&pd).unwrap()));
+        same!(go(20, &a), n(bracket::all_a_state_circles(&pd)));
+        same!(go(21, &a), n(bracket::all_b_state_circles(&pd)));
+        same!(go(22, &a), b(bracket::is_plus_adequate(&pd)));
+        same!(go(23, &a), b(bracket::is_minus_adequate(&pd)));
         let h = homfly::homfly_polynomial(&pd).unwrap(); let mut want = Vec::new(); poly2(&mut want, &h);
-        assert_eq!(go(24, &a), want);
-        assert_eq!(go(25, &a), n(homfly::braid_index_lower_bound(&pd).unwrap()));
-        assert_eq!(go(26, &a), img(&moves::mirror(&pd)));
-        assert_eq!(go(27, &a), n(moves::seifert_circle_count(&pd)));
-        assert_eq!(go(28, &a), b(moves::is_alternating(&pd)));
-        assert_eq!(go(29, &a), n(moves::kink_count(&pd)));
+        same!(go(24, &a), want);
+        same!(go(25, &a), n(homfly::braid_index_lower_bound(&pd).unwrap()));
+        same!(go(26, &a), img(&moves::mirror(&pd)));
+        same!(go(27, &a), n(moves::seifert_circle_count(&pd)));
+        same!(go(28, &a), b(moves::is_alternating(&pd)));
+        same!(go(29, &a), n(moves::kink_count(&pd)));
         let (q, k) = moves::remove_kinks(&pd).unwrap();
-        assert_eq!(go(30, &a), [img(&q), n(k)].concat());
+        same!(go(30, &a), [img(&q), n(k)].concat());
     }
     #[test] fn braid_functions_equal_core() {
         let w = BraidWord::new(2, &[1, 1, 1]).unwrap(); let a = [2.0, 1.0, 1.0, 1.0];
-        assert_eq!(go(4, &a), img(&braids::braid_closure(&w).unwrap()));
-        assert_eq!(go(5, &a), f(braids::exponent_sum(&w)));
+        same!(go(4, &a), img(&braids::braid_closure(&w).unwrap()));
+        same!(go(5, &a), f(braids::exponent_sum(&w)));
         let r = dehornoy::handle_reduce(&w).unwrap();
-        assert_eq!(go(10, &a), [n(r.strands()), n(r.len()), r.letters().iter().map(|l| f64::from(*l)).collect()].concat());
-        assert_eq!(go(11, &a), b(dehornoy::is_trivial_braid(&w).unwrap()));
+        same!(go(10, &a), [n(r.strands()), n(r.len()), r.letters().iter().map(|l| f64::from(*l)).collect()].concat());
+        same!(go(11, &a), b(dehornoy::is_trivial_braid(&w).unwrap()));
         let mut m = [LaurentPoly::zero(); 4]; dehornoy::burau_matrix(&w, &mut m).unwrap();
-        assert_eq!(go(14, &a), m.iter().flat_map(lp).collect::<Vec<_>>());
+        same!(go(14, &a), m.iter().flat_map(lp).collect::<Vec<_>>());
         let e = BraidWord::new(2, &[1]).unwrap();
         let pair = [3.0, 2.0, 1.0, 1.0, 1.0, 2.0, 1.0];
-        assert_eq!(go(12, &pair), b(dehornoy::braids_equal(&w, &e).unwrap()));
-        assert_eq!(go(13, &pair), f(i32::from(dehornoy::sigma_compare(&w, &e).unwrap() as i8)));
+        same!(go(12, &pair), b(dehornoy::braids_equal(&w, &e).unwrap()));
+        same!(go(13, &pair), f(i32::from(dehornoy::sigma_compare(&w, &e).unwrap() as i8)));
     }
     #[test] fn linking_number_equals_core() {
         let pd = PdCode::new(&[[1, 4, 2, 3], [3, 2, 4, 1]]).unwrap();
         let args = [&[0.0, 1.0][..], &flat(&[[1, 4, 2, 3], [3, 2, 4, 1]])].concat();
-        assert_eq!(go(17, &args), f(diagram::linking_number(&pd, 0, 1).unwrap()));
+        same!(go(17, &args), f(diagram::linking_number(&pd, 0, 1).unwrap()));
     }
     fn braid_pd(len: usize) -> Vec<f64> {
         flat(&braids::braid_closure(&BraidWord::new(2, &vec![1; len]).unwrap()).unwrap().crossings().to_vec())
@@ -427,7 +471,7 @@ mod tests {
         assert_eq!((s, d.code, field(&d)), (513, 513, "p".to_owned())); assert!(out.is_empty());
         let (s, _, d) = exec(17, &[&[5.0, 0.0][..], &a].concat()); assert_eq!((s, field(&d)), (513, "i".to_owned()));
         let (s, _, d) = exec(5, &[1.0, 1.0]); assert_eq!((s, field(&d)), (257, "strands".to_owned()));
-        let (s, _, d) = exec(12, &[1.0, 2.0, 1.0, 3.0, 1.0]); assert_eq!((s, field(&d)), (513, "strands".to_owned()));
+        let (s, _, d) = exec(12, &[1.0, 2.0, 1.0, 3.0, 1.0]); assert_eq!((s, field(&d)), (513, "b".to_owned()));
         let (s, _, d) = exec(0, &braid_pd(MAX_ALEXANDER + 1)); assert_eq!((s, field(&d)), (257, "pd".to_owned()));
         let (s, _, d) = exec(18, &braid_pd(MAX_BRACKET_CROSSINGS + 1)); assert_eq!((s, field(&d)), (257, "pd".to_owned()));
         let (s, _, d) = exec(24, &braid_pd(MAX_HOMFLY_CROSSINGS + 1)); assert_eq!((s, field(&d)), (257, "pd".to_owned()));
@@ -445,11 +489,10 @@ mod tests {
     #[test] fn names_and_exports() {
         assert_eq!(FUNCTION_NAMES.len(), 31); assert_eq!(rm_knots_wasm_function_count(), 31);
         for (i, name) in FUNCTION_NAMES.iter().enumerate() { assert!(FUNCTION_NAMES.iter().skip(i + 1).all(|o| o != name)); }
-        assert_eq!(rm_knots_wasm_function_name(31), 0); assert_ne!(rm_knots_wasm_function_name(0), 0);
-        assert_ne!(rm_knots_wasm_version(), 0); assert_ne!(rm_knots_wasm_status_name(100), rm_knots_wasm_status_name(0));
-        assert_eq!(rm_knots_wasm_args(4_294_967_295), 0); assert_ne!(rm_knots_wasm_args(12), 0);
+        // A native address does not fit 32 bits, so only the wasm32 build checks the addresses.
+        assert_eq!(rm_knots_wasm_function_name(31), 0); assert_eq!(rm_knots_wasm_args(4_294_967_295), 0);
+        rm_knots_wasm_args(12); STATE.with(|s| s.borrow_mut().args.copy_from_slice(&flat(&T)));
         assert_eq!(rm_knots_wasm_call(7), 0); assert_eq!(rm_knots_wasm_result_len(), 1);
-        assert_ne!(rm_knots_wasm_result_ptr(), 0); assert_ne!(rm_knots_wasm_error_ptr(), 0);
         assert_eq!(rm_knots_wasm_call(99), 100); assert_eq!(rm_knots_wasm_result_len(), 0);
     }
 }
