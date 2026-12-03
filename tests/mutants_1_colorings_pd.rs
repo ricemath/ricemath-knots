@@ -69,3 +69,25 @@ fn even_composites_are_not_prime_moduli() {
         );
     }
 }
+
+#[test]
+fn component_without_underpasses_has_an_independent_color() {
+    let hopf = braid_closure(&BraidWord::new(2, &[1, 1]).unwrap()).unwrap();
+    let unlink = hopf.switched(0).unwrap();
+    for n in [2, 3, 4, 9, 25] {
+        // Switching one crossing cancels the pair: two independent circles.
+        assert_eq!(
+            fox_coloring_count_mod(&unlink, n).unwrap(),
+            u128::from(n).pow(2)
+        );
+    }
+}
+
+#[test]
+fn coloring_includes_the_last_edge_at_capacity() {
+    let pd = braid_closure(&BraidWord::new(2, &[1; 64]).unwrap()).unwrap();
+    assert_eq!(pd.edge_count(), 128);
+    // Modulo two the crossing relation identifies the two under colors;
+    // each component therefore carries one independently chosen bit.
+    assert_eq!(fox_coloring_count(&pd, 2).unwrap(), 4);
+}
