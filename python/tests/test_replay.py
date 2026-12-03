@@ -1,9 +1,10 @@
 """Replay every fixture row through the Python package and compare with the Rust core bits.
 
-The line format is the one of the native example `fixture_results`: `R`, file, function number, case,
-arguments, results, status, detail field (tab between the fields; lists are f64 values as 16 hex digits,
-`-` for none), and last `END <count>`. The helpers `parse_results`, `decode_args` and `compare_line` are
-imported by the thread test of the next part.
+The line format is the one of the native example `fixture_results`: `R`, file, function
+number, case, arguments, results, status, detail field (tab between the fields; lists are
+f64 values as 16 hex digits, `-` for none), and last `END <count>`. The helpers
+`read_results`, `decode_args` and `compare_line` are imported by the thread test of the
+next part.
 """
 
 import os
@@ -19,7 +20,7 @@ VARIABLE = "RICEMATH_KNOTS_RESULTS"
 MASK = (1 << 64) - 1
 MAX_REPORTED = 10
 # Function name -> (kind of argument layout, number of leading integer arguments).
-# Kinds: "pd" (leading integers, then crossings), "braid" (strands, letters) and "pair" (two braids).
+# Kinds: "pd" (leading integers, then crossings), "braid" (strands, letters), "pair" (two braids).
 LAYOUT = {
     "alexander_polynomial": ("pd", 0),
     "conway_polynomial": ("pd", 0),
