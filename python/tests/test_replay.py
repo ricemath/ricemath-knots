@@ -135,23 +135,24 @@ def poly2_bits(value: k.Poly2) -> list[str]:
 
 def result_bits(name: str, args: list[object], result: object) -> list[str]:
     """Bits of the result of one call, in the layout of the native example."""
+    out = [number(int(result)) if isinstance(result, int) else ""]
     if name == "burau_matrix":
-        return [w for poly in args[1][:result] for w in laurent_bits(poly)]
-    if name == "handle_reduce":
-        return [number(result.strands), number(len(result.letters)), *map(number, result.letters)]
-    if name == "remove_kinks":
-        return [*image_bits(result[0]), number(result[1])]
-    if isinstance(result, k.LaurentPoly):
-        return laurent_bits(result)
-    if isinstance(result, k.Poly2):
-        return poly2_bits(result)
-    if isinstance(result, k.PdCode):
-        return image_bits(result)
-    if name in RAW_RESULT:
-        return [raw(result)]
-    if name in WIDE_RESULT:
-        return [raw(result), raw(result >> 64)]
-    return [number(int(result))]
+        out = [w for poly in args[1][:result] for w in laurent_bits(poly)]
+    elif name == "handle_reduce":
+        out = [number(result.strands), number(len(result.letters)), *map(number, result.letters)]
+    elif name == "remove_kinks":
+        out = [*image_bits(result[0]), number(result[1])]
+    elif isinstance(result, k.LaurentPoly):
+        out = laurent_bits(result)
+    elif isinstance(result, k.Poly2):
+        out = poly2_bits(result)
+    elif isinstance(result, k.PdCode):
+        out = image_bits(result)
+    elif name in RAW_RESULT:
+        out = [raw(result)]
+    elif name in WIDE_RESULT:
+        out = [raw(result), raw(result >> 64)]
+    return out
 
 
 def compare_line(fields: list[str]) -> str | None:
