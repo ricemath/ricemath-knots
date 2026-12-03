@@ -49,6 +49,24 @@ __all__ = [
     "sigma_compare",
     "writhe",
 ]
+(
+    all_a_state_circles,
+    all_b_state_circles,
+    braid_index_lower_bound,
+    component_count,
+    homfly_polynomial,
+    is_alternating,
+    is_minus_adequate,
+    is_plus_adequate,
+    jones_polynomial,
+    kauffman_bracket,
+    kink_count,
+    linking_number,
+    mirror,
+    remove_kinks,
+    seifert_circle_count,
+    writhe,
+) = (getattr(_functions, name) for name in sorted(n for n, _ in _functions.FUNCTIONS[15:]))
 globals().update(
     {
         name: getattr(_functions, name, getattr(_errors, name, LibraryNotFoundError))

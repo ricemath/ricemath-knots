@@ -9,17 +9,9 @@ import pytest
 import ricemath_knots as k
 from ricemath_knots import _native as n
 from ricemath_knots._functions import FUNCTIONS, _input
+from test_part1 import _decode
 
 FIRST = 15
-
-
-def _decode(text: str) -> list[int]:
-    # The hex words are f64 bit patterns written by the Rust core run (fixture_results).
-    return (
-        []
-        if text == "-"
-        else [int(struct.unpack(">d", bytes.fromhex(h))[0]) for h in text.split(",")]
-    )
 
 
 def _cases() -> list[list[str]]:
@@ -65,6 +57,7 @@ def _bits(value: object) -> list[str]:
         ]
     if isinstance(value, tuple):
         return [*_bits(value[0]), _number(value[1])]
+    assert isinstance(value, int)
     return [_number(value)]
 
 
