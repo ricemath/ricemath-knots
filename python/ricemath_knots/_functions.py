@@ -32,8 +32,43 @@ FUNCTIONS = [
         ("braids_equal", "a b"),
         ("sigma_compare", "a b"),
         ("burau_matrix", "b out"),
+        ("component_count", "pd"),
+        ("writhe", "pd"),
+        ("linking_number", "pd i j"),
+        ("kauffman_bracket", "pd"),
+        ("jones_polynomial", "pd"),
+        ("all_a_state_circles", "pd"),
+        ("all_b_state_circles", "pd"),
+        ("is_plus_adequate", "pd"),
+        ("is_minus_adequate", "pd"),
+        ("homfly_polynomial", "pd"),
+        ("braid_index_lower_bound", "pd"),
+        ("mirror", "pd"),
+        ("seifert_circle_count", "pd"),
+        ("is_alternating", "pd"),
+        ("kink_count", "pd"),
+        ("remove_kinks", "pd"),
     )
 ]
+# Exports added after the part 1 table: same shape as n.CALLS, registered once here.
+EXTRA_CALLS = [
+    ("all_a_state_circles", [n.Pd], [ct.c_size_t]),
+    ("all_b_state_circles", [n.Pd], [ct.c_size_t]),
+    ("is_plus_adequate", [n.Pd], [ct.c_int32]),
+    ("is_minus_adequate", [n.Pd], [ct.c_int32]),
+    ("braid_index_lower_bound", [n.Pd], [ct.c_size_t]),
+    ("kink_count", [n.Pd], [ct.c_size_t]),
+    ("remove_kinks", [n.Pd], [n.Pd, ct.c_size_t]),
+]
+for _name, _ins, _outs in EXTRA_CALLS:
+    _function = getattr(n.LIB, "rm_knots_" + _name)
+    _function.argtypes = [
+        *[ct.POINTER(t) if issubclass(t, ct.Structure) else t for t in _ins],
+        *[ct.POINTER(t) for t in _outs],
+        ct.POINTER(n.Detail),
+    ]
+    _function.restype = ct.c_int32
+    n.CALLS.append((_name, _ins, _outs))
 
 
 def _input(kind: type, value: object) -> object:
@@ -57,6 +92,8 @@ def _input(kind: type, value: object) -> object:
 def _result(value: object) -> object:
     if isinstance(value, n.Laurent):
         return LaurentPoly(value.low, tuple(value.coeffs[: value.len]))
+    if isinstance(value, n.Poly2):
+        return Poly2(tuple(tuple(row) for row in value.coeffs))
     if isinstance(value, n.Pd):
         return PdCode(
             tuple(tuple(row) for row in value.crossings[: value.count]),
@@ -80,6 +117,11 @@ def _factory(name: str, params: list[str]) -> Callable[..., object]:
         "braid_closure": PdCode,
         "handle_reduce": BraidWord,
         "sigma_compare": Ordering,
+        "kauffman_bracket": LaurentPoly,
+        "jones_polynomial": LaurentPoly,
+        "homfly_polynomial": Poly2,
+        "mirror": PdCode,
+        "remove_kinks": tuple[PdCode, int],
     }
     answer = returns.get(name, bool if name.startswith("is_") or name == "braids_equal" else int)
     annotations = {p: kinds.get(p, int) for p in params}
@@ -119,6 +161,8 @@ def _factory(name: str, params: list[str]) -> Callable[..., object]:
             ),
             detail,
         )
+        if name == "remove_kinks":
+            return _result(result[0]), result[1].value
         if len(result) == 2:
             return result[0].value + (result[1].value << 64)
         value = _result(result[0])
