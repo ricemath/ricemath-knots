@@ -64,7 +64,7 @@ def ppow(p: dict, k: int, one: dict) -> dict:
 
 
 def laurent_list(p: dict) -> list:
-    """The fixture form: [lowest exponent, coefficients from there up]; [] for zero."""
+    """Return the fixture form: [lowest exponent, coefficients from there up]; [] for zero."""
     if not p:
         return []
     lo, hi = min(p), max(p)
@@ -72,7 +72,7 @@ def laurent_list(p: dict) -> list:
 
 
 def poly2_list(p: dict) -> list:
-    """The fixture form of a HOMFLY-PT polynomial: [vlo, zlo, vn, zn, row-major (v outer)]."""
+    """Return the fixture form of a HOMFLY-PT polynomial: [vlo, zlo, vn, zn, row-major]."""
     vs = [k[0] for k in p]
     zs = [k[1] for k in p]
     vlo, zlo = min(vs), min(zs)
@@ -90,7 +90,7 @@ def poly2_list(p: dict) -> list:
 
 
 def tuple_of(c: tuple) -> tuple:
-    """The PD tuple (a, b, c, d) of an oriented crossing."""
+    """Return the PD tuple (a, b, c, d) of an oriented crossing."""
     ui, uo, oi, oo, pos = c
     return (ui, oo, uo, oi) if pos else (ui, oi, uo, oo)
 
@@ -123,7 +123,7 @@ def relabel(crs: list) -> list:
 
 
 def faces(tuples: list) -> int:
-    """The number of faces of the rotation system of a PD code."""
+    """Return the number of faces of the rotation system of a PD code."""
     occ: dict = {}
     for x, t in enumerate(tuples):
         for p, e in enumerate(t):
@@ -146,7 +146,7 @@ def faces(tuples: list) -> int:
 
 
 def pieces(tuples: list) -> int:
-    """The number of connected pieces of the 4-valent diagram graph."""
+    """Return the number of connected pieces of the 4-valent diagram graph."""
     parent = list(range(len(tuples)))
 
     def find(a: int) -> int:
@@ -165,7 +165,7 @@ def pieces(tuples: list) -> int:
 
 
 def validate(tuples: list) -> list:
-    """The checks of PdCode::new; returns the oriented crossings (with signs) or raises."""
+    """Run the checks of PdCode::new; return the oriented crossings (with signs) or raise."""
     n = len(tuples)
     if n > Q_LIMIT:
         msg = "more than 64 crossings"
@@ -250,7 +250,7 @@ def orient(tuples: list, occ: dict) -> dict:
 
 
 def components(crs: list) -> list:
-    """The components as sorted label lists, in the order of their smallest label."""
+    """Return the components as sorted label lists, in the order of their smallest label."""
     nxt = {}
     for c in crs:
         nxt[c[0]] = c[1]
@@ -271,7 +271,7 @@ def components(crs: list) -> list:
 
 
 def writhe(crs: list) -> int:
-    """The sum of the crossing signs."""
+    """Return the sum of the crossing signs."""
     return sum(1 if c[4] else -1 for c in crs)
 
 
@@ -291,7 +291,7 @@ def linking_number(crs: list, i: int, j: int) -> int:
 
 
 def check_braid(n: int, word: list) -> None:
-    """The checks of BraidWord::new."""
+    """Run the checks of BraidWord::new."""
     if not 2 <= n <= 16 or len(word) > Q_LIMIT:
         msg = "strands or length"
         raise InvalidError(msg)
@@ -301,7 +301,7 @@ def check_braid(n: int, word: list) -> None:
 
 
 def closure(n: int, word: list) -> list:
-    """The closure of a braid word as oriented crossings with the labels of the crate."""
+    """Return the closure of a braid word as oriented crossings with the labels of the crate."""
     check_braid(n, word)
     touched = set()
     for w in word:
@@ -329,7 +329,7 @@ def closure(n: int, word: list) -> list:
 
 
 def exponent_sum(word: list) -> int:
-    """The sum of the signs of the letters."""
+    """Return the sum of the signs of the letters."""
     return sum(1 if w > 0 else -1 for w in word)
 
 
@@ -487,7 +487,7 @@ def bracket_tl(n: int, word: list) -> dict:
 
 
 def closure_loops(d: tuple, n: int) -> int:
-    """The loops of the trace closure of a Temperley-Lieb diagram."""
+    """Return the loops of the trace closure of a Temperley-Lieb diagram."""
     seen = set()
     loops = 0
     for s in range(2 * n):
@@ -557,7 +557,7 @@ def arcs(crs: list) -> tuple:
 
 
 def alexander_matrix(crs: list) -> list:
-    """The Alexander matrix: one row per crossing, one column per arc; entries {exp: c}."""
+    """Return the Alexander matrix: one row per crossing, one column per arc; {exp: c}."""
     arc, k = arcs(crs)
     rows = []
     for ui, uo, oi, _oo, pos in crs:
