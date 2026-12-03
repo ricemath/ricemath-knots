@@ -8,8 +8,8 @@ use core::fmt::Write as _;
 use std::io::Write as _;
 use std::process::ExitCode;
 
-use ricemath_knots_wasm::call;
 use ricemath_knots_wasm::FUNCTION_NAMES;
+use ricemath_knots_wasm::call;
 
 const FILES: [(&str, &str); 7] = [
     ("exact", include_str!("../../tests/fixtures/exact.tsv")),
