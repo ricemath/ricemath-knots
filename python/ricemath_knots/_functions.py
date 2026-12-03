@@ -60,16 +60,15 @@ EXTRA_CALLS = [
     ("kink_count", [n.Pd], [ct.c_size_t]),
     ("remove_kinks", [n.Pd], [n.Pd, ct.c_size_t]),
 ]
+_BOUND = {}
 for _name, _ins, _outs in EXTRA_CALLS:
-    _function = getattr(n.LIB, "rm_knots_" + _name)
-    _function.argtypes, _function.restype = (
-        [
-            *[ct.POINTER(t) if issubclass(t, ct.Structure) else t for t in _ins],
-            *[ct.POINTER(t) for t in _outs],
-            ct.POINTER(n.Detail),
-        ],
+    _prototype = ct.CFUNCTYPE(
         ct.c_int32,
+        *[ct.POINTER(t) if issubclass(t, ct.Structure) else t for t in _ins],
+        *[ct.POINTER(t) for t in _outs],
+        ct.POINTER(n.Detail),
     )
+    _BOUND[_name] = _prototype(("rm_knots_" + _name, n.LIB))
     n.CALLS.append((_name, _ins, _outs))
 
 
@@ -156,7 +155,7 @@ def _factory(name: str, params: list[str]) -> Callable[..., object]:
         converted = [_input(t, v) for t, v in zip(inputs, values, strict=True)]
         result = [t() for t in outputs]
         check(
-            getattr(n.LIB, "rm_knots_" + name)(
+            (_BOUND.get(name) or getattr(n.LIB, "rm_knots_" + name))(
                 *[ct.byref(v) if isinstance(v, ct.Structure) else v for v in converted],
                 *[ct.byref(v) for v in result],
                 ct.byref(detail),
