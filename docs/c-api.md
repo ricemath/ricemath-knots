@@ -123,7 +123,7 @@ Appended exports: `arf_invariant(pd, int32_t *out)` returns the knot Arf invaria
 `fox_coloring_count_mod(pd, uint32_t n, uint64_t *out_lo, uint64_t *out_hi)`
 counts colourings for composite moduli as well; `is_fox_colorable(pd, uint32_t n,
 int32_t *out)` tests nonconstant colourability. `burau_matrix(b,
-rm_knots_laurent *out, size_t capacity, size_t *written, uint64_t *workspace)` writes a row-major
+uint64_t *workspace, size_t capacity, rm_knots_laurent *out, size_t *written)` writes a row-major
 matrix of `strands * strands` Laurent entries. Capacity counts entries, not bytes;
 an undersized buffer reports invalid input at `out` and preserves all outputs.
 Workspace holds 33280 writable uint64_t words, distinct from every other argument.

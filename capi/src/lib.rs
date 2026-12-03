@@ -627,23 +627,23 @@ pub unsafe extern "C" fn rm_knots_is_fox_colorable(
 ///
 /// # Safety
 /// Pointers are null or aligned and valid; out holds capacity writable entries.
-/// Workspace holds 33280 writable u64 words, aligned for LaurentPoly (at most 8 bytes).
+/// Workspace holds 33280 writable u64 words, aligned for `LaurentPoly` (at most 8 bytes).
 /// All outputs, workspace and detail are distinct from each other and the input.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_knots_burau_matrix(
     b: *const RmKnotsBraid,
-    out: *mut RmKnotsLaurent,
-    capacity: usize,
-    written: *mut usize,
     workspace: *mut u64,
+    capacity: usize,
+    out: *mut RmKnotsLaurent,
+    written: *mut usize,
     detail: *mut RmKnotsErrorDetail,
 ) -> i32 {
     let result = (|| {
         for (null, position, field) in [
             (b.is_null(), 0, "b"),
-            (out.is_null(), 1, "out"),
-            (written.is_null(), 3, "written"),
-            (workspace.is_null(), 4, "workspace"),
+            (workspace.is_null(), 1, "workspace"),
+            (out.is_null(), 3, "out"),
+            (written.is_null(), 4, "written"),
         ] {
             if null {
                 return Err(Fault {
@@ -664,7 +664,7 @@ pub unsafe extern "C" fn rm_knots_burau_matrix(
                         name: "out",
                         reason: "the matrix needs strands squared entries",
                     },
-                    1,
+                    3,
                 ));
             }
             let matrix = workspace.cast::<LaurentPoly>();

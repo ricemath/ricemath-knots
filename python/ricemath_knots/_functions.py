@@ -79,7 +79,12 @@ def _factory(name: str, params: list[str]) -> Callable[..., object]:
             output, written = (n.Laurent * len(target))(), ct.c_size_t()
             check(
                 n.LIB.rm_knots_burau_matrix(
-                    ct.byref(braid), output, len(target), ct.byref(written), ct.byref(detail)
+                    ct.byref(braid),
+                    (ct.c_uint64 * 33280)(),
+                    len(target),
+                    output,
+                    ct.byref(written),
+                    ct.byref(detail),
                 ),
                 detail,
             )
