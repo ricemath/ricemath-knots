@@ -553,17 +553,35 @@ pub unsafe extern "C" fn rm_knots_fox_coloring_count_mod(
     out_hi: *mut u64,
     detail: *mut RmKnotsErrorDetail,
 ) -> i32 {
-    extra_boundary!("Count composite-modulus colourings.", count_mod, (pd: *const RmKnotsPd, n: u32, out_lo: *mut u64, out_hi: *mut u64), [pd: 0, out_lo: 2, out_hi: 3], || {
-        // SAFETY: null was checked and the caller guarantees aligned valid input.
-        let input = unsafe { pd.read() };
-        let pd = pd_code(&input).map_err(|e| fault_at(&e, 0))?;
-        ricemath_knots::colorings::fox_coloring_count_mod(&pd, n).map_err(|e| fault_of(&e, &["pd", "n"]))
-    }, |v| {
+    let result = (|| {
+        for (null, position, field) in [
+            (pd.is_null(), 0, "pd"),
+            (out_lo.is_null(), 2, "out_lo"),
+            (out_hi.is_null(), 3, "out_hi"),
+        ] {
+            if null {
+                return Err(Fault {
+                    code: 3 + 256 * (position + 1),
+                    field,
+                    reason: "the pointer is null",
+                });
+            }
+        }
+        let v = guarded(|| {
+            // SAFETY: null was checked and the caller guarantees aligned valid input.
+            let input = unsafe { pd.read() };
+            let pd = pd_code(&input).map_err(|e| fault_at(&e, 0))?;
+            ricemath_knots::colorings::fox_coloring_count_mod(&pd, n)
+                .map_err(|e| fault_of(&e, &["pd", "n"]))
+        })?;
         // SAFETY: both outputs were checked and are distinct aligned writable pointers.
-        unsafe { out_lo.write(u64::try_from(v & u128::from(u64::MAX)).unwrap_or(0)); out_hi.write(u64::try_from(v >> 64).unwrap_or(0)); }
-    });
-    // SAFETY: forwards the caller's pointers unchanged to the checked boundary.
-    unsafe { count_mod(pd, n, out_lo, out_hi, detail) }
+        unsafe {
+            out_lo.write(u64::try_from(v & u128::from(u64::MAX)).unwrap_or(0));
+            out_hi.write(u64::try_from(v >> 64).unwrap_or(0));
+        }
+        Ok(())
+    })();
+    finish(result, detail)
 }
 /// Test nonconstant colouring modulo n.
 ///
@@ -576,17 +594,31 @@ pub unsafe extern "C" fn rm_knots_is_fox_colorable(
     out: *mut i32,
     detail: *mut RmKnotsErrorDetail,
 ) -> i32 {
-    extra_boundary!("Test composite-modulus colourability.", colorable, (pd: *const RmKnotsPd, n: u32, out: *mut i32), [pd: 0, out: 2], || {
-        // SAFETY: null was checked and the caller guarantees aligned valid input.
-        let input = unsafe { pd.read() };
-        let pd = pd_code(&input).map_err(|e| fault_at(&e, 0))?;
-        ricemath_knots::colorings::is_fox_colorable(&pd, n).map(i32::from).map_err(|e| fault_of(&e, &["pd", "n"]))
-    }, |v| {
+    let result = (|| {
+        for (null, position, field) in [(pd.is_null(), 0, "pd"), (out.is_null(), 2, "out")] {
+            if null {
+                return Err(Fault {
+                    code: 3 + 256 * (position + 1),
+                    field,
+                    reason: "the pointer is null",
+                });
+            }
+        }
+        let v = guarded(|| {
+            // SAFETY: null was checked and the caller guarantees aligned valid input.
+            let input = unsafe { pd.read() };
+            let pd = pd_code(&input).map_err(|e| fault_at(&e, 0))?;
+            ricemath_knots::colorings::is_fox_colorable(&pd, n)
+                .map(i32::from)
+                .map_err(|e| fault_of(&e, &["pd", "n"]))
+        })?;
         // SAFETY: out was checked and the caller guarantees a distinct writable pointer.
-        unsafe { out.write(v); }
-    });
-    // SAFETY: forwards the caller's pointers unchanged to the checked boundary.
-    unsafe { colorable(pd, n, out, detail) }
+        unsafe {
+            out.write(v);
+        }
+        Ok(())
+    })();
+    finish(result, detail)
 }
 /// Burau matrix, row-major, with capacity Laurent entries and a written count.
 ///
