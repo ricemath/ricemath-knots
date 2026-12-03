@@ -18,14 +18,14 @@ sub read_file {
         my @f = split m{\t}xms, $line, -1;
         @f == @columns or croak "$path: bad row $line";
         my %row;
-        @row{@columns} = map { scalar field($_) } @f;
+        @row{@columns} = map { scalar parse_field($_) } @f;
         push @rows, \%row;
     }
     return \@rows;
 }
 
 # '-' is none; nan and inf parse as numbers; other fields stay text.
-sub field {
+sub parse_field {
     my ($f) = @_;
     return                   if $f eq q{-};
     return 9**9**9           if $f =~ m{\A\+?inf(?:inity)?\z}ixms;
@@ -80,7 +80,7 @@ Fixture - reader of the fixture files and the checks of the Rust test helpers
 Rows of a fixture file as hash references. C<#> lines are skipped, the first other
 line names the columns, C<-> is undef.
 
-=head2 field
+=head2 parse_field
 
 One field: C<->, C<nan> and C<inf> are parsed.
 

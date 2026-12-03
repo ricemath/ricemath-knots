@@ -7,18 +7,19 @@ use Math::RiceMath::Knots::Error;
 
 our $VERSION = '0.1.0';
 
-use constant { MAX_STRANDS => 16, MAX_LETTERS => 64 };
+my $MAX_STRANDS = 16;
+my $MAX_LETTERS = 64;
 
 my $INVALID = 'Math::RiceMath::Knots::Error::InvalidInput';
 
 sub new {
     my ( $class, $strands, $letters ) = @_;
     $letters //= [];
-    if ( !defined $strands || $strands !~ m{\A\d+\z}xms || $strands < 2 || $strands > MAX_STRANDS )
+    if ( !defined $strands || $strands !~ m{\A\d+\z}xms || $strands < 2 || $strands > $MAX_STRANDS )
     {
         $INVALID->throw( 'strands', 'must be in 2..=MAX_STRANDS' );
     }
-    if ( @{$letters} > MAX_LETTERS ) {
+    if ( @{$letters} > $MAX_LETTERS ) {
         $INVALID->throw( 'letters', 'more than MAX_LETTERS letters' );
     }
     for my $l ( @{$letters} ) {
@@ -30,10 +31,10 @@ sub new {
         $class;
 }
 
-sub strands  { return $_[0]->{strands} }
-sub letters  { return $_[0]->{letters} }
-sub len      { return $_[0]->{len} }
-sub is_empty { return $_[0]->{len} == 0 ? 1 : 0 }
+sub strands { my ($s) = @_; return $s->{strands} }
+sub letters { my ($s) = @_; return $s->{letters} }
+sub len { my ($s) = @_; return $s->{len} }
+sub is_empty { my ($s) = @_; return $s->{len} == 0 ? 1 : 0 }
 
 sub inverse {
     my ($self) = @_;

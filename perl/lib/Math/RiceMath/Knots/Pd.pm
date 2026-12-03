@@ -8,14 +8,15 @@ use Math::RiceMath::Knots::Error;
 
 our $VERSION = '0.1.0';
 
-use constant { MAX_CROSSINGS => 64, NONE => 65_535 };
+my $MAX_CROSSINGS = 64;
+my $NONE          = 65_535;
 
 my $INVALID   = 'Math::RiceMath::Knots::Error::InvalidInput';
-my $MAX_EDGES = 2 * MAX_CROSSINGS;
+my $MAX_EDGES = 2 * $MAX_CROSSINGS;
 
-sub bad { return $INVALID->throw( 'crossings', $_[0] ) }
+sub bad { my ($s) = @_; return $INVALID->throw( 'crossings', $s ) }
 
-sub dart { return 4 * $_[0] + $_[1] }
+sub dart { my ($s) = @_; return 4 * $s + $_[1] }
 
 sub label_at {
     my ( $cr, $d ) = @_;
@@ -25,26 +26,26 @@ sub label_at {
 
 sub other {
     my ( $occ, $e, $d ) = @_;
-    my $o = $occ->[$e] or return NONE;
+    my $o = $occ->[$e] or return $NONE;
     return $o->[0] == $d ? $o->[1] : $o->[0];
 }
 
 sub occurrences {
     my ($cr)  = @_;
     my $edges = 2 * @{$cr};
-    my @occ   = map { [ NONE, NONE ] } 0 .. $MAX_EDGES;
+    my @occ   = map { [ $NONE, $NONE ] } 0 .. $MAX_EDGES;
     for my $x ( 0 .. $#{$cr} ) {
         for my $p ( 0 .. 3 ) {
             my $e = $cr->[$x][$p];
             bad('a label is outside 1..=2n')
                 if !defined $e || $e !~ m{\A\d+\z}xms || $e == 0 || $e > $edges;
             my $o = $occ[$e];
-            if    ( $o->[0] == NONE ) { $o->[0] = dart( $x, $p ) }
-            elsif ( $o->[1] == NONE ) { $o->[1] = dart( $x, $p ) }
+            if    ( $o->[0] == $NONE ) { $o->[0] = dart( $x, $p ) }
+            elsif ( $o->[1] == $NONE ) { $o->[1] = dart( $x, $p ) }
             else                      { bad('a label appears more than twice') }
         }
     }
-    bad('a label appears once') if grep { $occ[$_][1] == NONE } 1 .. $edges;
+    bad('a label appears once') if grep { $occ[$_][1] == $NONE } 1 .. $edges;
     return \@occ;
 }
 
@@ -56,7 +57,7 @@ sub faces {
         next if $seen[$d0];
         $count++;
         my $d = $d0;
-        while ( $d < 4 * MAX_CROSSINGS && !$seen[$d] ) {
+        while ( $d < 4 * $MAX_CROSSINGS && !$seen[$d] ) {
             $seen[$d] = 1;
             my $o = other( $occ, label_at( $cr, $d ), $d );
             $d = ( $o / 4 ) * 4 + ( $o % 4 + 1 ) % 4;
@@ -67,11 +68,11 @@ sub faces {
 
 sub pieces {
     my ( $cr, $occ ) = @_;
-    my @parent = 0 .. MAX_CROSSINGS - 1;
+    my @parent = 0 .. $MAX_CROSSINGS - 1;
     my $find   = sub {
-        my ($a) = @_;
-        while ( $parent[$a] != $a ) { $a = $parent[$a] }
-        return $a;
+        my ($n) = @_;
+        while ( $parent[$n] != $n ) { $n = $parent[$n] }
+        return $n;
     };
     for my $e ( 1 .. 2 * @{$cr} ) {
         my ( $ra, $rb ) = map { $find->( $_ / 4 ) } @{ $occ->[$e] };
@@ -103,7 +104,7 @@ sub direction {
 sub assign {
     my ( $cr, $occ, $head, $m, $h0 ) = @_;
     my ( $e, $h ) = ( $m, $h0 );
-    while ( $e <= $MAX_EDGES && $head->[$e] == NONE ) {
+    while ( $e <= $MAX_EDGES && $head->[$e] == $NONE ) {
         $head->[$e] = $h;
         my $next_tail = ( $h / 4 ) * 4 + ( $h % 4 + 2 ) % 4;
         $e = label_at( $cr, $next_tail );
@@ -114,10 +115,10 @@ sub assign {
 
 sub orient {
     my ( $cr, $occ ) = @_;
-    my @head = (NONE) x ( $MAX_EDGES + 1 );
+    my @head = ($NONE) x ( $MAX_EDGES + 1 );
     my @starts;
     for my $m ( 1 .. 2 * @{$cr} ) {
-        next if $head[$m] != NONE;
+        next if $head[$m] != $NONE;
         push @starts, $m;
         my ( $o1, $o2 ) = @{ $occ->[$m] };
         my $d1 = direction( $cr, $occ, $m, $o1 );
@@ -218,7 +219,7 @@ sub new {
     my ( $class, $crossings ) = @_;
     $crossings //= [];
     Math::RiceMath::Knots::Pd::bad('more than MAX_CROSSINGS crossings')
-        if @{$crossings} > Math::RiceMath::Knots::Pd::MAX_CROSSINGS;
+        if @{$crossings} > $MAX_CROSSINGS;
     for my $t ( @{$crossings} ) {
         Math::RiceMath::Knots::Pd::bad('a label is outside 1..=2n')
             if ref $t ne 'ARRAY' || @{$t} != 4;
@@ -243,7 +244,7 @@ sub from_oriented {
     my ( $class, $roles ) = @_;
     my $bad = sub { return $INVALID->throw( 'roles', $_[0] ) };
     $bad->('more than MAX_CROSSINGS crossings')
-        if @{$roles} > Math::RiceMath::Knots::Pd::MAX_CROSSINGS;
+        if @{$roles} > $MAX_CROSSINGS;
     my $next = Math::RiceMath::Knots::Pd::successors($roles)
         or $bad->('each id must be nonzero, once incoming and once outgoing');
     my ( $new, $starts ) = Math::RiceMath::Knots::Pd::relabel($next);
@@ -263,10 +264,10 @@ sub from_oriented {
     return $pd;
 }
 
-sub crossings       { return $_[0]->{crossings} }
-sub crossing_count  { return $_[0]->{count} }
-sub edge_count      { return 2 * $_[0]->{count} }
-sub component_count { return $_[0]->{count} == 0 ? 1 : scalar @{ $_[0]->{starts} } }
+sub crossings { my ($s) = @_; return $s->{crossings} }
+sub crossing_count { my ($s) = @_; return $s->{count} }
+sub edge_count { my ($s) = @_; return 2 * $s->{count} }
+sub component_count { my ($s) = @_; return $s->{count} == 0 ? 1 : scalar @{ $s->{starts} } }
 
 sub _valid_edge {
     my ( $s, $edge ) = @_;
