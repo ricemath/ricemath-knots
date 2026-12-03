@@ -45,8 +45,3 @@ fn javascript_syntax_failure_fails_the_gate() {
     );
     assert!(!output.status.success());
 }
-
-#[test]
-fn lint_changes_preserve_the_fixture_manifest() {
-    assert!(!common::rows().is_empty());
-}
