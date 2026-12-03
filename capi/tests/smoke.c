@@ -62,10 +62,15 @@ static void values(const rm_knots_pd *t)
     uint64_t hi = 0;
     rm_knots_laurent p = {0};
     rm_knots_pd image = {0};
+    rm_knots_laurent matrix[4];
     rm_knots_braid b = {2, 3, {1, 1, 1}};
     rm_knots_braid cancel = {3, 2, {1, -1}};
     rm_knots_braid reduced = {0};
     const rm_knots_pd hopf = {2, {{3, 2, 4, 1}, {2, 3, 1, 4}}, {0}};
+    CHECK(rm_knots_arf_invariant(t, &v, NULL) == 0);
+    CHECK(rm_knots_fox_coloring_count_mod(t, 6, &lo, &hi, NULL) == 0);
+    CHECK(rm_knots_is_fox_colorable(t, 6, &v, NULL) == 0);
+    CHECK(rm_knots_burau_matrix(&b, matrix, 4, &n, NULL) == 0 && n == 4);
     CHECK(rm_knots_writhe(t, &v, NULL) == 0 && v == 3);
     CHECK(rm_knots_component_count(t, &n, NULL) == 0 && n == 1);
     CHECK(rm_knots_seifert_circle_count(t, &n, NULL) == 0 && n == 2);

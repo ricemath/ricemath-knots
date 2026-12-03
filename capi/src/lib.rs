@@ -540,6 +540,114 @@ pd_value!("Test whether the diagram is alternating.", rm_knots_is_alternating, r
 braid_image!("Close the braid.", rm_knots_braid_closure, ricemath_knots::braids::braid_closure, b; RmKnotsPd);
 braid_value!("Sum the braid exponents.", rm_knots_exponent_sum, ricemath_knots::braids::exponent_sum, b; i32);
 
+result_value!("Arf invariant of a knot.", rm_knots_arf_invariant, pd: RmKnotsPd, pd_code, ricemath_knots::alexander::arf_invariant, i32::from; i32);
+/// Fox colourings modulo n, split into low and high 64 bits.
+///
+/// # Safety
+/// Pointers are null or aligned and valid; outputs and detail are writable and distinct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_knots_fox_coloring_count_mod(
+    pd: *const RmKnotsPd,
+    n: u32,
+    out_lo: *mut u64,
+    out_hi: *mut u64,
+    detail: *mut RmKnotsErrorDetail,
+) -> i32 {
+    extra_boundary!("Count composite-modulus colourings.", count_mod, (pd: *const RmKnotsPd, n: u32, out_lo: *mut u64, out_hi: *mut u64), [pd: 0, out_lo: 2, out_hi: 3], || {
+        // SAFETY: null was checked and the caller guarantees aligned valid input.
+        let input = unsafe { pd.read() };
+        let pd = pd_code(&input).map_err(|e| fault_at(&e, 0))?;
+        ricemath_knots::colorings::fox_coloring_count_mod(&pd, n).map_err(|e| fault_of(&e, &["pd", "n"]))
+    }, |v| {
+        // SAFETY: both outputs were checked and are distinct aligned writable pointers.
+        unsafe { out_lo.write(u64::try_from(v & u128::from(u64::MAX)).unwrap_or(0)); out_hi.write(u64::try_from(v >> 64).unwrap_or(0)); }
+    });
+    // SAFETY: forwards the caller's pointers unchanged to the checked boundary.
+    unsafe { count_mod(pd, n, out_lo, out_hi, detail) }
+}
+/// Test nonconstant colouring modulo n.
+///
+/// # Safety
+/// Pointers are null or aligned and valid; outputs and detail are writable and distinct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_knots_is_fox_colorable(
+    pd: *const RmKnotsPd,
+    n: u32,
+    out: *mut i32,
+    detail: *mut RmKnotsErrorDetail,
+) -> i32 {
+    extra_boundary!("Test composite-modulus colourability.", colorable, (pd: *const RmKnotsPd, n: u32, out: *mut i32), [pd: 0, out: 2], || {
+        // SAFETY: null was checked and the caller guarantees aligned valid input.
+        let input = unsafe { pd.read() };
+        let pd = pd_code(&input).map_err(|e| fault_at(&e, 0))?;
+        ricemath_knots::colorings::is_fox_colorable(&pd, n).map(i32::from).map_err(|e| fault_of(&e, &["pd", "n"]))
+    }, |v| {
+        // SAFETY: out was checked and the caller guarantees a distinct writable pointer.
+        unsafe { out.write(v); }
+    });
+    // SAFETY: forwards the caller's pointers unchanged to the checked boundary.
+    unsafe { colorable(pd, n, out, detail) }
+}
+/// Burau matrix, row-major, with capacity Laurent entries and a written count.
+///
+/// # Safety
+/// Pointers are null or aligned and valid; out holds capacity writable entries.
+/// All outputs and detail are distinct from each other and the input.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_knots_burau_matrix(
+    b: *const RmKnotsBraid,
+    out: *mut RmKnotsLaurent,
+    capacity: usize,
+    written: *mut usize,
+    detail: *mut RmKnotsErrorDetail,
+) -> i32 {
+    let result = (|| {
+        for (null, position, field) in [
+            (b.is_null(), 0, "b"),
+            (out.is_null(), 1, "out"),
+            (written.is_null(), 3, "written"),
+        ] {
+            if null {
+                return Err(Fault {
+                    code: 3 + 256 * (position + 1),
+                    field,
+                    reason: "the pointer is null",
+                });
+            }
+        }
+        let matrix = guarded(|| {
+            // SAFETY: b was checked and the caller guarantees a valid aligned input.
+            let input = unsafe { b.read() };
+            let b = braid_word(&input).map_err(|e| fault_at(&e, 0))?;
+            if capacity < b.strands() * b.strands() {
+                return Err(fault_at(
+                    &Error::InvalidInput {
+                        name: "out",
+                        reason: "the matrix needs strands squared entries",
+                    },
+                    1,
+                ));
+            }
+            let mut matrix = core::array::from_fn::<_, 256, _>(|_| LaurentPoly::zero());
+            let count = ricemath_knots::dehornoy::burau_matrix(&b, &mut matrix)
+                .map_err(|e| fault_of(&e, &["b", "out"]))?;
+            Ok((matrix, count))
+        })?;
+        for (i, entry) in matrix.0.iter().take(matrix.1).enumerate() {
+            // SAFETY: capacity was checked and the caller supplies distinct writable entries.
+            unsafe {
+                out.add(i).write(laurent_of(entry));
+            }
+        }
+        // SAFETY: written was checked and is a distinct aligned writable pointer.
+        unsafe {
+            written.write(matrix.1);
+        }
+        Ok(())
+    })();
+    finish(result, detail)
+}
+
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
