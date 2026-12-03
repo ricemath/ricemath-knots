@@ -225,3 +225,21 @@ assert(Object.isFrozen(STATUS));
 console.log('31 functions; errors; 32 declaration members; frozen results; memory growth; sources: PASS');
 JS
 ```
+
+## Tests and proof of equal bits
+
+`tools/gate.sh` has one WebAssembly step. It is SKIPPED when `node` or the target `wasm32-unknown-unknown` is
+missing. Otherwise it builds the module, copies it to `target/wasm/`, and runs three checks:
+
+- `wasm/tests/check-types.mjs`: the value exports of `wasm/js/knots.js` equal the keys of the imported module,
+  each has a declaration in `knots.d.ts` and back, `Functions` equals `Object.keys(m.f64)`, and
+  `wasm/js/package.json` is private with no dependencies. It prints a `types check:` line.
+- `wasm/examples/fixture_results.rs` (native): calls the module crate once for every fixture row and writes
+  `target/wasm/fixture_results.tsv`, one `R` line per row (arguments and results as 16 hex digits of `to_bits`,
+  status, detail field) and a last `END <count>` line. A `BadCall` or an unexpected result is a failure.
+- `wasm/tests/replay.mjs`: loads the module, calls each `R` line through `call`, and compares status, bits (NaN
+  by bits) and detail field. It fails on a difference, on a count that differs from `END`, or on a function
+  number with no line. It prints `wasm replay: <n> fixture rows with equal bits`.
+
+If a result differs only in WebAssembly, no fixture changes: the fix is in `wasm/src/lib.rs` or
+`wasm/js/knots.js`.
