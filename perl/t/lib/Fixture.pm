@@ -18,7 +18,7 @@ sub read_file {
         my @f = split m{\t}xms, $line, -1;
         @f == @columns or croak "$path: bad row $line";
         my %row;
-        @row{@columns} = map { field($_) } @f;
+        @row{@columns} = map { scalar field($_) } @f;
         push @rows, \%row;
     }
     return \@rows;
