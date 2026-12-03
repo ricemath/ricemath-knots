@@ -161,4 +161,43 @@ if have_go "cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+PERL_FILES="$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)"
+PERL_PMS="$(find perl -type f -name '*.pm' | sort)"
+
+step "Perl: perl -c and podchecker (perl/)"
+for f in $PERL_FILES; do
+  perl -Iperl/lib -c "$f"
+done
+if have podchecker; then
+  for f in $PERL_PMS; do
+    podchecker -warnings -warnings "$f"
+  done
+fi
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+if have perlcritic; then
+  for f in $PERL_FILES; do
+    perlcritic --profile perl/.perlcriticrc --severity 3 "$f"
+  done
+fi
+if grep -nE '##[[:space:]]*no[[:space:]]+critic' $PERL_FILES | grep -vE '##[[:space:]]*no[[:space:]]+critic[[:space:]]*\([A-Za-z]+(::[A-Za-z]+)+\)[[:space:]]+--[[:space:]]+[^[:space:]]'; then
+  echo "FAIL: a '## no critic' line needs a named policy and ' -- reason'"
+  exit 1
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in $PERL_FILES; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+
+step "Perl: tests under prove"
+if perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  prove -I perl/lib -r perl/t
+else
+  echo "SKIPPED: Perl module Test2::V0 is not installed"
+fi
+
 printf '\nGATE GREEN\n'
