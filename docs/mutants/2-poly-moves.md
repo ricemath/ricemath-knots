@@ -1,4 +1,4 @@
-Previously uncaught: 35; killed by this row: 27; equivalent: 8.
+Previously uncaught: 35; killed by this row: 28; equivalent: 7.
 
 Locations below are the production locations from the packet; only test modules changed.
 The private tests distinguish helper contracts even where callers mask a difference.
@@ -19,6 +19,7 @@ still-running exhaustive calculation after 200 ms and does not check that polyno
 | moves.rs:132 | `+` to `*`, `-` (2) | `largest_diagram_endpoints` needs the last under endpoint to recognize alternation. |
 | moves.rs:133 | `+` to `*`, `-` (2) | `largest_diagram_endpoints` needs the last over endpoint to recognize alternation. |
 | moves.rs:249 | `+=` to `*=`, `-=` (2) | `split_kinks_keep_the_other_circle` retains one additional circle after removing two disjoint kinks. |
+| poly.rs:24 | `*` to `+` | `wide_product_preserves_overflow_detail` distinguishes a late coefficient overflow from premature scratch-capacity failure. |
 | poly.rs:432 | `-` to `+` | `full_laurent_window` rejects a product spanning 255 terms instead of returning zero after a failed slice of length 257. |
 | poly.rs:533 | `>` to `>=` | `full_laurent_window` accepts exactly 128 coefficients. |
 | poly.rs:539 | `+` to `*`, `-`; `-` to `+` (3) | `trimmed_exponent_limits` distinguishes occupied exponents exactly at and above i32::MAX with and without leading zeros. |
@@ -33,7 +34,6 @@ Equivalent mutants:
 | dehornoy.rs:275 | `>` to `>=` | Reduction copies valid nonzero letters or inserts signed nonzero generators, so the selected letter cannot be zero. |
 | dehornoy.rs:326 | `>` to `>=` | BraidWord validation excludes zero letters before Burau matrix evaluation. |
 | moves.rs:142 | `&&` to `||` | Each valid edge has exactly two endpoints, so having exactly one under endpoint is equivalent to having exactly one over endpoint. |
-| poly.rs:24 | `*` to `+` | The reduced scratch length is 130; every successful product needs at most 128 terms, and larger products either exceed scratch storage or fail the 128-term build limit. |
 | poly.rs:421 | `||` to `&&` | With exactly one zero operand the convolution remains zero, used is the nonzero length minus one, and build returns canonical zero before exponent checks. |
 | poly.rs:432 | `-` to `/` | Rust precedence makes used equal len_a + len_b / 1, adding one trailing zero that build trims, within the 256-slot scratch buffer. |
 
