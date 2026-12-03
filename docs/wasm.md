@@ -265,8 +265,8 @@ JS
 
 ## Tests and proof of equal bits
 
-`tools/gate.sh` has two WebAssembly steps. The first checks types and fixture replay. It is SKIPPED when `node` or the target `wasm32-unknown-unknown` is
-missing. Otherwise it builds the module, copies it to `target/wasm/`, and runs three checks:
+`tools/gate.sh` has two WebAssembly steps. The first checks types and fixture replay.
+It is SKIPPED when `node` or the target `wasm32-unknown-unknown` is missing. Otherwise it builds the module, copies it to `target/wasm/`, and runs three checks:
 
 - `wasm/tests/check-types.mjs`: the value exports of `wasm/js/knots.js` equal the keys of the imported module,
   each has a declaration in `knots.d.ts` and back, `Functions` equals `Object.keys(m.f64)`, and
@@ -291,7 +291,7 @@ with the block below, with the same SKIPPED conditions as the first step.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-exponent sum: 4
+exponent sum: 3
 writhe: 3
 Jones: low=2 coeffs=1,0,0,0,1,0,-1
 determinant: 3
