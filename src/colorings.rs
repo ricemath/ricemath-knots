@@ -501,3 +501,32 @@ fn unit_inverse(value: u32, q: u32) -> u32 {
     }
     u32::try_from(x.rem_euclid(i64::from(q))).unwrap_or_default()
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::{checked_pow, mod_pow, paint_free, prime_below_limit, valuation, NO_ARC};
+    use crate::PdCode;
+
+    #[test]
+    fn free_component_is_painted_once() {
+        let pd = PdCode::new(&[[1, 1, 2, 2]]).unwrap();
+        let mut owner = [NO_ARC; 3];
+        assert_eq!(paint_free(&pd, &mut owner, 2), 3);
+        assert_eq!(owner, [NO_ARC, 2, 2]);
+    }
+
+    #[test]
+    fn prime_powers_and_valuations() {
+        assert_eq!(checked_pow(0, 0).unwrap(), 1);
+        assert_eq!(checked_pow(2, 127).unwrap(), 1_u128 << 127);
+        assert!(checked_pow(2, 128).is_err());
+        assert_eq!(mod_pow(3, 0, 7), 1);
+        assert_eq!(mod_pow(3, 6, 7), 1);
+        for composite in [6, 10, 14, 22, 26, 65534] {
+            assert!(!prime_below_limit(composite));
+        }
+        assert_eq!(valuation(81, 3), 4);
+        assert_eq!(valuation(72, 2), 3);
+        assert_eq!(valuation(0, 3), 0);
+    }
+}
