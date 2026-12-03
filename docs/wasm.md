@@ -9,7 +9,7 @@ It has no import and no wasm-bindgen. Every argument and result is a list of f64
 | --- | --- | --- |
 | 1 | Module `wasm/` with the call export for 31 functions, and this document | done |
 | 2 | JavaScript wrapper | done |
-| 3 | Gate step with the types check and the fixture replay | not yet |
+| 3 | Gate step with the types check and the fixture replay | done |
 | 4 | Document and example | not yet |
 
 ## Module ABI
