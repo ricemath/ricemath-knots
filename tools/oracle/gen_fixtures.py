@@ -51,7 +51,13 @@ def _load(name: str) -> types.ModuleType:
 
 
 F = _load("formulas")
-RNG = random.Random(20261201)  # a seeded generator of test inputs
+
+
+class SeededRandom(random.Random):
+    """Seeded generator of test inputs (deterministic, never used for secrets)."""
+
+
+RNG = SeededRandom(20261201)  # a seeded generator of test inputs
 
 
 @dataclass
@@ -90,47 +96,46 @@ def check(fn: str, case: str, o: object, s: object = None, x: object = None) -> 
 
 
 def prop(ok: object, what: str) -> None:
-    """A route P check of the generator."""
+    """Run a route P check of the generator."""
     COUNT["p"] += 1
     if not ok:
         fail(f"route P: {what}")
 
 
-def add(fn: str, case: str, pd: str, braid: str, o: list, *, ints: str = "-",
-        x: list | None = None) -> None:
-    """Add a value row."""
-    ROWS.append(Row(fn, case, pd, braid, ints, "-", o, x))
+def add(fn: str, case: str, pd: str, braid: str, o: list, **opts: str | list | None) -> None:
+    """Add a value row; the options are ints (str, default "-") and x (list or None)."""
+    ROWS.append(Row(fn, case, pd, braid, opts.get("ints", "-"), "-", o, opts.get("x")))
 
 
-def add_error(fn: str, case: str, pd: str, braid: str, error: str, ints: str = "-") -> None:
-    """Add an error row (NoValue or InvalidInput:<name>)."""
-    ROWS.append(Row(fn, case, pd, braid, ints, error, [], None))
+def add_error(fn: str, case: str, pd: str, braid: str, error: str, *ints: str) -> None:
+    """Add an error row (NoValue or InvalidInput:<name>); ints is an optional field."""
+    ROWS.append(Row(fn, case, pd, braid, ints[0] if ints else "-", error, [], None))
 
 
 # ---------------------------------------------------------------- inputs
 
 
 def pd_text(crs: list) -> str:
-    """The PD field: a,b,c,d;a,b,c,d (- for no crossing)."""
+    """Return the PD field: a,b,c,d;a,b,c,d (- for no crossing)."""
     if not crs:
         return "-"
     return ";".join(",".join(str(v) for v in F.tuple_of(c)) for c in crs)
 
 
 def tuples_text(tuples: list) -> str:
-    """The PD field of raw tuples."""
+    """Return the PD field of raw tuples."""
     if not tuples:
         return "-"
     return ";".join(",".join(str(v) for v in t) for t in tuples)
 
 
 def braid_text(n: int, word: list) -> str:
-    """The braid field: n:l,l,l."""
+    """Return the braid field: n:l,l,l."""
     return f"{n}:" + ",".join(str(w) for w in word)
 
 
 def pd_out(crs: list) -> list:
-    """A PdCode as the fixture integers: n, then a, b, c, d, sign per crossing."""
+    """Return a PdCode as the fixture integers: n, then a, b, c, d, sign per crossing."""
     out = [len(crs)]
     for c in crs:
         out += [*F.tuple_of(c), 1 if c[4] else -1]
@@ -138,13 +143,13 @@ def pd_out(crs: list) -> list:
 
 
 def torus(p: int, q: int) -> tuple:
-    """The braid of the torus link T(p, q) (p strands); q < 0 gives the mirror."""
+    """Return the braid of the torus link T(p, q) (p strands); q < 0 gives the mirror."""
     s = 1 if q > 0 else -1
     return p, [s * i for i in range(1, p)] * abs(q)
 
 
 def random_word(n: int, length: int, rng: random.Random = RNG) -> list:
-    """A seeded random braid word."""
+    """Return a seeded random braid word."""
     return [rng.choice([1, -1]) * rng.randint(1, n - 1) for _ in range(length)]
 
 
@@ -157,8 +162,7 @@ def braid_cases() -> list:
     for p, q in ((3, 4), (3, 5), (3, 7), (4, 5), (3, -4), (3, 3)):
         n, w = torus(p, q)
         out.append((f"t{p}_{q}".replace("-", "m"), n, w, (p, q) if q > 0 and p != q else None))
-    for k in (1, 2, 3, 4, 5):
-        out.append((f"alt{k}", 3, [1, -2] * k, None))
+    out.extend((f"alt{k}", 3, [1, -2] * k, None) for k in (1, 2, 3, 4, 5))
     out += [
         ("unknot_s1", 2, [1], None),
         ("unknot_s1m", 2, [-1], None),
@@ -224,7 +228,7 @@ def _perms(labels: list) -> list:
 
 
 def big_closure(n: int, length: int) -> list:
-    """A closure of a long random word, built without the length check of BraidWord::new."""
+    """Return a closure of a long random word, built without the length check of BraidWord::new."""
     while True:
         w = random_word(n, length)
         if len({abs(v) for v in w}) == n - 1:
@@ -302,7 +306,7 @@ OVER = big_closure(5, MAX_CROSSINGS + 1)
 
 def dense_diagrams(density: int) -> None:
     """Fill the discrete braid input space without advancing the baseline random stream."""
-    rng = random.Random(20261202)
+    rng = SeededRandom(20261202)
     seen = {(d.braid[0], tuple(d.braid[1])) for d in DIAGRAMS if d.braid}
     target = (density - 1) * len(DIAGRAMS)
     added = 0
@@ -343,7 +347,7 @@ def dense_diagrams(density: int) -> None:
 
 
 def pd_errors(fn: str, ints: str = "-") -> None:
-    """The rows of the PD codes that PdCode::new refuses."""
+    """Add the rows of the PD codes that PdCode::new refuses."""
     for case, t in INVALID:
         add_error(fn, case, tuples_text(t), "-", "InvalidInput:crossings", ints)
     add_error(fn, "over64", pd_text(OVER), "-", "InvalidInput:crossings", ints)
@@ -563,7 +567,7 @@ def braid_words(density: int = 1) -> list:
         v = random_word(4, 5)
         out.append((f"conj{k}", 4, u + v + F.inverse_word(u)))
         out.append((f"triv{k}", 4, u + v + F.inverse_word(v) + F.inverse_word(u)))
-    rng = random.Random(20261203)
+    rng = SeededRandom(20261203)
     seen = {(n, tuple(w)) for _, n, w in out}
     target = len(out) * density
     k = 0
@@ -583,7 +587,7 @@ def braid_words(density: int = 1) -> list:
 
 
 def long_word() -> tuple:
-    """A 64-letter word whose reduced form passes 64 letters (a NoValue row of handle_reduce).
+    """Return a 64-letter word whose reduced form passes 64 letters (a NoValue row).
 
     sigma_1 (sigma_2 sigma_3)^31 sigma_1^-1: the handle reduction makes 66 letters.
     """
@@ -617,13 +621,18 @@ def dehornoy_rows(density: int = 1) -> None:
     w, r = long_word()
     add_error("handle_reduce", "long_result", "-", braid_text(4, w), "NoValue")
     add("is_trivial_braid", "long_result", "-", braid_text(4, w), [int(not r)])
-    pairs = []
-    for k in range(0, len(words) - 1, 2):
-        pairs.append((words[k], words[k + 1]))
+    pairs = [(words[k], words[k + 1]) for k in range(0, len(words) - 1, 2)]
     for case, n, w in words:
         if n == 3:
             pairs.append(((case, n, w), (case + "_conj", n, [1, *w, -1])))
             pairs.append(((case, n, w), (case + "_same", n, F.free_reduce(w))))
+    _compare_rows(pairs)
+    for fn in ("handle_reduce", "is_trivial_braid"):
+        add_error(fn, "zero_letter", "-", braid_text(3, [1, 0]), "InvalidInput:letters")
+
+
+def _compare_rows(pairs: list) -> None:
+    """Add the braids_equal and sigma_compare rows of the word pairs."""
     for (c1, n1, w1), (c2, n2, w2) in pairs:
         case = f"{c1}|{c2}"
         bt = braid_text(n1, w1) + "|" + braid_text(n2, w2)
@@ -642,8 +651,6 @@ def dehornoy_rows(density: int = 1) -> None:
         check("braids_equal", case, int(sg == 0), int(eq))
         add("braids_equal", case, "-", bt, [int(eq)])
         add("sigma_compare", case, "-", bt, [-sg])
-    for fn in ("handle_reduce", "is_trivial_braid"):
-        add_error(fn, "zero_letter", "-", braid_text(3, [1, 0]), "InvalidInput:letters")
 
 
 # ---------------------------------------------------------------- output
@@ -680,7 +687,7 @@ def write(date: str, out: pathlib.Path = FIX, density: int = 1) -> pathlib.Path:
     for r in ROWS:
         o = ";".join(str(v) for v in r.o) if r.o else "-"
         x = ";".join(str(v) for v in r.x) if r.x else "-"
-        lines.append("\t".join([r.fn, r.case, r.pd, r.braid, r.ints, r.error, o, x]))
+        lines.append(f"{r.fn}\t{r.case}\t{r.pd}\t{r.braid}\t{r.ints}\t{r.error}\t{o}\t{x}")
     path = out / "exact.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
