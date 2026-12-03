@@ -67,7 +67,6 @@ static void values(const rm_knots_pd *t)
     rm_knots_braid b = {2, 3, {1, 1, 1}};
     rm_knots_braid cancel = {3, 2, {1, -1}};
     rm_knots_braid reduced = {0};
-    const rm_knots_pd hopf = {2, {{3, 2, 4, 1}, {2, 3, 1, 4}}, {0}};
     CHECK(rm_knots_arf_invariant(t, &v, NULL) == 0);
     CHECK(rm_knots_fox_coloring_count_mod(t, 6, &lo, &hi, NULL) == 0);
     CHECK(rm_knots_is_fox_colorable(t, 6, &v, NULL) == 0);
@@ -88,6 +87,14 @@ static void values(const rm_knots_pd *t)
     CHECK(rm_knots_is_trivial_braid(&cancel, &v, NULL) == 0 && v == 1);
     CHECK(rm_knots_braids_equal(&cancel, &reduced, &v, NULL) == 0 && v == 1);
     CHECK(rm_knots_sigma_compare(&b, &b, &v, NULL) == 0 && v == 0);
+}
+static void values_more(const rm_knots_pd *t)
+{
+    int32_t v = 0;
+    size_t n = 0;
+    rm_knots_laurent p = {0};
+    rm_knots_pd image = {0};
+    const rm_knots_pd hopf = {2, {{3, 2, 4, 1}, {2, 3, 1, 4}}, {0}};
     CHECK(rm_knots_linking_number(&hopf, 0, 1, &v, NULL) == 0);
     CHECK(rm_knots_kauffman_bracket(t, &p, NULL) == 0);
     CHECK(rm_knots_jones_polynomial(t, &p, NULL) == 0);
@@ -124,7 +131,7 @@ int main(void)
     const rm_knots_pd t = {3, {{4, 2, 5, 1}, {2, 6, 3, 5}, {6, 4, 1, 3}}, {0}};
     layouts();
     details(&t);
-    if (!failed) { values(&t); errors(t); }
+    if (!failed) { values(&t); values_more(&t); errors(t); }
     (void)printf("%u checks\n", checks);
     return failed;
 }
