@@ -3,11 +3,14 @@
 MANIFEST
 Makefile.PL
 lib/Math/RiceMath/Knots.pm
+lib/Math/RiceMath/Knots/Alexander.pm
 lib/Math/RiceMath/Knots/Braid.pm
+lib/Math/RiceMath/Knots/Braids.pm
 lib/Math/RiceMath/Knots/Error.pm
 lib/Math/RiceMath/Knots/Pd.pm
 lib/Math/RiceMath/Knots/Poly.pm
 t/00-dist.t
 t/12-braid.t
 t/13-poly.t
+t/14-alexander.t
 t/lib/Fixture.pm
