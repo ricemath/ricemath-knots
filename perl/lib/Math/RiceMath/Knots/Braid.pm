@@ -31,9 +31,9 @@ sub new {
         $class;
 }
 
-sub strands { my ($s) = @_; return $s->{strands} }
-sub letters { my ($s) = @_; return $s->{letters} }
-sub len { my ($s) = @_; return $s->{len} }
+sub strands  { my ($s) = @_; return $s->{strands} }
+sub letters  { my ($s) = @_; return $s->{letters} }
+sub len      { my ($s) = @_; return $s->{len} }
 sub is_empty { my ($s) = @_; return $s->{len} == 0 ? 1 : 0 }
 
 sub inverse {

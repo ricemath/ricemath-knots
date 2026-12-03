@@ -17,13 +17,13 @@ sub new {
 
 sub throw {
     my ( $class, %arg ) = @_;
-    croak $class->new(%arg);
+    Carp::croak $class->new(%arg);
 }
 
-sub kind { my ($s) = @_; return $s->{kind} }
+sub kind    { my ($s) = @_; return $s->{kind} }
 sub message { my ($s) = @_; return $s->{message} }
-sub name { my ($s) = @_; return $s->{name} }
-sub reason { my ($s) = @_; return $s->{reason} }
+sub name    { my ($s) = @_; return $s->{name} }
+sub reason  { my ($s) = @_; return $s->{reason} }
 
 sub stringify { my ($s) = @_; return $s->{message} }
 
@@ -33,7 +33,7 @@ use parent -norequire, 'Math::RiceMath::Knots::Error';
 
 sub throw {
     my ( $class, $name, $reason ) = @_;
-    croak $class->new(
+    Carp::croak $class->new(
         kind    => 'InvalidInput',
         name    => $name,
         reason  => $reason,
@@ -46,7 +46,7 @@ use parent -norequire, 'Math::RiceMath::Knots::Error';
 
 sub throw {
     my ( $class, $reason ) = @_;
-    croak $class->new( kind => 'NoValue', reason => $reason, message => "no value: $reason" );
+    Carp::croak $class->new( kind => 'NoValue', reason => $reason, message => "no value: $reason" );
 }
 
 1;
