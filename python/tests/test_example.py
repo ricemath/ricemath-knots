@@ -29,7 +29,7 @@ def test_example_output() -> None:
     c_document = (ROOT / "docs/c-api.md").read_text()
     assert expected == output_block(c_document, "capi/examples/example.c")
     result = subprocess.run(  # The fixed repository example has no external input.
-        [sys.executable, str(ROOT / example)],
+        args=[sys.executable, str(ROOT / example)],
         cwd=ROOT,
         capture_output=True,
         check=True,
@@ -45,5 +45,5 @@ def test_document_api() -> None:
     document = (ROOT / "docs/python.md").read_text()
     for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
         assert f"## {section}\n" in document
-    table_names = set(re.findall(r"^\| `([a-zA-Z_]+)(?:\([^`]*\))?` \|", document, re.M))
+    table_names = set(re.findall(r"^\| `([a-zA-Z_]+)(?:\([^`]*\))?` \|", document, re.MULTILINE))
     assert set(k.__all__) <= table_names
