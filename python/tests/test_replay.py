@@ -105,7 +105,7 @@ def build_call(name: str, args: list[int]) -> list[object]:
         first = k.BraidWord(args[1], tuple(args[2 : 2 + length]))
         return [first, k.BraidWord(args[2 + length], tuple(args[3 + length :]))]
     rest = args[lead:]
-    return [*args[:lead], [rest[i : i + 4] for i in range(0, len(rest), 4)]]
+    return [[rest[i : i + 4] for i in range(0, len(rest), 4)], *args[:lead]]
 
 
 def laurent_bits(value: k.LaurentPoly) -> list[str]:
