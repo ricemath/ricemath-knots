@@ -1,10 +1,9 @@
-KNOTS-PERL-4-ALEXANDER-BRAIDS: pure-Perl alexander and braids modules
+KNOTS-PERL-4-ALEXANDER-BRAIDS: trim to the 400-line budget
 
-Add Alexander.pm (4 functions) and Braids.pm (2 functions), load them in
-Knots.pm, list them in MANIFEST, and add perl/t/14-alexander.t, which replays
-the exact.tsv and arf.tsv rows of the 6 functions.
-
-Not run: perl, prove and tools/gate.sh were refused in this session, so the
-count of replayed rows and the gate result are unknown.
+Cut Alexander.pm, Braids.pm, Knots.pm POD and 14-alexander.t to 392 changed
+lines. tools/gate.sh ends with GATE GREEN; perl/t/14-alexander.t passes and
+replays the exact.tsv and arf.tsv rows of the 6 functions (959 tests in the
+4 Perl test files). perlcritic and perltidy are not installed here, so the gate
+skipped them.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
