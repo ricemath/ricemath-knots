@@ -3,3 +3,4 @@ Check signatures, error details and generated Rust reference results first.
 Add table-driven bindings and focused tests, then run the project gate.
 Keep changes within the packet's authorized files and export exceptions.
 - 2026-12-03T13:19:58Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: capi/include/ricemath_knots.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-8fe0b8b3ca80467eace2e8bd4f879e03.md, python/tests/test_part1.py, tools/gen_capi.py.
+Initial test failed as required. Added four missing C exports and first table-driven Python implementation; next validate ABI, lint and reference replay.
