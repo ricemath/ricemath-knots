@@ -115,6 +115,12 @@ a generated header and a `no_std` static library; it is not published.
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 See [docs/c-api.md](docs/c-api.md).
 
+## JavaScript and WebAssembly
+
+The private, unpublished package in `wasm/` provides a WebAssembly module and a
+JavaScript wrapper for Node and browsers. See [docs/wasm.md](docs/wasm.md) for the
+build commands, calling rules and a Node example checked by the gate.
+
 A pure Go port of every function is in `go/` (package `knots`, standard library only); see [docs/go.md](docs/go.md).
 
 ## Citations and licence
