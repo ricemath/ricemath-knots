@@ -176,3 +176,24 @@ def test_detail_numbers_and_threads() -> None:
     ] == [1, 2, 3, 4, 5]
     with ThreadPoolExecutor(4) as pool:
         assert list(pool.map(k.exponent_sum, [k.BraidWord(2, (1, -1))] * 20)) == [0] * 20
+
+
+def test_boundaries() -> None:
+    """Given capacity and representation boundaries, reject input without losing detail."""
+    out = [k.LaurentPoly(17, (19,))]
+    with pytest.raises(k.InvalidInputError) as caught:
+        k.burau_matrix(k.BraidWord(2, (1,)), out)
+    assert (caught.value.status, caught.value.name, caught.value.position) == (1025, "out", 3)
+    assert out == [k.LaurentPoly(17, (19,))]
+    for pd in ([], [[0, 0, 0, 0]] * 65):
+        if pd:
+            with pytest.raises(k.InvalidInputError):
+                k.alexander_polynomial(pd)
+    with pytest.raises(ValueError, match="uint32"):
+        k.fox_coloring_count([], 1 << 32)
+    with pytest.raises(TypeError):
+        k.exponent_sum()
+    assert k.exponent_sum(b=k.BraidWord(2, (1,))) == 1
+    with pytest.raises(k.InvalidInputError) as caught:
+        k.exponent_sum(k.BraidWord(2, (0,)))
+    assert not hasattr(caught.value, "expected")

@@ -7,3 +7,4 @@ Initial test failed as required. Added four missing C exports and first table-dr
 - 2026-12-03T13:21:59Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: capi/include/ricemath_knots.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-8fe0b8b3ca80467eace2e8bd4f879e03.md, python/ricemath_knots/__init__.py, python/ricemath_knots/_errors.py, python/ricemath_knots/_functions.py, python/ricemath_knots/_native.py, python/tests/test_part1.py, tools/gate.sh, tools/gen_capi.py.
 Focused Python suite passes: 36 tests in 0.56 seconds. Ruff passes with configured ignores; full project gate is running.
 First gate caught unsafe-operation lint failures. Split pointer writes and moved Burau scratch storage to a separate caller-owned workspace to avoid large stack arrays; rerunning gate.
+C lint and Python lint pass. Gate is running workspace tests; added runtime type annotations and boundary checks for caller output preservation.
