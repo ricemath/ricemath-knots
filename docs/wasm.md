@@ -8,7 +8,7 @@ It has no import and no wasm-bindgen. Every argument and result is a list of f64
 | Part | Content | State |
 | --- | --- | --- |
 | 1 | Module `wasm/` with the call export for 31 functions, and this document | done |
-| 2 | JavaScript wrapper | not yet |
+| 2 | JavaScript wrapper | done |
 | 3 | Gate step with the types check and the fixture replay | not yet |
 | 4 | Document and example | not yet |
 
@@ -102,3 +102,61 @@ a wrong count of values, an unknown function number, a value that is not a small
 | 28 | `is_alternating` | pd | flag |
 | 29 | `kink_count` | pd | 1 |
 | 30 | `remove_kinks` | pd | diagram, then the removed count |
+
+## JavaScript wrapper
+
+`wasm/js/knots.js` is an ES module for Node 22 and browsers. It exports `STATUS`,
+`KnotsError`, and `load(source)`. No installation or network request is needed.
+`load` accepts an `ArrayBuffer`, an array-buffer view (including a Node Buffer), or
+an already compiled `WebAssembly.Module`. It returns exactly `version`, `exports`
+(the raw module exports), `functionNames` (in module number order), and `f64`.
+The package is private; `knots.d.ts` supplies hand-written types.
+
+Each `f64` member below accepts positional arguments. `pd` is an array of crossing
+arrays `[a, b, c, d]`; the empty array is the unknot. A braid is an object with
+`strands` and `letters`. Result diagrams have `count`, `crossings`, and `signs`;
+result braids have `strands`, `len`, and `letters`. Laurent results have `low`,
+`len`, and `coeffs` (only the coefficients in use). Two-variable results have
+`coeffs[v + 32][z + 12]`. Burau results are arrays of rows of Laurent results.
+`removeKinks` returns `{pd, removed}`. Objects and their nested arrays are frozen.
+Coefficients, determinants, and colouring counts are `BigInt`; other scalars are
+numbers, and predicates return booleans. The wrapper only encodes and decodes;
+all invariant values come from the module.
+
+`f64.call(name, args)` takes a module function name and a flat f64 argument list
+in the ABI order above, and decodes the same result as the named member. Numbers
+are looked up in `functionNames`, never kept in a separate table. An unknown name
+throws before any module call. Views are recreated after export calls so memory
+growth does not invalidate reads. Returned values are independent of module memory.
+
+| Member(s) | Module function(s) | Public arguments |
+| --- | --- | --- |
+| `alexanderPolynomial`, `conwayPolynomial`, `knotDeterminant`, `arfInvariant` | `alexander_polynomial`, `conway_polynomial`, `knot_determinant`, `arf_invariant` | pd |
+| `braidClosure`, `exponentSum`, `handleReduce`, `isTrivialBraid`, `burauMatrix` | `braid_closure`, `exponent_sum`, `handle_reduce`, `is_trivial_braid`, `burau_matrix` | b |
+| `foxColoringCount` | `fox_coloring_count` | pd, p |
+| `foxColoringCountMod`, `isFoxColorable` | `fox_coloring_count_mod`, `is_fox_colorable` | pd, n |
+| `isTricolorable` | `is_tricolorable` | pd |
+| `braidsEqual`, `sigmaCompare` | `braids_equal`, `sigma_compare` | a, b |
+| `componentCount`, `writhe` | `component_count`, `writhe` | pd |
+| `linkingNumber` | `linking_number` | pd, i, j |
+| `kauffmanBracket`, `jonesPolynomial` | `kauffman_bracket`, `jones_polynomial` | pd |
+| `allAStateCircles`, `allBStateCircles`, `isPlusAdequate`, `isMinusAdequate` | `all_a_state_circles`, `all_b_state_circles`, `is_plus_adequate`, `is_minus_adequate` | pd |
+| `homflyPolynomial`, `braidIndexLowerBound` | `homfly_polynomial`, `braid_index_lower_bound` | pd |
+| `mirror`, `seifertCircleCount`, `isAlternating`, `kinkCount`, `removeKinks` | `mirror`, `seifert_circle_count`, `is_alternating`, `kink_count`, `remove_kinks` | pd |
+
+`KnotsError` extends `Error`. Its `status` is the complete numeric C status,
+`code` is its module status name (such as `invalid_input`), `input` is the detail
+record's core field, and `reason` is the detail reason. `STATUS` is frozen and
+contains the C kinds plus `BAD_CALL: 100`. Wrapper lookup/count errors also use
+status 100 and code `bad_call`.
+
+```js
+import {load, KnotsError} from './wasm/js/knots.js';
+// Supply bytes from the host; load itself performs no I/O.
+const m = await load(bytes);
+const pd = m.f64.braidClosure({strands: 2, letters: [1, 1, 1]});
+console.log(m.f64.writhe(pd.crossings));
+console.log(m.f64.jonesPolynomial(pd.crossings));
+try { m.f64.call('unknown', []); }
+catch (error) { if (error instanceof KnotsError) console.log(error.code); }
+```

@@ -151,14 +151,14 @@ export async function load(source) {
         Object.freeze(Array.from({length: args[0]}, laurent))));
       case 'poly2': {
         const terms = number();
-        const coeffs = Array.from({length: 64}, () => Array(32).fill(0n));
+        const coeffs = Array.from({length: 64}, () => Array.from({length: 32}, () => 0n));
         for (let i = 0; i < terms; i++) { const v = number(), z = number(); coeffs[v + 32][z + 12] = signed(); }
         return Object.freeze({coeffs: Object.freeze(coeffs.map(row => Object.freeze(row)))});
       }
       default: return number();
     }
   };
-  /** @type {Record<string, (...args: Argument[]) => Result> & {call: typeof call}} */
+  /** @type {Record<string, unknown> & {call: typeof call}} */
   const f64 = {call};
   for (const [member, name, names] of members) f64[member] = (...args) => call(name, encode(names, args));
   return Object.freeze({version, exports: instance.exports, functionNames, f64: Object.freeze(f64)});
