@@ -2,6 +2,7 @@ use strict;
 use warnings;
 
 use Test2::V0;
+use Carp qw(croak);
 use File::Find ();
 use File::Spec ();
 use FindBin ();
@@ -24,9 +25,9 @@ File::Find::find(
 );
 @files = sort @files;
 
-open my $mf, '<', File::Spec->catfile( $perl_dir, 'MANIFEST' ) or die "MANIFEST: $!";
+open my $mf, '<', File::Spec->catfile( $perl_dir, 'MANIFEST' ) or croak "MANIFEST: $!";
 my @listed = sort grep { length } map { s/\s+\z//xmsr } <$mf>;
-close $mf or die "MANIFEST: $!";
+close $mf or croak "MANIFEST: $!";
 
 is( \@listed, \@files, 'MANIFEST lists exactly the files of perl/' );
 for my $name (@listed) {
@@ -34,14 +35,16 @@ for my $name (@listed) {
 }
 
 my $cargo = File::Spec->catfile( $perl_dir, File::Spec->updir, 'Cargo.toml' );
-open my $cf, '<', $cargo or die "Cargo.toml: $!";
+open my $cf, '<', $cargo or croak "Cargo.toml: $!";
 my $cargo_version;
 while ( my $line = <$cf> ) {
     if ( $line =~ m{\A version \s* = \s* "([^"]+)"}xms ) { $cargo_version = $1; last }
 }
-close $cf or die "Cargo.toml: $!";
+close $cf or croak "Cargo.toml: $!";
 
-ok( eval { require Math::RiceMath::Knots; 1 }, 'module loads' ) or diag $@;
+ok( lives { require Math::RiceMath::Knots }, 'module loads' );
 is( $Math::RiceMath::Knots::VERSION, $cargo_version, 'VERSION equals Cargo.toml' );
 
 done_testing;
+
+1;
