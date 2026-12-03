@@ -53,3 +53,8 @@ No production fix is included; these timeout mutations invalidate termination in
 The baseline root forests are acyclic; the handle routine relies on handle reduction termination.
 
 Validation: focused tests and the project gate are recorded after execution below.
+
+The targeted follow-up of poly.rs:24 and poly.rs:539 caught all six generated mutations.
+The first broad run was interrupted; the final broad run reuses earlier caught cases
+with `--iterate`, two workers, an explicit 30-second timeout, and test debug information
+turned off through the environment. No production source is changed by those options.
