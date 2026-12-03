@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/knots",
+  "private": true,
+  "type": "module",
+  "main": "./knots.js",
+  "types": "./knots.d.ts",
+  "exports": { ".": { "types": "./knots.d.ts", "import": "./knots.js" } },
+  "license": "MIT OR Apache-2.0"
+}
