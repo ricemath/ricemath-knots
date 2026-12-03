@@ -1,27 +1,35 @@
-from enum import IntEnum
 from collections.abc import Sequence
+from enum import IntEnum
 
 __version__: str
 __all__: list[str]
+
 class PdCode:
     crossings: tuple[tuple[int, ...], ...]
     signs: tuple[int, ...]
-    def __init__(self, crossings: tuple[tuple[int, ...], ...], signs: tuple[int, ...] = ()) -> None: ...
+    def __init__(
+        self, crossings: tuple[tuple[int, ...], ...], signs: tuple[int, ...] = ()
+    ) -> None: ...
+
 class BraidWord:
     strands: int
     letters: tuple[int, ...]
     def __init__(self, strands: int, letters: tuple[int, ...]) -> None: ...
+
 class LaurentPoly:
     low: int
     coeffs: tuple[int, ...]
     def __init__(self, low: int, coeffs: tuple[int, ...]) -> None: ...
+
 class Poly2:
     coeffs: tuple[tuple[int, ...], ...]
     def __init__(self, coeffs: tuple[tuple[int, ...], ...]) -> None: ...
+
 class Ordering(IntEnum):
     LESS = -1
     EQUAL = 0
     GREATER = 1
+
 class KnotsError(Exception):
     status: int
     kind: int
@@ -34,12 +42,14 @@ class KnotsError(Exception):
     index: int
     expected_value: float
     found_value: float
+
 class InvalidInputError(KnotsError, ValueError): ...
 class NoValueError(KnotsError, ArithmeticError): ...
 class NullPointerError(KnotsError): ...
 class PanicError(KnotsError): ...
 class UnknownError(KnotsError): ...
 class LibraryNotFoundError(OSError): ...
+
 def alexander_polynomial(pd: PdCode | Sequence[Sequence[int]]) -> LaurentPoly: ...
 def conway_polynomial(pd: PdCode | Sequence[Sequence[int]]) -> LaurentPoly: ...
 def knot_determinant(pd: PdCode | Sequence[Sequence[int]]) -> int: ...
