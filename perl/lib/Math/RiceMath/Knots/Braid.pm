@@ -14,7 +14,8 @@ my $INVALID = 'Math::RiceMath::Knots::Error::InvalidInput';
 sub new {
     my ( $class, $strands, $letters ) = @_;
     $letters //= [];
-    if ( !defined $strands || $strands !~ m{\A\d+\z}xms || $strands < 2 || $strands > MAX_STRANDS ) {
+    if ( !defined $strands || $strands !~ m{\A\d+\z}xms || $strands < 2 || $strands > MAX_STRANDS )
+    {
         $INVALID->throw( 'strands', 'must be in 2..=MAX_STRANDS' );
     }
     if ( @{$letters} > MAX_LETTERS ) {

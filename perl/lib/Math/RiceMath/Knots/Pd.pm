@@ -10,7 +10,7 @@ our $VERSION = '0.1.0';
 
 use constant { MAX_CROSSINGS => 64, NONE => 65_535 };
 
-my $INVALID = 'Math::RiceMath::Knots::Error::InvalidInput';
+my $INVALID   = 'Math::RiceMath::Knots::Error::InvalidInput';
 my $MAX_EDGES = 2 * MAX_CROSSINGS;
 
 sub bad { return $INVALID->throw( 'crossings', $_[0] ) }
@@ -30,9 +30,9 @@ sub other {
 }
 
 sub occurrences {
-    my ($cr) = @_;
+    my ($cr)  = @_;
     my $edges = 2 * @{$cr};
-    my @occ = map { [ NONE, NONE ] } 0 .. $MAX_EDGES;
+    my @occ   = map { [ NONE, NONE ] } 0 .. $MAX_EDGES;
     for my $x ( 0 .. $#{$cr} ) {
         for my $p ( 0 .. 3 ) {
             my $e = $cr->[$x][$p];
@@ -189,10 +189,10 @@ sub new {
 
 sub tuple {
     my ($s) = @_;
-    my @t =
-        $s->{positive}
+    my @t
+        = $s->{positive}
         ? ( $s->{under_in}, $s->{over_out}, $s->{under_out}, $s->{over_in} )
-        : ( $s->{under_in}, $s->{over_in},  $s->{under_out}, $s->{over_out} );
+        : ( $s->{under_in}, $s->{over_in}, $s->{under_out}, $s->{over_out} );
     return \@t;
 }
 
@@ -341,9 +341,9 @@ sub smoothed {
         $oi = $r->{under_in} if $oi == $r->{over_out};
         $uo = $r->{under_in} if $uo == $r->{over_out};
     }
-    if ( $oi == $uo ) { $loops++ }
-    else { Math::RiceMath::Knots::Pd::substitute( \@rest, $uo, $oi ) }
-    return ( ref($s)->unknot, $loops > 0 ? $loops - 1 : 0 ) if !@rest;
+    if   ( $oi == $uo ) { $loops++ }
+    else                { Math::RiceMath::Knots::Pd::substitute( \@rest, $uo, $oi ) }
+    return ( ref($s)->unknot,                  $loops > 0 ? $loops - 1 : 0 ) if !@rest;
     return ( ref($s)->from_oriented( \@rest ), $loops );
 }
 

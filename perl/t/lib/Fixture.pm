@@ -10,7 +10,7 @@ our $VERSION = '0.1.0';
 sub read_file {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $!";
-    my @lines = grep { !m{\A\#}xms } map { s{[\r\n]+\z}{}xmsr } <$fh>;
+    my @lines = grep { !m{\A\#}xms } map {s{[\r\n]+\z}{}xmsr} <$fh>;
     close $fh or croak "$path: $!";
     my @columns = split m{\t}xms, shift @lines, -1;
     my @rows;
@@ -27,9 +27,9 @@ sub read_file {
 # '-' is none; nan and inf parse as numbers; other fields stay text.
 sub field {
     my ($f) = @_;
-    return if $f eq q{-};
-    return 9**9**9 if $f =~ m{\A\+?inf(?:inity)?\z}ixms;
-    return -9**9**9 if $f =~ m{\A-inf(?:inity)?\z}ixms;
+    return                   if $f eq q{-};
+    return 9**9**9           if $f =~ m{\A\+?inf(?:inity)?\z}ixms;
+    return -9**9**9          if $f =~ m{\A-inf(?:inity)?\z}ixms;
     return 9**9**9 / 9**9**9 if $f =~ m{\A[-+]?nan\z}ixms;
     return $f;
 }
@@ -43,7 +43,7 @@ sub crossings {
 sub braid {
     my ( $f, $k ) = @_;
     my ( $n, $letters ) = split m{:}xms, ( split m{\|}xms, $f )[$k], 2;
-    return ( $n, [ grep { length } split m{,}xms, $letters ] );
+    return ( $n, [ grep {length} split m{,}xms, $letters ] );
 }
 
 sub exact_ok {
