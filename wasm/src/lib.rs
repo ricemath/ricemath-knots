@@ -86,11 +86,19 @@ fn int(x: f64) -> Result<i64, Fault> {
     if !x.is_finite() || x.trunc().to_bits() != x.to_bits() || x.abs() > 9_007_199_254_740_992.0 {
         return Err(NOT_INT);
     }
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "x is an integer within 2^53"
-    )]
-    Ok(x as i64)
+    // Decode the integer from its bits: x is integral and at most 2^53, so no bit is lost.
+    let bits = x.to_bits();
+    let exponent = i32::try_from((bits >> 52) & 0x7ff).map_err(|_| NOT_INT)? - 1075;
+    let mantissa = (bits & ((1 << 52) - 1)) | (1 << 52);
+    let magnitude = if bits << 1 == 0 {
+        0
+    } else if exponent < 0 {
+        mantissa.checked_shr(exponent.unsigned_abs()).unwrap_or(0)
+    } else {
+        mantissa << exponent
+    };
+    let value = i64::try_from(magnitude).map_err(|_| NOT_INT)?;
+    Ok(if bits >> 63 == 1 { -value } else { value })
 }
 
 fn pd_of(values: &[f64]) -> Result<PdCode, Fault> {
