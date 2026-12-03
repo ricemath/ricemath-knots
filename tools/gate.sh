@@ -167,6 +167,10 @@ PERL_PMS="$(find perl -type f -name '*.pm' | sort)"
 
 step "Perl: perl -c and podchecker (perl/)"
 for f in $PERL_FILES; do
+  if [ "${f##*.}" = t ] && ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+    echo "SKIPPED: Perl module Test2::V0 is not installed; syntax check of $f"
+    continue
+  fi
   perl -Iperl/lib -c "$f"
 done
 if have podchecker; then
