@@ -191,18 +191,11 @@ __END__
 
 Math::RiceMath::Knots::Alexander - Alexander and Conway polynomials, determinant, Arf invariant
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Knots::Alexander;
-    my $p = Math::RiceMath::Knots::Alexander::alexander_polynomial($pd);
-
 =head1 DESCRIPTION
 
 Port of the Rust module C<alexander>. A diagram must be a knot with at most 20 crossings,
 else an C<InvalidInput> error named C<pd> is thrown. An overflow of the 128-bit range is a
 C<NoValue> error.
-
-=head1 FUNCTIONS
 
 =head2 alexander_polynomial
 
