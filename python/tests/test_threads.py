@@ -4,9 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
 import ricemath_knots as k
-from test_replay import build_call, decode_args, read_results, result_bits
-
 from ricemath_knots._functions import FUNCTIONS
+from test_replay import build_call, decode_args, read_results, result_bits
 
 
 def snapshot(fields: list[str]) -> tuple:
