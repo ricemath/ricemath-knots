@@ -27,8 +27,13 @@ const FILES: [(&str, &str); 7] = [
 ];
 
 fn number(text: &str) -> Result<f64, String> {
-    let n: i32 = text.parse().map_err(|e| format!("bad integer {text:?}: {e}"))?;
-    Ok(f64::from(n))
+    let n: i64 = text.parse().map_err(|e| format!("bad integer {text:?}: {e}"))?;
+    match i32::try_from(n) {
+        Ok(small) => Ok(f64::from(small)),
+        Err(_) => u32::try_from(n)
+            .map(f64::from)
+            .map_err(|_| format!("integer {text:?} out of range")),
+    }
 }
 
 fn list(field: &str, outer: char, inner: Option<char>) -> Result<Vec<f64>, String> {
@@ -123,6 +128,10 @@ fn run() -> Result<String, String> {
                 .iter()
                 .position(|n| n.to_bytes() == name.as_bytes())
                 .ok_or_else(|| format!("{at}: unknown function"))?;
+            if *error == "InvalidInput:out" {
+                // The module has no caller-sized output buffer, so this native-API row has no call.
+                continue;
+            }
             let args = arguments(function, pd, braids, ints).map_err(|e| format!("{at}: {e}"))?;
             let mut result = Vec::new();
             let number = u32::try_from(function).map_err(|e| e.to_string())?;
