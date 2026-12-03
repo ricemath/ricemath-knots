@@ -170,8 +170,7 @@ fn two_strand_bracket_matches_explicit_states() {
                 for _ in 1..labels.len() {
                     term = term.checked_mul(&delta).unwrap();
                 }
-                let exponent =
-                    i32::try_from(n).unwrap() - 2 * i32::try_from(state.count_ones()).unwrap();
+                let exponent = n - 2 * i32::try_from(state.count_ones()).unwrap();
                 expected = expected
                     .checked_add(&term.shifted(exponent).unwrap())
                     .unwrap();
