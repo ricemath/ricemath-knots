@@ -16,7 +16,7 @@ my $MAX_EDGES = 2 * $MAX_CROSSINGS;
 
 sub bad { my ($s) = @_; return $INVALID->throw( 'crossings', $s ) }
 
-sub dart { my ($s) = @_; return 4 * $s + $_[1] }
+sub dart { my ( $x, $p ) = @_; return 4 * $x + $p }
 
 sub label_at {
     my ( $cr, $d ) = @_;
