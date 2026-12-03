@@ -104,13 +104,43 @@ fn bracket_last_needed_delta_power() {
     assert_eq!(ricemath_knots::kauffman_bracket(&pd), Ok(expected));
 }
 
+fn boundary_probe_command(executable: &std::path::Path, runner: Option<&str>) -> std::process::Command {
+    // Cargo runner strings use whitespace-separated program and arguments.
+    let mut words = runner.unwrap_or_default().split_whitespace();
+    if let Some(program) = words.next() {
+        let mut command = std::process::Command::new(program);
+        command.args(words).arg(executable);
+        command
+    } else {
+        std::process::Command::new(executable)
+    }
+}
+
+// Given a Cargo runner, when building the probe command, then runner arguments precede the binary.
+#[test]
+fn boundary_probe_preserves_runner_arguments() {
+    use std::ffi::OsStr;
+    use std::path::Path;
+
+    let executable = Path::new("test binary");
+    let command = boundary_probe_command(executable, Some("qemu-s390x-static -L /usr/s390x-linux-gnu"));
+    assert_eq!(command.get_program(), OsStr::new("qemu-s390x-static"));
+    assert_eq!(
+        command.get_args().collect::<Vec<_>>(),
+        ["-L", "/usr/s390x-linux-gnu", "test binary"].map(OsStr::new)
+    );
+    let native = boundary_probe_command(executable, None);
+    assert_eq!(native.get_program(), executable.as_os_str());
+    assert_eq!(native.get_args().count(), 0);
+}
+
 // Given 24 crossings, acceptance must not fail immediately at the inclusive boundary.
 // The exhaustive result is deliberately cancelled after readiness to keep this test bounded.
 #[test]
 fn bracket_accepts_crossing_limit() {
     use core::time::Duration;
     use std::io::{BufRead, BufReader, Write};
-    use std::process::{Command, Stdio};
+    use std::process::Stdio;
 
     const PROBE: &str = "KNOTS_BRACKET_BOUNDARY_PROBE";
     if std::env::var_os(PROBE).is_some() {
@@ -120,7 +150,19 @@ fn bracket_accepts_crossing_limit() {
         assert!(ricemath_knots::kauffman_bracket(&pd).is_ok());
         return;
     }
-    let mut child = Command::new(std::env::current_exe().unwrap())
+    // Nested exec does not inherit Cargo's runner automatically under user-mode emulation.
+    let runner_key = if cfg!(all(target_os = "linux", target_env = "gnu")) {
+        match std::env::consts::ARCH {
+            "aarch64" => Some("CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER"),
+            "riscv64" => Some("CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_RUNNER"),
+            "s390x" => Some("CARGO_TARGET_S390X_UNKNOWN_LINUX_GNU_RUNNER"),
+            _ => None,
+        }
+    } else {
+        None
+    };
+    let runner = runner_key.and_then(|key| std::env::var(key).ok());
+    let mut child = boundary_probe_command(&std::env::current_exe().unwrap(), runner.as_deref())
         .args(["--exact", "bracket_accepts_crossing_limit", "--nocapture"])
         .env(PROBE, "1")
         .stdout(Stdio::piped())
