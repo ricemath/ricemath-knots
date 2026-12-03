@@ -140,6 +140,13 @@ def test_errors(name: str, args: list[object]) -> None:
 
 def test_metadata_and_missing_library() -> None:
     """Given the package, stubs agree and a missing override fails explicitly."""
+    assert [ct.sizeof(t) for t in (n.Pd, n.Braid, n.Laurent, n.Poly2, n.Detail)] == [
+        324,
+        72,
+        1032,
+        16384,
+        208,
+    ]
     tree = ast.parse((ROOT / "python/ricemath_knots/__init__.pyi").read_text())
     nodes = {
         node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
@@ -185,10 +192,8 @@ def test_boundaries() -> None:
         k.burau_matrix(k.BraidWord(2, (1,)), out)
     assert (caught.value.status, caught.value.name, caught.value.position) == (1025, "out", 3)
     assert out == [k.LaurentPoly(17, (19,))]
-    for pd in ([], [[0, 0, 0, 0]] * 65):
-        if pd:
-            with pytest.raises(k.InvalidInputError):
-                k.alexander_polynomial(pd)
+    with pytest.raises(k.InvalidInputError):
+        k.alexander_polynomial([[0, 0, 0, 0]] * 65)
     with pytest.raises(ValueError, match="uint32"):
         k.fox_coloring_count([], 1 << 32)
     with pytest.raises(TypeError):
