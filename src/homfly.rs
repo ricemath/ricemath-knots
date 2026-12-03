@@ -330,3 +330,13 @@ fn first_visit(
     let under = table.under.get(at).copied().ok_or_else(overflow)?;
     Ok(under.then_some(usize::from(id)))
 }
+
+#[cfg(test)]
+mod tests {
+    // Given k = n, symmetry must avoid overflowing intermediate binomial products.
+    #[test]
+    fn binomial_endpoints_do_not_overflow() {
+        assert_eq!(super::binom(67, 67), Some(1));
+        assert_eq!(super::binom(67, 66), Some(67));
+    }
+}
