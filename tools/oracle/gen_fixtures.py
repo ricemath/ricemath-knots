@@ -51,7 +51,13 @@ def _load(name: str) -> types.ModuleType:
 
 
 F = _load("formulas")
-RNG = random.Random(20261201)  # a seeded generator of test inputs
+
+
+class SeededRandom(random.Random):
+    """Seeded generator of test inputs (deterministic, never used for secrets)."""
+
+
+RNG = SeededRandom(20261201)  # a seeded generator of test inputs
 
 
 @dataclass
@@ -90,42 +96,41 @@ def check(fn: str, case: str, o: object, s: object = None, x: object = None) -> 
 
 
 def prop(ok: object, what: str) -> None:
-    """A route P check of the generator."""
+    """Run a route P check of the generator."""
     COUNT["p"] += 1
     if not ok:
         fail(f"route P: {what}")
 
 
-def add(fn: str, case: str, pd: str, braid: str, o: list, *, ints: str = "-",
-        x: list | None = None) -> None:
-    """Add a value row."""
-    ROWS.append(Row(fn, case, pd, braid, ints, "-", o, x))
+def add(fn: str, case: str, pd: str, braid: str, o: list, **opts: Any) -> None:
+    """Add a value row; the options are ints (str, default "-") and x (list or None)."""
+    ROWS.append(Row(fn, case, pd, braid, opts.get("ints", "-"), "-", o, opts.get("x")))
 
 
-def add_error(fn: str, case: str, pd: str, braid: str, error: str, ints: str = "-") -> None:
-    """Add an error row (NoValue or InvalidInput:<name>)."""
-    ROWS.append(Row(fn, case, pd, braid, ints, error, [], None))
+def add_error(fn: str, case: str, pd: str, braid: str, error: str, *ints: str) -> None:
+    """Add an error row (NoValue or InvalidInput:<name>); ints is an optional field."""
+    ROWS.append(Row(fn, case, pd, braid, ints[0] if ints else "-", error, [], None))
 
 
 # ---------------------------------------------------------------- inputs
 
 
 def pd_text(crs: list) -> str:
-    """The PD field: a,b,c,d;a,b,c,d (- for no crossing)."""
+    """Return the PD field: a,b,c,d;a,b,c,d (- for no crossing)."""
     if not crs:
         return "-"
     return ";".join(",".join(str(v) for v in F.tuple_of(c)) for c in crs)
 
 
 def tuples_text(tuples: list) -> str:
-    """The PD field of raw tuples."""
+    """Return the PD field of raw tuples."""
     if not tuples:
         return "-"
     return ";".join(",".join(str(v) for v in t) for t in tuples)
 
 
 def braid_text(n: int, word: list) -> str:
-    """The braid field: n:l,l,l."""
+    """Return the braid field: n:l,l,l."""
     return f"{n}:" + ",".join(str(w) for w in word)
 
 
@@ -302,7 +307,7 @@ OVER = big_closure(5, MAX_CROSSINGS + 1)
 
 def dense_diagrams(density: int) -> None:
     """Fill the discrete braid input space without advancing the baseline random stream."""
-    rng = random.Random(20261202)
+    rng = SeededRandom(20261202)
     seen = {(d.braid[0], tuple(d.braid[1])) for d in DIAGRAMS if d.braid}
     target = (density - 1) * len(DIAGRAMS)
     added = 0
@@ -563,7 +568,7 @@ def braid_words(density: int = 1) -> list:
         v = random_word(4, 5)
         out.append((f"conj{k}", 4, u + v + F.inverse_word(u)))
         out.append((f"triv{k}", 4, u + v + F.inverse_word(v) + F.inverse_word(u)))
-    rng = random.Random(20261203)
+    rng = SeededRandom(20261203)
     seen = {(n, tuple(w)) for _, n, w in out}
     target = len(out) * density
     k = 0
@@ -680,7 +685,7 @@ def write(date: str, out: pathlib.Path = FIX, density: int = 1) -> pathlib.Path:
     for r in ROWS:
         o = ";".join(str(v) for v in r.o) if r.o else "-"
         x = ";".join(str(v) for v in r.x) if r.x else "-"
-        lines.append("\t".join([r.fn, r.case, r.pd, r.braid, r.ints, r.error, o, x]))
+        lines.append(f"{r.fn}\t{r.case}\t{r.pd}\t{r.braid}\t{r.ints}\t{r.error}\t{o}\t{x}")
     path = out / "exact.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
