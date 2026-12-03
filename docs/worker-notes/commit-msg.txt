@@ -1,0 +1,12 @@
+KNOTS-WASM-1: wasm/ crate with the numbered call export for 31 functions, docs/wasm.md
+
+- wasm/ member (cdylib + rlib), plain C ABI, f64 lists, no import by construction (no extern block).
+- call() covers the 31 functions of the row; FUNCTION_NAMES has 31 names in the row order.
+  Note: capi/src/lib.rs has only 20 export lines, so "the order of the export lines" cannot hold
+  for 31 names; the row order of the task text is used.
+- Release build for wasm32-unknown-unknown: ok, 113640 bytes. The Node check of
+  WebAssembly.Module.imports was not run (Node was not permitted in this session).
+- Unit tests: 6 pass; clippy and tools/gate.sh: GATE GREEN.
+- Changed rustc-level check of a bad call: 100 with an empty result list.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
