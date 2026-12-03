@@ -17,7 +17,21 @@ __all__ = [
     "PanicError",
     "UnknownError",
     "LibraryNotFoundError",
-    *[name for name, _ in _functions.FUNCTIONS],
+    "alexander_polynomial",
+    "conway_polynomial",
+    "knot_determinant",
+    "arf_invariant",
+    "braid_closure",
+    "exponent_sum",
+    "fox_coloring_count",
+    "is_tricolorable",
+    "fox_coloring_count_mod",
+    "is_fox_colorable",
+    "handle_reduce",
+    "is_trivial_braid",
+    "braids_equal",
+    "sigma_compare",
+    "burau_matrix",
 ]
 globals().update(
     {
