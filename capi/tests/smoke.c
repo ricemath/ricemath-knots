@@ -92,6 +92,13 @@ static void values(const rm_knots_pd *t)
     CHECK(rm_knots_kauffman_bracket(t, &p, NULL) == 0);
     CHECK(rm_knots_jones_polynomial(t, &p, NULL) == 0);
     CHECK(rm_knots_homfly_polynomial(t, &two, NULL) == 0);
+    CHECK(rm_knots_all_a_state_circles(t, &n, NULL) == 0 && n > 0);
+    CHECK(rm_knots_all_b_state_circles(t, &n, NULL) == 0 && n > 0);
+    CHECK(rm_knots_is_plus_adequate(t, &v, NULL) == 0 && v == 1);
+    CHECK(rm_knots_is_minus_adequate(t, &v, NULL) == 0 && v == 1);
+    CHECK(rm_knots_braid_index_lower_bound(t, &n, NULL) == 0 && n > 0);
+    CHECK(rm_knots_kink_count(t, &n, NULL) == 0 && n == 0);
+    CHECK(rm_knots_remove_kinks(t, &image, &n, NULL) == 0 && image.count == t->count && n == 0);
 }
 static void errors(rm_knots_pd t)
 {
