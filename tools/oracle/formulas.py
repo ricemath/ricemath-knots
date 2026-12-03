@@ -591,7 +591,7 @@ def normalize_alexander(p: dict) -> dict:
 
 
 def bareiss_det(m: list) -> dict:
-    """Determinant of a square matrix of Laurent polynomials in t (fraction-free)."""
+    """Return the determinant of a square matrix of Laurent polynomials in t (fraction-free)."""
     a = [[dict(x) for x in row] for row in m]
     n = len(a)
     if n == 0:
@@ -651,7 +651,7 @@ def alexander_sympy(crs: list) -> dict:
 
 
 def sympy_to_dict(expr: object, t: sympy.Symbol) -> dict:
-    """A Laurent polynomial in t from a sympy expression."""
+    """Return a Laurent polynomial in t from a sympy expression."""
     expr = sympy.expand(expr)
     out: dict = {}
     for term in sympy.Add.make_args(expr):
@@ -703,7 +703,10 @@ def alexander_torus(p: int, q: int) -> dict:
 
 
 def conway_from_alexander(delta: dict) -> dict:
-    """The Conway polynomial: Delta(t) = nabla(t^(1/2) - t^(-1/2)); t^k + t^-k in u = z^2 + 2."""
+    """Return the Conway polynomial: Delta(t) = nabla(t^(1/2) - t^(-1/2)).
+
+    The power t^k + t^-k is taken in u = z^2 + 2.
+    """
     z2 = {2: 1, 0: 2}
     s = [{0: 2}, z2]
     top = max(delta)
@@ -725,7 +728,7 @@ def determinant(delta: dict) -> int:
 
 
 def coloring_matrix(crs: list) -> tuple:
-    """The Fox colouring matrix (rows: crossings; columns: arcs): 2 o - in - out."""
+    """Return the Fox colouring matrix (rows: crossings; columns: arcs): 2 o - in - out."""
     arc, k = arcs(crs)
     rows = []
     for ui, uo, oi, _oo, _pos in crs:
@@ -827,7 +830,7 @@ def unlink(c: int) -> dict:
 
 
 def first_bad(crs: list) -> int | None:
-    """The first crossing met first as an under pass (components by smallest id, from it)."""
+    """Return the first crossing met first as an under pass (components by smallest id)."""
     at_in = {}
     for x, c in enumerate(crs):
         at_in[c[0]] = (x, "u")
@@ -854,7 +857,7 @@ def first_bad(crs: list) -> int | None:
 
 
 def smooth(crs: list, x: int) -> tuple:
-    """The oriented smoothing of crossing x: (the other crossings, the free loops it closes)."""
+    """Return the oriented smoothing of crossing x: (other crossings, free loops it closes)."""
     ui, uo, oi, oo, _ = crs[x]
     rest = [list(c) for k, c in enumerate(crs) if k != x]
     loops = 0
@@ -916,7 +919,7 @@ def hecke_right(perm: tuple, i: int) -> list:
 
 
 def trace_basis(perm: tuple, memo: dict) -> dict:
-    """The Ocneanu trace of T_w as {(z power, tau power): coefficient}; tr(1) = 1."""
+    """Return the Ocneanu trace of T_w as {(z power, tau power): coefficient}; tr(1) = 1."""
     w = tuple(perm)
     while len(w) > 1 and w[-1] == len(w) - 1:
         w = w[:-1]
@@ -947,7 +950,7 @@ def trace_basis(perm: tuple, memo: dict) -> dict:
 
 
 def swap(k: int, s: int) -> list:
-    """The transposition s_s of 0..k-1."""
+    """Return the transposition s_s of 0..k-1."""
     p = list(range(k))
     p[s], p[s + 1] = s + 1, s
     return p
@@ -959,7 +962,7 @@ def compose(f: list, g: list) -> list:
 
 
 def inverse(f: list) -> list:
-    """The inverse permutation."""
+    """Return the inverse permutation."""
     r = [0] * len(f)
     for x, y in enumerate(f):
         r[y] = x
@@ -1145,5 +1148,5 @@ def artin_action(n: int, word: list) -> list:
 
 
 def inverse_word(word: list) -> list:
-    """The inverse braid word."""
+    """Return the inverse braid word."""
     return [-x for x in reversed(word)]
