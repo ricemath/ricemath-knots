@@ -42,7 +42,7 @@ sub occurrences {
             my $o = $occ[$e];
             if    ( $o->[0] == $NONE ) { $o->[0] = dart( $x, $p ) }
             elsif ( $o->[1] == $NONE ) { $o->[1] = dart( $x, $p ) }
-            else                      { bad('a label appears more than twice') }
+            else                       { bad('a label appears more than twice') }
         }
     }
     bad('a label appears once') if grep { $occ[$_][1] == $NONE } 1 .. $edges;
@@ -264,9 +264,9 @@ sub from_oriented {
     return $pd;
 }
 
-sub crossings { my ($s) = @_; return $s->{crossings} }
-sub crossing_count { my ($s) = @_; return $s->{count} }
-sub edge_count { my ($s) = @_; return 2 * $s->{count} }
+sub crossings       { my ($s) = @_; return $s->{crossings} }
+sub crossing_count  { my ($s) = @_; return $s->{count} }
+sub edge_count      { my ($s) = @_; return 2 * $s->{count} }
 sub component_count { my ($s) = @_; return $s->{count} == 0 ? 1 : scalar @{ $s->{starts} } }
 
 sub _valid_edge {
