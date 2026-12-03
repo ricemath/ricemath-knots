@@ -132,3 +132,61 @@ fn bracket_accepts_crossing_limit() {
     }
     assert_eq!(ricemath_knots::kauffman_bracket(&pd), Ok(expected));
 }
+
+// Given short signed two-strand words, when evaluated, then every smoothing state agrees.
+#[test]
+fn two_strand_bracket_matches_explicit_states() {
+    let delta = LaurentPoly::from_coefficients(-2, &[-1, 0, 0, 0, -1]).unwrap();
+    for n in 1..=5 {
+        for signs in 0..(1 << n) {
+            let letters: Vec<i8> = (0..n)
+                .map(|x| if signs & (1 << x) == 0 { 1 } else { -1 })
+                .collect();
+            let pd = closure(2, &letters);
+            let mut expected = LaurentPoly::zero();
+            for state in 0_u32..(1 << n) {
+                // Track equivalence classes directly, independently of the product union-find.
+                let mut classes: Vec<usize> = (0..=pd.edge_count()).collect();
+                for (x, &[a, b, c, d]) in pd.crossings().iter().enumerate() {
+                    let pairs = if state & (1 << x) == 0 {
+                        [(a, b), (c, d)]
+                    } else {
+                        [(a, d), (b, c)]
+                    };
+                    for (a, b) in pairs {
+                        let old = classes[usize::from(b)];
+                        let new = classes[usize::from(a)];
+                        for class in &mut classes {
+                            if *class == old {
+                                *class = new;
+                            }
+                        }
+                    }
+                }
+                let mut labels = classes[1..].to_vec();
+                labels.sort_unstable();
+                labels.dedup();
+                let mut term = LaurentPoly::one();
+                for _ in 1..labels.len() {
+                    term = term.checked_mul(&delta).unwrap();
+                }
+                let exponent =
+                    i32::try_from(n).unwrap() - 2 * i32::try_from(state.count_ones()).unwrap();
+                expected = expected
+                    .checked_add(&term.shifted(exponent).unwrap())
+                    .unwrap();
+            }
+            assert_eq!(ricemath_knots::kauffman_bracket(&pd), Ok(expected));
+        }
+    }
+}
+
+// Given inverse pairs at the limit, when evaluated, then cancellation leaves the two-circle unlink.
+#[test]
+fn two_strand_boundary_cancellation() {
+    let delta = LaurentPoly::from_coefficients(-2, &[-1, 0, 0, 0, -1]).unwrap();
+    assert_eq!(
+        ricemath_knots::kauffman_bracket(&closure(2, &[1, -1].repeat(12))),
+        Ok(delta)
+    );
+}
