@@ -76,8 +76,12 @@ subtest 'Laurent limits and exact integers' => sub {
     error_is( sub { $big->checked_scale(2) },  'NoValue' );
     error_is( sub { $big->checked_mul($big) }, 'NoValue' );
     my $min = LaurentPoly->monomial( '-9223372036854775808', 0 );
-    error_is( sub { $min->checked_sub($min) },              'NoValue' );
-    error_is( sub { LaurentPoly->new( 0, [ (1) x 129 ] ) }, 'InvalidInput:coefficients' );
+    is( $min->coefficient(0), '-9223372036854775808', 'inclusive signed minimum' );
+    error_is( sub { LaurentPoly->monomial( '9223372036854775808', 0 ) },  'NoValue' );
+    error_is( sub { LaurentPoly->monomial( '-9223372036854775809', 0 ) }, 'NoValue' );
+    error_is( sub { LaurentPoly->new( 0, ['9223372036854775808'] ) }, 'InvalidInput:coefficients' );
+    error_is( sub { $min->checked_sub($min) },                        'NoValue' );
+    error_is( sub { LaurentPoly->new( 0, [ (1) x 129 ] ) },           'InvalidInput:coefficients' );
     my $full = LaurentPoly->new( -64, [ (1) x 128 ] );
     is( $full->high_exponent, 63, 'inclusive capacity' );
     error_is( sub { $full->checked_mul($full) },                                        'NoValue' );
