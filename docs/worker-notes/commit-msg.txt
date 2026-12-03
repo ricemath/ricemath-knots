@@ -1,0 +1,3 @@
+wip: worker notes for KNOTS-WASM-3 (no source change; cargo needs approval here)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
