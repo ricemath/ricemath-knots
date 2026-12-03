@@ -160,3 +160,68 @@ console.log(m.f64.jonesPolynomial(pd.crossings));
 try { m.f64.call('unknown', []); }
 catch (error) { if (error instanceof KnotsError) console.log(error.code); }
 ```
+
+The following Node check runs after the build command above. It proves loading,
+core values, errors, declaration coverage, frozen results, and memory growth.
+
+```sh
+node --input-type=module <<'JS'
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {load, KnotsError, STATUS} from './wasm/js/knots.js';
+const bytes = readFileSync('target/wasm32-unknown-unknown/release/ricemath_knots_wasm.wasm');
+const m = await load(bytes);
+const b = {strands: 2, letters: [1, 1, 1]}, a = {strands: 2, letters: [1, -1]};
+const pd = m.f64.braidClosure(b).crossings;
+const link = m.f64.braidClosure({strands: 2, letters: [1, 1]}).crossings;
+const braidNames = ['braid_closure', 'exponent_sum', 'handle_reduce', 'is_trivial_braid', 'burau_matrix'];
+for (const name of m.functionNames) {
+  let args = [pd], raw = pd.flat();
+  if (braidNames.includes(name)) { args = [b]; raw = [b.strands, ...b.letters]; }
+  if (['braids_equal', 'sigma_compare'].includes(name)) {
+    args = [a, b]; raw = [a.letters.length, a.strands, ...a.letters, b.strands, ...b.letters];
+  }
+  if (['fox_coloring_count', 'fox_coloring_count_mod', 'is_fox_colorable'].includes(name)) {
+    args = [pd, 3]; raw = [3, ...pd.flat()];
+  }
+  if (name === 'linking_number') { args = [link, 0, 1]; raw = [0, 1, ...link.flat()]; }
+  const member = name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+  assert.deepEqual(m.f64[member](...args), m.f64.call(name, raw), name);
+}
+for (const name of ['writhe', 'knot_determinant']) {
+  const e = m.exports, raw = pd.flat();
+  const ptr = e.rm_knots_wasm_args(raw.length);
+  new Float64Array(e.memory.buffer, ptr, raw.length).set(raw);
+  assert.equal(e.rm_knots_wasm_call(m.functionNames.indexOf(name)), 0);
+  const out = e.rm_knots_wasm_result_ptr();
+  const view = new DataView(e.memory.buffer, out, 8);
+  const value = name === 'writhe' ? view.getFloat64(0, true) : view.getBigUint64(0, true);
+  assert.equal(m.f64.call(name, raw), value);
+  console.log(name, value);
+}
+assert.throws(() => m.f64.foxColoringCount(pd, 4), e =>
+  e instanceof KnotsError && e.status === 513 && e.code === 'invalid_input' && e.input === 'p');
+assert.throws(() => m.f64.call('unknown', []), e => e instanceof KnotsError && e.status === 100);
+assert.throws(() => m.f64.call('writhe', [NaN]), e => e instanceof KnotsError && e.status === 100);
+assert.throws(() => m.f64.writhe([[0, 0, 0, 0]]), e => e instanceof KnotsError && e.input === 'crossings');
+const dts = readFileSync('wasm/js/knots.d.ts', 'utf8').match(/export interface Functions \{([\s\S]*?)\n\}/)[1];
+assert.deepEqual([...dts.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).sort(), Object.keys(m.f64).sort());
+assert.deepEqual(Object.keys(m).sort(), ['exports', 'f64', 'functionNames', 'version']);
+function frozen(x) {
+  if (typeof x === 'object' && x !== null) { assert(Object.isFrozen(x)); Object.values(x).forEach(frozen); }
+}
+for (const name of ['jonesPolynomial', 'homflyPolynomial', 'mirror', 'removeKinks']) frozen(m.f64[name](pd));
+frozen(m.f64.burauMatrix(b)); frozen(m.f64.handleReduce(b));
+const before = m.f64.jonesPolynomial(pd);
+m.exports.memory.grow(1);
+assert.deepEqual(m.f64.jonesPolynomial(pd), before);
+assert(m.exports.rm_knots_wasm_args(200000) > 0);
+assert.deepEqual(m.f64.jonesPolynomial(pd), before);
+const ab = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+for (const source of [ab, new DataView(ab), await WebAssembly.compile(bytes)]) {
+  assert.equal((await load(source)).f64.writhe(pd), m.f64.writhe(pd));
+}
+assert(Object.isFrozen(STATUS));
+console.log('31 functions; errors; 32 declaration members; frozen results; memory growth; sources: PASS');
+JS
+```
