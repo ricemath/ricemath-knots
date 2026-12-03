@@ -10,6 +10,7 @@ next part.
 import os
 import struct
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 import ricemath_knots as k
@@ -82,17 +83,13 @@ def read_results() -> tuple[list[list[str]], int]:
     return rows, end
 
 
-def words(field: str) -> list[str]:
-    """Split a list field into its hex words."""
-    return [] if field == "-" else field.split(",")
-
-
 def decode_args(field: str) -> list[int]:
     """Decode the f64 argument words of a line into integers."""
-    return [int(struct.unpack(">d", bytes.fromhex(h))[0]) for h in words(field)]
+    hexes = [] if field == "-" else field.split(",")
+    return [int(struct.unpack(">d", bytes.fromhex(h))[0]) for h in hexes]
 
 
-def build_call(name: str, args: list[int]) -> list[object]:
+def build_call(name: str, args: list[int]) -> list[Any]:
     """Turn the flat argument list of a line into the arguments of the package function."""
     kind, lead = LAYOUT[name]
     if kind == "braid":
@@ -133,8 +130,9 @@ def poly2_bits(value: k.Poly2) -> list[str]:
     return [number(len(terms)), *[w for v, z, c in terms for w in (number(v), number(z), raw(c))]]
 
 
-def result_bits(name: str, args: list[object], result: object) -> list[str]:
+def result_bits(name: str, args: list[Any], value: object) -> list[str]:
     """Bits of the result of one call, in the layout of the native example."""
+    result = cast("Any", value)
     out = [number(int(result)) if isinstance(result, int) else ""]
     if name == "burau_matrix":
         out = [w for poly in args[1][:result] for w in laurent_bits(poly)]
@@ -171,7 +169,8 @@ def compare_line(fields: list[str]) -> str | None:
     if int(status) != 0:
         return f"{at}: want status {status} ({detail}), got a result"
     got = result_bits(name, call, outcome)
-    return None if got == words(results) else f"{at}: want {words(results)}, got {got}"
+    want = [] if results == "-" else results.split(",")
+    return None if got == want else f"{at}: want {want}, got {got}"
 
 
 def test_fixture_rows_replay() -> None:
