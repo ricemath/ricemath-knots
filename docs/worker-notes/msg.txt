@@ -1,3 +1,0 @@
-test_replay: fix pyright typing and cut helper count to 12
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
