@@ -12,3 +12,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-knots",
 ]
+
+[[package]]
+name = "ricemath-knots-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-knots",
+ "ricemath-knots-capi",
+]
