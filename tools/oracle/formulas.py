@@ -18,6 +18,7 @@ are the functions below; tools/oracle/gen_fixtures.py compares them.
 """
 
 import itertools
+from collections.abc import Callable
 from fractions import Fraction
 
 import sympy
@@ -63,7 +64,7 @@ def ppow(p: dict, k: int, one: dict) -> dict:
 
 
 def laurent_list(p: dict) -> list:
-    """The fixture form: [lowest exponent, coefficients from there up]; [] for zero."""
+    """Return the fixture form: [lowest exponent, coefficients from there up]; [] for zero."""
     if not p:
         return []
     lo, hi = min(p), max(p)
@@ -71,7 +72,7 @@ def laurent_list(p: dict) -> list:
 
 
 def poly2_list(p: dict) -> list:
-    """The fixture form of a HOMFLY-PT polynomial: [vlo, zlo, vn, zn, row-major (v outer)]."""
+    """Return the fixture form of a HOMFLY-PT polynomial: [vlo, zlo, vn, zn, row-major]."""
     vs = [k[0] for k in p]
     zs = [k[1] for k in p]
     vlo, zlo = min(vs), min(zs)
@@ -89,7 +90,7 @@ def poly2_list(p: dict) -> list:
 
 
 def tuple_of(c: tuple) -> tuple:
-    """The PD tuple (a, b, c, d) of an oriented crossing."""
+    """Return the PD tuple (a, b, c, d) of an oriented crossing."""
     ui, uo, oi, oo, pos = c
     return (ui, oo, uo, oi) if pos else (ui, oi, uo, oo)
 
@@ -122,7 +123,7 @@ def relabel(crs: list) -> list:
 
 
 def faces(tuples: list) -> int:
-    """The number of faces of the rotation system of a PD code."""
+    """Return the number of faces of the rotation system of a PD code."""
     occ: dict = {}
     for x, t in enumerate(tuples):
         for p, e in enumerate(t):
@@ -145,7 +146,7 @@ def faces(tuples: list) -> int:
 
 
 def pieces(tuples: list) -> int:
-    """The number of connected pieces of the 4-valent diagram graph."""
+    """Return the number of connected pieces of the 4-valent diagram graph."""
     parent = list(range(len(tuples)))
 
     def find(a: int) -> int:
@@ -164,7 +165,7 @@ def pieces(tuples: list) -> int:
 
 
 def validate(tuples: list) -> list:
-    """The checks of PdCode::new; returns the oriented crossings (with signs) or raises."""
+    """Run the checks of PdCode::new; return the oriented crossings (with signs) or raise."""
     n = len(tuples)
     if n > Q_LIMIT:
         msg = "more than 64 crossings"
@@ -212,6 +213,17 @@ def walk(tuples: list, occ: dict, e: int, h: tuple) -> list:
             raise InvalidError(msg)
 
 
+def _under_passes_ok(seq: list, occ: dict) -> bool:
+    """Check that the walk enters no crossing at an over slot and leaves none at an under slot."""
+    ok = True
+    for e, h2 in seq:
+        o = occ[e]
+        tail = o[1] if o[0] == h2 else o[0]
+        if h2[1] == 2 or tail[1] == 0:
+            ok = False
+    return ok
+
+
 def orient(tuples: list, occ: dict) -> dict:
     """Orient each component by the label rule and the under passes; return {edge: head}."""
     head: dict = {}
@@ -224,12 +236,7 @@ def orient(tuples: list, occ: dict) -> dict:
             k = len(seq)
             if [e for e, _ in seq] != list(range(m, m + k)):
                 continue
-            ok = True
-            for e, h2 in seq:
-                o = occ[e]
-                tail = o[1] if o[0] == h2 else o[0]
-                if h2[1] == 2 or tail[1] == 0:
-                    ok = False
+            ok = _under_passes_ok(seq, occ)
             if k == 1:
                 msg = "a component with one edge"
                 raise InvalidError(msg)
@@ -238,13 +245,12 @@ def orient(tuples: list, occ: dict) -> dict:
         if len(good) != 1:
             msg = "orientation is not defined by the labels and the under passes"
             raise InvalidError(msg)
-        for e, h in good[0]:
-            head[e] = h
+        head.update(dict(good[0]))
     return head
 
 
 def components(crs: list) -> list:
-    """The components as sorted label lists, in the order of their smallest label."""
+    """Return the components as sorted label lists, in the order of their smallest label."""
     nxt = {}
     for c in crs:
         nxt[c[0]] = c[1]
@@ -265,7 +271,7 @@ def components(crs: list) -> list:
 
 
 def writhe(crs: list) -> int:
-    """The sum of the crossing signs."""
+    """Return the sum of the crossing signs."""
     return sum(1 if c[4] else -1 for c in crs)
 
 
@@ -285,7 +291,7 @@ def linking_number(crs: list, i: int, j: int) -> int:
 
 
 def check_braid(n: int, word: list) -> None:
-    """The checks of BraidWord::new."""
+    """Run the checks of BraidWord::new."""
     if not 2 <= n <= 16 or len(word) > Q_LIMIT:
         msg = "strands or length"
         raise InvalidError(msg)
@@ -295,7 +301,7 @@ def check_braid(n: int, word: list) -> None:
 
 
 def closure(n: int, word: list) -> list:
-    """The closure of a braid word as oriented crossings with the labels of the crate."""
+    """Return the closure of a braid word as oriented crossings with the labels of the crate."""
     check_braid(n, word)
     touched = set()
     for w in word:
@@ -323,7 +329,7 @@ def closure(n: int, word: list) -> list:
 
 
 def exponent_sum(word: list) -> int:
-    """The sum of the signs of the letters."""
+    """Return the sum of the signs of the letters."""
     return sum(1 if w > 0 else -1 for w in word)
 
 
@@ -406,16 +412,9 @@ def tl_compose(top: tuple, bottom: tuple, n: int) -> tuple:
             return top[p]
         return 2 * n + bottom[p - 2 * n]
 
-    def glue(p: int) -> int | None:
-        if n <= p < 2 * n:
-            return 2 * n + (p - n)
-        if 2 * n <= p < 3 * n:
-            return p - 2 * n + n
-        return None
-
     result = [0] * (2 * n)
     ends = list(range(n)) + [3 * n + i for i in range(n)]
-    used = set()
+    used: set = set()
     for s in ends:
         if s in used:
             continue
@@ -424,7 +423,7 @@ def tl_compose(top: tuple, bottom: tuple, n: int) -> tuple:
         while True:
             q = partner(p)
             used.add(q)
-            g = glue(q)
+            g = _tl_glue(q, n)
             if g is None:
                 break
             used.add(g)
@@ -433,6 +432,20 @@ def tl_compose(top: tuple, bottom: tuple, n: int) -> tuple:
         b = q if q < n else q - 2 * n
         result[a] = b
         result[b] = a
+    return tuple(result), _tl_loops(partner, used, n)
+
+
+def _tl_glue(p: int, n: int) -> int | None:
+    """Return the point of the other diagram that is glued to p, or None."""
+    if n <= p < 2 * n:
+        return 2 * n + (p - n)
+    if 2 * n <= p < 3 * n:
+        return p - 2 * n + n
+    return None
+
+
+def _tl_loops(partner: Callable[[int], int], used: set, n: int) -> int:
+    """Count the closed loops among the glued points that no open path used."""
     loops = 0
     for s in range(n, 2 * n):
         if s in used:
@@ -443,8 +456,8 @@ def tl_compose(top: tuple, bottom: tuple, n: int) -> tuple:
             used.add(p)
             q = partner(p)
             used.add(q)
-            p = glue(q)
-    return tuple(result), loops
+            p = _tl_glue(q, n)
+    return loops
 
 
 def bracket_tl(n: int, word: list) -> dict:
@@ -474,7 +487,7 @@ def bracket_tl(n: int, word: list) -> dict:
 
 
 def closure_loops(d: tuple, n: int) -> int:
-    """The loops of the trace closure of a Temperley-Lieb diagram."""
+    """Return the loops of the trace closure of a Temperley-Lieb diagram."""
     seen = set()
     loops = 0
     for s in range(2 * n):
@@ -544,7 +557,7 @@ def arcs(crs: list) -> tuple:
 
 
 def alexander_matrix(crs: list) -> list:
-    """The Alexander matrix: one row per crossing, one column per arc; entries {exp: c}."""
+    """Return the Alexander matrix: one row per crossing, one column per arc; {exp: c}."""
     arc, k = arcs(crs)
     rows = []
     for ui, uo, oi, _oo, pos in crs:
@@ -578,7 +591,7 @@ def normalize_alexander(p: dict) -> dict:
 
 
 def bareiss_det(m: list) -> dict:
-    """Determinant of a square matrix of Laurent polynomials in t (fraction-free)."""
+    """Return the determinant of a square matrix of Laurent polynomials in t (fraction-free)."""
     a = [[dict(x) for x in row] for row in m]
     n = len(a)
     if n == 0:
@@ -638,7 +651,7 @@ def alexander_sympy(crs: list) -> dict:
 
 
 def sympy_to_dict(expr: object, t: sympy.Symbol) -> dict:
-    """A Laurent polynomial in t from a sympy expression."""
+    """Return a Laurent polynomial in t from a sympy expression."""
     expr = sympy.expand(expr)
     out: dict = {}
     for term in sympy.Add.make_args(expr):
@@ -690,7 +703,10 @@ def alexander_torus(p: int, q: int) -> dict:
 
 
 def conway_from_alexander(delta: dict) -> dict:
-    """The Conway polynomial: Delta(t) = nabla(t^(1/2) - t^(-1/2)); t^k + t^-k in u = z^2 + 2."""
+    """Return the Conway polynomial: Delta(t) = nabla(t^(1/2) - t^(-1/2)).
+
+    The power t^k + t^-k is taken in u = z^2 + 2.
+    """
     z2 = {2: 1, 0: 2}
     s = [{0: 2}, z2]
     top = max(delta)
@@ -712,7 +728,7 @@ def determinant(delta: dict) -> int:
 
 
 def coloring_matrix(crs: list) -> tuple:
-    """The Fox colouring matrix (rows: crossings; columns: arcs): 2 o - in - out."""
+    """Return the Fox colouring matrix (rows: crossings; columns: arcs): 2 o - in - out."""
     arc, k = arcs(crs)
     rows = []
     for ui, uo, oi, _oo, _pos in crs:
@@ -814,7 +830,7 @@ def unlink(c: int) -> dict:
 
 
 def first_bad(crs: list) -> int | None:
-    """The first crossing met first as an under pass (components by smallest id, from it)."""
+    """Return the first crossing met first as an under pass (components by smallest id)."""
     at_in = {}
     for x, c in enumerate(crs):
         at_in[c[0]] = (x, "u")
@@ -841,7 +857,7 @@ def first_bad(crs: list) -> int | None:
 
 
 def smooth(crs: list, x: int) -> tuple:
-    """The oriented smoothing of crossing x: (the other crossings, the free loops it closes)."""
+    """Return the oriented smoothing of crossing x: (other crossings, free loops it closes)."""
     ui, uo, oi, oo, _ = crs[x]
     rest = [list(c) for k, c in enumerate(crs) if k != x]
     loops = 0
@@ -903,7 +919,7 @@ def hecke_right(perm: tuple, i: int) -> list:
 
 
 def trace_basis(perm: tuple, memo: dict) -> dict:
-    """The Ocneanu trace of T_w as {(z power, tau power): coefficient}; tr(1) = 1."""
+    """Return the Ocneanu trace of T_w as {(z power, tau power): coefficient}; tr(1) = 1."""
     w = tuple(perm)
     while len(w) > 1 and w[-1] == len(w) - 1:
         w = w[:-1]
@@ -934,7 +950,7 @@ def trace_basis(perm: tuple, memo: dict) -> dict:
 
 
 def swap(k: int, s: int) -> list:
-    """The transposition s_s of 0..k-1."""
+    """Return the transposition s_s of 0..k-1."""
     p = list(range(k))
     p[s], p[s + 1] = s + 1, s
     return p
@@ -946,7 +962,7 @@ def compose(f: list, g: list) -> list:
 
 
 def inverse(f: list) -> list:
-    """The inverse permutation."""
+    """Return the inverse permutation."""
     r = [0] * len(f)
     for x, y in enumerate(f):
         r[y] = x
@@ -1132,5 +1148,5 @@ def artin_action(n: int, word: list) -> list:
 
 
 def inverse_word(word: list) -> list:
-    """The inverse braid word."""
+    """Return the inverse braid word."""
     return [-x for x in reversed(word)]
