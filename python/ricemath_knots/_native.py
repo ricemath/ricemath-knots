@@ -87,10 +87,10 @@ PROTOTYPES += [
         "burau_matrix",
         [
             ct.POINTER(Braid),
-            ct.POINTER(Laurent),
-            ct.c_size_t,
-            ct.POINTER(ct.c_size_t),
             ct.POINTER(ct.c_uint64),
+            ct.c_size_t,
+            ct.POINTER(Laurent),
+            ct.POINTER(ct.c_size_t),
             ct.POINTER(Detail),
         ],
         ct.c_int32,

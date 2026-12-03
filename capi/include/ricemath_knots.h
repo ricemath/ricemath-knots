@@ -123,7 +123,7 @@ int32_t rm_knots_fox_coloring_count_mod(const rm_knots_pd *pd, uint32_t n, uint6
 /* Pointers are null or aligned and valid; outputs and detail are writable and distinct. */
 int32_t rm_knots_is_fox_colorable(const rm_knots_pd *pd, uint32_t n, int32_t *out, rm_knots_error_detail *detail);
 /* All outputs, workspace and detail are distinct from each other and the input. */
-int32_t rm_knots_burau_matrix(const rm_knots_braid *b, rm_knots_laurent *out, size_t capacity, size_t *written, uint64_t *workspace, rm_knots_error_detail *detail);
+int32_t rm_knots_burau_matrix(const rm_knots_braid *b, uint64_t *workspace, size_t capacity, rm_knots_laurent *out, size_t *written, rm_knots_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
