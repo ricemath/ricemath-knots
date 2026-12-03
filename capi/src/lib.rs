@@ -659,16 +659,22 @@ pub unsafe extern "C" fn rm_knots_burau_matrix(
             let b = braid_word(&input).map_err(|e| fault_at(&e, 0))?;
             let count = b.strands() * b.strands();
             if capacity < count {
-                return Err(fault_at(&Error::InvalidInput {
-                    name: "out", reason: "the matrix needs strands squared entries",
-                }, 1));
+                return Err(fault_at(
+                    &Error::InvalidInput {
+                        name: "out",
+                        reason: "the matrix needs strands squared entries",
+                    },
+                    1,
+                ));
             }
             let matrix = workspace.cast::<LaurentPoly>();
             for i in 0..count {
                 // SAFETY: workspace holds 33280 u64 words, enough for 256 core entries.
                 let entry = unsafe { matrix.add(i) };
                 // SAFETY: entry is aligned and writable; LaurentPoly has no destructor.
-                unsafe { entry.write(LaurentPoly::zero()); }
+                unsafe {
+                    entry.write(LaurentPoly::zero());
+                }
             }
             // SAFETY: initialized count entries above, with exclusive caller-owned storage.
             let matrix = unsafe { core::slice::from_raw_parts_mut(matrix, count) };
@@ -678,12 +684,16 @@ pub unsafe extern "C" fn rm_knots_burau_matrix(
                 // SAFETY: capacity was checked and out is a distinct writable array.
                 let dst = unsafe { out.add(i) };
                 // SAFETY: dst is an aligned writable output entry.
-                unsafe { dst.write(laurent_of(entry)); }
+                unsafe {
+                    dst.write(laurent_of(entry));
+                }
             }
             Ok(count)
         })?;
         // SAFETY: written was checked and is a distinct aligned writable pointer.
-        unsafe { written.write(count); }
+        unsafe {
+            written.write(count);
+        }
         Ok(())
     })();
     finish(result, detail)
