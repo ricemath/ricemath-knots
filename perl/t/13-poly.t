@@ -16,13 +16,13 @@ sub error_is {
 }
 
 # Given generated polynomial values, when rebuilt, then every stored coefficient agrees.
-my $rows     = Fixture::read_file("$FindBin::Bin/../../tests/fixtures/exact.tsv");
-my $replayed = 0;
+my $rows       = Fixture::read_file("$FindBin::Bin/../../tests/fixtures/exact.tsv");
+my $replayed   = 0;
+my %polynomial = map { $_ => 1 }
+    qw(kauffman_bracket jones_polynomial alexander_polynomial conway_polynomial homfly_polynomial);
 for my $r ( @{$rows} ) {
     next if defined $r->{error};
-    next
-        if $r->{function}
-        !~ m{\A(?:kauffman_bracket|jones_polynomial|alexander_polynomial|conway_polynomial|homfly_polynomial)\z}xms;
+    next if !$polynomial{ $r->{function} };
     my @c = split m{;}xms, $r->{o};
     if ( $r->{function} eq 'homfly_polynomial' ) {
         my ( $v, $z, $vn, $zn ) = splice @c, 0, 4;
@@ -32,14 +32,11 @@ for my $r ( @{$rows} ) {
                 $p->add_term( $c[ $i * $zn + $j ], $v + $i, $z + $j );
             }
         }
-        is( [   map {
-                    my $i = $_;
-                    map { $p->coefficient( $v + $i, $z + $_ ) } 0 .. $zn - 1
-                } 0 .. $vn - 1
-            ],
-            \@c,
-            $r->{case}
-        );
+        my @got;
+        for my $i ( 0 .. $vn - 1 ) {
+            push @got, map { $p->coefficient( $v + $i, $z + $_ ) } 0 .. $zn - 1;
+        }
+        is( \@got, \@c, $r->{case} );
     }
     else {
         my $low = shift @c;
