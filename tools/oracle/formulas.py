@@ -18,6 +18,7 @@ are the functions below; tools/oracle/gen_fixtures.py compares them.
 """
 
 import itertools
+from collections.abc import Callable
 from fractions import Fraction
 
 import sympy
@@ -212,6 +213,17 @@ def walk(tuples: list, occ: dict, e: int, h: tuple) -> list:
             raise InvalidError(msg)
 
 
+def _under_passes_ok(seq: list, occ: dict) -> bool:
+    """Check that the walk enters no crossing at an over slot and leaves none at an under slot."""
+    ok = True
+    for e, h2 in seq:
+        o = occ[e]
+        tail = o[1] if o[0] == h2 else o[0]
+        if h2[1] == 2 or tail[1] == 0:
+            ok = False
+    return ok
+
+
 def orient(tuples: list, occ: dict) -> dict:
     """Orient each component by the label rule and the under passes; return {edge: head}."""
     head: dict = {}
@@ -224,12 +236,7 @@ def orient(tuples: list, occ: dict) -> dict:
             k = len(seq)
             if [e for e, _ in seq] != list(range(m, m + k)):
                 continue
-            ok = True
-            for e, h2 in seq:
-                o = occ[e]
-                tail = o[1] if o[0] == h2 else o[0]
-                if h2[1] == 2 or tail[1] == 0:
-                    ok = False
+            ok = _under_passes_ok(seq, occ)
             if k == 1:
                 msg = "a component with one edge"
                 raise InvalidError(msg)
@@ -238,8 +245,7 @@ def orient(tuples: list, occ: dict) -> dict:
         if len(good) != 1:
             msg = "orientation is not defined by the labels and the under passes"
             raise InvalidError(msg)
-        for e, h in good[0]:
-            head[e] = h
+        head.update(dict(good[0]))
     return head
 
 
@@ -406,16 +412,9 @@ def tl_compose(top: tuple, bottom: tuple, n: int) -> tuple:
             return top[p]
         return 2 * n + bottom[p - 2 * n]
 
-    def glue(p: int) -> int | None:
-        if n <= p < 2 * n:
-            return 2 * n + (p - n)
-        if 2 * n <= p < 3 * n:
-            return p - 2 * n + n
-        return None
-
     result = [0] * (2 * n)
     ends = list(range(n)) + [3 * n + i for i in range(n)]
-    used = set()
+    used: set = set()
     for s in ends:
         if s in used:
             continue
@@ -424,7 +423,7 @@ def tl_compose(top: tuple, bottom: tuple, n: int) -> tuple:
         while True:
             q = partner(p)
             used.add(q)
-            g = glue(q)
+            g = _tl_glue(q, n)
             if g is None:
                 break
             used.add(g)
@@ -433,6 +432,20 @@ def tl_compose(top: tuple, bottom: tuple, n: int) -> tuple:
         b = q if q < n else q - 2 * n
         result[a] = b
         result[b] = a
+    return tuple(result), _tl_loops(partner, used, n)
+
+
+def _tl_glue(p: int, n: int) -> int | None:
+    """Return the point of the other diagram that is glued to p, or None."""
+    if n <= p < 2 * n:
+        return 2 * n + (p - n)
+    if 2 * n <= p < 3 * n:
+        return p - 2 * n + n
+    return None
+
+
+def _tl_loops(partner: Callable[[int], int], used: set, n: int) -> int:
+    """Count the closed loops among the glued points that no open path used."""
     loops = 0
     for s in range(n, 2 * n):
         if s in used:
@@ -443,8 +456,8 @@ def tl_compose(top: tuple, bottom: tuple, n: int) -> tuple:
             used.add(p)
             q = partner(p)
             used.add(q)
-            p = glue(q)
-    return tuple(result), loops
+            p = _tl_glue(q, n)
+    return loops
 
 
 def bracket_tl(n: int, word: list) -> dict:
