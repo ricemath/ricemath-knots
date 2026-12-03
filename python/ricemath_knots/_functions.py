@@ -62,11 +62,14 @@ EXTRA_CALLS = [
 ]
 for _name, _ins, _outs in EXTRA_CALLS:
     _function = getattr(n.LIB, "rm_knots_" + _name)
-    _function.argtypes, _function.restype = [
-        *[ct.POINTER(t) if issubclass(t, ct.Structure) else t for t in _ins],
-        *[ct.POINTER(t) for t in _outs],
-        ct.POINTER(n.Detail),
-    ], ct.c_int32
+    _function.argtypes, _function.restype = (
+        [
+            *[ct.POINTER(t) if issubclass(t, ct.Structure) else t for t in _ins],
+            *[ct.POINTER(t) for t in _outs],
+            ct.POINTER(n.Detail),
+        ],
+        ct.c_int32,
+    )
     n.CALLS.append((_name, _ins, _outs))
 
 
