@@ -504,7 +504,7 @@ fn unit_inverse(value: u32, q: u32) -> u32 {
 
 #[cfg(test)]
 mod mutant_tests {
-    use super::{checked_pow, mod_pow, paint_free, prime_below_limit, valuation, NO_ARC};
+    use super::{NO_ARC, checked_pow, mod_pow, paint_free, prime_below_limit, valuation};
     use crate::PdCode;
 
     #[test]
