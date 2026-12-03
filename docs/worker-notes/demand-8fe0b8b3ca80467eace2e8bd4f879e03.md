@@ -10,3 +10,4 @@ First gate caught unsafe-operation lint failures. Split pointer writes and moved
 C lint and Python lint pass. Gate is running workspace tests; added runtime type annotations and boundary checks for caller output preservation.
 Boundary tests pass with immutable sentinels preserved on an undersized Burau buffer. Rust workspace tests and C sanitizer smoke pass so far; gate continues.
 Gate passed Rust, C, docs, and embedded no_std builds, then staticcheck failed writing its read-only user cache. Rerunning with XDG_CACHE_HOME in /tmp; no repository setting changed.
+Final focused suite has 37 passing tests, including exact ctypes layouts and buffer boundaries. Full gate is rerunning with the temporary cache; no changes to fixtures, dependencies, or core Rust modules.
