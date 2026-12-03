@@ -10,7 +10,7 @@ signatures: |
 summary: "the Kauffman bracket in A and the Jones polynomial in t^(1/2)"
 fixture: exact.tsv kauffman_bracket
 formula: "<D> = sum over states A^(#A - #B) delta^(loops - 1), delta = -A^2 - A^-2; V = (-A^3)^(-w) <D> with A^k -> t^(-k/4)"
-range_note: "at most 24 crossings (the state sum has 2^n states); the fixture diagrams have at most 15"
+range_note: "at most 24 crossings (the state sum has 2^n states); canonical two-strand closures combine two smoothing connectivities without enumerating states; the fixture diagrams have at most 15"
 citations:
   - source: "Kauffman, L. H., State models and the Jones polynomial (1987) (not read in the seed session)"
     locator: "missing"
