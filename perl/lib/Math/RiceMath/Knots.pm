@@ -72,30 +72,14 @@ L<Math::RiceMath::Knots::Poly> for construction and checked arithmetic.
 The class name of the exact two-variable polynomial type. See
 L<Math::RiceMath::Knots::Poly> for its exponent windows and methods.
 
-=head2 alexander_polynomial
+=head2 alexander_polynomial, conway_polynomial, knot_determinant, arf_invariant
 
-The normalized Alexander polynomial of a knot diagram. See
-L<Math::RiceMath::Knots::Alexander>.
+The knot invariants of a knot diagram. See L<Math::RiceMath::Knots::Alexander>.
 
-=head2 conway_polynomial
+=head2 braid_closure, exponent_sum
 
-The Conway polynomial of a knot diagram.
-
-=head2 knot_determinant
-
-The knot determinant as a digit string.
-
-=head2 arf_invariant
-
-The Arf invariant, 0 or 1.
-
-=head2 braid_closure
-
-The closure of a braid word as a PD code. See L<Math::RiceMath::Knots::Braids>.
-
-=head2 exponent_sum
-
-The exponent sum of a braid word.
+The closure of a braid word as a PD code, and its exponent sum.
+See L<Math::RiceMath::Knots::Braids>.
 
 =head1 LICENSE
 
