@@ -175,7 +175,15 @@ for f in $PERL_FILES; do
 done
 if have podchecker; then
   for f in $PERL_PMS; do
-    podchecker -warnings -warnings "$f"
+    if pod_output=$(podchecker -warnings -warnings "$f" 2>&1); then
+      printf '%s\n' "$pod_output"
+    else
+      printf '%s\n' "$pod_output"
+      exit 1
+    fi
+    if printf '%s\n' "$pod_output" | grep -q '\*\*\* WARNING:'; then
+      exit 1
+    fi
   done
 fi
 
