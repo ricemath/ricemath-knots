@@ -104,7 +104,10 @@ fn bracket_last_needed_delta_power() {
     assert_eq!(ricemath_knots::kauffman_bracket(&pd), Ok(expected));
 }
 
-fn boundary_probe_command(executable: &std::path::Path, runner: Option<&str>) -> std::process::Command {
+fn boundary_probe_command(
+    executable: &std::path::Path,
+    runner: Option<&str>,
+) -> std::process::Command {
     // Cargo runner strings use whitespace-separated program and arguments.
     let mut words = runner.unwrap_or_default().split_whitespace();
     if let Some(program) = words.next() {
@@ -123,7 +126,10 @@ fn boundary_probe_preserves_runner_arguments() {
     use std::path::Path;
 
     let executable = Path::new("test binary");
-    let command = boundary_probe_command(executable, Some("qemu-s390x-static -L /usr/s390x-linux-gnu"));
+    let command = boundary_probe_command(
+        executable,
+        Some("qemu-s390x-static -L /usr/s390x-linux-gnu"),
+    );
     assert_eq!(command.get_program(), OsStr::new("qemu-s390x-static"));
     assert_eq!(
         command.get_args().collect::<Vec<_>>(),
