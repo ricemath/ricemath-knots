@@ -1,0 +1,6 @@
+KNOTS-PYTHON-2: fix author post-check findings
+
+Bind part 2 names explicitly in __init__.py, reuse test_part1._decode,
+narrow the _number type, and set argtypes/restype in one assignment.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
