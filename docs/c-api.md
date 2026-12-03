@@ -90,7 +90,7 @@ This struct occupies 16 KB: use static or heap storage on a small stack.
 
 ## Functions
 
-All 20 functions below return an `int32_t` status. Names have the prefix
+All 24 functions below return an `int32_t` status. Names have the prefix
 `rm_knots_`. In this table `pd` is `const rm_knots_pd *`; `a` and `b` are
 `const rm_knots_braid *`. Every row ends with the additional argument
 `rm_knots_error_detail *detail`, which may be `NULL`. Output arguments are pointers.
@@ -119,7 +119,16 @@ All quantities are dimensionless; boolean outputs are `int32_t` 0 or 1.
 | moves | `seifert_circle_count(pd, size_t *out)` | Seifert circle count |
 | moves | `is_alternating(pd, int32_t *out)` | Whether the diagram is alternating |
 
-The four Dehornoy functions have a work capacity of 4096 letters. Polynomial
+Appended exports: `arf_invariant(pd, int32_t *out)` returns the knot Arf invariant;
+`fox_coloring_count_mod(pd, uint32_t n, uint64_t *out_lo, uint64_t *out_hi)`
+counts colourings for composite moduli as well; `is_fox_colorable(pd, uint32_t n,
+int32_t *out)` tests nonconstant colourability. `burau_matrix(b,
+rm_knots_laurent *out, size_t capacity, size_t *written)` writes a row-major
+matrix of `strands * strands` Laurent entries. Capacity counts entries, not bytes;
+an undersized buffer reports invalid input at `out` and preserves all outputs.
+Each export ends with caller-owned `detail`, as above.
+
+The five Dehornoy functions have a work capacity of 4096 letters. Polynomial
 windows, integer overflow and work capacity can prevent a representable result.
 Crossing limits bound inputs, not execution time: bracket and HOMFLY-PT are exponential.
 

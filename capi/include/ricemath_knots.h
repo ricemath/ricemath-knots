@@ -116,6 +116,14 @@ int32_t rm_knots_is_alternating(const rm_knots_pd *pd, int32_t *out, rm_knots_er
 int32_t rm_knots_braid_closure(const rm_knots_braid *b, rm_knots_pd *out, rm_knots_error_detail *detail);
 /* Sum the braid exponents. */
 int32_t rm_knots_exponent_sum(const rm_knots_braid *b, int32_t *out, rm_knots_error_detail *detail);
+/* Arf invariant of a knot. */
+int32_t rm_knots_arf_invariant(const rm_knots_pd *pd, int32_t *out, rm_knots_error_detail *detail);
+/* Pointers are null or aligned and valid; outputs and detail are writable and distinct. */
+int32_t rm_knots_fox_coloring_count_mod(const rm_knots_pd *pd, uint32_t n, uint64_t *out_lo, uint64_t *out_hi, rm_knots_error_detail *detail);
+/* Pointers are null or aligned and valid; outputs and detail are writable and distinct. */
+int32_t rm_knots_is_fox_colorable(const rm_knots_pd *pd, uint32_t n, int32_t *out, rm_knots_error_detail *detail);
+/* All outputs and detail are distinct from each other and the input. */
+int32_t rm_knots_burau_matrix(const rm_knots_braid *b, rm_knots_laurent *out, size_t capacity, size_t *written, rm_knots_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
