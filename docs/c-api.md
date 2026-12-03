@@ -127,6 +127,13 @@ uint64_t *workspace, size_t capacity, rm_knots_laurent *out, size_t *written)` w
 matrix of `strands * strands` Laurent entries. Capacity counts entries, not bytes;
 an undersized buffer reports invalid input at `out` and preserves all outputs.
 Workspace holds 33280 writable uint64_t words, distinct from every other argument.
+Further appended exports, each taking `pd` and writing to `out`:
+`all_a_state_circles(pd, size_t *out)` and `all_b_state_circles(pd, size_t *out)` count the
+circles of the extreme states; `is_plus_adequate(pd, int32_t *out)` and
+`is_minus_adequate(pd, int32_t *out)` test adequacy; `braid_index_lower_bound(pd, size_t *out)`
+gives the HOMFLY-PT lower bound of the braid index; `kink_count(pd, size_t *out)` counts the
+Reidemeister I kinks; `remove_kinks(pd, rm_knots_pd *out, size_t *out_circles)` writes the diagram
+without kinks and the count of dropped circles.
 Each export ends with caller-owned `detail`, as above.
 
 The five Dehornoy functions have a work capacity of 4096 letters. Polynomial

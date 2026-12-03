@@ -698,6 +698,55 @@ pub unsafe extern "C" fn rm_knots_burau_matrix(
     })();
     finish(result, detail)
 }
+pd_value!("Circles of the all-A state.", rm_knots_all_a_state_circles, ricemath_knots::bracket::all_a_state_circles, pd; usize);
+pd_value!("Circles of the all-B state.", rm_knots_all_b_state_circles, ricemath_knots::bracket::all_b_state_circles, pd; usize);
+pd_value!("Test plus-adequacy of the diagram.", rm_knots_is_plus_adequate, ricemath_knots::bracket::is_plus_adequate, pd; i32);
+pd_value!("Test minus-adequacy of the diagram.", rm_knots_is_minus_adequate, ricemath_knots::bracket::is_minus_adequate, pd; i32);
+result_value!("Lower bound of the braid index; up to `MAX_HOMFLY_CROSSINGS` crossings.", rm_knots_braid_index_lower_bound, pd: RmKnotsPd, pd_code, ricemath_knots::homfly::braid_index_lower_bound, core::convert::identity; usize);
+pd_value!("Count the Reidemeister I kinks.", rm_knots_kink_count, ricemath_knots::moves::kink_count, pd; usize);
+/// Remove every kink; write the diagram and the count of dropped circles.
+///
+/// # Safety
+/// Pointers are null or aligned and valid; outputs and detail are writable and distinct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_knots_remove_kinks(
+    pd: *const RmKnotsPd,
+    out: *mut RmKnotsPd,
+    out_circles: *mut usize,
+    detail: *mut RmKnotsErrorDetail,
+) -> i32 {
+    let result = (|| {
+        for (null, position, field) in [
+            (pd.is_null(), 0, "pd"),
+            (out.is_null(), 1, "out"),
+            (out_circles.is_null(), 2, "out_circles"),
+        ] {
+            if null {
+                return Err(Fault {
+                    code: 3 + 256 * (position + 1),
+                    field,
+                    reason: "the pointer is null",
+                });
+            }
+        }
+        let (image, circles) = guarded(|| {
+            // SAFETY: null was checked and the caller guarantees aligned valid input.
+            let input = unsafe { pd.read() };
+            let pd = pd_code(&input).map_err(|e| fault_at(&e, 0))?;
+            ricemath_knots::moves::remove_kinks(&pd).map_err(|e| fault_of(&e, &["pd"]))
+        })?;
+        // SAFETY: out was checked and is a distinct aligned writable pointer.
+        unsafe {
+            out.write(pd_of(&image));
+        }
+        // SAFETY: out_circles was checked and is a distinct aligned writable pointer.
+        unsafe {
+            out_circles.write(circles);
+        }
+        Ok(())
+    })();
+    finish(result, detail)
+}
 
 #[cfg(test)]
 #[rustfmt::skip]
