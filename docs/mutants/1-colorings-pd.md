@@ -71,3 +71,17 @@ a TIMEOUT is a killed mutant. A finite loop may still exceed the runner timeout.
 | colorings:489 | `/=` to `%=` | Given 81 and prime three, when its valuation is evaluated, then it is four (`src/colorings.rs`, `prime_powers_and_valuations`). |
 | pd:274 | function to `true` | Given alternating endpoints on one vertex, when planarity is checked, then it is false (`src/pd.rs`, `crossing_rotation_can_be_nonplanar`). |
 | pd:590 | `||` to `&&` | Given an edge outside the valid range, when its successor is requested, then it is None (`tests/mutants_1_colorings_pd.rs`, `edge_walk_rejects_labels_outside_the_diagram`). |
+
+## Validation method
+
+The location-filtered run exercised 66 mutations with the library unit tests and
+`mutants_1_colorings_pd`, `alexander`, `colorings`, and `coloring_mod` integration
+targets: 39 caught and 27 missed, without timeouts. Its two non-equivalent misses
+were the odd-divisor primality mutations, prompting additional odd composite
+cases and a separate two-mutation rerun. The other 25 misses are listed above.
+The first line counts only the original 39, rather than all generated mutations.
+
+Two jobs are used to respect the repository CPU limit. The final unfiltered
+531-mutation run uses optimized test code and a 20-second test timeout; an
+unfinished run or a timeout is not reported as a successful kill. The gate uses
+`XDG_CACHE_HOME` under `target/` because the default staticcheck cache is read-only.
