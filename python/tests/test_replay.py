@@ -133,7 +133,7 @@ def poly2_bits(value: k.Poly2) -> list[str]:
 def result_bits(name: str, args: list[Any], value: object) -> list[str]:
     """Bits of the result of one call, in the layout of the native example."""
     result = cast("Any", value)
-    out = [number(int(result)) if isinstance(result, int) else ""]
+    out = [number(int(result)) if isinstance(value, int) else ""]
     if name == "burau_matrix":
         out = [w for poly in args[1][:result] for w in laurent_bits(poly)]
     elif name == "handle_reduce":
