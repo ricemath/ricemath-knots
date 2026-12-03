@@ -60,8 +60,8 @@ fn oriented_ids_must_be_nonzero_and_unique() {
 }
 
 #[test]
-fn even_composites_are_not_prime_moduli() {
-    for n in [6, 10, 14, 22, 26, 65534] {
+fn composites_are_not_prime_moduli() {
+    for n in [6, 9, 10, 15, 21, 25, 49, 121, 65534] {
         assert!(fox_coloring_count(&PdCode::unknot(), n).is_err());
         assert_eq!(
             fox_coloring_count_mod(&PdCode::unknot(), n).unwrap(),

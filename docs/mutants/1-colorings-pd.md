@@ -1,4 +1,4 @@
-Previously uncaught: 39; killed by this row: pending verification; equivalent: pending verification.
+Previously uncaught: 39; killed by this row: 14; equivalent: 25.
 
 The locations below use the work packet's line numbers, which remain unchanged.
 Only test modules and tests have changed. All references are to exact arithmetic
@@ -11,6 +11,7 @@ or caller-generated diagrams, without knot table data.
 | alexander:64 | `-` to `+` | Increasing MINOR from 19 to 21 adds unused rows and columns because every matrix operation is restricted to size at most 19. |
 | alexander:64 | `-` to `/` | Dividing the crossing limit by one makes MINOR 20, adding only unused storage. |
 | alexander:83 | `-` to `/` | The added final elimination iteration has no trailing rows, and a zero final pivot already means determinant zero. |
+| alexander:98 | `+` to `*` | Including the pivot row clears only that consumed row, after its top row and pivot have been copied for all remaining operations. |
 | alexander:100 | `+` to `*` | Processing column k additionally writes zero there by subtracting identical products, before the explicit zero assignment. |
 | alexander:252 | `-` to `+` | The parity of last minus first equals the parity of last plus first, whose difference is twice first. |
 | alexander:258 | `-` to `+` | Taking extra coefficients after last can copy only zeros, into an output already initialized to zero. |
@@ -52,11 +53,10 @@ a TIMEOUT is a killed mutant. A finite loop may still exceed the runner timeout.
 | pd:593 `<<` to `>>` | next_edge has no loop; incorrect successors can prevent callers' uncapped component traversals from returning to their start. |
 | pd:597 `-` to `/` | next_edge has no loop; an incorrect mask can prevent callers' uncapped component traversals from returning to their start. |
 
-## Regression coverage for the remaining 15 mutations
+## Regression coverage for the remaining 14 mutations
 
 | Location | Mutation | Given / When / Then proof |
 |---|---|---|
-| alexander:98 | `+` to `*` | Given an identity minor, when determinant is evaluated, then it is one (`src/alexander.rs`, `identity_minor_preserves_pivots`). |
 | alexander:153 | `<` to `<=` | Given a 20-crossing stabilized unknot, when its Alexander polynomial is evaluated, then it is one (`tests/mutants_1_colorings_pd.rs`, `alexander_accepts_twenty_crossing_unknot`). |
 | alexander:195 | `>` to `>=` | Given that same diagram exactly at the limit, when evaluated, then it is accepted (same test). |
 | alexander:204 | `-` to `+` | Given that same diagram, when interpolated at the capacity boundary, then it returns one (same test). |
@@ -66,8 +66,8 @@ a TIMEOUT is a killed mutant. A finite loop may still exceed the runner timeout.
 | colorings:193 | `==` to `!=` | Given an unpainted two-edge component, when painted, then both edges have the same owner (`src/colorings.rs`, `free_component_is_painted_once`). |
 | colorings:198 | `+=` to `*=` | Given two prior arcs and one free component, when painted, then the arc count is three (same test). |
 | colorings:198 | `+=` to `-=` | Given two prior arcs and one free component, when painted, then the arc count is three (same test). |
-| colorings:342 | `%` to `+` | Given an even composite modulus such as six, when prime coloring is requested, then it is rejected (`tests/mutants_1_colorings_pd.rs`, `even_composites_are_not_prime_moduli`). |
-| colorings:342 | `%` to `/` | Given an even composite modulus such as six, when prime coloring is requested, then it is rejected (same test). |
+| colorings:342 | `%` to `+` | Given an odd composite modulus such as nine, when prime coloring is requested, then it is rejected (`tests/mutants_1_colorings_pd.rs`, `composites_are_not_prime_moduli`). |
+| colorings:342 | `%` to `/` | Given an odd composite modulus such as nine, when prime coloring is requested, then it is rejected (same test). |
 | colorings:489 | `/=` to `%=` | Given 81 and prime three, when its valuation is evaluated, then it is four (`src/colorings.rs`, `prime_powers_and_valuations`). |
 | pd:274 | function to `true` | Given alternating endpoints on one vertex, when planarity is checked, then it is false (`src/pd.rs`, `crossing_rotation_can_be_nonplanar`). |
 | pd:590 | `||` to `&&` | Given an edge outside the valid range, when its successor is requested, then it is None (`tests/mutants_1_colorings_pd.rs`, `edge_walk_rejects_labels_outside_the_diagram`). |
