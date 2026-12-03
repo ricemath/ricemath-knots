@@ -104,33 +104,37 @@ fn bracket_last_needed_delta_power() {
     assert_eq!(ricemath_knots::kauffman_bracket(&pd), Ok(expected));
 }
 
-// Given 24 two-strand crossings, when evaluated, then the full state sum is exact.
+// Given 24 two-strand crossings of either sign, when evaluated, then the state sum is exact.
 #[test]
 fn bracket_accepts_crossing_limit() {
     let n = 24;
-    let pd = closure(2, &[1; 24]);
     let delta = LaurentPoly::from_coefficients(-2, &[-1, 0, 0, 0, -1]).unwrap();
-    // The all-A state has two circles. With k B-smoothings there are k circles,
-    // and binomial(n, k) states share that smoothing weight and circle count.
-    let mut expected = delta.shifted(n).unwrap();
-    let mut power = LaurentPoly::one();
-    let mut choose = 1_i64;
-    for k in 1..=n {
-        choose = choose * i64::from(n - k + 1) / i64::from(k);
-        expected = expected
-            .checked_add(
-                &power
-                    .checked_scale(choose)
-                    .unwrap()
-                    .shifted(n - 2 * k)
-                    .unwrap(),
-            )
-            .unwrap();
-        if k < n {
-            power = power.checked_mul(&delta).unwrap();
+    for sign in [1_i8, -1] {
+        let pd = closure(2, &[sign; 24]);
+        let sign = i32::from(sign);
+        // For positive crossings the all-A state has two circles. With k
+        // B-smoothings there are k circles and binomial(n, k) such states.
+        // Mirroring swaps A and B, negating every smoothing weight exponent.
+        let mut expected = delta.shifted(sign * n).unwrap();
+        let mut power = LaurentPoly::one();
+        let mut choose = 1_i64;
+        for k in 1..=n {
+            choose = choose * i64::from(n - k + 1) / i64::from(k);
+            expected = expected
+                .checked_add(
+                    &power
+                        .checked_scale(choose)
+                        .unwrap()
+                        .shifted(sign * (n - 2 * k))
+                        .unwrap(),
+                )
+                .unwrap();
+            if k < n {
+                power = power.checked_mul(&delta).unwrap();
+            }
         }
+        assert_eq!(ricemath_knots::kauffman_bracket(&pd), Ok(expected));
     }
-    assert_eq!(ricemath_knots::kauffman_bracket(&pd), Ok(expected));
 }
 
 // Given short signed two-strand words, when evaluated, then every smoothing state agrees.
