@@ -284,4 +284,57 @@ if have octave && have mkoctfile; then
   echo "MATLAB steps: $(( $(date +%s) - M_START )) s"
 fi
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+EXCEL_START=$(date +%s)
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then
+  if have node; then node excel/tools/addin.mjs functions-json --check; fi
+else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
+
+step "Excel: tsc --strict --noEmit"
+if have tsc; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+  else echo "SKIPPED: @types/node is not installed; Excel test types"; fi
+fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+python3 -I - <<'PYEXCEL'
+from pathlib import Path
+import re
+for path in sorted(Path('excel').rglob('*')):
+    if path.suffix not in {'.ts', '.js', '.mjs'}:
+        continue
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if re.search(r'\beslint-disable', line) and not re.search(
+            r'// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*$', line
+        ):
+            raise SystemExit(f'{path}:{number}: eslint-disable needs a rule and -- reason')
+PYEXCEL
+if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  if have eslint; then eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests; fi
+else echo "SKIPPED: typescript-eslint is not installed"; fi
+if have prettier; then prettier --config excel/package.json --check excel; fi
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  if have node; then node excel/tools/addin.mjs check-manifest; fi
+else echo "SKIPPED: excel/manifest.xml is not present"; fi
+
+step "Excel: custom functions under Node over the wasm module"
+if ! have node; then :
+elif [ ! -d "$(rustc --print sysroot)/lib/rustlib/wasm32-unknown-unknown" ]; then
+  echo "SKIPPED: the target wasm32-unknown-unknown is not installed"
+else
+  RICEMATH_KNOTS_WASM="$PWD/target/wasm/ricemath_knots_wasm.wasm" RICEMATH_KNOTS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+fi
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  if have node && have tsc; then node excel/tools/addin.mjs build target/excel/dist; fi
+else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
+echo "Excel steps: $(( $(date +%s) - EXCEL_START )) s"
+
 printf '\nGATE GREEN\n'
