@@ -9,9 +9,20 @@ use Math::RiceMath::Knots::Error;
 use Math::RiceMath::Knots::Braid;
 use Math::RiceMath::Knots::Pd;
 use Math::RiceMath::Knots::Poly;
+use Math::RiceMath::Knots::Alexander;
+use Math::RiceMath::Knots::Braids;
 
 our $VERSION   = '0.1.0';
-our @EXPORT_OK = qw(BraidWord PdCode Roles LaurentPoly Poly2);
+our @EXPORT_OK = qw(BraidWord PdCode Roles LaurentPoly Poly2
+    alexander_polynomial conway_polynomial knot_determinant arf_invariant
+    braid_closure exponent_sum);
+
+sub alexander_polynomial { return Math::RiceMath::Knots::Alexander::alexander_polynomial(@_) }
+sub conway_polynomial    { return Math::RiceMath::Knots::Alexander::conway_polynomial(@_) }
+sub knot_determinant     { return Math::RiceMath::Knots::Alexander::knot_determinant(@_) }
+sub arf_invariant        { return Math::RiceMath::Knots::Alexander::arf_invariant(@_) }
+sub braid_closure        { return Math::RiceMath::Knots::Braids::braid_closure(@_) }
+sub exponent_sum         { return Math::RiceMath::Knots::Braids::exponent_sum(@_) }
 
 sub BraidWord   { return 'Math::RiceMath::Knots::Braid' }
 sub PdCode      { return 'Math::RiceMath::Knots::Pd::PdCode' }
@@ -60,6 +71,15 @@ L<Math::RiceMath::Knots::Poly> for construction and checked arithmetic.
 
 The class name of the exact two-variable polynomial type. See
 L<Math::RiceMath::Knots::Poly> for its exponent windows and methods.
+
+=head2 alexander_polynomial, conway_polynomial, knot_determinant, arf_invariant
+
+The knot invariants of a knot diagram. See L<Math::RiceMath::Knots::Alexander>.
+
+=head2 braid_closure, exponent_sum
+
+The closure of a braid word as a PD code, and its exponent sum.
+See L<Math::RiceMath::Knots::Braids>.
 
 =head1 LICENSE
 

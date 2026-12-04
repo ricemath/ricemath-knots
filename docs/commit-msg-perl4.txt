@@ -1,0 +1,9 @@
+KNOTS-PERL-4-ALEXANDER-BRAIDS: trim to the 400-line budget
+
+Cut Alexander.pm, Braids.pm, Knots.pm POD and 14-alexander.t to 392 changed
+lines. tools/gate.sh ends with GATE GREEN; perl/t/14-alexander.t passes and
+replays the exact.tsv and arf.tsv rows of the 6 functions (959 tests in the
+4 Perl test files). perlcritic and perltidy are not installed here, so the gate
+skipped them.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
