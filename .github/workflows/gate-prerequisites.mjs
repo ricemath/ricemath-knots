@@ -153,3 +153,74 @@ test('Given the gate targets, when Rust is provisioned, then the toolchain decla
     assert.ok(declared.includes(`"${target}"`), `rust-toolchain.toml must provision ${target}`);
   }
 });
+
+function runReleaseCheck(transform = () => {}) {
+  const script = gate.match(/python3 -I - <<'PYRELEASE'\n([\s\S]*?)\nPYRELEASE/);
+  assert.ok(script, 'the gate must contain the release-file validation step');
+  const root = mkdtempSync(join(tmpdir(), 'gate-release-'));
+  try {
+    const files = {
+      'CITATION.cff': readFileSync(new URL('../../CITATION.cff', import.meta.url), 'utf8'),
+      '.zenodo.json': readFileSync(new URL('../../.zenodo.json', import.meta.url), 'utf8'),
+    };
+    transform(files);
+    for (const [name, content] of Object.entries(files)) writeFileSync(join(root, name), content);
+    return spawnSync('python3', ['-I', '-c', script[1]], {
+      cwd: root, encoding: 'utf8', timeout: 3000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test('Given real release files, when the gate validates them, then owner fields are empty and validation passes', () => {
+  const result = runReleaseCheck();
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const field of ['doi', 'orcid', 'date-released']) {
+  test(`Given CITATION.cff with filled ${field}, when validated, then the gate rejects it`, () => {
+    const result = runReleaseCheck((files) => {
+      files['CITATION.cff'] += `\n${field}: "filled"\n`;
+    });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+for (const field of ['doi', 'publication_date', 'orcid']) {
+  test(`Given Zenodo metadata with filled ${field}, when validated, then the gate rejects it`, () => {
+    const result = runReleaseCheck((files) => {
+      const zenodo = JSON.parse(files['.zenodo.json']);
+      if (field === 'orcid') zenodo.creators[0].orcid = 'filled';
+      else zenodo[field] = 'filled';
+      files['.zenodo.json'] = JSON.stringify(zenodo);
+    });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+
+test('Given CI, when push or pull_request occurs, then pinned actions provision tools and run the gate in order', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /permissions:\n  contents: read\n/);
+  assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04\n/);
+  for (const line of workflow.split('\n').filter((line) => line.includes('uses:'))) {
+    assert.match(line, /uses: actions\/[\w-]+@[a-f0-9]{40} # v[\d.]+$/);
+  }
+  let previous = -1;
+  for (const step of [
+    'uses: actions/checkout@',
+    'rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt',
+    'rustup default 1.100.1', 'uses: actions/setup-node@', 'node-version: 22',
+    'uses: actions/setup-go@', "go-version: '1.26.11'", 'cache: false',
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs', 'nice -n 10 tools/gate.sh',
+  ]) {
+    const current = workflow.indexOf(step);
+    assert.ok(current > previous, `workflow must include ${step} in order`);
+    previous = current;
+  }
+});
