@@ -28,6 +28,10 @@ await test("every native R line replays with equal bits or the mapped Excel erro
   const wasm = process.env.RICEMATH_KNOTS_WASM;
   assert.ok(wasm, "RICEMATH_KNOTS_WASM must name the wasm module");
   const knots = await load(await readFile(wasm));
+  for (const member of Object.keys(knots.f64)) {
+    const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
+    if (member !== "call") assert.equal(typeof bindings[name], "function", `missing ${member}`);
+  }
   setEngine(knots);
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
   const rows = await fixtures();

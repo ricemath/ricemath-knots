@@ -36,43 +36,44 @@ function polynomial(value: Laurent): Cell[][] {
  * The symmetric Alexander polynomial in t, normalized at t = 1.
  * @customfunction ALEXANDER_POLYNOMIAL
  * @param pd Dimensionless crossing labels, four per row; a knot with 0..20 crossings, labels 1..128.
- * @returns Dimensionless one-row array: low exponent, coefficient count, then coefficients in t; wide integers are digit text. */
+ * @returns Dimensionless one-row array: low exponent, coefficient count, then coefficients in t; wide integers are digit text.
+ */
 export function alexander_polynomial(pd: number[][]): Cell[][] {
   return call((): Cell[][] => polynomial(engine().f64.alexanderPolynomial(diagram(pd, 20))));
 }
+
 /**
  * The Conway polynomial in z.
  * @customfunction CONWAY_POLYNOMIAL
  * @param pd Dimensionless crossing labels, four per row; a knot with 0..20 crossings, labels 1..128.
- * @returns Dimensionless one-row array: low exponent, coefficient count, then coefficients in z; wide integers are digit text. */
+ * @returns Dimensionless one-row array: low exponent, coefficient count, then coefficients in z; wide integers are digit text.
+ */
 export function conway_polynomial(pd: number[][]): Cell[][] {
   return call((): Cell[][] => polynomial(engine().f64.conwayPolynomial(diagram(pd, 20))));
 }
+
 /**
  * The knot determinant, the absolute Alexander value at -1.
  * @customfunction KNOT_DETERMINANT
  * @param pd Dimensionless crossing labels, four per row; a knot with 0..20 crossings, labels 1..128.
- * @returns Dimensionless unsigned integer; values above 2^53 - 1 are digit text. */
+ * @returns Dimensionless unsigned integer; values above 2^53 - 1 are digit text.
+ */
 export function knot_determinant(pd: number[][]): Cell {
   return call((): Cell => integer(engine().f64.knotDeterminant(diagram(pd, 20))));
 }
+
 /**
  * The Arf invariant, the Conway coefficient of z^2 modulo 2.
  * @customfunction ARF_INVARIANT
  * @param pd Dimensionless crossing labels, four per row; a knot with 0..20 crossings, labels 1..128.
- * @returns Dimensionless integer 0 or 1. */
+ * @returns Dimensionless integer 0 or 1.
+ */
 export function arf_invariant(pd: number[][]): number {
   return call((): number => engine().f64.arfInvariant(diagram(pd, 20)));
 }
-
 function checked(value: number, name: string, low = 0, high = 4294967295): number {
   if (!Number.isInteger(value) || value < low || value > high) {
-    throw new KnotsError(
-      STATUS.INVALID_INPUT,
-      "invalid_input",
-      name,
-      `expected integer ${String(low)}..${String(high)}`,
-    );
+    throw new KnotsError(STATUS.INVALID_INPUT, "invalid_input", name, "integer range");
   }
   return value;
 }
@@ -88,7 +89,6 @@ function braid(range: number[][]): BraidInput {
 function diagramResult(value: Diagram): number[] {
   return [value.count, ...value.crossings.flat(), ...value.signs];
 }
-
 function reduced(b: number[][]): number[][] {
   const value = engine().f64.handleReduce(braid(b));
   return [[value.strands, value.len, ...value.letters]];
