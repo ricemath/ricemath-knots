@@ -103,3 +103,18 @@ and static analysis, then failed at Wine startup: `/run/user/1000/wine` is
 read-only. `XDG_CACHE_HOME` was redirected into target/ for the Go tools;
 `XDG_RUNTIME_DIR`, `WINE_SERVER_DIR`, and `TMPDIR` overrides did not redirect
 Wine's server directory. No `GATE GREEN` result is claimed.
+
+### Validation after integration
+
+The focused command `nice -n 10 cargo test --offline --locked -j 2
+--test mutants_3_pd_alexander --lib` passed 20 library tests and all five
+integration tests; the integration suite finished in 0.66 seconds.
+The unchanged `tools/gate.sh`, run with `XDG_CACHE_HOME` inside `target/`,
+passed Rust workspace and no_std tests, fixture checks, C checks, Go race tests
+and cross-builds, all 2,827 Perl tests, WebAssembly replay, all 80 Python tests,
+MATLAB tests (`run_tests: 0 failed`), all ten Excel tests, and XLL compilation
+and static analysis. The MATLAB summary is a successful result, not a failed
+test. The gate stopped before the XLL harness could run because Wine could not
+create its server directory on the read-only filesystem. No test assertion
+failed; the XLL runtime check remains unverified and no `GATE GREEN` result
+is claimed. No implementation or fixture change was needed for this validation.
