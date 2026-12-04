@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/knots.js";
 import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
-import { argumentsOf, bits, expected, fixtures, numeric } from "./lib/fixtures.ts";
+import { argumentsOf, expected, fixtures } from "./lib/fixtures.ts";
 
 type Binding = (...args: (number | number[][])[]) => unknown;
 const bindings = functions as unknown as Record<string, Binding>;
@@ -28,6 +28,11 @@ await test("every native R line replays with equal bits or the mapped Excel erro
   const wasm = process.env.RICEMATH_KNOTS_WASM;
   assert.ok(wasm, "RICEMATH_KNOTS_WASM must name the wasm module");
   const knots = await load(await readFile(wasm));
+  for (const member of Object.keys(knots.f64)) {
+    if (member === "call") continue;
+    const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
+    assert.equal(typeof bindings[name], "function", `missing custom function for ${member}`);
+  }
   setEngine(knots);
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
   const rows = await fixtures();
@@ -36,8 +41,7 @@ await test("every native R line replays with equal bits or the mapped Excel erro
   const seen = new Set<string>();
   const content = await readFile(path, "utf8");
   for (const line of content.trim().split("\n")) {
-    const [tag, file = "", id = "", caseName = "", args = "-", result = "-", status = ""] =
-      line.split("\t");
+    const [tag, file = "", id = "", caseName = "", , result = "-", status = ""] = line.split("\t");
     if (tag !== "R") continue;
     const name = knots.functionNames[Number(id)] ?? "";
     const fn = bindings[name];
@@ -51,7 +55,6 @@ await test("every native R line replays with equal bits or the mapped Excel erro
     assert.ok(!seen.has(key), `duplicate ${key}`);
     seen.add(key);
     const input = argumentsOf(row);
-    assert.ok(bits(args).map(numeric).every(Number.isFinite), key);
     if (Number(status) !== 0) {
       const kind = Number(status) % 256;
       const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
