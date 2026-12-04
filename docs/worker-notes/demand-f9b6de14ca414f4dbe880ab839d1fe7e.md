@@ -25,3 +25,4 @@ Handle-reduction replay passed again; the full gate continues through HOMFLY rep
 The final rerun passed all Perl, WebAssembly, Python, and Octave tests; Excel and final XLL verification are next.
 Excel tests and build, Windows cross-build, clang-tidy, and cppcheck passed; the Wine harness started successfully with the writable runtime directory.
 Correction: Wine still uses /run/user/1000 despite XDG_RUNTIME_DIR and failed before the harness. All repository checks before Wine passed; investigate installed executable selection without reading external source.
+- 2026-12-04T19:42:13Z launcher: no commit for 60 s; 1206 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-f9b6de14ca414f4dbe880ab839d1fe7e.md, excel-xll/tests/docs.c, go/alexander.go, go/bracket.go, go/braid.go, go/braid_test.go, go/cgo/knotscgo.go, go/colorings.go, go/dehornoy.go, go/homfly.go, go/pd.go.
