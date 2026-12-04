@@ -29,6 +29,7 @@ function test_pkg(folder, mex_file)
     cleanup = onCleanup(@() pkg('uninstall', 'ricemath-knots'));
     pkg('unload', 'ricemath-knots');
 end
+
 %!test
 %! folder = tempname();
 %! mkdir(folder);
