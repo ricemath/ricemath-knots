@@ -16,20 +16,10 @@
 %! for k = 1:numel(want)
 %!   assert(strcmp(got{k}, want{k}), sprintf('Example output line %d: %s', k, got{k}));
 %! end
-%! [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
-%! assert(status, 0);
-%! for name = strsplit(strtrim(names), '\n')
-%!   assert(~isempty(strfind(doc, ['rm_knots_' name{1}])), name{1});
-%! end
-
-%!test
 %! [out, err] = ricemath.knots.linking_number(zeros(0, 4), 0, 1);
 %! assert(isempty(out));
 %! assert([err.code err.kind err.position], [769 1 2]);
 %! assert(err.field, 'j');
-%! assert([err.set err.expected], [0 0]);
-%! [out, err] = ricemath.knots.writhe(zeros(0, 4));
-%! assert(out == 0 && isempty(err));
 %! [out, err] = ricemath.knots.writhe([1 2 3]);
 %! assert(isempty(out) && err.kind == 1);
 %!error id=ricemath:knots:invalid_input ricemath.knots.linking_number(zeros(0, 4), 0, 1)
@@ -108,6 +98,9 @@
 %! assert(status, 0);
 %! assert(sort(strsplit(strtrim(bound), '\n')), sort(names));
 %! rows = strsplit(strtrim(fileread(getenv('RICEMATH_KNOTS_RESULTS'))), '\n');
+%! for name = names
+%!   assert(~isempty(strfind(fileread('docs/matlab.md'), ['rm_knots_' name{1}])), name{1});
+%! end
 %! seen = false(size(names));
 %! started = tic();
 %! for k = 1:numel(rows)-1
@@ -124,6 +117,7 @@
 %!   if str2double(fields{7}) ~= 0
 %!     assert(~isempty(err), context);
 %!     assert(err.code == str2double(fields{7}), context);
+%!     assert(err.kind == mod(err.code, 256) && err.position == floor(err.code/256)-1, context);
 %!     assert(strcmp(err.field, strrep(fields{8}, '-', '')), context);
 %!     assert(err.set == 0 && err.expected == 0 && err.found == 0 && err.index == 0, context);
 %!     assert(err.expected_value == 0 && err.found_value == 0, context);

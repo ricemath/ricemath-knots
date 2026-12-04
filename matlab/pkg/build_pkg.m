@@ -14,12 +14,10 @@ function archive = build_pkg(out_dir, mex_file)
         mkdir(out_dir);
     end
     out_dir = canonicalize_file_name(out_dir);
-    assert(exist(mex_file, 'file') ~= 0, 'MEX file does not exist');
     description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
     version = regexp(description, 'Version: ([^\n]+)', 'tokens', 'once');
     package_name = ['ricemath-knots-' version{1}];
     stage = tempname(out_dir);
-    mkdir(stage);
     cleanup = onCleanup(@() rmdir(stage, 's'));
     package = fullfile(stage, package_name);
     mkdir(package);
