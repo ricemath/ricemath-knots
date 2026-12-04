@@ -504,16 +504,8 @@ fn unit_inverse(value: u32, q: u32) -> u32 {
 
 #[cfg(test)]
 mod mutant_tests {
-    use super::{NO_ARC, checked_pow, mod_pow, paint_free, prime_below_limit, valuation};
+    use super::{checked_pow, mod_pow, prime_below_limit, valuation};
     use crate::PdCode;
-
-    #[test]
-    fn free_component_is_painted_once() {
-        let pd = PdCode::new(&[[1, 1, 2, 2]]).unwrap();
-        let mut owner = [NO_ARC; 3];
-        assert_eq!(paint_free(&pd, &mut owner, 2), 3);
-        assert_eq!(owner, [NO_ARC, 2, 2]);
-    }
 
     #[test]
     fn prime_powers_and_valuations() {

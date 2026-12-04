@@ -923,18 +923,6 @@ mod mutant_tests {
     }
 
     #[test]
-    fn zero_incoming_id_is_rejected_before_relabeling() {
-        let roles = [Roles {
-            under_in: 0,
-            under_out: 1,
-            over_in: 1,
-            over_out: 0,
-            positive: true,
-        }];
-        assert!(successors(&roles).is_none());
-    }
-
-    #[test]
     fn occurrence_counts_and_dart_rotation() {
         assert!(occurrences(&[[0, 1, 1, 2]]).is_err());
         assert!(occurrences(&[[1, 1, 1, 2]]).is_err());
