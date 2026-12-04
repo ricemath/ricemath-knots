@@ -20,8 +20,9 @@ struct XLOPER12 {
     } val;
     uint32_t xltype;
 };
-/* The largest ABI union member occupies 24 bytes; the 4-byte tag is at 24.
- * Alignment is 8 on Win64, rounding 28 bytes up to a total of 32 bytes. */
+/* A single reference needs 20 bytes: a 2-byte count, 2 bytes of padding,
+ * and four 4-byte coordinates. The union rounds to 24 at 8-byte alignment.
+ * The 4-byte tag is at 24; rounding 28 to alignment 8 gives 32 bytes. */
 _Static_assert(sizeof(void *) == 8, "Win64 pointers");
 _Static_assert(sizeof(XLOPER12) == 32, "XLOPER12 size");
 _Static_assert(offsetof(XLOPER12, xltype) == 24, "XLOPER12 tag offset");
