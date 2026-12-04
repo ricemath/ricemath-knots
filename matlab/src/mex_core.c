@@ -23,6 +23,8 @@ typedef struct {
 
 #include "ricemath_knots_mex_table.h"
 
+#define RMX_COPY(dst, src, n) for (size_t k_ = 0; k_ < (n); k_++) { (dst)[k_] = (double)(src)[k_]; }
+
 static void rmx_fail(const char *kind, const char *msg)
 {
     char id[80];
@@ -30,18 +32,18 @@ static void rmx_fail(const char *kind, const char *msg)
     mexErrMsgIdAndTxt(id, "%s", msg);
 }
 
-static int rmx_is_int(double x, double lo, double hi) { return x >= lo && x <= hi && x == floor(x); }
-static int rmx_is_real(const mxArray *m) { return mxIsDouble(m) && !mxIsComplex(m); }
+static int rmx_int(double x, double lo, double hi) { return x >= lo && x <= hi && x == floor(x); }
+static int rmx_real(const mxArray *m) { return mxIsDouble(m) && !mxIsComplex(m); }
 
 static const char *rmx_read_pd(const mxArray *m, rm_knots_pd *pd)
 {
     const size_t rows = mxGetM(m);
-    if (!rmx_is_real(m) || mxGetNumberOfDimensions(m) != 2) { return "pd must be a real double matrix"; }
+    if (!rmx_real(m) || mxGetNumberOfDimensions(m) != 2) { return "pd must be a real double matrix"; }
     if (rows != 0 && mxGetN(m) != 4) { return "pd must have 4 columns"; }
     if (rows > (size_t)RM_KNOTS_MAX_CROSSINGS) { return "pd has more than 64 crossings"; }
     pd->count = (uint32_t)rows;
     for (size_t k = 0; k < rows * 4; k++) {
-        if (!rmx_is_int(mxGetPr(m)[k], 0.0, 255.0)) { return "pd labels must be integers from 0 to 255"; }
+        if (!rmx_int(mxGetPr(m)[k], 0.0, 255.0)) { return "pd labels must be integers from 0 to 255"; }
         pd->crossings[k % rows][k / rows] = (uint8_t)mxGetPr(m)[k];
     }
     return NULL;
@@ -51,16 +53,12 @@ static const char *rmx_read_braid(const mxArray *m, rm_knots_braid *b)
 {
     const mxArray *s = mxIsStruct(m) ? mxGetField(m, 0, "strands") : NULL;
     const mxArray *l = mxIsStruct(m) ? mxGetField(m, 0, "letters") : NULL;
-    if (s == NULL || l == NULL || !rmx_is_real(s) || !rmx_is_real(l)) {
-        return "braid must be a struct with real double fields strands and letters";
-    }
+    if (s == NULL || l == NULL || !rmx_real(s) || !rmx_real(l)) { return "braid needs real fields strands, letters"; }
     const size_t n = mxGetNumberOfElements(l);
-    if (mxGetNumberOfElements(s) != 1 || !rmx_is_int(mxGetScalar(s), 0.0, 255.0)) {
-        return "strands must be an integer scalar";
-    }
+    if (mxGetNumberOfElements(s) != 1 || !rmx_int(mxGetScalar(s), 0.0, 255.0)) { return "strands must be an integer"; }
     if (n > (size_t)RM_KNOTS_MAX_LETTERS) { return "letters has more than 64 entries"; }
     for (size_t k = 0; k < n; k++) {
-        if (!rmx_is_int(mxGetPr(l)[k], -127.0, 127.0)) { return "letters must be integers from -127 to 127"; }
+        if (!rmx_int(mxGetPr(l)[k], -127.0, 127.0)) { return "letters must be integers from -127 to 127"; }
         b->letters[k] = (int8_t)mxGetPr(l)[k];
     }
     b->strands = (uint32_t)mxGetScalar(s);
@@ -71,9 +69,9 @@ static const char *rmx_read_braid(const mxArray *m, rm_knots_braid *b)
 static const char *rmx_read_scalar(const mxArray *m, char code, rmx_scalars *s)
 {
     const size_t n = mxGetNumberOfElements(m);
-    if (!rmx_is_real(m)) { return "a scalar argument must be a real double array"; }
+    if (!rmx_real(m)) { return "a scalar argument must be a real double array"; }
     for (size_t k = 0; k < n; k++) {
-        if (!rmx_is_int(mxGetPr(m)[k], 0.0, code == 'u' ? 4294967295.0 : 9007199254740992.0)) {
+        if (!rmx_int(mxGetPr(m)[k], 0.0, code == 'u' ? 4294967295.0 : 9007199254740992.0)) {
             return "a scalar argument must be a non-negative integer";
         }
     }
@@ -88,91 +86,46 @@ static const char *rmx_read_scalar(const mxArray *m, char code, rmx_scalars *s)
     return NULL;
 }
 
-static const char *rmx_parse(const rmx_entry *e, const mxArray *prhs[], rmx_args *a, rmx_scalars *s)
-{
-    size_t nb = 0;
-    for (size_t k = 0; e->in[k] != '\0'; k++) {
-        const char *err = NULL;
-        if (e->in[k] == 'p') { err = rmx_read_pd(prhs[k + 1], &a->pd); }
-        else if (e->in[k] == 'b') { err = rmx_read_braid(prhs[k + 1], &a->br[nb++]); }
-        else { err = rmx_read_scalar(prhs[k + 1], e->in[k], s); }
-        if (err != NULL) { return err; }
-    }
-    return NULL;
-}
-
-static void rmx_apply(const rmx_scalars *s, size_t idx, rmx_args *a)
-{
-    size_t zi = 0;
-    for (size_t k = 0; k < s->ns; k++) {
-        const double x = s->v[k][s->len[k] == 1 ? 0 : idx];
-        if (s->code[k] == 'u') { a->u = (uint32_t)x; } else { a->z[zi++] = (size_t)x; }
-    }
-}
-
-/* A struct of the named fields, each a column-major double matrix of the given size. */
+/* A struct of named column-major double matrices. */
 static mxArray *rmx_struct(int nf, const char *const names[], const size_t rows[], const size_t cols[],
                            const double *const data[])
 {
     mxArray *st = mxCreateStructMatrix(1, 1, nf, names);
     for (int f = 0; f < nf; f++) {
         mxArray *c = mxCreateDoubleMatrix((mwSize)rows[f], (mwSize)cols[f], mxREAL);
-        for (size_t k = 0; k < rows[f] * cols[f]; k++) { mxGetPr(c)[k] = data[f][k]; }
+        (void)memcpy(mxGetPr(c), data[f], rows[f] * cols[f] * sizeof(double));
         mxSetField(st, 0, names[f], c);
     }
     return st;
 }
 
-static mxArray *rmx_laurent(const rm_knots_laurent *p)
+/* Result converter: the code letter L, B, P or H of the table output picks the struct. */
+static mxArray *rmx_convert(char code, const rmx_res *r)
 {
-    const char *const names[3] = {"low", "len", "coeffs"};
-    const double lo = (double)p->low;
-    const double n = (double)p->len;
-    double v[128];
-    for (size_t k = 0; k < p->len; k++) { v[k] = (double)p->coeffs[k]; }
-    const size_t rows[3] = {1, 1, p->len};
-    const size_t cols[3] = {1, 1, 1};
-    const double *const data[3] = {&lo, &n, v};
-    return rmx_struct(3, names, rows, cols, data);
-}
-
-static mxArray *rmx_braid(const rm_knots_braid *b)
-{
-    const char *const names[3] = {"strands", "len", "letters"};
-    const double st = (double)b->strands;
-    const double n = (double)b->len;
-    double v[RM_KNOTS_MAX_LETTERS];
-    for (size_t k = 0; k < b->len; k++) { v[k] = (double)b->letters[k]; }
-    const size_t rows[3] = {1, 1, b->len};
-    const size_t cols[3] = {1, 1, 1};
-    const double *const data[3] = {&st, &n, v};
-    return rmx_struct(3, names, rows, cols, data);
-}
-
-static mxArray *rmx_poly2(const rm_knots_poly2 *p)
-{
-    const char *const names[1] = {"coeffs"};
+    const char *const names[4][3] = {{"low", "len", "coeffs"}, {"strands", "len", "letters"},
+                                     {"count", "crossings", "signs"}, {"coeffs", "", ""}};
+    const size_t n = code == 'L' ? r->lau.len : code == 'B' ? r->br.len : r->pd.count;
+    const int ispd = code == 'P';
+    double head[2] = {code == 'L' ? (double)r->lau.low : (double)r->br.strands, (double)n};
     double v[64 * 32];
-    for (size_t k = 0; k < 64 * 32; k++) { v[k] = (double)p->coeffs[k % 64][k / 64]; }
-    const size_t rows[1] = {64};
-    const size_t cols[1] = {32};
-    const double *const data[1] = {v};
-    return rmx_struct(1, names, rows, cols, data);
-}
-
-static mxArray *rmx_pd(const rm_knots_pd *p)
-{
-    const char *const names[3] = {"count", "crossings", "signs"};
-    const size_t n = p->count;
-    const double cnt = (double)n;
-    double c[4 * RM_KNOTS_MAX_CROSSINGS];
     double g[RM_KNOTS_MAX_CROSSINGS];
-    for (size_t k = 0; k < n * 4; k++) { c[k] = (double)p->crossings[k % n][k / n]; }
-    for (size_t k = 0; k < n; k++) { g[k] = (double)p->signs[k]; }
-    const size_t rows[3] = {1, n, n};
-    const size_t cols[3] = {1, 4, 1};
-    const double *const data[3] = {&cnt, c, g};
-    return rmx_struct(3, names, rows, cols, data);
+    if (code == 'H') {
+        const size_t pr[1] = {64};
+        const size_t pc[1] = {32};
+        const double *const pdata[1] = {v};
+        for (size_t k = 0; k < 64 * 32; k++) { v[k] = (double)r->p2.coeffs[k % 64][k / 64]; }
+        return rmx_struct(1, names[3], pr, pc, pdata);
+    }
+    if (code == 'L') { RMX_COPY(v, r->lau.coeffs, n) }
+    else if (code == 'B') { RMX_COPY(v, r->br.letters, n) }
+    else {
+        for (size_t k = 0; k < n * 4; k++) { v[k] = (double)r->pd.crossings[k % n][k / n]; }
+        RMX_COPY(g, r->pd.signs, n)
+    }
+    const size_t rows[3] = {1, ispd ? n : 1, n};
+    const size_t cols[3] = {1, ispd ? 4 : 1, 1};
+    const double *const data[3] = {ispd ? &head[1] : &head[0], ispd ? v : &head[1], ispd ? g : v};
+    return rmx_struct(3, names[code == 'L' ? 0 : code == 'B' ? 1 : 2], rows, cols, data);
 }
 
 static void rmx_store(const char *out, const rmx_res *r, size_t idx, mxArray *outs[])
@@ -184,10 +137,7 @@ static void rmx_store(const char *out, const rmx_res *r, size_t idx, mxArray *ou
         case 'i': mxGetPr(outs[k])[idx] = (double)r->i; break;
         case 'u': mxGetPr(outs[k])[idx] = (double)r->u[nu++]; break;
         case 'z': mxGetPr(outs[k])[idx] = (double)r->z[nz++]; break;
-        case 'L': outs[k] = rmx_laurent(&r->lau); break;
-        case 'H': outs[k] = rmx_poly2(&r->p2); break;
-        case 'P': outs[k] = rmx_pd(&r->pd); break;
-        default: outs[k] = rmx_braid(&r->br); break;
+        default: outs[k] = rmx_convert(out[k], r); break;
         }
     }
 }
@@ -210,9 +160,13 @@ static void rmx_run(const rmx_entry *e, const rmx_args *a0, const rmx_scalars *s
         rmx_args a = *a0;
         rmx_res r;
         rm_knots_error_detail d;
+        size_t zi = 0;
         (void)memset(&r, 0, sizeof r);
         (void)memset(&d, 0, sizeof d);
-        rmx_apply(s, idx, &a);
+        for (size_t k = 0; k < s->ns; k++) {
+            const double x = s->v[k][s->len[k] == 1 ? 0 : idx];
+            if (s->code[k] == 'u') { a.u = (uint32_t)x; } else { a.z[zi++] = (size_t)x; }
+        }
         const int32_t st = e->fn(&a, &r, &d);
         if (st != 0) {
             char msg[320];
@@ -228,6 +182,9 @@ static void rmx_run(const rmx_entry *e, const rmx_args *a0, const rmx_scalars *s
 static void rmx_call(const char *name, int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     const rmx_entry *e = NULL;
+    rmx_args a;
+    rmx_scalars s;
+    size_t nb = 0;
     for (size_t k = 0; k < sizeof rmx_table / sizeof rmx_table[0]; k++) {
         if (strcmp(rmx_table[k].name, name) == 0) { e = &rmx_table[k]; }
     }
@@ -236,13 +193,16 @@ static void rmx_call(const char *name, int nlhs, mxArray *plhs[], int nrhs, cons
         rmx_fail("invalid_input", "wrong number of input or output arguments");
         return;
     }
-    rmx_args a;
-    rmx_scalars s;
     (void)memset(&a, 0, sizeof a);
     (void)memset(&s, 0, sizeof s);
     s.count = 1;
-    const char *err = rmx_parse(e, prhs, &a, &s);
-    if (err != NULL) { rmx_fail("invalid_input", err); return; }
+    for (size_t k = 0; e->in[k] != '\0'; k++) {
+        const char *err = NULL;
+        if (e->in[k] == 'p') { err = rmx_read_pd(prhs[k + 1], &a.pd); }
+        else if (e->in[k] == 'b') { err = rmx_read_braid(prhs[k + 1], &a.br[nb++]); }
+        else { err = rmx_read_scalar(prhs[k + 1], e->in[k], &s); }
+        if (err != NULL) { rmx_fail("invalid_input", err); return; }
+    }
     rmx_run(e, &a, &s, nlhs, plhs);
 }
 
