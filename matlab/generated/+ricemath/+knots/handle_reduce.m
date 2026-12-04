@@ -3,14 +3,13 @@ function [out] = handle_reduce(b)
 %   [out] = ricemath.knots.handle_reduce(b)
 %
 %   Inputs:
-%     b  braid: struct with strands (2..16) and letters (vector of +/-(1..strands-1), <= 64).
+%     b  braid: struct with strands (2..16) and letters (+/-(1..strands-1)).
 %
 %   Outputs:
-%     out  struct strands, len, letters (len-by-1).
+%     out  struct strands, len, letters.
 %
 %   Errors:
-%     ricemath:knots:<kind> with the detail text. Kinds: invalid_input, no_value,
-%     null_pointer, panic, unknown_error.
+%     ricemath:knots:<kind> with the detail text of the C status.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 [out] = ricemath_knots_call('handle_reduce', b);

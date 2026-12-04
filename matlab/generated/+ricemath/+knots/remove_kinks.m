@@ -3,15 +3,14 @@ function [out, out_circles] = remove_kinks(pd)
 %   [out, out_circles] = ricemath.knots.remove_kinks(pd)
 %
 %   Inputs:
-%     pd  PD code: real n-by-4 matrix, one crossing per row, labels 1..2n (no unit), n <= 64.
+%     pd  PD code: real n-by-4 matrix, one crossing per row (no unit), n <= 64.
 %
 %   Outputs:
-%     out  struct count, crossings (count-by-4), signs (count-by-1).
+%     out  struct count, crossings, signs.
 %     out_circles  count, as double.
 %
 %   Errors:
-%     ricemath:knots:<kind> with the detail text. Kinds: invalid_input, no_value,
-%     null_pointer, panic, unknown_error.
+%     ricemath:knots:<kind> with the detail text of the C status.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 [out, out_circles] = ricemath_knots_call('remove_kinks', pd);
