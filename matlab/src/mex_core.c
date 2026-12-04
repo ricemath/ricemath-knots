@@ -128,20 +128,6 @@ static mxArray *rmx_convert(char code, const rmx_res *r)
     return rmx_struct(3, names[code == 'L' ? 0 : code == 'B' ? 1 : 2], rows, cols, data);
 }
 
-static void rmx_store(const char *out, const rmx_res *r, size_t idx, mxArray *outs[])
-{
-    size_t nu = 0;
-    size_t nz = 0;
-    for (size_t k = 0; out[k] != '\0'; k++) {
-        switch (out[k]) {
-        case 'i': mxGetPr(outs[k])[idx] = (double)r->i; break;
-        case 'u': mxGetPr(outs[k])[idx] = (double)r->u[nu++]; break;
-        case 'z': mxGetPr(outs[k])[idx] = (double)r->z[nz++]; break;
-        default: outs[k] = rmx_convert(out[k], r); break;
-        }
-    }
-}
-
 /* Numeric outputs get the shape of the first array argument; struct outputs need one element. */
 static void rmx_run(const rmx_entry *e, const rmx_args *a0, const rmx_scalars *s, int nlhs, mxArray *plhs[])
 {
@@ -174,7 +160,16 @@ static void rmx_run(const rmx_entry *e, const rmx_args *a0, const rmx_scalars *s
             rmx_fail(rm_knots_error_kind_name(st), msg);
             return;
         }
-        rmx_store(e->out, &r, idx, outs);
+        size_t nu = 0;
+        size_t nz = 0;
+        for (size_t k = 0; e->out[k] != '\0'; k++) {
+            switch (e->out[k]) {
+            case 'i': mxGetPr(outs[k])[idx] = (double)r.i; break;
+            case 'u': mxGetPr(outs[k])[idx] = (double)r.u[nu++]; break;
+            case 'z': mxGetPr(outs[k])[idx] = (double)r.z[nz++]; break;
+            default: outs[k] = rmx_convert(e->out[k], &r); break;
+            }
+        }
     }
     for (size_t k = 0; k < strlen(e->out) && (int)k < (nlhs > 1 ? nlhs : 1); k++) { plhs[k] = outs[k]; }
 }
