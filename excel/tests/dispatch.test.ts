@@ -11,7 +11,9 @@ import {
 } from "../src/functions.ts";
 
 await test("engine must be initialized", (): void => {
-  assert.throws((): void => { engine(); }, /engine/i);
+  assert.throws((): void => {
+    engine();
+  }, /engine/i);
 });
 
 const wasmPath = process.env.RICEMATH_KNOTS_WASM;
@@ -21,15 +23,23 @@ setEngine(knots);
 
 await test("four functions preserve wrapper values in Excel cells", (): void => {
   for (const letters of [[], [1], [1, 1, 1], [-1, -1, -1], [1, -2, 1, -2]]) {
-    const pd = letters.length === 0 ? [] : knots.f64.braidClosure({ strands: letters.includes(-2) ? 3 : 2, letters }).crossings;
+    const pd =
+      letters.length === 0
+        ? []
+        : knots.f64.braidClosure({ strands: letters.includes(-2) ? 3 : 2, letters }).crossings;
     for (const [fn, member] of [
       [alexander_polynomial, knots.f64.alexanderPolynomial],
       [conway_polynomial, knots.f64.conwayPolynomial],
     ] as const) {
       const expected = member(pd);
-      assert.deepEqual(fn(pd.map((row): number[] => [...row])), [[expected.low, expected.len, ...expected.coeffs.map(Number)]]);
+      assert.deepEqual(fn(pd.map((row): number[] => [...row])), [
+        [expected.low, expected.len, ...expected.coeffs.map(Number)],
+      ]);
     }
-    assert.equal(knot_determinant(pd.map((row): number[] => [...row])), Number(knots.f64.knotDeterminant(pd)));
+    assert.equal(
+      knot_determinant(pd.map((row): number[] => [...row])),
+      Number(knots.f64.knotDeterminant(pd)),
+    );
     assert.equal(arf_invariant(pd.map((row): number[] => [...row])), knots.f64.arfInvariant(pd));
   }
 });
@@ -42,9 +52,25 @@ await test("invalid ranges name the input in a NUM error", (): void => {
 
 await test("error mapping and injected Excel error factory", (): void => {
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
-  for (const [status, code] of [[STATUS.INVALID_INPUT, "#NUM!"], [STATUS.NO_VALUE, "#NUM!"], [STATUS.PANIC, "#VALUE!"]] as const) {
-    assert.throws((): unknown => call((): never => { throw new KnotsError(status, "test", "pd", "reason"); }), new RegExp(`${code}.*pd`));
+  for (const [status, code] of [
+    [STATUS.INVALID_INPUT, "#NUM!"],
+    [STATUS.NO_VALUE, "#NUM!"],
+    [STATUS.PANIC, "#VALUE!"],
+  ] as const) {
+    assert.throws(
+      (): unknown =>
+        call((): never => {
+          throw new KnotsError(status, "test", "pd", "reason");
+        }),
+      new RegExp(`${code}.*pd`),
+    );
   }
   const original = new Error("unrelated");
-  assert.throws((): unknown => call((): never => { throw original; }), (error: unknown): boolean => error === original);
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw original;
+      }),
+    (error: unknown): boolean => error === original,
+  );
 });
