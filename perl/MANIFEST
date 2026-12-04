@@ -16,3 +16,7 @@ t/13-poly.t
 t/14-alexander.t
 t/15-colorings.t
 t/lib/Fixture.pm
+lib/Math/RiceMath/Knots/Dehornoy.pm
+lib/Math/RiceMath/Knots/Diagram.pm
+lib/Math/RiceMath/Knots/Bracket.pm
+t/16-dehornoy.t
