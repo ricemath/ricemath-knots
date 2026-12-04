@@ -11,7 +11,9 @@ const bindings = functions as unknown as Record<string, Binding>;
 await test("every wrapper member has exactly one documented custom function", async (): Promise<void> => {
   const declarations = await readFile(new URL("../../wasm/js/knots.d.ts", import.meta.url), "utf8");
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
-  const ids = [...source.matchAll(/@customfunction (\w+)/g)].map((match): string | undefined => match[1]);
+  const ids = [...source.matchAll(/@customfunction (\w+)/g)].map(
+    (match): string | undefined => match[1],
+  );
   for (const match of declarations.matchAll(/^  (\w+)\(/gm)) {
     const member = match[1] ?? "";
     if (member === "call" || member === "constructor") continue;
@@ -29,15 +31,20 @@ await test("every native R line replays with equal bits or the mapped Excel erro
   setEngine(knots);
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
   const rows = await fixtures();
-  let replayed = 0, unbound = 0;
+  let replayed = 0,
+    unbound = 0;
   const seen = new Set<string>();
   const content = await readFile(path, "utf8");
   for (const line of content.trim().split("\n")) {
-    const [tag, file = "", id = "", caseName = "", args = "-", result = "-", status = ""] = line.split("\t");
+    const [tag, file = "", id = "", caseName = "", args = "-", result = "-", status = ""] =
+      line.split("\t");
     if (tag !== "R") continue;
     const name = knots.functionNames[Number(id)] ?? "";
     const fn = bindings[name];
-    if (!fn) { unbound++; continue; }
+    if (!fn) {
+      unbound++;
+      continue;
+    }
     const key = `${file}:${name}:${caseName}`;
     const row = rows.get(key);
     assert.ok(row, key);
@@ -48,7 +55,11 @@ await test("every native R line replays with equal bits or the mapped Excel erro
     if (Number(status) !== 0) {
       const kind = Number(status) % 256;
       const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
-      assert.throws((): unknown => fn(...input), (error: unknown): boolean => error instanceof Error && error.message.startsWith(code), key);
+      assert.throws(
+        (): unknown => fn(...input),
+        (error: unknown): boolean => error instanceof Error && error.message.startsWith(code),
+        key,
+      );
     } else assert.deepEqual(fn(...input), expected(name, result), key);
     replayed++;
   }

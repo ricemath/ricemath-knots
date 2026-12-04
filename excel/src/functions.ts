@@ -75,7 +75,12 @@ export function arf_invariant(pd: number[][]): number {
 
 function checked(value: number, name: string, low: number, high: number): number {
   if (!Number.isInteger(value) || value < low || value > high) {
-    throw new KnotsError(STATUS.INVALID_INPUT, "invalid_input", name, `expected integer ${low}..${high}`);
+    throw new KnotsError(
+      STATUS.INVALID_INPUT,
+      "invalid_input",
+      name,
+      `expected integer ${low}..${high}`,
+    );
   }
   return value;
 }
@@ -126,7 +131,9 @@ export function exponent_sum(b: number[][]): number {
  * @returns Dimensionless integer; wide integers are digit text.
  */
 export function fox_coloring_count(pd: number[][], p: number): Cell {
-  return call((): Cell => integer(engine().f64.foxColoringCount(diagram(pd), checked(p, "p", 0, 4294967295))));
+  return call((): Cell =>
+    integer(engine().f64.foxColoringCount(diagram(pd), checked(p, "p", 0, 4294967295))),
+  );
 }
 
 /** Tests for a nonconstant 3-colouring.
@@ -145,7 +152,9 @@ export function is_tricolorable(pd: number[][]): boolean {
  * @returns Dimensionless integer; wide integers are digit text.
  */
 export function fox_coloring_count_mod(pd: number[][], n: number): Cell {
-  return call((): Cell => integer(engine().f64.foxColoringCountMod(diagram(pd), checked(n, "n", 0, 4294967295))));
+  return call((): Cell =>
+    integer(engine().f64.foxColoringCountMod(diagram(pd), checked(n, "n", 0, 4294967295))),
+  );
 }
 
 /** Tests for a nonconstant colouring modulo n.
@@ -155,7 +164,9 @@ export function fox_coloring_count_mod(pd: number[][], n: number): Cell {
  * @returns Dimensionless TRUE or FALSE.
  */
 export function is_fox_colorable(pd: number[][], n: number): boolean {
-  return call((): boolean => engine().f64.isFoxColorable(diagram(pd), checked(n, "n", 0, 4294967295)));
+  return call((): boolean =>
+    engine().f64.isFoxColorable(diagram(pd), checked(n, "n", 0, 4294967295)),
+  );
 }
 
 /** Handle reduction with a 4096-letter work limit.
@@ -202,7 +213,11 @@ export function sigma_compare(a: number[][], b: number[][]): number {
  * @returns Dimensionless row: entries row by row, each low exponent, count, coefficients; wide integers are digit text.
  */
 export function burau_matrix(b: number[][]): Cell[][] {
-  return call((): Cell[][] => [engine().f64.burauMatrix(braid(b)).flatMap((row): Cell[] => row.flatMap((entry): Cell[] => polynomial(entry).flat()))]);
+  return call((): Cell[][] => [
+    engine()
+      .f64.burauMatrix(braid(b))
+      .flatMap((row): Cell[] => row.flatMap((entry): Cell[] => polynomial(entry).flat())),
+  ]);
 }
 
 /** The number of link components, one for the empty code.
@@ -231,7 +246,13 @@ export function writhe(pd: number[][]): number {
  * @returns Dimensionless integer.
  */
 export function linking_number(pd: number[][], i: number, j: number): number {
-  return call((): number => engine().f64.linkingNumber(diagram(pd), checked(i, "i", 0, 4294967295), checked(j, "j", 0, 4294967295)));
+  return call((): number =>
+    engine().f64.linkingNumber(
+      diagram(pd),
+      checked(i, "i", 0, 4294967295),
+      checked(j, "j", 0, 4294967295),
+    ),
+  );
 }
 
 /** The Kauffman bracket, with unknot value one.
@@ -294,7 +315,11 @@ export function is_minus_adequate(pd: number[][]): boolean {
  * @returns Dimensionless row of coefficients: v -32..31, each z -12..19; wide integers are digit text.
  */
 export function homfly_polynomial(pd: number[][]): Cell[][] {
-  return call((): Cell[][] => [engine().f64.homflyPolynomial(diagram(pd)).coeffs.flatMap((row): Cell[] => row.map(integer))]);
+  return call((): Cell[][] => [
+    engine()
+      .f64.homflyPolynomial(diagram(pd))
+      .coeffs.flatMap((row): Cell[] => row.map(integer)),
+  ]);
 }
 
 /** The Morton-Franks-Williams braid index lower bound.
