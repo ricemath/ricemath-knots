@@ -10,3 +10,4 @@ Clang-tidy caught complexity 21 after the missing-symbol fix; extracted shared r
 The registration lookup now serves both replay and header-export coverage. Rust workspace tests and native generation passed; waiting for no_std and the remaining gate steps.
 XLL task delta totals 343 added lines against part 1, within the 400-line limit. Independent strict cross compilation, cppcheck, and clang-tidy are clean; gate still running.
 Host no_std tests also passed. The gate has advanced through documentation; all XLL-specific checks available without the Windows Rust target have passed.
+- 2026-12-04T14:17:52Z launcher: no commit for 60 s; 337 s elapsed. Files changed so far: docs/worker-notes/demand-57eb5ab7f56d433b824ef0cac33a54bf.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c, excel/generated/functions.json, excel/manifest.xml, excel/src/functions.html, excel/src/register.ts, excel/tests/addin.test.ts, excel/tools/addin.mjs, tools/lint/baseline.txt.
