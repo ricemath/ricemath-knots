@@ -6,3 +6,4 @@ Full gate is running after the formatting fix; CodeGraph has no indexed symbols,
 Corrected the replay count: 751 fixture rows, one count assertion, and one edge subtest produce 753 top-level tests.
 Replay labels now handle the absent modulus for tricolorability without warnings; focused tests pass cleanly.
 Applied configured perltidy formatting to the retained Colorings module and replay test; no mathematical behavior changed.
+Rust workspace tests passed, including both colorings suites; no_std gate checks are in progress.
