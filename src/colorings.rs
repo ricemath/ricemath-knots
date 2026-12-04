@@ -541,5 +541,4 @@ mod mutant_tests {
             assert_eq!(super::kernel_exponent(&kink, prime, q, exponent), exponent);
         }
     }
-
 }
