@@ -101,28 +101,40 @@ await test("four functions over the wasm module and invalid ranges", async (): P
   );
 });
 
-await test("gate skips missing tools and rejects unexplained lint exceptions", async (): Promise<void> => {
+await test("gate requires tools and rejects unexplained lint exceptions", async (): Promise<void> => {
   const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
-  const block = gate.slice(gate.indexOf('JS_TOOLS="'), gate.lastIndexOf("printf '\\nGATE GREEN"));
+  const helpers = gate.slice(gate.indexOf("fail()"), gate.indexOf("for tool in"));
+  const block = gate.slice(
+    gate.indexOf('step "Excel: functions.json'),
+    gate.indexOf('step "Excel: manifest check"'),
+  );
   const directory = mkdtempSync(join(tmpdir(), "knots-excel-"));
   try {
     mkdirSync(join(directory, "excel/src"), { recursive: true });
-    const run = (): ReturnType<typeof spawnSync> =>
+    const run = (missingTool = ""): ReturnType<typeof spawnSync> =>
       spawnSync(
         "bash",
         [
           "-c",
-          'set -euo pipefail; step() { echo "$*"; }; have() { echo "SKIPPED: $1 is not installed"; return 1; }; ' +
+          'set -euo pipefail; step() { echo "$*"; }; ' +
+            helpers +
+            `
+command() { if [ "$2" = "${missingTool}" ]; then return 1; fi; builtin command "$@"; }
+tsc() { return 0; }; eslint() { return 0; }; prettier() { return 0; }
+require_tool tsc; require_tool eslint
+JS_TOOLS=unused
+` +
             block +
             '\nprintf "GATE GREEN\\n"',
         ],
         { cwd: directory, encoding: "utf8" },
       );
-    const skipped = run();
-    assert.equal(skipped.status, 0, String(skipped.stderr));
-    assert.match(String(skipped.stdout), /SKIPPED: tsc/);
-    assert.match(String(skipped.stdout), /SKIPPED: eslint/);
-    assert.match(String(skipped.stdout), /GATE GREEN\n$/);
+    for (const tool of ["tsc", "eslint"]) {
+      const missing = run(tool);
+      assert.equal(missing.status, 1, String(missing.stderr));
+      assert.match(String(missing.stderr), new RegExp(`required tool ${tool} is not installed`));
+      assert.doesNotMatch(String(missing.stdout), /SKIPPED|GATE GREEN/);
+    }
     const directive = ["eslint", "disable-next-line"].join("-");
     for (const comment of [
       `// ${directive}`,
