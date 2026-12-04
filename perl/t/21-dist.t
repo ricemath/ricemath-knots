@@ -21,6 +21,9 @@ my $temp = tempdir( CLEANUP => 1 );
 open my $mf, '<', File::Spec->catfile( $source, 'MANIFEST' ) or croak "MANIFEST: $!";
 my @manifest = map {s/\s+\z//xmsr} <$mf>;
 close $mf or croak "MANIFEST: $!";
+for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
+    ok( scalar( grep { $_ eq $required } @manifest ), "MANIFEST includes $required" );
+}
 for my $file (@manifest) {
     my $dest = File::Spec->catfile( $temp, $file );
     my ( $volume, $dir ) = File::Spec->splitpath($dest);
