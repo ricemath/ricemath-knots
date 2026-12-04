@@ -4,12 +4,18 @@ function archive = build_pkg(out_dir, mex_file)
     %   mex_file must match the installing Octave platform and version.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    out_dir = make_absolute_filename(out_dir);
+    parent = out_dir;
+    while ~exist(parent, 'dir')
+        parent = fileparts(parent);
+    end
+    parent = canonicalize_file_name(parent);
+    assert(~strcmp(parent, root) && ~strncmp(parent, [root filesep], length(root) + 1), ...
+           'Package output must be outside the checkout');
     if ~exist(out_dir, 'dir')
         mkdir(out_dir);
     end
     out_dir = canonicalize_file_name(out_dir);
-    assert(~strcmp(out_dir, root) && ~strncmp(out_dir, [root filesep], length(root) + 1), ...
-           'Package output must be outside the checkout');
     assert(exist(mex_file, 'file') ~= 0, 'MEX file does not exist');
     description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
     version = regexp(description, 'Version: ([^\n]+)', 'tokens', 'once');
