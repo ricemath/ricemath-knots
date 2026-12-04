@@ -182,6 +182,17 @@ static rmx_args rmx_element(const rmx_args *a0, const rmx_scalars *s, size_t idx
     return a;
 }
 
+/* Allocate caller buffers from the C API length rule, bounded for invalid braids. */
+static void rmx_prepare(const rmx_entry *e, const rmx_args *a, rmx_res *r)
+{
+    if (strchr(e->out, 'M') == NULL) { return; }
+    const size_t n = a->br[0].strands;
+    r->capacity = n >= 2 && n <= (size_t)RM_KNOTS_MAX_STRANDS ? n * n : 1;
+    r->matrix = mxCalloc(r->capacity, sizeof *r->matrix);
+    /* docs/c-api.md: 33280 uint64_t words, distinct from all arguments. */
+    r->workspace = mxCalloc(33280, sizeof *r->workspace);
+}
+
 /* Numeric outputs get the shape of the first array argument; struct outputs need one element. */
 static void rmx_run(const rmx_entry *e, const rmx_args *a0, const rmx_scalars *s, int nlhs, mxArray *plhs[])
 {
@@ -202,14 +213,7 @@ static void rmx_run(const rmx_entry *e, const rmx_args *a0, const rmx_scalars *s
         rm_knots_error_detail d;
         (void)memset(&r, 0, sizeof r);
         (void)memset(&d, 0, sizeof d);
-        if (strchr(e->out, 'M') != NULL) {
-            const size_t n = a.br[0].strands;
-            /* Bound allocation even for a braid that the core will reject. */
-            r.capacity = n >= 2 && n <= (size_t)RM_KNOTS_MAX_STRANDS ? n * n : 1;
-            r.matrix = mxCalloc(r.capacity, sizeof *r.matrix);
-            /* docs/c-api.md: 33280 uint64_t words, distinct from all arguments. */
-            r.workspace = mxCalloc(33280, sizeof *r.workspace);
-        }
+        rmx_prepare(e, &a, &r);
         const int32_t st = e->fn(&a, &r, &d);
         mxFree(r.workspace);
         if (st != 0) {
