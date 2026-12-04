@@ -186,46 +186,52 @@ static void rmx_apply(const rmx_scalars *s, size_t idx, rmx_args *a)
     }
 }
 
-static mxArray *rmx_matrix(size_t m, size_t n)
+/* A struct of two scalar fields and one column vector, the vector taken from doubles. */
+static mxArray *rmx_vec_struct(const char *const names[3], double f0, double f1, const double *v,
+                               size_t n)
 {
-    return mxCreateDoubleMatrix((mwSize)m, (mwSize)n, mxREAL);
-}
-
-static void rmx_put(mxArray *st, const char *name, mxArray *value)
-{
-    mxSetField(st, 0, name, value);
-}
-
-static mxArray *rmx_struct(const char **names, int n)
-{
-    return mxCreateStructMatrix(1, 1, n, names);
+    mxArray *st = mxCreateStructMatrix(1, 1, 3, names);
+    mxArray *c = mxCreateDoubleMatrix((mwSize)n, 1, mxREAL);
+    for (size_t k = 0; k < n; k++) {
+        mxGetPr(c)[k] = v[k];
+    }
+    mxSetField(st, 0, names[0], mxCreateDoubleScalar(f0));
+    mxSetField(st, 0, names[1], mxCreateDoubleScalar(f1));
+    mxSetField(st, 0, names[2], c);
+    return st;
 }
 
 static mxArray *rmx_laurent(const rm_knots_laurent *p)
 {
-    const char *names[] = {"low", "len", "coeffs"};
-    mxArray *st = rmx_struct(names, 3);
-    mxArray *c = rmx_matrix(p->len, 1);
+    const char *const names[3] = {"low", "len", "coeffs"};
+    double v[128];
     for (size_t k = 0; k < p->len; k++) {
-        mxGetPr(c)[k] = (double)p->coeffs[k];
+        v[k] = (double)p->coeffs[k];
     }
-    rmx_put(st, "low", mxCreateDoubleScalar((double)p->low));
-    rmx_put(st, "len", mxCreateDoubleScalar((double)p->len));
-    rmx_put(st, "coeffs", c);
-    return st;
+    return rmx_vec_struct(names, (double)p->low, (double)p->len, v, p->len);
+}
+
+static mxArray *rmx_braid(const rm_knots_braid *b)
+{
+    const char *const names[3] = {"strands", "len", "letters"};
+    double v[RM_KNOTS_MAX_LETTERS];
+    for (size_t k = 0; k < b->len; k++) {
+        v[k] = (double)b->letters[k];
+    }
+    return rmx_vec_struct(names, (double)b->strands, (double)b->len, v, b->len);
 }
 
 static mxArray *rmx_poly2(const rm_knots_poly2 *p)
 {
     const char *names[] = {"coeffs"};
-    mxArray *st = rmx_struct(names, 1);
-    mxArray *c = rmx_matrix(64, 32);
+    mxArray *st = mxCreateStructMatrix(1, 1, 1, names);
+    mxArray *c = mxCreateDoubleMatrix(64, 32, mxREAL);
     for (size_t a = 0; a < 64; a++) {
         for (size_t b = 0; b < 32; b++) {
             mxGetPr(c)[b * 64 + a] = (double)p->coeffs[a][b];
         }
     }
-    rmx_put(st, "coeffs", c);
+    mxSetField(st, 0, "coeffs", c);
     return st;
 }
 
@@ -233,32 +239,18 @@ static mxArray *rmx_pd(const rm_knots_pd *p)
 {
     const char *names[] = {"count", "crossings", "signs"};
     const size_t n = p->count;
-    mxArray *st = rmx_struct(names, 3);
-    mxArray *c = rmx_matrix(n, 4);
-    mxArray *g = rmx_matrix(n, 1);
+    mxArray *st = mxCreateStructMatrix(1, 1, 3, names);
+    mxArray *c = mxCreateDoubleMatrix((mwSize)n, 4, mxREAL);
+    mxArray *g = mxCreateDoubleMatrix((mwSize)n, 1, mxREAL);
     for (size_t r = 0; r < n; r++) {
         for (size_t k = 0; k < 4; k++) {
             mxGetPr(c)[k * n + r] = (double)p->crossings[r][k];
         }
         mxGetPr(g)[r] = (double)p->signs[r];
     }
-    rmx_put(st, "count", mxCreateDoubleScalar((double)n));
-    rmx_put(st, "crossings", c);
-    rmx_put(st, "signs", g);
-    return st;
-}
-
-static mxArray *rmx_braid(const rm_knots_braid *b)
-{
-    const char *names[] = {"strands", "len", "letters"};
-    mxArray *st = rmx_struct(names, 3);
-    mxArray *c = rmx_matrix(b->len, 1);
-    for (size_t k = 0; k < b->len; k++) {
-        mxGetPr(c)[k] = (double)b->letters[k];
-    }
-    rmx_put(st, "strands", mxCreateDoubleScalar((double)b->strands));
-    rmx_put(st, "len", mxCreateDoubleScalar((double)b->len));
-    rmx_put(st, "letters", c);
+    mxSetField(st, 0, "count", mxCreateDoubleScalar((double)n));
+    mxSetField(st, 0, "crossings", c);
+    mxSetField(st, 0, "signs", g);
     return st;
 }
 
