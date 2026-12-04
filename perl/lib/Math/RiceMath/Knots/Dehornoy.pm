@@ -52,7 +52,8 @@ sub sigma_compare {
     my ($a, $b) = @_;
     my $w = quotient($a, $b);
     return 0 if !@{$w};
-    my ($low) = sort {abs($a) <=> abs($b)} @{$w};
+    my $low = $w->[0];
+    for my $l (@{$w}) {$low = $l if abs($l) < abs($low)}
     return $low > 0 ? -1 : 1;
 }
 sub burau_matrix {
