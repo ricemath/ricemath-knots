@@ -12,3 +12,4 @@ The first full run passed Rust checks but staticcheck could not write its defaul
 The rerun uses only local cache overrides and continues through all original checks; no fixture, lint rule, workflow deletion, or gate requirement has been changed.
 Writable cache overrides resolved the sandbox failure; staticcheck and golangci-lint report zero issues, and the gate is proceeding through Go race tests.
 Go race tests, benchmarks, and all cross builds passed; Perl syntax, documentation, and critic checks also passed, with formatting checks running next.
+Perl formatting passed and fixture-based Perl tests are passing so far; continue the unchanged gate to reach the Octave and XLL stages.
