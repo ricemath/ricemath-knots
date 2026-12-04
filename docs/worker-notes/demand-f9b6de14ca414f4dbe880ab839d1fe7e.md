@@ -5,3 +5,5 @@ The required Rust targets are declared and installed; CI YAML remains deleted as
 All 53 prerequisite regression tests pass. The full gate has passed setup and reached Rust tests; I am checking the Octave package subprocess implicated by the supplied timeout output.
 Rust workspace tests, host no_std tests, and doctests passed. No repository failure has reproduced yet; the unchanged gate continues through the wrapper checks.
 The gate stopped at staticcheck because its default cache is outside the writable sandbox. I will rerun with temporary cache locations; this changes no checks or source behavior.
+The gate is rerunning with writable caches. I also started the Octave package test alone to determine whether the supplied timeout is reproducible independently.
+The isolated Octave package test passed despite the help-text warning shown in the reported failure. No code change is justified yet; the full gate is still running with writable caches.
