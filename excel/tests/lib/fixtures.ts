@@ -21,12 +21,7 @@ export async function fixtures(): Promise<Map<string, string[]>> {
 }
 export function argumentsOf(row: string[]): (number | number[][])[] {
   const [name = "", , pd = "-", words = "-", ints] = row;
-  if (
-    words !== "-" &&
-    /^(braid_closure|exponent_sum|handle_reduce|is_trivial_braid|burau_matrix|braids_equal|sigma_compare)$/.test(
-      name,
-    )
-  ) {
+  if (words !== "-" && /^(braid|exponent|handle|is_trivial|burau|sigma)/.test(name)) {
     return words
       .split("|")
       .map((word): number[][] => [word.split(":").flatMap((v): number[] => numbers(v))]);
@@ -67,8 +62,7 @@ export function expected(name: string, field: string): unknown {
     return cell(low | (take() << 64n));
   }
   if (/^(is_|braids_equal)/.test(name)) return number() !== 0;
-  if (/^(alexander_polynomial|conway_polynomial|kauffman_bracket|jones_polynomial)$/.test(name))
-    return [polynomial()];
+  if (/^(alexander|conway|kauffman|jones)/.test(name)) return [polynomial()];
   if (name === "burau_matrix") {
     const result: Cell[] = [];
     while (pos < values.length) result.push(...polynomial());
