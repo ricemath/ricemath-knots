@@ -933,4 +933,30 @@ mod mutant_tests {
         }];
         assert!(successors(&roles).is_none());
     }
+
+    #[test]
+    fn occurrence_counts_and_dart_rotation() {
+        assert!(occurrences(&[[0, 1, 1, 2]]).is_err());
+        assert!(occurrences(&[[1, 1, 1, 2]]).is_err());
+        assert!(occurrences(&[[1, 2, 3, 3]]).is_err());
+        let cr = [[1, 1, 2, 2]];
+        let occ = occurrences(&cr).unwrap();
+        assert_eq!(super::faces(&cr, &occ), 3);
+        assert_eq!(direction(&cr, &occ, 1, 0).unwrap(), Some(2));
+        let mut heads = [super::NONE; super::MAX_EDGES + 1];
+        super::assign(&cr, &occ, &mut heads, 1, 0);
+        assert_eq!(heads.get(1..=2), Some([0, 3].as_slice()));
+    }
+
+    #[test]
+    fn successor_rejects_each_zero_and_duplicate_input() {
+        let role = Roles {
+            under_in: 1, under_out: 2, over_in: 2, over_out: 1, positive: true,
+        };
+        assert!(successors(&[role]).is_some());
+        assert!(successors(&[Roles { under_in: 0, ..role }]).is_none());
+        assert!(successors(&[Roles { under_out: 0, ..role }]).is_none());
+        assert!(successors(&[Roles { over_in: 1, ..role }]).is_none());
+    }
+
 }
