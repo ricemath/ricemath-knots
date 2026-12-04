@@ -3,15 +3,15 @@ use strict;
 use warnings;
 use Test2::V0;
 use Carp         qw(croak);
-use Config       ();
 use File::Copy   qw(copy);
+use File::Find ();
 use File::Path   qw(make_path);
 use File::Spec   ();
 use File::Temp   qw(tempdir);
 use FindBin      ();
 use Archive::Tar ();
 
-my $make      = $Config::Config{make} || 'make';
+my $make      = 'make';
 my @path      = File::Spec->path;
 my $available = -x $make || grep { -x File::Spec->catfile( $_, $make ) } @path;
 plan skip_all => 'make is not installed; distribution checks require make' if !$available;
@@ -24,12 +24,19 @@ close $mf or croak "MANIFEST: $!";
 for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
     ok( scalar( grep { $_ eq $required } @manifest ), "MANIFEST includes $required" );
 }
-for my $file (@manifest) {
-    my $dest = File::Spec->catfile( $temp, $file );
-    my ( $volume, $dir ) = File::Spec->splitpath($dest);
-    make_path( File::Spec->catpath( $volume, $dir, q{} ) );
-    copy( File::Spec->catfile( $source, $file ), $dest ) or croak "copy $file: $!";
-}
+File::Find::find(
+    {   no_chdir => 1,
+        wanted => sub {
+            return if !-f $_;
+            my $file = File::Spec->abs2rel( $_, $source );
+            my $dest = File::Spec->catfile( $temp, $file );
+            my ( $volume, $dir ) = File::Spec->splitpath($dest);
+            make_path( File::Spec->catpath( $volume, $dir, q{} ) );
+            copy( $_, $dest ) or croak "copy $file: $!";
+        },
+    },
+    $source
+);
 
 sub run_in_copy {
     my (@command) = @_;
@@ -40,7 +47,7 @@ sub run_in_copy {
         open STDERR, '>&', \*STDOUT or croak "redirect stderr: $!";
         exec @command or croak "exec $command[0]: $!";
     }
-    my $output  = do { local $/; <$child> };
+    my $output  = do { local $/ = undef; <$child> };
     my $success = close $child;
     ok( $success, join q{ }, @command ) or diag($output);
     return $output;
