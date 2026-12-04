@@ -1,17 +1,16 @@
 function [out, err] = all_a_state_circles(pd)
 %ALL_A_STATE_CIRCLES Circles of the all-A state.
-%   [out, err] = ricemath.knots.all_a_state_circles(pd)
+%   [out] = ricemath.knots.all_a_state_circles(pd)
 %
 %   Inputs:
 %     pd  PD code, real n-by-4 matrix (no unit).
 %
 %   Outputs:
 %     out  count, as double.
-%     err  Empty on success; C status and detail on failure.
-%   Omitting err raises ricemath:knots:<kind> on failure.
+%
+%   Errors:
+%     Optional last output err: empty on success; C status and detail on failure.
+%     Omitting err raises ricemath:knots:<kind> on failure.
+%
 %   Copyright (c) 2026 Kevin J. Rice
-[out, err] = ricemath_knots_call('all_a_state_circles', pd);
-if nargout < 2 && ~isempty(err)
-    error(['ricemath:knots:' err.kind_name], '%s', err.reason);
-end
-end
+[out, err] = ricemath_knots_result(2, nargout, 'all_a_state_circles', pd);

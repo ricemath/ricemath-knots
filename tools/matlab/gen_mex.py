@@ -91,18 +91,34 @@ def wrapper(f: tuple) -> str:
     i, o = (", ".join(x[-2] for x in y) for y in (ins, outs))
     outputs = o + ", err"
     lines = [f"function [{outputs}] = {name}({i})", f"%{name.upper()} {doc}"]
-    lines += [f"%   [{outputs}] = ricemath.knots.{name}({i})", "%", "%   Inputs:"]
+    lines += [f"%   [{o}] = ricemath.knots.{name}({i})", "%", "%   Inputs:"]
     lines += [f"%     {x[-2]}  {x[-1]}" for x in ins]
     lines += ["%", "%   Outputs:", *[f"%     {x[-2]}  {x[-1]}" for x in outs]]
-    lines += ["%     err  Empty on success; C status and detail on failure.",
-              "%   Omitting err raises ricemath:knots:<kind> on failure.",
-              "%   Copyright (c) 2026 Kevin J. Rice"]
+    lines += [
+        "%",
+        "%   Errors:",
+        "%     Optional last output err: empty on success; C status and detail on failure.",
+        "%     Omitting err raises ricemath:knots:<kind> on failure.",
+        "%",
+        "%   Copyright (c) 2026 Kevin J. Rice",
+    ]
     args = "".join(f", {x[1]}" for x in ins)
-    lines += [f"[{outputs}] = ricemath_knots_call('{name}'{args});",
-              f"if nargout < {len(outs) + 1} && ~isempty(err)",
-              "    error(['ricemath:knots:' err.kind_name], '%s', err.reason);",
-              "end", "end", ""]
-    return "\n".join(lines)
+    return "\n".join([*lines,
+        f"[{outputs}] = ricemath_knots_result({len(outs) + 1}, nargout, '{name}'{args});", ""])
+
+
+def result_helper() -> str:
+    """Return the shared optional-error handling for generated wrappers."""
+    return """function varargout = ricemath_knots_result(count, requested, name, varargin)
+    % RICEMATH_KNOTS_RESULT Handle the optional error output for generated wrappers.
+    % Copyright (c) 2026 Kevin J. Rice
+    [varargout{1:count}] = ricemath_knots_call(name, varargin{:});
+    err = varargout{count};
+    if requested < count && ~isempty(err)
+        error(['ricemath:knots:' err.kind_name], '%s', err.reason);
+    end
+end
+"""
 
 
 def main(argv: list[str]) -> int:
@@ -115,6 +131,7 @@ def main(argv: list[str]) -> int:
     else:
         want = {
             "ricemath_knots_mex_table.h": table(bound),
+            "ricemath_knots_result.m": result_helper(),
             "miss_hit.cfg": "enable: false\n",
         }
         want.update({f"{PKG}/{f[0]}.m": wrapper(f) for f in [VERSION, *bound]})
