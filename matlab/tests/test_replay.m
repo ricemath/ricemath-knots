@@ -13,9 +13,8 @@
 %!endfunction
 
 %!function args = arguments_for(name, v)
-%! braids = {'braid_closure', 'exponent_sum', 'handle_reduce', ...
-%!           'is_trivial_braid', 'burau_matrix'};
-%! if any(strcmp(name, braids))
+%! if any(strcmp(name, {'braid_closure', 'exponent_sum', 'handle_reduce', ...
+%!                       'is_trivial_braid', 'burau_matrix'}))
 %!   args = {struct('strands', v(1), 'letters', v(2:end))};
 %! elseif any(strcmp(name, {'braids_equal', 'sigma_compare'}))
 %!   n = v(1);
@@ -46,10 +45,7 @@
 %!     offset = offset + 2 + p.len;
 %!   end
 %! elseif isstruct(value) && isfield(value, 'crossings')
-%!   got = [value.count, reshape(value.crossings.', 1, []), value.signs(:).'];
-%!   if strcmp(name, 'remove_kinks')
-%!     got = [got, out{2}];
-%!   end
+%!   got = [value.count, reshape(value.crossings.', 1, []), value.signs(:).', out{2:end-1}];
 %! elseif isstruct(value) && isfield(value, 'letters')
 %!   got = [value.strands, value.len, value.letters(:).'];
 %! elseif isstruct(value)

@@ -9,7 +9,7 @@ function test_pkg(folder, mex_file)
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     pkg('prefix', fullfile(folder, 'prefix'), fullfile(folder, 'arch'));
     pkg('local_list', fullfile(folder, 'packages'));
-    metadata = fileread(fullfile(pwd(), 'matlab/pkg/DESCRIPTION'));
+    metadata = fileread('matlab/pkg/DESCRIPTION');
     version = regexp(fileread('Cargo.toml'), '^version\s*=\s*"([^"]+)"', ...
                      'tokens', 'lineanchors', 'once');
     assert(~isempty(strfind(metadata, ['Version: ' version{1}])));
