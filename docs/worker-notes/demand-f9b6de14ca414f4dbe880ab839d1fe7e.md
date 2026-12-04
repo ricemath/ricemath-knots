@@ -14,3 +14,4 @@ Writable cache overrides resolved the sandbox failure; staticcheck and golangci-
 Go race tests, benchmarks, and all cross builds passed; Perl syntax, documentation, and critic checks also passed, with formatting checks running next.
 Perl formatting passed and fixture-based Perl tests are passing so far; continue the unchanged gate to reach the Octave and XLL stages.
 Perl tests through handle reduction passed; HOMFLY fixture replay is still running, with no new failure output.
+All 2827 Perl tests, 2410 WebAssembly replay rows, and 80 Python tests passed; MATLAB lint passed and Octave tests now run at the previously reported timeout stage.
