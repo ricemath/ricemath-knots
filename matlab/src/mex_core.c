@@ -34,8 +34,10 @@ static void rmx_fail(const char *kind, const char *msg)
 }
 
 /* Copy all caller-owned status fields before its stack storage expires. */
-static mxArray *rmx_error(int32_t status, const rm_knots_error_detail *d)
+static void rmx_failure(size_t count, mxArray *plhs[], int32_t status,
+                        const rm_knots_error_detail *d)
 {
+    for (size_t k = 0; k < count; k++) { plhs[k] = mxCreateDoubleMatrix(0, 0, mxREAL); }
     const char *names[] = {"code", "kind", "position", "set", "expected", "found", "index",
                           "expected_value", "found_value", "kind_name", "field", "reason"};
     mxArray *out = mxCreateStructMatrix(1, 1, 12, names);
@@ -46,14 +48,7 @@ static mxArray *rmx_error(int32_t status, const rm_knots_error_detail *d)
     mxSetField(out, 0, "kind_name", mxCreateString(rm_knots_error_kind_name(status)));
     mxSetField(out, 0, "field", mxCreateString(d->field));
     mxSetField(out, 0, "reason", mxCreateString(d->reason));
-    return out;
-}
-
-static void rmx_failure(size_t count, mxArray *plhs[], int32_t status,
-                        const rm_knots_error_detail *d)
-{
-    for (size_t k = 0; k < count; k++) { plhs[k] = mxCreateDoubleMatrix(0, 0, mxREAL); }
-    plhs[count] = rmx_error(status, d);
+    plhs[count] = out;
 }
 
 static int rmx_int(double x, double lo, double hi) { return x >= lo && x <= hi && x == floor(x); }

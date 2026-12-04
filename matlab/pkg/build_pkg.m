@@ -1,6 +1,5 @@
 function archive = build_pkg(out_dir, mex_file)
     % BUILD_PKG Stage a binary Octave package outside the checkout.
-    %   archive = build_pkg(out_dir, mex_file) returns the tar.gz filename.
     %   mex_file must match the installing Octave platform and version.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
