@@ -1,4 +1,4 @@
-function [out] = jones_polynomial(pd)
+function [out, err] = jones_polynomial(pd)
 %JONES_POLYNOMIAL Jones polynomial in t^(1/2); up to `MAX_BRACKET_CROSSINGS` crossings.
 %   [out] = ricemath.knots.jones_polynomial(pd)
 %
@@ -12,4 +12,4 @@ function [out] = jones_polynomial(pd)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out] = ricemath_knots_call('jones_polynomial', pd);
+[out, err] = ricemath_knots_result(2, nargout, 'jones_polynomial', pd);

@@ -1,4 +1,4 @@
-function [out, out_circles] = remove_kinks(pd)
+function [out, out_circles, err] = remove_kinks(pd)
 %REMOVE_KINKS Call remove_kinks of the ricemath knots C library.
 %   [out, out_circles] = ricemath.knots.remove_kinks(pd)
 %
@@ -13,4 +13,4 @@ function [out, out_circles] = remove_kinks(pd)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out, out_circles] = ricemath_knots_call('remove_kinks', pd);
+[out, out_circles, err] = ricemath_knots_result(3, nargout, 'remove_kinks', pd);

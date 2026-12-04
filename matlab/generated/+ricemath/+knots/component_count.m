@@ -1,4 +1,4 @@
-function [out] = component_count(pd)
+function [out, err] = component_count(pd)
 %COMPONENT_COUNT Count the components.
 %   [out] = ricemath.knots.component_count(pd)
 %
@@ -12,4 +12,4 @@ function [out] = component_count(pd)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out] = ricemath_knots_call('component_count', pd);
+[out, err] = ricemath_knots_result(2, nargout, 'component_count', pd);

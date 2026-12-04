@@ -1,4 +1,4 @@
-function [out] = kauffman_bracket(pd)
+function [out, err] = kauffman_bracket(pd)
 %KAUFFMAN_BRACKET Kauffman bracket in A; up to `MAX_BRACKET_CROSSINGS` crossings.
 %   [out] = ricemath.knots.kauffman_bracket(pd)
 %
@@ -12,4 +12,4 @@ function [out] = kauffman_bracket(pd)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out] = ricemath_knots_call('kauffman_bracket', pd);
+[out, err] = ricemath_knots_result(2, nargout, 'kauffman_bracket', pd);

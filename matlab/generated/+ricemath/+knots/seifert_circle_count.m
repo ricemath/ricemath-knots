@@ -1,4 +1,4 @@
-function [out] = seifert_circle_count(pd)
+function [out, err] = seifert_circle_count(pd)
 %SEIFERT_CIRCLE_COUNT Count the Seifert circles.
 %   [out] = ricemath.knots.seifert_circle_count(pd)
 %
@@ -12,4 +12,4 @@ function [out] = seifert_circle_count(pd)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out] = ricemath_knots_call('seifert_circle_count', pd);
+[out, err] = ricemath_knots_result(2, nargout, 'seifert_circle_count', pd);

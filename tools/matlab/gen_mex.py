@@ -89,7 +89,8 @@ def wrapper(f: tuple) -> str:
     """Return the text of one MATLAB wrapper with its help."""
     name, doc, ins, outs, _ = f
     i, o = (", ".join(x[-2] for x in y) for y in (ins, outs))
-    lines = [f"function [{o}] = {name}({i})", f"%{name.upper()} {doc}"]
+    outputs = o + ", err"
+    lines = [f"function [{outputs}] = {name}({i})", f"%{name.upper()} {doc}"]
     lines += [f"%   [{o}] = ricemath.knots.{name}({i})", "%", "%   Inputs:"]
     lines += [f"%     {x[-2]}  {x[-1]}" for x in ins]
     lines += ["%", "%   Outputs:", *[f"%     {x[-2]}  {x[-1]}" for x in outs]]
@@ -101,7 +102,20 @@ def wrapper(f: tuple) -> str:
     ]
     lines += ["%   Copyright (c) 2026 Kevin J. Rice"]
     args = "".join(f", {x[1]}" for x in ins)
-    return "\n".join([*lines, f"[{o}] = ricemath_knots_call('{name}'{args});", ""])
+    return "\n".join([*lines,
+        f"[{outputs}] = ricemath_knots_result({len(outs) + 1}, nargout, '{name}'{args});", ""])
+
+
+def result_helper() -> str:
+    """Return the shared optional-error handling for generated wrappers."""
+    return """function varargout = ricemath_knots_result(count, requested, name, varargin)
+    % RICEMATH_KNOTS_RESULT Handle the optional error output for generated wrappers.
+    % Copyright (c) 2026 Kevin J. Rice
+    [varargout{1:count}] = ricemath_knots_call(name, varargin{:});
+    if requested < count && ~isempty(varargout{count})
+        error(['ricemath:knots:' varargout{count}.kind_name], '%s', varargout{count}.reason);
+    end
+"""
 
 
 def main(argv: list[str]) -> int:
@@ -114,6 +128,7 @@ def main(argv: list[str]) -> int:
     else:
         want = {
             "ricemath_knots_mex_table.h": table(bound),
+            "ricemath_knots_result.m": result_helper(),
             "miss_hit.cfg": "enable: false\n",
         }
         want.update({f"{PKG}/{f[0]}.m": wrapper(f) for f in [VERSION, *bound]})
