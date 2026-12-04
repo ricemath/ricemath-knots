@@ -1,0 +1,17 @@
+function [out_lo, out_hi] = fox_coloring_count_mod(pd, n)
+%FOX_COLORING_COUNT_MOD Call fox_coloring_count_mod of the ricemath knots C library.
+%   [out_lo, out_hi] = ricemath.knots.fox_coloring_count_mod(pd, n)
+%
+%   Inputs:
+%     pd  PD code, real n-by-4 matrix (no unit).
+%     n  unsigned integer (no unit); arrays broadcast.
+%
+%   Outputs:
+%     out_lo  unsigned integer, as double.
+%     out_hi  unsigned integer, as double.
+%
+%   Errors:
+%     ricemath:knots:<kind> with the detail text.
+%
+%   Copyright (c) 2026 Kevin J. Rice
+[out_lo, out_hi] = ricemath_knots_call('fox_coloring_count_mod', pd, n);
