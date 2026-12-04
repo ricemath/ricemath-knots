@@ -45,6 +45,13 @@ static unsigned docs_compare(FILE *doc, char lines[4][160], unsigned *number) {
     }
     return 0;
 }
+static void docs_name_line(const char *line, unsigned *documented) {
+    for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i) {
+        char entry[128];
+        (void)snprintf(entry, sizeof(entry), "| `%s` |", names[i]);
+        if (strncmp(line, entry, strlen(entry)) == 0) { ++documented[i]; }
+    }
+}
 static unsigned docs_check(HMODULE module, XLOPER12 *input) {
     char lines[4][160] = {{0}};
     if (!docs_example(module, input, lines)) { (void)fprintf(stderr, "XLL docs: example UDF failed\n"); return 1; }
@@ -57,11 +64,7 @@ static unsigned docs_check(HMODULE module, XLOPER12 *input) {
     unsigned examples = 0;
     char line[512];
     while (docs_read_line(doc, line, sizeof(line), &number)) {
-        for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i) {
-            char entry[128];
-            (void)snprintf(entry, sizeof(entry), "| `%s` |", names[i]);
-            if (strncmp(line, entry, strlen(entry)) == 0) { ++documented[i]; }
-        }
+        docs_name_line(line, documented);
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
             ++examples;
             if (!docs_read_line(doc, line, sizeof(line), &number) || strcmp(line, "```text") != 0) {
