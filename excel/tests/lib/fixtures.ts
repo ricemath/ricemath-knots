@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 type Cell = number | string;
-export const files = ["exact", "adequacy", "arf", "braid_index", "burau", "coloring_mod", "kinks"];
+const files = ["exact", "adequacy", "arf", "braid_index", "burau", "coloring_mod", "kinks"];
 export function numbers(field = "-"): number[] {
   return field === "-" ? [] : field.split(/[,;]/).map(Number);
 }
