@@ -1,15 +1,17 @@
-function [out] = braid_closure(b)
+function [out, err] = braid_closure(b)
 %BRAID_CLOSURE Close the braid.
-%   [out] = ricemath.knots.braid_closure(b)
+%   [out, err] = ricemath.knots.braid_closure(b)
 %
 %   Inputs:
 %     b  braid, struct strands, letters.
 %
 %   Outputs:
 %     out  struct count, crossings, signs.
-%
-%   Errors:
-%     ricemath:knots:<kind> with the detail text.
-%
+%     err  Empty on success; C status and detail on failure.
+%   Omitting err raises ricemath:knots:<kind> on failure.
 %   Copyright (c) 2026 Kevin J. Rice
-[out] = ricemath_knots_call('braid_closure', b);
+[out, err] = ricemath_knots_call('braid_closure', b);
+if nargout < 2 && ~isempty(err)
+    error(['ricemath:knots:' err.kind_name], '%s', err.reason);
+end
+end
