@@ -143,3 +143,13 @@ test('workflow accepts a pinned reusable workflow path', () => {
   assert.equal(result.status, 73, result.stdout + result.stderr);
   assert.match(result.stderr, /unexpected cargo invocation/);
 });
+
+test('Given the gate targets, when Rust is provisioned, then the toolchain declares every target', () => {
+  const toolchain = readFileSync(new URL('../../rust-toolchain.toml', import.meta.url), 'utf8');
+  const declared = toolchain.match(/^targets\s*=\s*\[([^\]]*)\]/m)?.[1] ?? '';
+  const required = gate.match(/for target in ([^;]+); do/)?.[1].trim().split(/\s+/);
+  assert.deepEqual(required, targets);
+  for (const target of required) {
+    assert.ok(declared.includes(`"${target}"`), `rust-toolchain.toml must provision ${target}`);
+  }
+});
