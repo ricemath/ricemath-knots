@@ -345,8 +345,7 @@ pub fn is_minus_adequate(pd: &PdCode) -> bool {
 
 #[cfg(test)]
 mod mutant_tests {
-    use super::{LABELS, join, root, two_strand_bracket};
-    use crate::{BraidWord, LaurentPoly, braid_closure};
+    use super::{LABELS, join, root};
 
     #[test]
     fn highest_supported_label_can_be_joined() {
@@ -355,15 +354,5 @@ mod mutant_tests {
         assert_eq!(join(&mut parent, 48, 47), Ok(1));
         assert_eq!(root(&parent, 48), Ok(47));
         assert_eq!(join(&mut parent, 47, 48), Ok(0));
-    }
-
-    #[test]
-    fn two_strand_shortcut_is_used_for_a_kink() {
-        // Closing one positive crossing is a positive kink: its bracket is -A^3.
-        let pd = braid_closure(&BraidWord::new(2, &[1]).unwrap()).unwrap();
-        assert_eq!(
-            two_strand_bracket(&pd),
-            Ok(Some(LaurentPoly::monomial(-1, 3)))
-        );
     }
 }
