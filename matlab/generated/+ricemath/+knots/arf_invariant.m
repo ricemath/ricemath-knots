@@ -1,4 +1,4 @@
-function [out] = arf_invariant(pd)
+function [out, err] = arf_invariant(pd)
 %ARF_INVARIANT Arf invariant of a knot.
 %   [out] = ricemath.knots.arf_invariant(pd)
 %
@@ -12,4 +12,4 @@ function [out] = arf_invariant(pd)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out] = ricemath_knots_call('arf_invariant', pd);
+[out, err] = ricemath_knots_result(2, nargout, 'arf_invariant', pd);

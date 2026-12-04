@@ -1,4 +1,4 @@
-function [out] = writhe(pd)
+function [out, err] = writhe(pd)
 %WRITHE The writhe: the sum of the crossing signs.
 %   [out] = ricemath.knots.writhe(pd)
 %
@@ -12,4 +12,4 @@ function [out] = writhe(pd)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out] = ricemath_knots_call('writhe', pd);
+[out, err] = ricemath_knots_result(2, nargout, 'writhe', pd);

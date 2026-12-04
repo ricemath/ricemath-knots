@@ -1,4 +1,4 @@
-function [out] = handle_reduce(b)
+function [out, err] = handle_reduce(b)
 %HANDLE_REDUCE Handle-reduced braid; at most `MAX_WORK_LETTERS` work letters and `MAX_LETTERS` output letters.
 %   [out] = ricemath.knots.handle_reduce(b)
 %
@@ -12,4 +12,4 @@ function [out] = handle_reduce(b)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out] = ricemath_knots_call('handle_reduce', b);
+[out, err] = ricemath_knots_result(2, nargout, 'handle_reduce', b);

@@ -1,4 +1,4 @@
-function [out] = linking_number(pd, i, j)
+function [out, err] = linking_number(pd, i, j)
 %LINKING_NUMBER The linking number of two components.
 %   [out] = ricemath.knots.linking_number(pd, i, j)
 %
@@ -14,4 +14,4 @@ function [out] = linking_number(pd, i, j)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out] = ricemath_knots_call('linking_number', pd, i, j);
+[out, err] = ricemath_knots_result(2, nargout, 'linking_number', pd, i, j);
