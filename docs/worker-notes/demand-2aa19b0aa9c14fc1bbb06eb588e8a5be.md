@@ -6,3 +6,7 @@ All fourteen functions and root exports are written; focused replay is running b
 Focused replay passes all 1016 assertions in 53 seconds; fixing Perl lint names and test structure before the full gate.
 Replay covers 868 rows across all fourteen functions; changed files pass perlcritic, with exports reduced to direct aliases.
 All changed Perl files pass perlcritic. The fixture replay has 868 rows and 1016 passing assertions; full gate is compiling Rust tests.
+Rust workspace and no_std tests pass; C smoke passes 235 checks. Existing C exports cover this row. Full gate has reached Go checks.
+Gate stopped because staticcheck tried writing its read-only home cache. Retrying with XDG and golangci-lint caches under /tmp; no source change needed.
+Final product diff is 399 added Perl lines in the six authorized paths. Replay profile is dominated by bracket state sums; focused test completes in 52 seconds.
+Full gate retry uses writable caches; waiting for Go, Perl and binding checks. Product source remains limited to the six named Perl paths.
