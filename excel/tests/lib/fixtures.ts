@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 type Cell = number | string;
 const files = ["exact", "adequacy", "arf", "braid_index", "burau", "coloring_mod", "kinks"];
 export function numbers(field = "-"): number[] {
-  return field === "-" ? [] : field.split(/[,;]/).map(Number);
+  return !field || field === "-" ? [] : field.split(/[,;]/).map(Number);
 }
 export async function fixtures(): Promise<Map<string, string[][]>> {
   const rows = new Map<string, string[][]>();
