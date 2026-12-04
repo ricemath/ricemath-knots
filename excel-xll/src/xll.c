@@ -6,6 +6,10 @@
 #include <stddef.h>
 #include <windows.h>
 static excel12_fn excel;
+/* MdCallBack12 takes count and operands before the result pointer. */
+static int excel12v(int fn, XLOPER12 *result, int count, XLOPER12 **args) {
+    return excel(fn, count, args, result);
+}
 static _Thread_local XLOPER12 answer;
 static _Thread_local XLOPER12 terms[RM_KNOTS_LAURENT_TERMS + 2];
 static XLOPER12 *error_result(int32_t code) {
@@ -19,7 +23,7 @@ static int read_pd(XLOPER12 *input, rm_knots_pd *pd) {
     XLOPER12 converted = {0}; XLOPER12 type = {0}; type.xltype = xltypeInt; type.val.integer = xltypeMulti;
     XLOPER12 *args[] = {input, &type};
     int status = RM_KNOTS_INVALID_INPUT;
-    int ret = excel(xlCoerce, &converted, 2, args);
+    int ret = excel12v(xlCoerce, &converted, 2, args);
     if (ret == xlretSuccess && (converted.xltype & ~((uint32_t)xlbitXLFree)) == xltypeMulti && converted.val.array.lparray != NULL &&
         converted.val.array.rows >= 0 && converted.val.array.rows <= RM_KNOTS_MAX_CROSSINGS && converted.val.array.columns == 4) {
         pd->count = (uint32_t)converted.val.array.rows;
@@ -33,7 +37,7 @@ static int read_pd(XLOPER12 *input, rm_knots_pd *pd) {
             }
         }
     }
-    if ((converted.xltype & xlbitXLFree) != 0) { XLOPER12 *owned[] = {&converted}; (void)excel(xlFree, NULL, 1, owned); }
+    if ((converted.xltype & xlbitXLFree) != 0) { XLOPER12 *owned[] = {&converted}; (void)excel12v(xlFree, NULL, 1, owned); }
     return status;
 }
 static XLOPER12 *number_result(double value) { answer.xltype = xltypeNum; answer.val.num = value; return &answer; }
@@ -74,7 +78,7 @@ static int register_udf(XLOPER12 *module, const char *procedure, const char *nam
         args[i + 1] = &operands[i + 1];
     }
     XLOPER12 result = {0};
-    return excel(xlfRegister, &result, 10, args) == xlretSuccess && result.xltype == xltypeNum;
+    return excel12v(xlfRegister, &result, 10, args) == xlretSuccess && result.xltype == xltypeNum;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
@@ -83,12 +87,12 @@ int WINAPI xlAutoOpen(void) {
     memcpy((void *)&excel, (const void *)&proc, sizeof(excel));
     if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
-    if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
+    if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
 #define UDF(name, id, shape, help) if (!register_udf(&module, "xll_" #name, "KNOTS." #id, help)) { ok = 0; }
 #include "udf_list.h"
 #undef UDF
-    XLOPER12 *args[] = {&module}; (void)excel(xlFree, NULL, 1, args);
+    XLOPER12 *args[] = {&module}; (void)excel12v(xlFree, NULL, 1, args);
     return ok;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
