@@ -22,12 +22,9 @@
 %!   args = {struct('strands', v(2), 'letters', v(3:2+n)), ...
 %!           struct('strands', v(3+n), 'letters', v(4+n:end))};
 %! else
-%!   lead = 0;
-%!   if any(strcmp(name, {'fox_coloring_count', 'fox_coloring_count_mod', 'is_fox_colorable'}))
-%!     lead = 1;
-%!   elseif strcmp(name, 'linking_number')
-%!     lead = 2;
-%!   end
+%!   lead = any(strcmp(name, ...
+%!     {'fox_coloring_count', 'fox_coloring_count_mod', 'is_fox_colorable'}));
+%!   lead = lead + 2 * strcmp(name, 'linking_number');
 %!   args = [{reshape(v(lead+1:end), 4, []).'}, num2cell(v(1:lead))];
 %! end
 %!endfunction
@@ -61,8 +58,8 @@
 %!   raw = decode(words, 1);
 %!   for k = 1:numel(v)
 %!     got = [got, v(k)-33, z(k)-13, value.coeffs(v(k), z(k))];
-%!     want(1+3*k) = raw(1+3*k);
 %!   end
+%!   want(4:3:end) = raw(4:3:end);
 %! end
 %!endfunction
 

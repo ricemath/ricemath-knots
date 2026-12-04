@@ -10,20 +10,17 @@ function test_pkg(folder, mex_file)
     pkg('prefix', fullfile(folder, 'prefix'), fullfile(folder, 'arch'));
     pkg('local_list', fullfile(folder, 'packages'));
     metadata = fileread(fullfile(pwd(), 'matlab/pkg/DESCRIPTION'));
-    cargo = fileread('Cargo.toml');
-    version = regexp(cargo, '^version\s*=\s*"([^"]+)"', ...
+    version = regexp(fileread('Cargo.toml'), '^version\s*=\s*"([^"]+)"', ...
                      'tokens', 'lineanchors', 'once');
     assert(~isempty(strfind(metadata, ['Version: ' version{1}])));
     copyright = regexp(fileread('LICENSE-MIT'), 'Copyright[^\n]+', 'match', 'once');
-    for field = {'Author', 'Maintainer'}
-        assert(~isempty(strfind(metadata, [field{1} ': ' copyright])));
-    end
+    assert(~isempty(strfind(metadata, ['Author: ' copyright])));
+    assert(~isempty(strfind(metadata, ['Maintainer: ' copyright])));
     unpacked = fullfile(folder, 'unpacked');
     untar(archive, unpacked);
     package = fullfile(unpacked, ['ricemath-knots-' version{1}]);
-    for license = {'LICENSE-MIT', 'LICENSE-APACHE'}
-        assert(strcmp(fileread(fullfile(package, license{1})), fileread(license{1})));
-    end
+    assert(strcmp(fileread(fullfile(package, 'LICENSE-MIT')), fileread('LICENSE-MIT')));
+    assert(strcmp(fileread(fullfile(package, 'LICENSE-APACHE')), fileread('LICENSE-APACHE')));
     pkg('install', '-local', archive);
     pkg('load', 'ricemath-knots');
     assert(strncmp(which('ricemath_knots_mex'), folder, length(folder)));
