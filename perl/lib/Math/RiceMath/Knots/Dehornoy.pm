@@ -89,13 +89,12 @@ __END__
 Math::RiceMath::Knots::Dehornoy - handle reduction and Burau matrices
 =head1 FUNCTIONS
 
-C<handle_reduce(b)> returns a braid word (at most 64 letters).
-C<is_trivial_braid(b)> tests identity. C<braids_equal(a, b)> tests equality.
-C<sigma_compare(a, b)> returns -1, 0 or 1 for the Dehornoy order.
-Different strand counts throw C<InvalidInput:b>; work above 4096 letters
-throws C<NoValue>. Reduction chooses the first-ending handle.
-C<burau_matrix(b, out)> fills an array reference with row-major LaurentPoly
-entries and returns the entry count. A short buffer throws C<InvalidInput:out>;
-extra entries remain untouched. Arithmetic overflow throws C<NoValue>.
+C<handle_reduce(b)> returns a reduced braid, at most 64 letters.
+C<is_trivial_braid(b)> tests identity; C<braids_equal(a, b)> tests equality;
+C<sigma_compare(a, b)> returns -1, 0 or 1. Different strand counts throw
+C<InvalidInput:b>; work above 4096 letters throws C<NoValue>.
+C<burau_matrix(b, out)> writes row-major LaurentPoly entries and returns their
+count. Short buffers throw C<InvalidInput:out>; arithmetic overflow throws
+C<NoValue>. Extra buffer entries remain untouched.
 
 =cut
