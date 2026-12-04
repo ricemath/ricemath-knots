@@ -41,16 +41,7 @@ OUTS = {
     "rm_knots_braid *": ("B", "struct strands, len, letters.", "&r->br"),
 }
 IN_EXPR = {"p": "&a->pd", "b": "&a->br[{k}]", "u": "a->u", "z": "a->z[{k}]"}
-VERSION_M = f"""function v = version()
-%VERSION The version of the ricemath knots core library.
-%   v = ricemath.knots.version()
-%
-%   Outputs:
-%     v  character row vector, the version of the core library.
-%
-%   {CR}
-v = ricemath_knots_mex('version');
-"""
+VERSION = ("version", "The version of the core library.", [], [("v", "v", "text.")], "")
 
 
 def parse(text):
@@ -123,38 +114,33 @@ def wrapper(f):
 def main(argv):
     """Run the command line: no option writes the files."""
     bound, skipped = parse((ROOT / "capi/include/ricemath_knots.h").read_text())
-    if "--list" in argv or "--list-skipped" in argv:
-        print(
-            "\n".join(f[0] for f in bound)
-            if "--list" in argv
-            else "\n".join(f"{n}: {w}" for n, w in skipped)
-        )
-        return 0
-    want = {
-        "ricemath_knots_mex_table.h": table(bound),
-        "miss_hit.cfg": "enable: false\n",
-        f"{PKG}/version.m": VERSION_M,
-    }
-    want.update({f"{PKG}/{f[0]}.m": wrapper(f) for f in bound})
-    bad = False
-    for rel in sorted(
-        {str(p.relative_to(GEN)) for p in GEN.rglob("*") if p.is_file()} | set(want)
-    ):
-        old = (
-            (GEN / rel).read_text().splitlines(keepends=True)
-            if (GEN / rel).is_file()
-            else []
-        )
-        new = want.get(rel, "").splitlines(keepends=True)
-        if "--check" not in argv and new:
-            (GEN / rel).parent.mkdir(parents=True, exist_ok=True)
-            (GEN / rel).write_text(want[rel])
-        elif old != new:
-            bad = True
-            sys.stdout.writelines(
-                difflib.unified_diff(old, new, f"a/{rel}", f"b/{rel}")
-            )
-    return 1 if bad else 0
+    if "--list" in argv:
+        print("\n".join(f[0] for f in bound))
+    elif "--list-skipped" in argv:
+        print("\n".join(f"{n}: {w}" for n, w in skipped))
+    else:
+        want = {
+            "ricemath_knots_mex_table.h": table(bound),
+            "miss_hit.cfg": "enable: false\n",
+        }
+        want.update({f"{PKG}/{f[0]}.m": wrapper(f) for f in [VERSION, *bound]})
+        have = {str(p.relative_to(GEN)): p for p in GEN.rglob("*") if p.is_file()}
+        bad = False
+        for rel in sorted(have.keys() | want.keys()):
+            old = have[rel].read_text() if rel in have else ""
+            new = want.get(rel, "")
+            if "--check" not in argv and rel in want:
+                (GEN / rel).parent.mkdir(parents=True, exist_ok=True)
+                (GEN / rel).write_text(new)
+            elif old != new:
+                bad = True
+                sys.stdout.writelines(
+                    difflib.unified_diff(
+                        old.splitlines(True), new.splitlines(True), rel, rel
+                    )
+                )
+        return 1 if bad else 0
+    return 0
 
 
 if __name__ == "__main__":
