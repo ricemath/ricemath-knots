@@ -121,6 +121,8 @@ The private, unpublished package in `wasm/` provides a WebAssembly module and a
 JavaScript wrapper for Node and browsers. See [docs/wasm.md](docs/wasm.md) for the
 build commands, calling rules and a Node example checked by the gate.
 
+- [Excel add-in](docs/excel.md)
+
 A pure Go port of every function is in `go/` (package `knots`, standard library only); see [docs/go.md](docs/go.md).
 
 ## Python
