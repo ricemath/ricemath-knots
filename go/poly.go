@@ -286,13 +286,19 @@ func (p *Poly2) Coefficient(vExp, zExp int32) int64 {
 func (p *Poly2) IsZero() bool { return *p == (Poly2{}) }
 
 // VRange returns min/max dimensionless v powers, false for zero; no errors.
-func (p *Poly2) VRange() (int32, int32, bool) { return p.exponentRange(true) }
+func (p *Poly2) VRange() (low, high int32, ok bool) {
+	low, high, ok = p.exponentRange(true)
+	return low, high, ok
+}
 
 // ZRange returns min/max dimensionless z powers, false for zero; no errors.
-func (p *Poly2) ZRange() (int32, int32, bool) { return p.exponentRange(false) }
+func (p *Poly2) ZRange() (low, high int32, ok bool) {
+	low, high, ok = p.exponentRange(false)
+	return low, high, ok
+}
 
-func (p *Poly2) exponentRange(vAxis bool) (int32, int32, bool) {
-	low, high := int32(64), int32(-33)
+func (p *Poly2) exponentRange(vAxis bool) (low, high int32, ok bool) {
+	low, high = 64, -33
 	for i, c := range &p.coeffs {
 		if c == 0 {
 			continue
@@ -303,5 +309,6 @@ func (p *Poly2) exponentRange(vAxis bool) (int32, int32, bool) {
 		}
 		low, high = min(low, e), max(high, e)
 	}
-	return low, high, high >= low
+	ok = high >= low
+	return low, high, ok
 }
