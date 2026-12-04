@@ -32,6 +32,13 @@ await test("metadata is current and rejects changed or missing documentation", (
   const path = join(root, "excel/src/functions.ts");
   writeFileSync(path, readFileSync(path, "utf8").replace(/@param pd [^\n]+/, "@param pd"));
   assert.match(String(run(root, "functions-json").stderr), /ALEXANDER_POLYNOMIAL.*param/);
+  change(
+    root,
+    "src/functions.ts",
+    "The symmetric Alexander polynomial in t, normalized at t = 1.",
+    "",
+  );
+  assert.match(String(run(root, "functions-json").stderr), /ALEXANDER_POLYNOMIAL.*description/);
 });
 await test("manifest accepts the build resources and rejects invalid declarations", (): void => {
   for (const [before, after] of [

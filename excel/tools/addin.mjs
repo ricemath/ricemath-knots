@@ -1,17 +1,10 @@
-import {
-  existsSync,
-  readFileSync,
-  readdirSync,
-  mkdirSync,
-  writeFileSync,
-  copyFileSync,
-} from "node:fs";
+import * as fs from "node:fs";
 import { dirname, resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const read = (path) => readFileSync(resolve(root, path), "utf8");
+const read = (path) => fs.readFileSync(resolve(root, path), "utf8");
 const fail = (message) => {
   throw new Error(message);
 };
@@ -30,7 +23,8 @@ function shape(type) {
 }
 function metadata() {
   const functions = [];
-  for (const file of readdirSync(resolve(root, "excel/src"))
+  for (const file of fs
+    .readdirSync(resolve(root, "excel/src"))
     .filter((name) => name.endsWith(".ts"))
     .sort()) {
     const source = read(`excel/src/${file}`);
@@ -41,13 +35,8 @@ function metadata() {
       if (!block.includes("@customfunction")) continue;
       const lines = block.split("\n").map((line) => line.replace(/^\s*\*?\s?/, "").trim());
       const id = lines.join("\n").match(/@customfunction\s+(\w+)/)?.[1];
-      const description = lines
-        .slice(
-          0,
-          lines.findIndex((line) => line.startsWith("@")),
-        )
-        .join(" ")
-        .trim();
+      const firstTag = lines.findIndex((line) => line.startsWith("@"));
+      const description = lines.slice(0, firstTag).join(" ").trim();
       if (!id || !description) fail(`${id ?? name}: missing description`);
       const parameters = args
         .split(",")
@@ -72,7 +61,7 @@ function functionsJson(check) {
   const text = JSON.stringify(value, null, 2) + "\n";
   const file = "excel/generated/functions.json";
   if (check) {
-    const old = existsSync(resolve(root, file)) ? read(file).split("\n") : [];
+    const old = fs.existsSync(resolve(root, file)) ? read(file).split("\n") : [];
     const lines = text.split("\n");
     const line = lines.findIndex((entry, index) => old[index] !== entry);
     if (line >= 0 || old.length !== lines.length) {
@@ -81,8 +70,8 @@ function functionsJson(check) {
       fail(`${id?.trim() ?? "functions.json"}: differs at line ${index + 1}`);
     }
   } else {
-    mkdirSync(resolve(root, "excel/generated"), { recursive: true });
-    writeFileSync(resolve(root, file), text);
+    fs.mkdirSync(resolve(root, "excel/generated"), { recursive: true });
+    fs.writeFileSync(resolve(root, file), text);
   }
 }
 // Parse the manifest's XML subset; reject declarations other than the XML header.
@@ -151,7 +140,7 @@ function checkManifest() {
       if (
         url.origin !== "https://localhost:3000" ||
         !resources[path] ||
-        !existsSync(resolve(root, resources[path]))
+        !fs.existsSync(resolve(root, resources[path]))
       )
         fail(`Missing build resource ${value}`);
     }
@@ -169,8 +158,8 @@ function build(out) {
   if (result.error) throw result.error;
   if (result.status !== 0) fail("tsc failed");
   const copy = (from, to = from) => {
-    mkdirSync(dirname(resolve(target, to)), { recursive: true });
-    copyFileSync(resolve(root, from), resolve(target, to));
+    fs.mkdirSync(dirname(resolve(target, to)), { recursive: true });
+    fs.copyFileSync(resolve(root, from), resolve(target, to));
   };
   for (const path of [
     "wasm/js/knots.js",
@@ -182,10 +171,10 @@ function build(out) {
   ])
     copy(path);
   const wasm = "target/wasm/ricemath_knots_wasm.wasm";
-  if (existsSync(resolve(root, wasm))) copy(wasm, "excel/src/ricemath_knots_wasm.wasm");
+  if (fs.existsSync(resolve(root, wasm))) copy(wasm, "excel/src/ricemath_knots_wasm.wasm");
   else console.log("SKIPPED: ricemath_knots_wasm.wasm is not built");
   for (const path of Object.keys(resources))
-    if (!existsSync(resolve(target, path))) fail(`Missing manifest file ${path}`);
+    if (!fs.existsSync(resolve(target, path))) fail(`Missing manifest file ${path}`);
   console.log(`Built ${relative(root, target)}`);
 }
 try {
