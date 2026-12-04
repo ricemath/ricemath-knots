@@ -111,14 +111,11 @@ __END__
 Math::RiceMath::Knots::Bracket - smoothing state invariants
 =head1 FUNCTIONS
 
-C<kauffman_bracket(pd)> returns the bracket in A, with one circle equal to one.
-C<jones_polynomial(pd)> returns the writhe-normalized result in s = sqrt(t).
-Both accept at most 24 crossings and throw C<InvalidInput:pd> above that limit,
-or C<NoValue> on checked polynomial overflow. Canonical two-strand closures
-use a linear recurrence; other diagrams use the smoothing state sum.
-C<all_a_state_circles(pd)> and C<all_b_state_circles(pd)> count extreme state
-circles. C<is_plus_adequate(pd)> and C<is_minus_adequate(pd)> test whether
-smoothing arcs at each crossing belong to distinct extreme state circles.
-These four functions accept all valid diagrams, including the empty unknot.
+C<kauffman_bracket(pd)> returns the bracket in A; C<jones_polynomial(pd)>
+returns the normalized polynomial in sqrt(t). Both accept at most 24 crossings;
+they throw C<InvalidInput:pd> above the limit, C<NoValue> on arithmetic overflow.
+C<all_a_state_circles(pd)> and C<all_b_state_circles(pd)> count smoothed circles.
+C<is_plus_adequate(pd)> and C<is_minus_adequate(pd)> test distinct smoothing
+circles at every crossing. These four accept all valid diagrams.
 
 =cut

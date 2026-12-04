@@ -33,9 +33,8 @@ __END__
 Math::RiceMath::Knots::Diagram - signed diagram invariants
 =head1 FUNCTIONS
 
-C<component_count(pd)> counts components; the empty code is one unknot.
-C<writhe(pd)> sums crossing signs. C<linking_number(pd, i, j)> sums signs
-between distinct zero-based components and divides by two. Invalid indices
-throw C<InvalidInput:i> or C<InvalidInput:j>, checked in that order.
+C<component_count(pd)> counts components (empty code: one); C<writhe(pd)> sums
+signs. C<linking_number(pd, i, j)> returns half the intercomponent sign sum.
+Invalid zero-based indices throw C<InvalidInput:i> or C<InvalidInput:j>, in order.
 
 =cut
