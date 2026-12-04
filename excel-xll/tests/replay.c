@@ -76,6 +76,57 @@ static int equal_result(const XLOPER12 *actual, const double *expected, size_t c
     for (size_t i = 0; i < count; ++i) { if (actual->val.array.lparray[i].xltype != xltypeNum || double_bits(actual->val.array.lparray[i].val.num) != double_bits(expected[i])) { return 0; } }
     return 1;
 }
+/* A successful fixture also compares the adapter with the actual C export. */
+typedef struct { rm_knots_pd pd; rm_knots_braid a; rm_knots_braid b; uint32_t n; size_t i; size_t j; } native_input;
+static size_t native_poly(double *values, const rm_knots_laurent *p) { values[0] = p->low; values[1] = p->len; for (uint32_t i = 0; i < p->len; ++i) { values[i + 2] = (double)p->coeffs[i]; } return p->len + 2; }
+static size_t native_pd(double *values, const rm_knots_pd *pd) { values[0] = pd->count; for (uint32_t i = 0; i < pd->count; ++i) { for (uint32_t j = 0; j < 4; ++j) { values[1 + i * 4 + j] = pd->crossings[i][j]; } values[1 + pd->count * 4 + i] = pd->signs[i]; } return 1 + pd->count * 5; }
+static size_t native_word(double *values, const rm_knots_braid *b) { values[0] = b->strands; values[1] = b->len; for (uint32_t i = 0; i < b->len; ++i) { values[i + 2] = b->letters[i]; } return b->len + 2; }
+static size_t native_poly2(double *values, const rm_knots_poly2 *p) { size_t count = 0; for (int v = 0; v < 64; ++v) { for (int z = 0; z < 32; ++z) { if (p->coeffs[v][z] != 0) { values[1 + count * 3] = v - 32; values[2 + count * 3] = z - 12; values[3 + count * 3] = (double)p->coeffs[v][z]; ++count; } } } values[0] = (double)count; return 1 + count * 3; }
+#define NATIVE(name, type, invoke, encode) \
+static size_t native_##name(const native_input *input, double *values) { static type out; int32_t code = (invoke); if (code != 0) { return 0; } return (encode); }
+#define NATIVE_POLY(n) NATIVE(n, rm_knots_laurent, rm_knots_##n(&input->pd, &out, NULL), native_poly(values, &out))
+#define NATIVE_I32(n) NATIVE(n, int32_t, rm_knots_##n(&input->pd, &out, NULL), (values[0] = out, 1))
+#define NATIVE_U64(n) NATIVE(n, uint64_t, rm_knots_##n(&input->pd, &out, NULL), (values[0] = (double)out, 1))
+#define NATIVE_SIZE(n) NATIVE(n, size_t, rm_knots_##n(&input->pd, &out, NULL), (values[0] = (double)out, 1))
+#define NATIVE_PD(n) NATIVE(n, rm_knots_pd, rm_knots_##n(&input->pd, &out, NULL), native_pd(values, &out))
+#define NATIVE_POLY2(n) NATIVE(n, rm_knots_poly2, rm_knots_##n(&input->pd, &out, NULL), native_poly2(values, &out))
+#define NATIVE_B_PD(n) NATIVE(n, rm_knots_pd, rm_knots_##n(&input->a, &out, NULL), native_pd(values, &out))
+#define NATIVE_B_I32(n) NATIVE(n, int32_t, rm_knots_##n(&input->a, &out, NULL), (values[0] = out, 1))
+#define NATIVE_B_WORD(n) NATIVE(n, rm_knots_braid, rm_knots_##n(&input->a, &out, NULL), native_word(values, &out))
+#define NATIVE_PAIR(n) NATIVE(n, int32_t, rm_knots_##n(&input->a, &input->b, &out, NULL), (values[0] = out, 1))
+#define NATIVE_MODBOOL(n) NATIVE(n, int32_t, rm_knots_##n(&input->pd, input->n, &out, NULL), (values[0] = out, 1))
+#define NATIVE_LINK(n) NATIVE(n, int32_t, rm_knots_##n(&input->pd, input->i, input->j, &out, NULL), (values[0] = out, 1))
+typedef struct { uint64_t lo; uint64_t hi; } native_wide;
+#define NATIVE_COUNT(n) NATIVE(n, native_wide, rm_knots_##n(&input->pd, input->n, &out.lo, &out.hi, NULL), (values[0] = (double)out.lo + (double)out.hi * 18446744073709551616.0, 1))
+typedef struct { rm_knots_pd pd; size_t circles; } native_removed;
+#define NATIVE_REMOVED(n) NATIVE(n, native_removed, rm_knots_##n(&input->pd, &out.pd, &out.circles, NULL), (values[native_pd(values, &out.pd)] = (double)out.circles, 2 + out.pd.count * 5))
+typedef struct { uint64_t work[33280]; rm_knots_laurent polys[256]; size_t written; } native_matrix;
+static size_t native_matrix_values(double *values, const native_matrix *m) { size_t count = 0; for (size_t i = 0; i < m->written; ++i) { count += native_poly(values + count, &m->polys[i]); } return count; }
+#define NATIVE_B_MATRIX(n) NATIVE(n, native_matrix, rm_knots_##n(&input->a, out.work, 256, out.polys, &out.written, NULL), native_matrix_values(values, &out))
+#define UDF(name, id, shape, help) NATIVE_##shape(name)
+#include "udf_list.h"
+#undef UDF
+static const struct { const char *name; size_t (*call)(const native_input *, double *); } native_calls[] = {
+#define UDF(name, id, shape, help) {#name, native_##name},
+#include "udf_list.h"
+#undef UDF
+};
+static void native_braid(rm_knots_braid *b, const double *args, size_t count) { b->strands = (uint32_t)args[0]; b->len = (uint32_t)(count - 1); for (uint32_t i = 0; i < b->len; ++i) { b->letters[i] = (int8_t)args[i + 1]; } }
+static int native_matches(unsigned id, const double *args, size_t count, const double *expected, size_t length) {
+    native_input input = {0}; static double values[33280];
+    if (id == 12 || id == 13) { size_t first = (size_t)args[0] + 1; native_braid(&input.a, args + 1, first); native_braid(&input.b, args + first + 1, count - first - 1); }
+    else if (id == 4 || id == 5 || (id >= 10 && id <= 14)) { native_braid(&input.a, args, count); }
+    else {
+        size_t offset = 0; if (id == 6 || id == 8 || id == 9) { input.n = (uint32_t)args[0]; offset = 1; }
+        if (id == 17) { input.i = (size_t)args[0]; input.j = (size_t)args[1]; offset = 2; }
+        input.pd.count = (uint32_t)((count - offset) / 4);
+        for (uint32_t i = 0; i < input.pd.count; ++i) { for (uint32_t j = 0; j < 4; ++j) { input.pd.crossings[i][j] = (uint8_t)args[offset + i * 4 + j]; } }
+    }
+    for (size_t i = 0; i < sizeof(native_calls) / sizeof(*native_calls); ++i) { if (strcmp(native_calls[i].name, fixture_names[id]) == 0) {
+        if (native_calls[i].call(&input, values) != length) { return 0; }
+        for (size_t j = 0; j < length; ++j) { if (double_bits(values[j]) != double_bits(expected[j])) { return 0; } } return 1;
+    } } return 0;
+}
 static unsigned replay_row(HMODULE module, char *line, unsigned *skipped, unsigned *valid) {
     char *fields[8] = {0}; char *cursor = line;
     for (size_t i = 0; i < 8; ++i) { fields[i] = cursor; char *tab = strchr(cursor, '\t'); if (i < 7 && tab == NULL) { return 1; } if (tab != NULL) { *tab = '\0'; cursor = tab + 1; } }
@@ -88,7 +139,7 @@ static unsigned replay_row(HMODULE module, char *line, unsigned *skipped, unsign
     if (argc > 512 || count > 33280) { return 1; }
     size_t length = numeric_results(id, expected, count); int status = (int)strtol(fields[6], NULL, 10);
     int ok = length <= count && equal_result(fixture_call(module, id, args, argc), expected, length, status);
-    if (ok != 0 && status == 0) { ++valid[id]; }
+    if (ok != 0 && status == 0 && valid[id] == 0) { ok = native_matches(id, args, argc, expected, length); if (ok != 0) { ++valid[id]; } }
     return ok != 0 ? 0 : 1;
 }
 static unsigned replay(HMODULE module, const char *path) {
