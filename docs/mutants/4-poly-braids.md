@@ -33,3 +33,13 @@ Boundary coverage in `tests/mutants_4_poly_braids.rs`:
 
 These tests characterize the relevant contracts; they cannot distinguish the
 equivalent mutations, and no production defect or production change is needed.
+
+Validation uses cargo-mutants 27.1.0, offline, with two workers to respect the
+repository CPU limit. The complete audit tested 167 mutations: 160 caught,
+four unviable, exactly the three equivalents above missed, and no timeouts.
+The follow-up uses `--iterate` to reuse caught cases and recheck the survivors
+against the added tests. All mutation artifacts stay under `target/`.
+
+The focused test command is
+`nice -n 10 cargo test --offline --locked -j 2 --test mutants_4_poly_braids`;
+all four tests (including the shared helper) pass in 0.07 seconds total.
