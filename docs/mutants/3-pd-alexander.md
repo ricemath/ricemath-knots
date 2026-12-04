@@ -63,11 +63,11 @@ A storage bound is distinguished from an iteration bound. No production fix is m
 | bracket.rs:87 | shortcut to Ok(None) | Bounded: the fallback enumerates at most 2^24 states and finite forest operations. |
 | colorings.rs:302 | `>` to `==` | No counter: exp=0 satisfies the mutated condition forever because shifting zero leaves zero; positive exponents instead skip the loop. |
 | colorings.rs:302 | `>` to `>=` | No counter: zero exp continues shifting to zero forever. |
-| colorings.rs:414 | `%` to `+` | No counter: positive remaining+prime never equals zero, so remaining is never divided and the outer loop can repeat until overflow. |
+| colorings.rs:414 | `%` to `+` | No counter: after the shortcut sets prime=remaining, their positive sum skips division and the outer loop can repeatedly retain the same remaining value. |
 | colorings.rs:414 | `%` to `/` | No counter: at remaining=prime the quotient is one, division is skipped, and the outer shortcut repeatedly resets prime to unchanged remaining. |
 | colorings.rs:414 | `==` to `!=` | No explicit counter: each inner step divides remaining by prime; for an initial factor 2 of an even composite, the mutated condition skips division and the outer loop can stall at the shortcut. |
 | colorings.rs:429 | `+=` to `*=` | No counter: prime starts at 2 and remains 2, so an odd remaining composite can repeat forever. |
-| colorings.rs:429 | `+=` to `-=` | No counter: prime can decrease to zero and division can fail; no finite iteration budget exists. |
+| colorings.rs:429 | `+=` to `-=` | No counter: prime falls from 2 to 1, and the inner division by 1 repeatedly leaves remaining unchanged. |
 | colorings.rs:481 | `+=` to `*=` | No counter: rank starts at zero and stays zero; a surviving pivot can repeat indefinitely. |
 | dehornoy.rs:52 | handle to Some((0,0)) | No iteration counter in reduce_buf; a fixed handle can keep returning after the word is empty. |
 | dehornoy.rs:52 | handle to Some((0,1)) | No iteration counter; buffer capacity bounds word length, not handle rewrites. |
@@ -85,10 +85,12 @@ A storage bound is distinguished from an iteration bound. No production fix is m
 
 The bounded acceptance probe cancels and reaps a still-running exhaustive child
 after 500 ms; it checks early acceptance, not the final 24-crossing polynomial.
-Serial execution passes in 0.59 seconds; the focused integration suite passes
-in 2.52 seconds. A cargo-mutants 27.1.0 run selected exactly the 36 packet
+Serial execution passes in 0.59 seconds; the final gate's integration suite passes
+in 0.84 seconds. A cargo-mutants 27.1.0 run selected exactly the 36 packet
 survivors: 6 caught, 30 missed, no timeouts. Every missed case is listed above
 as equivalent. It ran `--lib --test mutants_3_pd_alexander`, two workers,
 a 15-second test timeout, and test/dev debug information disabled.
+A final rerun caught all six kill witnesses and one additional match-guard
+variant (7 caught, no misses or timeouts).
 The full 737-mutant sweeps did not complete; no complete unfiltered result is
 claimed. The project gate is still in progress.
