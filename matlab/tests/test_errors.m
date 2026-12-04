@@ -23,3 +23,15 @@ end
 %! assert(err.kind, 1);
 
 %!error id=ricemath:knots:invalid_input ricemath.knots.linking_number(zeros(0, 4), 0, 1)
+
+%!test
+%! [lo, hi, err] = ricemath.knots.fox_coloring_count(zeros(0, 4), [3 4]);
+%! assert(isempty(lo) && isempty(hi) && err.kind == 1);
+%! [lo, hi, err] = ricemath.knots.fox_coloring_count(zeros(0, 4), [3 5]);
+%! assert(isequal(lo, [3 5]) && isequal(hi, [0 0]) && isempty(err));
+%! [pd, circles, err] = ricemath.knots.remove_kinks(zeros(0, 4));
+%! assert(pd.count == 0 && circles == 0 && isempty(err));
+%! [value, err] = ricemath.knots.version();
+%! assert(ischar(value) && isempty(err));
+%! [lo, hi, err] = ricemath.knots.fox_coloring_count(zeros(0, 4), zeros(0, 1));
+%! assert(isempty(lo) && isempty(hi) && isempty(err));
