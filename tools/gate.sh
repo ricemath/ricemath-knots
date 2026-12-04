@@ -61,6 +61,55 @@ if (existsSync(folder)) {
 }
 JSWORKFLOWS
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PYRELEASE'
+import json
+from pathlib import Path
+import re
+
+
+def scalar(text):
+    if text.startswith('"'):
+        return json.loads(text)
+    if text.startswith("'") and text.endswith("'"):
+        return text[1:-1].replace("''", "'")
+    return text
+
+
+try:
+    citation = Path("CITATION.cff").read_text(encoding="utf-8")
+    fields = {}
+    for line in citation.splitlines():
+        match = re.fullmatch(r"([a-z-]+):\s*(.*?)\s*", line)
+        if match:
+            key, value = match.groups()
+            if key in fields:
+                raise ValueError(f"duplicate citation field {key}")
+            fields[key] = scalar(value)
+        owner = re.fullmatch(r'\s*(?:-\s*)?(orcid|doi|date-released):\s*(.*?)\s*', line)
+        if owner and owner.group(2) != '""':
+            raise ValueError(f"CITATION.cff {owner.group(1)} must be absent or an empty string")
+    if fields.get("cff-version") != "1.2.0":
+        raise ValueError("CITATION.cff must declare cff-version 1.2.0")
+    if not fields.get("title") or fields.get("license") != "MIT OR Apache-2.0":
+        raise ValueError("CITATION.cff must declare a title and MIT OR Apache-2.0 license")
+    zenodo = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
+    if zenodo.get("title") != fields["title"]:
+        raise ValueError("release titles must match")
+    if zenodo.get("license") != "MIT OR Apache-2.0":
+        raise ValueError(".zenodo.json license must be MIT OR Apache-2.0")
+    for key in ("doi", "publication_date"):
+        if zenodo.get(key) != "":
+            raise ValueError(f".zenodo.json {key} must be an empty string")
+    creators = zenodo.get("creators")
+    if not isinstance(creators, list) or not creators:
+        raise ValueError(".zenodo.json must list creators")
+    if any(not isinstance(creator, dict) or creator.get("orcid") != "" for creator in creators):
+        raise ValueError("each creator orcid must be an empty string")
+except (OSError, ValueError, TypeError, AttributeError) as error:
+    raise SystemExit(f"gate: ERROR: release files: {error}") from None
+PYRELEASE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
