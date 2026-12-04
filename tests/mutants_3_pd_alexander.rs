@@ -72,3 +72,12 @@ fn composite_counts_match_enumerated_color_assignments() {
         }
     }
 }
+
+#[test]
+fn maximum_diagram_seifert_smoothing_has_two_strand_circles() {
+    // Given 64 two-strand crossings, oriented smoothing leaves the two braid strands.
+    let pd = braid_closure(&BraidWord::new(2, &[1; 64]).unwrap()).unwrap();
+    assert_eq!(pd.edge_count(), 128);
+    assert_eq!(seifert_circle_count(&pd), 2);
+    assert_eq!(pd.next_edge(128), Some(65));
+}
