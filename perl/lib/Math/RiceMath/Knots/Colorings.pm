@@ -45,7 +45,7 @@ sub _in_range {
 # The arc number of each edge: an arc starts at each under_out edge; a component with no
 # under pass is an arc of its own. Returns the owner map and the arc count.
 sub _arc_columns {
-    my ($pd) = @_;
+    my ($pd)  = @_;
     my $count = $pd->crossing_count;
     my %open  = map { $pd->roles($_)->{under_out} => 1 } 0 .. $count - 1;
     my %owner;
@@ -80,7 +80,9 @@ sub _write_rows {
     my @m = map { [ (0) x $width ] } 1 .. $pd->crossing_count;
     for my $index ( 0 .. $pd->crossing_count - 1 ) {
         my $r = $pd->roles($index);
-        for my $pair ( [ $r->{over_in}, 2 ], [ $r->{under_in}, $q - 1 ], [ $r->{under_out}, $q - 1 ] ) {
+        for my $pair ( [ $r->{over_in}, 2 ], [ $r->{under_in}, $q - 1 ],
+            [ $r->{under_out}, $q - 1 ] )
+        {
             my $column = $owner->{ $pair->[0] };
             $m[$index][$column] = ( $m[$index][$column] + $pair->[1] ) % $q;
         }
@@ -119,7 +121,7 @@ sub _mod_pow {
     my ( $base, $exp, $modulus ) = @_;
     my $acc = 1;
     while ( $exp > 0 ) {
-        $acc  = ( $acc * $base ) % $modulus if $exp & 1;
+        $acc = ( $acc * $base ) % $modulus if $exp & 1;
         $exp >>= 1;
         $base = ( $base * $base ) % $modulus;
     }
@@ -132,7 +134,8 @@ sub _clear_column {
     for my $index ( grep { $_ != $pivot_at } 0 .. $height - 1 ) {
         my $factor = $m->[$index][$column] or next;
         my $row    = $m->[$index];
-        $row->[$_] = ( $row->[$_] + $p - ( $factor * $pivot_row->[$_] ) % $p ) % $p for 0 .. $#{$row};
+        $row->[$_] = ( $row->[$_] + $p - ( $factor * $pivot_row->[$_] ) % $p ) % $p
+            for 0 .. $#{$row};
     }
     return;
 }
@@ -187,7 +190,8 @@ sub _eliminate {
     my $pivot_row = $m->[$rank];
     for my $line ( @{$m}[ $rank + 1 .. $height - 1 ] ) {
         my $factor = int( $line->[$rank] / $divisor );
-        $line->[$_] = ( $line->[$_] + $q - ( $factor * $pivot_row->[$_] ) % $q ) % $q for $rank .. $width - 1;
+        $line->[$_] = ( $line->[$_] + $q - ( $factor * $pivot_row->[$_] ) % $q ) % $q
+            for $rank .. $width - 1;
     }
     $pivot_row->[$_] = 0 for $rank + 1 .. $width - 1;
     return;
@@ -231,7 +235,7 @@ sub _coloring_mod {
         }
         if ($exponent) {
             my $kernel = _kernel_exponent( $pd, $prime, $power, $exponent );
-            return 1 if !$count && $kernel > $exponent;
+            return 1                                 if !$count && $kernel > $exponent;
             $result->bmul( _pow( $prime, $kernel ) ) if $count;
             _checked($result);
         }
