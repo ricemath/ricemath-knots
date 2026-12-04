@@ -12,9 +12,7 @@
 %! assert(isempty(lo) && isempty(hi) && err.kind == 1);
 %! [out, err] = ricemath.knots.writhe([1 2 3]);
 %! assert(isempty(out) && err.kind == 1);
-
 %!error id=ricemath:knots:invalid_input ricemath.knots.linking_number(zeros(0, 4), 0, 1)
-
 %!test
 %! [lo, hi, err] = ricemath.knots.fox_coloring_count(zeros(0, 4), [3 4]);
 %! assert(isempty(lo) && isempty(hi) && err.kind == 1);
