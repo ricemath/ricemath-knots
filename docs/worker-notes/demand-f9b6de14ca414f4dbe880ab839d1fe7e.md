@@ -10,3 +10,4 @@ The Windows target is declared and installed; the later failure is a timeout, so
 All 53 prerequisite regressions pass, including Windows target provisioning; the full gate has passed lint and reached Rust workspace tests without reproducing a failure yet.
 The first full run passed Rust checks but staticcheck could not write its default cache under the sandbox; rerun with writable tool caches in target/.
 The rerun uses only local cache overrides and continues through all original checks; no fixture, lint rule, workflow deletion, or gate requirement has been changed.
+Writable cache overrides resolved the sandbox failure; staticcheck and golangci-lint report zero issues, and the gate is proceeding through Go race tests.
