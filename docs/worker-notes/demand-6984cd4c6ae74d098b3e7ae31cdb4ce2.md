@@ -7,3 +7,4 @@ All workspace Rust tests, no_std host tests, documentation tests, and C checks h
 The first gate stopped at staticcheck because its default cache is read-only. I restarted the unchanged gate with XDG_CACHE_HOME inside target/; no test or implementation failure has reproduced.
 The repeated gate again passed Rust, fixture, and C tests. The diff has no whitespace errors; the current evidence does not justify changing mathematical code or weakening tests.
 The cache override resolved staticcheck; Go lint reports zero issues. The full gate is running Go race tests, with no reproduced code failure and no source changes needed so far.
+Go race tests and benchmarks passed; the unchanged gate is cross-building Go targets. I am waiting for the later MATLAB and Wine checks to establish the actual remaining failure.
