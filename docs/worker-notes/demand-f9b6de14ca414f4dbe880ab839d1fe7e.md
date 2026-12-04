@@ -21,3 +21,4 @@ The final verification rerun includes writable cache and Wine runtime directorie
 Final rerun again passed Rust and Go checks and is progressing through Perl checks; no source fix is indicated by the reproduced behavior.
 Perl syntax, POD, critic, and formatting passed again; fixture tests continue without failures while awaiting final Wine verification.
 The final full run remains active in Perl fixture replay, with no regression; continue unchanged to obtain the gate result.
+Handle-reduction replay passed again; the full gate continues through HOMFLY replay and subsequent binding checks without a code change.
