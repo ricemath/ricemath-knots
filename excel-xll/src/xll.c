@@ -101,6 +101,6 @@ int WINAPI xlAutoClose(void) { return 1; }
 __declspec(dllexport) XLOPER12 * WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 XLOPER12 * WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR buffer[256];
-    if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return error_result(RM_KNOTS_NULL_POINTER); }
+    if (action == NULL || !((action->xltype == xltypeNum && action->val.num == 1) || (action->xltype == xltypeInt && action->val.integer == 1))) { return error_result(RM_KNOTS_NULL_POINTER); }
     text(&answer, buffer, "ricemath knots"); return &answer;
 }
