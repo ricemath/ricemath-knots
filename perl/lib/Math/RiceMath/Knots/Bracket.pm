@@ -109,7 +109,6 @@ __END__
 =head1 NAME
 
 Math::RiceMath::Knots::Bracket - smoothing state invariants
-
 =head1 FUNCTIONS
 
 C<kauffman_bracket(pd)> returns the bracket in A, with one circle equal to one.

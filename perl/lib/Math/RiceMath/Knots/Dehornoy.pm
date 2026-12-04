@@ -87,7 +87,6 @@ __END__
 =head1 NAME
 
 Math::RiceMath::Knots::Dehornoy - handle reduction and Burau matrices
-
 =head1 FUNCTIONS
 
 C<handle_reduce(b)> returns a braid word (at most 64 letters).

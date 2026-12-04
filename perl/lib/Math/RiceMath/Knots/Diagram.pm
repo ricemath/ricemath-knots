@@ -31,7 +31,6 @@ __END__
 =head1 NAME
 
 Math::RiceMath::Knots::Diagram - signed diagram invariants
-
 =head1 FUNCTIONS
 
 C<component_count(pd)> counts components; the empty code is one unknot.
