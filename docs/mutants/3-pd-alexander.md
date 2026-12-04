@@ -31,18 +31,18 @@ small matrices, crossing constraints or single-kink smoothing, rather than knot 
 | colorings.rs:476:64 | `+` to `*` | Equivalent: only rank=0 additionally clears its processed pivot entry, which subsequent searches exclude. |
 | dehornoy.rs:275:36 | `>` to `>=` | Equivalent: validated braid letters and handle replacements are nonzero. |
 | dehornoy.rs:326:51 | `>` to `>=` | Equivalent: BraidWord rejects zero letters. |
-| moves.rs:90:39 | `+` to `*` | Equivalent: the extra label-zero sentinel is unused by union-find on labels 1 through 2n. |
-| moves.rs:90:39 | `+` to `-` | Equivalent: the table still has 127 slots but label 128 is needed; assessment pending boundary verification. |
+| moves.rs:90:39 | `+` to `*` | Witness: maximum_diagram_seifert_smoothing_has_two_strand_circles exercises label 128, which no longer fits. |
+| moves.rs:90:39 | `+` to `-` | Witness: maximum_diagram_seifert_smoothing_has_two_strand_circles exercises labels 127 and 128, which no longer fit. |
 | moves.rs:142:57 | `&&` to `||` | Equivalent: every validated label has exactly two ends, so either end count equals one exactly when both do. |
 | pd.rs:144:23 | `||` to `&&` | Witness: two_edge_component_and_invalid_multiplicities asserts the exact out-of-range error reason. |
 | pd.rs:149:33 | guard to true | Witness: two_edge_component_and_invalid_multiplicities asserts the exact third-occurrence error reason. |
-| pd.rs:177:34 | `%` to `+` | Witness: occurrence_counts_and_dart_rotation checks the three faces of a kink. |
-| pd.rs:216:14 | `%` to `+` | Assessment pending direction verification. |
-| pd.rs:216:31 | `%` to `+` | Assessment pending direction verification. |
-| pd.rs:219:42 | `%` to `+` | Witness: occurrence_counts_and_dart_rotation checks the two-edge orientation. |
+| pd.rs:177:34 | `%` to `+` | Equivalent: the outer remainder modulo 4 makes (o%4+1)%4 equal to (o+4+1)%4. |
+| pd.rs:216:14 | `%` to `+` | Equivalent: a head at under-out forces a tail at under-in on the next step, so the remaining guard rejects that walk too. |
+| pd.rs:216:31 | `%` to `+` | Equivalent: a tail at under-in follows a head at under-out, which the remaining guard rejects on that closed walk. |
+| pd.rs:219:42 | `%` to `+` | Equivalent: the outer remainder makes (h%4+2)%4 equal to (h+4+2)%4. |
 | pd.rs:228:29 | `>` to `==` | Equivalent: consecutive labels either close the walk or fail the label check before k can reach 2n. |
 | pd.rs:228:29 | `>` to `>=` | Equivalent: at k=2n the next label must close or fail the consecutive-label check first. |
-| pd.rs:243:42 | `%` to `+` | Witness: occurrence_counts_and_dart_rotation checks both assigned head darts. |
+| pd.rs:243:42 | `%` to `+` | Equivalent: the outer remainder makes (h%4+2)%4 equal to (h+4+2)%4. |
 | pd.rs:807:23 | `||` to `&&` | Witness: successor_rejects_each_zero_and_duplicate_input checks zero incoming ids separately. |
 | pd.rs:807:33 | `||` to `&&` | Witness: successor_rejects_each_zero_and_duplicate_input checks zero outgoing and duplicate incoming ids. |
 
@@ -56,9 +56,9 @@ A storage bound is distinguished from an iteration bound. No production fix is m
 | bracket.rs:87 | shortcut to Ok(None) | Bounded: the fallback enumerates at most 2^24 states and finite forest operations. |
 | colorings.rs:302 | `>` to `==` | Bounded: zero exp shifts to zero, after which the equality condition fails. |
 | colorings.rs:302 | `>` to `>=` | No counter: zero exp continues shifting to zero forever. |
-| colorings.rs:414 | `%` to `+` | Inner loop does not enter for positive remaining and prime; outer loop eventually divides remaining at its own prime, subject to the shortcut. |
+| colorings.rs:414 | `%` to `+` | No counter: positive remaining+prime never equals zero, so remaining is never divided and the outer loop can repeat until overflow. |
 | colorings.rs:414 | `%` to `/` | No counter: once remaining becomes zero, zero/prime remains zero forever. |
-| colorings.rs:414 | `==` to `!=` | No counter: after a nondividing trial reduces remaining to zero the condition becomes false, but the outer loop may retain an undivided factor indefinitely until overflow. |
+| colorings.rs:414 | `==` to `!=` | No explicit counter: each inner step divides remaining by prime; for an initial factor 2 of an even composite, the mutated condition skips division and the outer loop can stall at the shortcut. |
 | colorings.rs:429 | `+=` to `*=` | No counter: prime starts at 2 and remains 2, so an odd remaining composite can repeat forever. |
 | colorings.rs:429 | `+=` to `-=` | No counter: prime can decrease to zero and division can fail; no finite iteration budget exists. |
 | colorings.rs:481 | `+=` to `*=` | No counter: rank starts at zero and stays zero; a surviving pivot can repeat indefinitely. |
