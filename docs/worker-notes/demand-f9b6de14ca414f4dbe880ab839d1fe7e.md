@@ -20,3 +20,4 @@ Excel checks passed, and the Windows Rust library and XLL cross-build succeeded 
 Windows build and XLL lint passed, but Wine could not create its server directory under read-only /run/user/1000. Rerun with a private writable XDG_RUNTIME_DIR in /tmp in addition to the cache override.
 The final gate rerun uses private temporary cache and runtime directories. No repository gate checks were changed; waiting for all checks to complete together.
 The final rerun passed Rust, C, and Go checks again and reached Perl validation. Source scope remains the toolchain target declarations and their Node regression.
+Perl lint and formatting passed again; its test suite is running. Wine runtime validation remains the only check not yet verified in a prior run.
