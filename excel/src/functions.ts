@@ -65,7 +65,7 @@ export function arf_invariant(pd: number[][]): number {
   return call((): number => engine().f64.arfInvariant(diagram(pd, 20)));
 }
 
-function checked(value: number, name: string, low: number, high: number): number {
+function checked(value: number, name: string, low = 0, high = 4294967295): number {
   if (!Number.isInteger(value) || value < low || value > high) {
     throw new KnotsError(
       STATUS.INVALID_INPUT,
@@ -117,9 +117,7 @@ export function exponent_sum(b: number[][]): number {
  * @param p Dimensionless prime in 2..65535.
  * @returns Dimensionless integer; wide integers are digit text. */
 export function fox_coloring_count(pd: number[][], p: number): Cell {
-  return call((): Cell =>
-    integer(engine().f64.foxColoringCount(diagram(pd), checked(p, "p", 0, 4294967295))),
-  );
+  return call((): Cell => integer(engine().f64.foxColoringCount(diagram(pd), checked(p, "p"))));
 }
 /** Tests for a nonconstant 3-colouring.
  * @customfunction IS_TRICOLORABLE
@@ -134,9 +132,7 @@ export function is_tricolorable(pd: number[][]): boolean {
  * @param n Dimensionless modulus in 2..65535.
  * @returns Dimensionless integer; wide integers are digit text. */
 export function fox_coloring_count_mod(pd: number[][], n: number): Cell {
-  return call((): Cell =>
-    integer(engine().f64.foxColoringCountMod(diagram(pd), checked(n, "n", 0, 4294967295))),
-  );
+  return call((): Cell => integer(engine().f64.foxColoringCountMod(diagram(pd), checked(n, "n"))));
 }
 /** Tests for a nonconstant colouring modulo n.
  * @customfunction IS_FOX_COLORABLE
@@ -144,9 +140,7 @@ export function fox_coloring_count_mod(pd: number[][], n: number): Cell {
  * @param n Dimensionless modulus in 2..65535.
  * @returns Dimensionless TRUE or FALSE. */
 export function is_fox_colorable(pd: number[][], n: number): boolean {
-  return call((): boolean =>
-    engine().f64.isFoxColorable(diagram(pd), checked(n, "n", 0, 4294967295)),
-  );
+  return call((): boolean => engine().f64.isFoxColorable(diagram(pd), checked(n, "n")));
 }
 /** Handle reduction with a 4096-letter work limit.
  * @customfunction HANDLE_REDUCE
@@ -211,11 +205,7 @@ export function writhe(pd: number[][]): number {
  * @returns Dimensionless integer. */
 export function linking_number(pd: number[][], i: number, j: number): number {
   return call((): number =>
-    engine().f64.linkingNumber(
-      diagram(pd),
-      checked(i, "i", 0, 4294967295),
-      checked(j, "j", 0, 4294967295),
-    ),
+    engine().f64.linkingNumber(diagram(pd), checked(i, "i"), checked(j, "j")),
   );
 }
 /** The Kauffman bracket, with unknot value one.
