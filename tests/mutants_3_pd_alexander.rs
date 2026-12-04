@@ -118,7 +118,7 @@ fn maximum_state_sum_accepts_its_first_state() {
     loop {
         let mut line = String::new();
         assert_ne!(output.read_line(&mut line).unwrap(), 0);
-        if line.trim() == "state-sum-ready" {
+        if line.trim_end().ends_with("state-sum-ready") {
             break;
         }
     }
