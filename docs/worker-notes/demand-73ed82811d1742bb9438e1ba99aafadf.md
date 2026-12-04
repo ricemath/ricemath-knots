@@ -14,3 +14,4 @@ Second gate passed Rust std/no_std tests, documentation, microcontroller build, 
 Go lint reported zero issues; Go race tests and benchmarks passed. Gate is checking cross builds before Perl lint and tests.
 Go cross builds passed; all Perl files passed syntax and POD checks. Full gate has reached Perl lint.
 Gate found one more retained formatting failure in perl/t/14-alexander.t; applied perltidy only, as the row permits for pre-existing lint failures.
+Final gate rerun is in progress after the Alexander replay format-only correction; all behavior and fixture data remain unchanged.
