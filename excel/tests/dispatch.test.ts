@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { KnotsError, load, STATUS } from "../../wasm/js/knots.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -95,4 +99,44 @@ await test("four functions over the wasm module and invalid ranges", async (): P
     (): unknown => knot_determinant(link.map((row): number[] => [...row])),
     /#NUM!.*pd/,
   );
+});
+
+await test("gate skips missing tools and rejects unexplained lint exceptions", async (): Promise<void> => {
+  const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+  const block = gate.slice(gate.indexOf('JS_TOOLS="'), gate.lastIndexOf("printf '\\nGATE GREEN"));
+  const directory = mkdtempSync(join(tmpdir(), "knots-excel-"));
+  try {
+    mkdirSync(join(directory, "excel/src"), { recursive: true });
+    const run = (): ReturnType<typeof spawnSync> =>
+      spawnSync(
+        "bash",
+        [
+          "-c",
+          'set -euo pipefail; step() { echo "$*"; }; have() { echo "SKIPPED: $1 is not installed"; return 1; }; ' +
+            block +
+            '\nprintf "GATE GREEN\\n"',
+        ],
+        { cwd: directory, encoding: "utf8" },
+      );
+    const skipped = run();
+    assert.equal(skipped.status, 0, String(skipped.stderr));
+    assert.match(String(skipped.stdout), /SKIPPED: tsc/);
+    assert.match(String(skipped.stdout), /SKIPPED: eslint/);
+    assert.match(String(skipped.stdout), /GATE GREEN\n$/);
+    const directive = ["eslint", "disable-next-line"].join("-");
+    for (const comment of [
+      `// ${directive}`,
+      `// ${directive} some-rule`,
+      `// ${directive} -- reason`,
+    ]) {
+      writeFileSync(join(directory, "excel/src/invalid.ts"), comment);
+      const rejected = run();
+      assert.notEqual(rejected.status, 0);
+      assert.match(String(rejected.stderr), /excel\/src\/invalid.ts:1:/);
+    }
+    writeFileSync(join(directory, "excel/src/invalid.ts"), `// ${directive} some-rule -- reason`);
+    assert.equal(run().status, 0);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
