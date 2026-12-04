@@ -3,14 +3,14 @@ function [out] = braids_equal(a, b)
 %   [out] = ricemath.knots.braids_equal(a, b)
 %
 %   Inputs:
-%     a  braid: struct with strands (2..16) and letters (+/-(1..strands-1)).
-%     b  braid: struct with strands (2..16) and letters (+/-(1..strands-1)).
+%     a  braid, struct strands, letters.
+%     b  braid, struct strands, letters.
 %
 %   Outputs:
 %     out  integer, as double.
 %
 %   Errors:
-%     ricemath:knots:<kind> with the detail text of the C status.
+%     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 [out] = ricemath_knots_call('braids_equal', a, b);

@@ -3,14 +3,14 @@ function [out] = is_fox_colorable(pd, n)
 %   [out] = ricemath.knots.is_fox_colorable(pd, n)
 %
 %   Inputs:
-%     pd  PD code: real n-by-4 matrix, one crossing per row (no unit), n <= 64.
-%     n  unsigned integer (no unit); an array broadcasts.
+%     pd  PD code, real n-by-4 matrix (no unit).
+%     n  unsigned integer (no unit); arrays broadcast.
 %
 %   Outputs:
 %     out  integer, as double.
 %
 %   Errors:
-%     ricemath:knots:<kind> with the detail text of the C status.
+%     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 [out] = ricemath_knots_call('is_fox_colorable', pd, n);

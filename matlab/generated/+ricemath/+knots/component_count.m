@@ -3,13 +3,13 @@ function [out] = component_count(pd)
 %   [out] = ricemath.knots.component_count(pd)
 %
 %   Inputs:
-%     pd  PD code: real n-by-4 matrix, one crossing per row (no unit), n <= 64.
+%     pd  PD code, real n-by-4 matrix (no unit).
 %
 %   Outputs:
 %     out  count, as double.
 %
 %   Errors:
-%     ricemath:knots:<kind> with the detail text of the C status.
+%     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 [out] = ricemath_knots_call('component_count', pd);

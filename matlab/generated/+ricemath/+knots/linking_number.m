@@ -3,15 +3,15 @@ function [out] = linking_number(pd, i, j)
 %   [out] = ricemath.knots.linking_number(pd, i, j)
 %
 %   Inputs:
-%     pd  PD code: real n-by-4 matrix, one crossing per row (no unit), n <= 64.
-%     i  zero-based component index (no unit); an array broadcasts.
-%     j  zero-based component index (no unit); an array broadcasts.
+%     pd  PD code, real n-by-4 matrix (no unit).
+%     i  zero-based index (no unit); arrays broadcast.
+%     j  zero-based index (no unit); arrays broadcast.
 %
 %   Outputs:
 %     out  integer, as double.
 %
 %   Errors:
-%     ricemath:knots:<kind> with the detail text of the C status.
+%     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 [out] = ricemath_knots_call('linking_number', pd, i, j);
