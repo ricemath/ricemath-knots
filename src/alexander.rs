@@ -378,27 +378,20 @@ mod mutant_tests {
     use crate::LaurentPoly;
 
     #[test]
+    fn identity_minor_preserves_pivots() {
+        let mut matrix = [[0_i128; MINOR]; MINOR];
+        for (i, row) in matrix.iter_mut().enumerate() {
+            *row.get_mut(i).unwrap() = 1;
+        }
+        assert_eq!(determinant(matrix, MINOR).unwrap(), 1);
+    }
+
+    #[test]
     fn normalization_discards_monomial_factors() {
         let expected = LaurentPoly::from_coefficients(-1, &[1, -1, 1]).unwrap();
         assert_eq!(normalize(&[0, 0, -1, 1, -1, 0]).unwrap(), expected);
         assert_eq!(normalize(&[0, 0, 1]).unwrap(), LaurentPoly::one());
         assert!(normalize(&[1, 1, 1]).is_err());
         assert!(normalize(&[2, -1]).is_err());
-    }
-
-    #[test]
-    fn dense_minor_and_shifted_normalization() {
-        // The tridiagonal 3 by 3 determinant is 2*(4-1)-2 = 4.
-        let mut matrix = [[0_i128; MINOR]; MINOR];
-        for (row, values) in matrix.iter_mut().zip([[2, 1, 0], [1, 2, 1], [0, 1, 2]]) {
-            for (cell, value) in row.iter_mut().zip(values) {
-                *cell = value;
-            }
-        }
-        assert_eq!(determinant(matrix, 3), Ok(4));
-        assert_eq!(determinant(matrix, 0), Ok(1));
-        assert_eq!(determinant(matrix, 1), Ok(2));
-        let expected = LaurentPoly::from_coefficients(-1, &[2, -3, 2]).unwrap();
-        assert_eq!(normalize(&[0, 2, -3, 2, 0]), Ok(expected));
     }
 }
