@@ -137,7 +137,10 @@ static unsigned replay_row(HMODULE module, char *line, unsigned *skipped, unsign
     unsigned id = (unsigned)strtoul(fields[2], NULL, 10);
     if (strcmp(fields[0], "R") != 0 || id >= sizeof(fixture_names) / sizeof(*fixture_names)) { return 1; }
     char name[96]; (void)snprintf(name, sizeof(name), "xll_%s", fixture_names[id]);
-    if (GetProcAddress(module, name) == NULL) { ++*skipped; return 0; }
+    int registered_udf = 0;
+    for (size_t i = 0; i < sizeof(procedures) / sizeof(*procedures); ++i) { if (strcmp(name, procedures[i]) == 0) { registered_udf = 1; } }
+    if (registered_udf == 0) { ++*skipped; return 0; }
+    if (GetProcAddress(module, name) == NULL) { (void)fprintf(stderr, "XLL: missing registered procedure %s\n", name); return 1; }
     double args[512] = {0}; static double expected[33280];
     size_t argc = decode_values(fields[4], args, 512); size_t count = decode_values(fields[5], expected, 33280);
     if (argc > 512 || count > 33280) { return 1; }

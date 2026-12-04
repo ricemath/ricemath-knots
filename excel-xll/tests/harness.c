@@ -107,7 +107,7 @@ int main(int argc, char **argv) {
     FARPROC proc = symbol(module, "xlAutoOpen"); auto_fn open_fn = NULL; memcpy((void *)&open_fn, (const void *)&proc, sizeof(open_fn));
     if (open_fn == NULL) { return 1; }
     check(open_fn() == 1); failures += export_coverage(); failures += replay(module, argv[2]); check(registered == sizeof(names) / sizeof(*names));
-    for (size_t i = 0; i < sizeof(seen) / sizeof(*seen); ++i) { check(seen[i] == 1); }
+    for (size_t i = 0; i < sizeof(seen) / sizeof(*seen); ++i) { check(seen[i] == 1); (void)symbol(module, procedures[i]); }
     rm_knots_braid braid = {0}; braid.strands = 2; braid.len = 3;
     for (uint32_t i = 0; i < braid.len; ++i) { braid.letters[i] = 1; }
     rm_knots_pd pd = {0}; check(rm_knots_braid_closure(&braid, &pd, NULL) == 0);
