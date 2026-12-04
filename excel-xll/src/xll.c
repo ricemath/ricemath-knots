@@ -57,16 +57,19 @@ XLOPER12 * WINAPI xll_##name(XLOPER12 *input) { \
 #include "udf_list.h"
 #undef UDF
 static void text(XLOPER12 *out, XCHAR *buffer, const char *value) {
-    size_t len = 0;
-    while (len < 255 && value[len] != '\0') { buffer[len + 1] = (unsigned char)value[len]; ++len; }
+    size_t len = strlen(value);
+    if (len > 255) { len = 255; }
+    for (size_t i = 0; i < len; ++i) { buffer[i + 1] = (unsigned char)value[i]; }
     buffer[0] = (XCHAR)len; out->xltype = xltypeStr; out->val.str = buffer;
 }
 static int register_udf(XLOPER12 *module, const char *procedure, const char *name, const char *help) {
     const char *values[] = {procedure, "QQ$", name, "pd", "1", "ricemath knots", "", "", help};
     XLOPER12 operands[10] = {0}; XCHAR buffers[9][256] = {{0}}; XLOPER12 *args[10] = {module};
-    for (size_t i = 0; i < 9; ++i) { text(&operands[i + 1], buffers[i], values[i]); args[i + 1] = &operands[i + 1]; }
-    /* macro_type is numeric 1 (worksheet function). */
-    operands[5].xltype = xltypeNum; operands[5].val.num = 1;
+    for (size_t i = 0; i < 9; ++i) {
+        if (i == 4) { operands[i + 1].xltype = xltypeNum; operands[i + 1].val.num = 1; }
+        else { text(&operands[i + 1], buffers[i], values[i]); }
+        args[i + 1] = &operands[i + 1];
+    }
     XLOPER12 result = {0};
     return excel(xlfRegister, &result, 10, args) == xlretSuccess && result.xltype == xltypeNum;
 }
@@ -87,8 +90,8 @@ int WINAPI xlAutoOpen(void) {
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 * WINAPI xlAddInManagerInfo12(XLOPER12 *action);
-XLOPER12 * WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 * WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 * WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR buffer[256];
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return error_result(RM_KNOTS_NULL_POINTER); }
     text(&answer, buffer, "ricemath knots"); return &answer;
