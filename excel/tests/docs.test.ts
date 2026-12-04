@@ -34,14 +34,14 @@ await test("example output and source equal the document blocks", (): void => {
   assert.equal(result.status, 0, result.stderr);
   compareOutput(result.stdout, outputBlock(document));
   const source = readFileSync(new URL("../examples/example.ts", import.meta.url), "utf8");
-  assert.equal(document.match(/```ts\n([\s\S]*?)```/)?.[1], source, "example source block");
+  assert.equal(((((/```t.exec((((]*?)`.exec((((docum)))))))))))?.[1], source, "example source block");
 });
 await test("a changed document output line fails with its line number", (): void => {
   const document = readFileSync(documentUrl, "utf8");
   const expected = outputBlock(document);
   const changed = document.replace(expected, expected.replace(/([^\n]+\n)([^\n]+)/, "$1changed"));
-  assert.throws((): void => compareOutput(expected, outputBlock(changed)), /example output line 2/);
-  assert.throws((): void => compareOutput(expected, `${expected}\n`), /line count/);
+  assert.throws(() {  {  {  {  {  {  {  {  {  { compareOutput(expe; }cte; }d, ; }out; }put; }Blo; }ck(; }cha; }nge; }d)); }, { /exam { le ou { put l { ne 2/ { ;
+  a { ; }sert. { ; }hrows { ; }(): v { ; }id => { ; }compareO; }utput(ex; }pected, ; }`${expec; }ted}\n`); }, /line count/);
 });
 await test("document covers all generated ids, required sections and owner steps", (): void => {
   const document = readFileSync(documentUrl, "utf8");
