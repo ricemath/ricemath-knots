@@ -163,7 +163,7 @@ From the repository root:
 
 ```sh
 prove -I perl/lib -r perl/t
-sh tools/gate.sh
+nice -n 10 tools/gate.sh
 ```
 
 The gate checks Perl syntax with `perl -c`, POD with `podchecker` when available,
@@ -189,3 +189,34 @@ This script closes the two-strand braid word `[1,1,1]`, then calls polynomial,
 Alexander, colouring and diagram operations. Its fixed output is taken from a
 run of [perl/examples/example.pl](../perl/examples/example.pl).
 
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Knots qw(BraidWord braid_closure jones_polynomial
+    knot_determinant fox_coloring_count is_alternating linking_number);
+
+my $word  = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd    = braid_closure($word);
+my $jones = jones_polynomial($pd);
+printf "Jones (s=t^(1/2)): low=%d coeffs=%s\n", $jones->low_exponent,
+    join q{,}, @{ $jones->coefficients };
+printf "determinant: %s\n", knot_determinant($pd);
+printf "Fox p=3: %s\n",     fox_coloring_count( $pd, 3 );
+printf "alternating: %d\n", is_alternating($pd);
+
+my $ok    = eval { linking_number( $pd, 0, 1 ); 1 };
+my $error = $@;
+if ( !$ok ) {
+    die $error if !ref($error) || !$error->isa('Math::RiceMath::Knots::Error::InvalidInput');
+    printf "error: %s name=%s\n", $error->kind, $error->name;
+}
+```
+
+<!-- expected output of perl/examples/example.pl -->
+```text
+Jones (s=t^(1/2)): low=2 coeffs=1,0,0,0,1,0,-1
+determinant: 3
+Fox p=3: 9
+alternating: 1
+error: InvalidInput name=j
+```
