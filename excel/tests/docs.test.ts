@@ -24,7 +24,11 @@ await test("example output and source equal the document blocks", (): void => {
   assert.ok(wasm, "RICEMATH_KNOTS_WASM must name the wasm module");
   const result = spawnSync(
     process.execPath,
-    ["--experimental-strip-types", new URL("../examples/example.ts", import.meta.url).pathname, wasm],
+    [
+      "--experimental-strip-types",
+      new URL("../examples/example.ts", import.meta.url).pathname,
+      wasm,
+    ],
     { encoding: "utf8", timeout: 10000 },
   );
   assert.equal(result.status, 0, result.stderr);
@@ -47,7 +51,15 @@ await test("document covers all generated ids, required sections and owner steps
   for (const { id } of metadata.functions) {
     assert.ok(document.includes(`| \`KNOTS.${id}\` |`), `missing function table row ${id}`);
   }
-  for (const section of ["Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+  for (const section of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
     assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
   }
   assert.match(document, /owner steps/i);
