@@ -97,7 +97,8 @@ static void test_##name(HMODULE module, XLOPER12 *input, const rm_knots_pd *pd) 
 #define UDF(name, id, shape, help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate compiles the harness as one translation unit.
+#define XLL_REPLAY_SOURCE "replay.c"
+#include XLL_REPLAY_SOURCE
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     WCHAR path[32768];
