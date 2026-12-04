@@ -8,3 +8,5 @@ Replay labels now handle the absent modulus for tricolorability without warnings
 Applied configured perltidy formatting to the retained Colorings module and replay test; no mathematical behavior changed.
 Rust workspace tests passed, including both colorings suites; no_std gate checks are in progress.
 All five Perl test files passed: 1714 top-level tests in 33 seconds. Named-file perltidy checks are clean.
+Full gate stopped at staticcheck because its default cache is read-only; rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp.
+Second gate run uses temporary tool caches only; no gate command or lint configuration was changed.
