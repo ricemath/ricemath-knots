@@ -25,3 +25,4 @@ Gate retry remains in progress with writable target-local caches; XLL compilatio
 Gate retry remains in progress with writable target-local caches; XLL compilation and lint passed independently.
 Gate retry remains in progress with writable target-local caches; XLL compilation and lint passed independently.
 Gate retry remains in progress with writable target-local caches; XLL compilation and lint passed independently.
+Finished: unchanged tools/gate.sh exited 0 with GATE GREEN using writable target-local caches. WebAssembly and Excel replays each passed 2410 rows. XLL strict mingw compilation, clang-tidy, cppcheck, and lint baseline checks passed separately; linked XLL/Wine replay remains environment-unavailable because x86_64-pc-windows-gnu is not installed. No push, publish, or git write was performed.
