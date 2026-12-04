@@ -112,16 +112,20 @@ static const struct { const char *name; size_t (*call)(const native_input *, dou
 #undef UDF
 };
 static void native_braid(rm_knots_braid *b, const double *args, size_t count) { b->strands = (uint32_t)args[0]; b->len = (uint32_t)(count - 1); for (uint32_t i = 0; i < b->len; ++i) { b->letters[i] = (int8_t)args[i + 1]; } }
-static int native_matches(unsigned id, const double *args, size_t count, const double *expected, size_t length) {
-    native_input input = {0}; static double values[33280];
+static native_input native_arguments(unsigned id, const double *args, size_t count) {
+    native_input input = {0};
     if (id == 12 || id == 13) { size_t first = (size_t)args[0] + 1; native_braid(&input.a, args + 1, first); native_braid(&input.b, args + first + 1, count - first - 1); }
     else if (id == 4 || id == 5 || (id >= 10 && id <= 14)) { native_braid(&input.a, args, count); }
     else {
         size_t offset = 0; if (id == 6 || id == 8 || id == 9) { input.modulus = (uint32_t)args[0]; offset = 1; }
         if (id == 17) { input.i = (size_t)args[0]; input.j = (size_t)args[1]; offset = 2; }
         input.pd.count = (uint32_t)((count - offset) / 4);
-        for (uint32_t i = 0; i < input.pd.count; ++i) { for (uint32_t j = 0; j < 4; ++j) { input.pd.crossings[i][j] = (uint8_t)args[offset + i * 4 + j]; } }
+        for (uint32_t i = 0; i < input.pd.count; ++i) { for (uint32_t j = 0; j < 4; ++j) { input.pd.crossings[i][j] = (uint8_t)args[offset + (size_t)i * 4 + j]; } }
     }
+    return input;
+}
+static int native_matches(unsigned id, const double *args, size_t count, const double *expected, size_t length) {
+    native_input input = native_arguments(id, args, count); static double values[33280];
     for (size_t i = 0; i < sizeof(native_calls) / sizeof(*native_calls); ++i) { if (strcmp(native_calls[i].name, fixture_names[id]) == 0) {
         if (native_calls[i].call(&input, values) != length) { return 0; }
         for (size_t j = 0; j < length; ++j) { if (double_bits(values[j]) != double_bits(expected[j])) { return 0; } } return 1;
