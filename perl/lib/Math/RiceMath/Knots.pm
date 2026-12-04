@@ -64,6 +64,8 @@ sub arf_invariant { my @args = @_; return Math::RiceMath::Knots::Alexander::arf_
 sub braid_closure { my @args = @_; return Math::RiceMath::Knots::Braids::braid_closure(@args) }
 sub exponent_sum  { my @args = @_; return Math::RiceMath::Knots::Braids::exponent_sum(@args) }
 
+use subs
+    qw(handle_reduce is_trivial_braid braids_equal sigma_compare burau_matrix component_count writhe linking_number kauffman_bracket jones_polynomial all_a_state_circles all_b_state_circles is_plus_adequate is_minus_adequate);
 *handle_reduce       = \&Math::RiceMath::Knots::Dehornoy::handle_reduce;
 *is_trivial_braid    = \&Math::RiceMath::Knots::Dehornoy::is_trivial_braid;
 *braids_equal        = \&Math::RiceMath::Knots::Dehornoy::braids_equal;
