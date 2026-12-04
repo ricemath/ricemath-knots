@@ -11,7 +11,6 @@
 %!   values = double(typecast(values, types{raw}));
 %! end
 %!endfunction
-
 %!function args = arguments_for(name, v)
 %! if any(strcmp(name, {'braid_closure', 'exponent_sum', 'handle_reduce', ...
 %!                       'is_trivial_braid', 'burau_matrix'}))
@@ -27,7 +26,6 @@
 %!   args = [{reshape(v(lead+1:end), 4, []).'}, num2cell(v(1:lead))];
 %! end
 %!endfunction
-
 %!function [got, want] = result_values(name, out, words)
 %! want = decode(words, 0);
 %! value = out{1};
@@ -58,7 +56,6 @@
 %!   want(4:3:end) = raw(4:3:end);
 %! end
 %!endfunction
-
 %!test
 %! names = {'alexander_polynomial', 'conway_polynomial', 'knot_determinant', ...
 %!   'arf_invariant', 'braid_closure', 'exponent_sum', 'fox_coloring_count', ...
