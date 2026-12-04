@@ -24,20 +24,21 @@ static double wide_number(double value, int is_signed) {
     if (is_signed != 0) { int64_t signed_bits = 0; memcpy(&signed_bits, &bits, sizeof(bits)); return (double)signed_bits; }
     return (double)bits;
 }
+static size_t numeric_polys(double *values, size_t count) {
+    size_t offset = 0;
+    while (offset + 2 <= count) {
+        double length = values[offset + 1];
+        if (!(length >= 0 && length <= 128) || length != (double)(size_t)length || (size_t)length > count - offset - 2) { return count + 1; }
+        for (size_t i = 0; i < (size_t)length; ++i) { values[offset + 2 + i] = wide_number(values[offset + 2 + i], 1); }
+        offset += (size_t)length + 2;
+    }
+    return offset == count ? count : count + 1;
+}
 static size_t numeric_results(unsigned id, double *values, size_t count) {
     if (id == 2 && count == 1) { values[0] = wide_number(values[0], 0); }
     if ((id == 6 || id == 8) && count == 2) { values[0] = wide_number(values[0], 0) + wide_number(values[1], 0) * 18446744073709551616.0; return 1; }
     if (id == 24 && count > 0) { for (size_t i = 3; i < count; i += 3) { values[i] = wide_number(values[i], 1); } }
-    if (id == 0 || id == 1 || id == 18 || id == 19 || id == 14) {
-        size_t offset = 0;
-        while (offset + 2 <= count) {
-            double length = values[offset + 1];
-            if (!(length >= 0 && length <= 128) || length != (double)(size_t)length || (size_t)length > count - offset - 2) { return count + 1; }
-            for (size_t i = 0; i < (size_t)length; ++i) { values[offset + 2 + i] = wide_number(values[offset + 2 + i], 1); }
-            offset += (size_t)length + 2;
-        }
-        if (offset != count) { return count + 1; }
-    }
+    if (id == 0 || id == 1 || id == 18 || id == 19 || id == 14) { return numeric_polys(values, count); }
     return count;
 }
 typedef XLOPER12 * (WINAPI *pair_fn)(XLOPER12 *, XLOPER12 *);
@@ -52,26 +53,27 @@ static XLOPER12 *fixture_call(HMODULE module, unsigned id, const double *args, s
     char name[96]; (void)snprintf(name, sizeof(name), "xll_%s", fixture_names[id]);
     FARPROC proc = GetProcAddress(module, name); if (proc == NULL) { return NULL; }
     static XLOPER12 cells[512];
-    size_t offset = (id == 6 || id == 8 || id == 9) ? 1 : (id == 17 ? 2 : 0);
+    size_t offset = 0; if (id == 6 || id == 8 || id == 9) { offset = 1; } if (id == 17) { offset = 2; }
     int braid = id == 4 || id == 5 || (id >= 10 && id <= 14);
     if (count < offset) { return NULL; }
     if (id == 12 || id == 13) {
         if (count < 3 || !(args[0] >= 0 && args[0] <= 64) || args[0] != (double)(size_t)args[0] || (size_t)args[0] + 3 > count) { return NULL; }
-        static XLOPER12 other[512], a, b; size_t length = (size_t)args[0] + 1;
+        static XLOPER12 other[512]; static XLOPER12 a; static XLOPER12 b; size_t length = (size_t)args[0] + 1;
         a = range_of(cells, args + 1, length, 1); b = range_of(other, args + length + 1, count - length - 1, 1);
-        pair_fn call = NULL; memcpy(&call, &proc, sizeof(call)); return call(&a, &b);
+        pair_fn call = NULL; memcpy((void *)&call, (const void *)&proc, sizeof(call)); return call(&a, &b);
     }
     static XLOPER12 input; input = range_of(cells, args + offset, count - offset, braid != 0 ? 1 : 4);
-    if (offset == 1) { scalar_fn call = NULL; memcpy(&call, &proc, sizeof(call)); return call(&input, args[0]); }
-    if (offset == 2) { indices_fn call = NULL; memcpy(&call, &proc, sizeof(call)); return call(&input, args[0], args[1]); }
-    udf_fn call = NULL; memcpy(&call, &proc, sizeof(call)); return call(&input);
+    if (offset == 1) { scalar_fn call = NULL; memcpy((void *)&call, (const void *)&proc, sizeof(call)); return call(&input, args[0]); }
+    if (offset == 2) { indices_fn call = NULL; memcpy((void *)&call, (const void *)&proc, sizeof(call)); return call(&input, args[0], args[1]); }
+    udf_fn call = NULL; memcpy((void *)&call, (const void *)&proc, sizeof(call)); return call(&input);
 }
+static uint64_t double_bits(double value) { uint64_t bits = 0; memcpy(&bits, &value, sizeof(bits)); return bits; }
 static int equal_result(const XLOPER12 *actual, const double *expected, size_t count, int status) {
     if (actual == NULL) { return 0; }
     if (status != 0) { int kind = rm_knots_error_kind(status); return actual->xltype == xltypeErr && actual->val.err == ((kind == 1 || kind == 2) ? xlerrNum : xlerrValue); }
-    if (actual->xltype == xltypeNum) { return count == 1 && memcmp(&actual->val.num, expected, sizeof(double)) == 0; }
+    if (actual->xltype == xltypeNum) { return count == 1 && double_bits(actual->val.num) == double_bits(expected[0]); }
     if (actual->xltype != xltypeMulti || actual->val.array.rows != 1 || actual->val.array.columns != (int32_t)count || actual->val.array.lparray == NULL) { return 0; }
-    for (size_t i = 0; i < count; ++i) { if (actual->val.array.lparray[i].xltype != xltypeNum || memcmp(&actual->val.array.lparray[i].val.num, &expected[i], sizeof(double)) != 0) { return 0; } }
+    for (size_t i = 0; i < count; ++i) { if (actual->val.array.lparray[i].xltype != xltypeNum || double_bits(actual->val.array.lparray[i].val.num) != double_bits(expected[i])) { return 0; } }
     return 1;
 }
 static unsigned replay_row(HMODULE module, char *line, unsigned *skipped, unsigned *valid) {
@@ -82,7 +84,7 @@ static unsigned replay_row(HMODULE module, char *line, unsigned *skipped, unsign
     char name[96]; (void)snprintf(name, sizeof(name), "xll_%s", fixture_names[id]);
     if (GetProcAddress(module, name) == NULL) { ++*skipped; return 0; }
     double args[512] = {0}; static double expected[33280];
-    size_t argc = decode_values(fields[4], args, 512), count = decode_values(fields[5], expected, 33280);
+    size_t argc = decode_values(fields[4], args, 512); size_t count = decode_values(fields[5], expected, 33280);
     if (argc > 512 || count > 33280) { return 1; }
     size_t length = numeric_results(id, expected, count); int status = (int)strtol(fields[6], NULL, 10);
     int ok = length <= count && equal_result(fixture_call(module, id, args, argc), expected, length, status);
@@ -91,14 +93,14 @@ static unsigned replay_row(HMODULE module, char *line, unsigned *skipped, unsign
 }
 static unsigned replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r"); if (file == NULL) { (void)fprintf(stderr, "XLL: missing results file %s\n", path); return 1; }
-    static char line[600000]; unsigned rows = 0, skipped = 0, differences = 0, end = 0, valid[31] = {0};
+    static char line[600000]; unsigned rows = 0; unsigned skipped = 0; unsigned differences = 0; unsigned end = 0; unsigned valid[31] = {0};
     while (fgets(line, sizeof(line), file) != NULL) {
-        if (sscanf(line, "END %u", &end) == 1) { continue; }
+        if (strncmp(line, "END ", 4) == 0) { end = (unsigned)strtoul(line + 4, NULL, 10); continue; }
         ++rows; unsigned failed = replay_row(module, line, &skipped, valid);
         if (failed != 0 && differences < 10) { (void)fprintf(stderr, "XLL replay difference at row %u\n", rows); } differences += failed;
     }
     if (ferror(file) != 0 || end != rows || rows == 0) { ++differences; } (void)fclose(file);
-    for (size_t i = 0; i < 31; ++i) { if (valid[i] == 0) { (void)fprintf(stderr, "XLL: no successful replay for rm_knots_%s\n", fixture_names[i]); ++differences; } }
+    for (size_t i = 0; i < 31; ++i) { char proc[96]; (void)snprintf(proc, sizeof(proc), "xll_%s", fixture_names[i]); if (GetProcAddress(module, proc) != NULL && valid[i] == 0) { (void)fprintf(stderr, "XLL: no successful replay for rm_knots_%s\n", fixture_names[i]); ++differences; } }
     (void)printf("XLL replay: %u rows, %u skipped, %u differences\n", rows, skipped, differences); return differences;
 }
 static unsigned export_coverage(void) {

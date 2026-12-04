@@ -51,25 +51,25 @@ static XLOPER12 *poly_result(const rm_knots_laurent *value) {
     return &answer;
 }
 static int checked(double value, double maximum) { return value >= 0 && value <= maximum && value == (double)(uint64_t)value; }
+static int braid_cells(const XLOPER12 *input, rm_knots_braid *b) {
+    if ((input->xltype & ~((uint32_t)xlbitXLFree)) != xltypeMulti || input->val.array.lparray == NULL || input->val.array.rows <= 0 || input->val.array.columns <= 0) { return RM_KNOTS_INVALID_INPUT; }
+    int64_t count = (int64_t)input->val.array.rows * input->val.array.columns;
+    if (count > RM_KNOTS_MAX_LETTERS + 1) { return RM_KNOTS_INVALID_INPUT; }
+    const XLOPER12 *cells = input->val.array.lparray;
+    if (cells[0].xltype != xltypeNum || !checked(cells[0].val.num, 16) || cells[0].val.num < 2) { return RM_KNOTS_INVALID_INPUT; }
+    b->strands = (uint32_t)cells[0].val.num; b->len = (uint32_t)(count - 1);
+    for (uint32_t i = 0; i < b->len; ++i) {
+        double value = cells[i + 1].val.num;
+        if (cells[i + 1].xltype != xltypeNum || !(value >= -15 && value <= 15) || value == 0 || value != (double)(int8_t)value) { return RM_KNOTS_INVALID_INPUT; }
+        b->letters[i] = (int8_t)value;
+    }
+    return 0;
+}
 static int read_braid(XLOPER12 *input, rm_knots_braid *b) {
     if (excel == NULL || input == NULL) { return RM_KNOTS_NULL_POINTER; }
-    XLOPER12 converted = {0}, type = {0}; type.xltype = xltypeInt; type.val.integer = xltypeMulti;
-    XLOPER12 *args[] = {input, &type}; int status = RM_KNOTS_INVALID_INPUT;
-    int ret = excel12v(xlCoerce, &converted, 2, args);
-    if (ret == xlretSuccess && (converted.xltype & ~((uint32_t)xlbitXLFree)) == xltypeMulti && converted.val.array.lparray != NULL && converted.val.array.rows > 0 && converted.val.array.columns > 0) {
-        int64_t count = (int64_t)converted.val.array.rows * converted.val.array.columns;
-        if (count >= 1 && count <= RM_KNOTS_MAX_LETTERS + 1) {
-            const XLOPER12 *cells = converted.val.array.lparray;
-            if (cells[0].xltype == xltypeNum && checked(cells[0].val.num, 16) && cells[0].val.num >= 2) {
-                b->strands = (uint32_t)cells[0].val.num; b->len = (uint32_t)(count - 1); status = 0;
-                for (uint32_t i = 0; i < b->len; ++i) {
-                    double value = cells[i + 1].val.num;
-                    if (cells[i + 1].xltype != xltypeNum || !(value >= -15 && value <= 15) || value == 0 || value != (double)(int8_t)value) { status = RM_KNOTS_INVALID_INPUT; break; }
-                    b->letters[i] = (int8_t)value;
-                }
-            }
-        }
-    }
+    XLOPER12 converted = {0}; XLOPER12 type = {0}; type.xltype = xltypeInt; type.val.integer = xltypeMulti;
+    XLOPER12 *args[] = {input, &type}; int ret = excel12v(xlCoerce, &converted, 2, args);
+    int status = ret == xlretSuccess ? braid_cells(&converted, b) : RM_KNOTS_INVALID_INPUT;
     if ((converted.xltype & xlbitXLFree) != 0) { XLOPER12 *owned[] = {&converted}; (void)excel12v(xlFree, NULL, 1, owned); } return status;
 }
 static void cell(size_t index, double value) { terms[index].xltype = xltypeNum; terms[index].val.num = value; }
@@ -106,20 +106,20 @@ DECLARE(name, (XLOPER12 *input)) { model in = {0}; type out = {0}; int32_t code 
 #define MAKE_B_I32(n) SIMPLE(n, rm_knots_braid, read_braid, int32_t, I32)
 #define MAKE_B_WORD(n) SIMPLE(n, rm_knots_braid, read_braid, rm_knots_braid, WORD)
 #define MAKE_PAIR(name) \
-DECLARE(name, (XLOPER12 *a, XLOPER12 *b)) { rm_knots_braid left = {0}, right = {0}; int32_t out = 0, code = read_braid(a, &left); \
+DECLARE(name, (XLOPER12 *a, XLOPER12 *b)) { rm_knots_braid left = {0}; rm_knots_braid right = {0}; int32_t out = 0; int32_t code = read_braid(a, &left); \
     if (code == 0) { code = read_braid(b, &right); } if (code == 0) { code = rm_knots_##name(&left, &right, &out, NULL); } return code == 0 ? number_result(out) : error_result(code); }
 #define MAKE_COUNT(name) \
-DECLARE(name, (XLOPER12 *input, double n)) { rm_knots_pd pd = {0}; uint64_t lo = 0, hi = 0; int32_t code = read_pd(input, &pd); \
+DECLARE(name, (XLOPER12 *input, double n)) { rm_knots_pd pd = {0}; uint64_t lo = 0; uint64_t hi = 0; int32_t code = read_pd(input, &pd); \
     if (!checked(n, UINT32_MAX)) { code = RM_KNOTS_INVALID_INPUT; } if (code == 0) { code = rm_knots_##name(&pd, (uint32_t)n, &lo, &hi, NULL); } \
     return code == 0 ? number_result((double)lo + (double)hi * 18446744073709551616.0) : error_result(code); }
 #define MAKE_MODBOOL(name) \
-DECLARE(name, (XLOPER12 *input, double n)) { rm_knots_pd pd = {0}; int32_t out = 0, code = read_pd(input, &pd); \
+DECLARE(name, (XLOPER12 *input, double n)) { rm_knots_pd pd = {0}; int32_t out = 0; int32_t code = read_pd(input, &pd); \
     if (!checked(n, UINT32_MAX)) { code = RM_KNOTS_INVALID_INPUT; } if (code == 0) { code = rm_knots_##name(&pd, (uint32_t)n, &out, NULL); } return code == 0 ? number_result(out) : error_result(code); }
 #define MAKE_LINK(name) \
-DECLARE(name, (XLOPER12 *input, double i, double j)) { rm_knots_pd pd = {0}; int32_t out = 0, code = read_pd(input, &pd); \
+DECLARE(name, (XLOPER12 *input, double i, double j)) { rm_knots_pd pd = {0}; int32_t out = 0; int32_t code = read_pd(input, &pd); \
     if (!checked(i, 64) || !checked(j, 64)) { code = RM_KNOTS_INVALID_INPUT; } if (code == 0) { code = rm_knots_##name(&pd, (size_t)i, (size_t)j, &out, NULL); } return code == 0 ? number_result(out) : error_result(code); }
 #define MAKE_REMOVED(name) \
-DECLARE(name, (XLOPER12 *input)) { rm_knots_pd pd = {0}, out = {0}; size_t circles = 0; int32_t code = read_pd(input, &pd); \
+DECLARE(name, (XLOPER12 *input)) { rm_knots_pd pd = {0}; rm_knots_pd out = {0}; size_t circles = 0; int32_t code = read_pd(input, &pd); \
     if (code == 0) { code = rm_knots_##name(&pd, &out, &circles, NULL); } if (code != 0) { return error_result(code); } size_t count = diagram_result(&out); cell(count, (double)circles); return row_result(count + 1); }
 #define MAKE_B_MATRIX(name) \
 DECLARE(name, (XLOPER12 *input)) { rm_knots_braid b = {0}; static _Thread_local uint64_t work[33280]; static _Thread_local rm_knots_laurent matrix[256]; size_t written = 0; int32_t code = read_braid(input, &b); \
@@ -165,7 +165,7 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
-#define UDF(name, id, shape, help) if (!register_udf(&module, "xll_" #name, "KNOTS." #id, #shape, help)) { ok = 0; }
+#define UDF(name, id, shape, help) ok = register_udf(&module, "xll_" #name, "KNOTS." #id, #shape, help) && ok;
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *args[] = {&module}; (void)excel12v(xlFree, NULL, 1, args);
