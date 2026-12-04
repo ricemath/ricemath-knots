@@ -1,8 +1,23 @@
 /* Check the guide against registered names and live exported UDF results. */
+#include "xll_abi.h"
+#include <stdio.h>
+#include <string.h>
+#include <stddef.h>
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
+
+typedef XLOPER12 * (WINAPI *docs_udf_fn)(XLOPER12 *);
+static const char *const docs_names[] = {
+#define UDF(name, id, shape, help) "KNOTS." #id,
+#include "udf_list.h"
+#undef UDF
+};
+
 static int docs_example_line(HMODULE module, XLOPER12 *input, const char *procedure,
                              const char *label, int error, char *line, size_t capacity) {
     FARPROC proc = GetProcAddress(module, procedure);
-    udf_fn call = NULL;
+    docs_udf_fn call = NULL;
     memcpy((void *)&call, (const void *)&proc, sizeof(call));
     if (call == NULL) { (void)fprintf(stderr, "XLL docs: missing export %s\n", procedure); return 0; }
     const XLOPER12 *result = call(input);
@@ -46,19 +61,20 @@ static unsigned docs_compare(FILE *doc, char lines[4][160], unsigned *number) {
     return 0;
 }
 static void docs_name_line(const char *line, unsigned *documented) {
-    for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i) {
+    for (size_t i = 0; i < sizeof(docs_names) / sizeof(*docs_names); ++i) {
         char entry[128];
-        (void)snprintf(entry, sizeof(entry), "| `%s` |", names[i]);
+        (void)snprintf(entry, sizeof(entry), "| `%s` |", docs_names[i]);
         if (strncmp(line, entry, strlen(entry)) == 0) { ++documented[i]; }
     }
 }
-static unsigned docs_check(HMODULE module, XLOPER12 *input) {
+/* Included by the harness; also compile independently to check all declarations. */
+static inline unsigned docs_check(HMODULE module, XLOPER12 *input) {
     char lines[4][160] = {{0}};
     if (!docs_example(module, input, lines)) { (void)fprintf(stderr, "XLL docs: example UDF failed\n"); return 1; }
     for (size_t i = 0; i < 4; ++i) { (void)puts(lines[i]); }
     FILE *doc = fopen("docs/excel-xll.md", "r");
     if (doc == NULL) { (void)fprintf(stderr, "XLL docs: cannot open docs/excel-xll.md\n"); return 1; }
-    unsigned documented[sizeof(names) / sizeof(*names)] = {0};
+    unsigned documented[sizeof(docs_names) / sizeof(*docs_names)] = {0};
     unsigned number = 0;
     unsigned errors = 0;
     unsigned examples = 0;
@@ -79,9 +95,9 @@ static unsigned docs_check(HMODULE module, XLOPER12 *input) {
     if (ferror(doc) != 0) { ++errors; }
     if (fclose(doc) != 0) { ++errors; }
     if (examples != 1) { (void)fprintf(stderr, "XLL docs: expected one example block, found %u\n", examples); ++errors; }
-    for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i) {
+    for (size_t i = 0; i < sizeof(docs_names) / sizeof(*docs_names); ++i) {
         if (documented[i] != 1) {
-            (void)fprintf(stderr, "XLL docs: %s has %u function table rows\n", names[i], documented[i]);
+            (void)fprintf(stderr, "XLL docs: %s has %u function table rows\n", docs_names[i], documented[i]);
             ++errors;
         }
     }
