@@ -1,4 +1,5 @@
 /* XLL registration and UDF contract checks; no Excel installation required. */
+#include <corecrt.h>
 #include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_knots.h"

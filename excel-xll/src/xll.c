@@ -1,4 +1,5 @@
 /* Native Excel adapter over the C library. */
+#include <corecrt.h>
 #include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_knots.h"
