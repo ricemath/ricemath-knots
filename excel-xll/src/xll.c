@@ -1,9 +1,9 @@
 /* Native Excel adapter over the C library. */
+#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_knots.h"
 #include <string.h>
 #include <stdint.h>
-#include <stddef.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 static excel12_fn excel;
