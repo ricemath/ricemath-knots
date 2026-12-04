@@ -37,8 +37,9 @@ equivalent mutations, and no production defect or production change is needed.
 Validation uses cargo-mutants 27.1.0, offline, with two workers to respect the
 repository CPU limit. The complete audit tested 167 mutations: 160 caught,
 four unviable, exactly the three equivalents above missed, and no timeouts.
-The follow-up uses `--iterate` to reuse caught cases and recheck the survivors
-against the added tests. All mutation artifacts stay under `target/`.
+The follow-up used `--iterate` to reuse the 164 caught or unviable cases and
+rechecked all three survivors against the added tests: exactly those three
+were missed again, with no timeouts. All mutation artifacts stay under `target/`.
 
 The focused test command is
 `nice -n 10 cargo test --offline --locked -j 2 --test mutants_4_poly_braids`;
