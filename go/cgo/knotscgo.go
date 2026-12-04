@@ -67,22 +67,23 @@ func statusError(code C.int32_t, d *C.rm_knots_error_detail, names ...string) er
 }
 
 // call matches typed C adapters and converters over pointer-free records, with fresh output and detail.
-func call[O, G any](in input, fn C.call_fn, convert func(O) (G, error)) (G, error) {
+func call[O, G any](in input, fn C.call_fn, convert func(*O) (G, error)) (G, error) {
 	var out O
 	var d C.rm_knots_error_detail
 	dst := unsafe.Pointer(&out)
 	code := C.invoke(fn, in.a, in.b, in.i, in.j, dst, &d)
-	if err := statusError(code, &d, in.names...); err != nil {
+	err := statusError(code, &d, in.names...)
+	if err != nil {
 		var zero G
 		return zero, err
 	}
-	return convert(out)
+	return convert(&out)
 }
 
-func size(v C.size_t) (int, error)          { return int(v), nil }
-func integer(v C.int32_t) (int32, error)    { return int32(v), nil }
-func boolean(v C.int32_t) (bool, error)     { return v != 0, nil }
-func unsigned(v C.uint64_t) (uint64, error) { return uint64(v), nil }
+func size(v *C.size_t) (int, error)          { return int(*v), nil }
+func integer(v *C.int32_t) (int32, error)    { return int32(*v), nil }
+func boolean(v *C.int32_t) (bool, error)     { return *v != 0, nil }
+func unsigned(v *C.uint64_t) (uint64, error) { return uint64(*v), nil }
 
 func must[T any](v T, err error) T {
 	if err != nil {
@@ -91,11 +92,11 @@ func must[T any](v T, err error) T {
 	return v
 }
 
-func poly(p C.rm_knots_laurent) (k.LaurentPoly, error) {
+func poly(p *C.rm_knots_laurent) (k.LaurentPoly, error) {
 	return k.LaurentPolyFromCoefficients(int32(p.low), unsafe.Slice((*int64)(unsafe.Pointer(&p.coeffs[0])), int(p.len)))
 }
 
-func diagram(p C.rm_knots_pd) (k.PdCode, error) {
+func diagram(p *C.rm_knots_pd) (k.PdCode, error) {
 	// Preserve the C orientation: output codes need not infer it from bare labels.
 	roles := make([]k.Roles, int(p.count))
 	for i := range roles {
@@ -109,7 +110,7 @@ func diagram(p C.rm_knots_pd) (k.PdCode, error) {
 	return k.PdCodeFromOriented(roles)
 }
 
-func word(b C.rm_knots_braid) (k.BraidWord, error) {
+func word(b *C.rm_knots_braid) (k.BraidWord, error) {
 	return k.NewBraidWord(int(b.strands), unsafe.Slice((*int8)(unsafe.Pointer(&b.letters[0])), int(b.len)))
 }
 
@@ -158,7 +159,7 @@ func FoxColoringCount(d *k.PdCode, p uint32) (*big.Int, error) {
 	return call(in, C.fc(), count)
 }
 
-func count(parts [2]C.uint64_t) (*big.Int, error) {
+func count(parts *[2]C.uint64_t) (*big.Int, error) {
 	n := new(big.Int).Lsh(new(big.Int).SetUint64(uint64(parts[1])), 64)
 	return n.Add(n, new(big.Int).SetUint64(uint64(parts[0]))), nil
 }
@@ -166,9 +167,10 @@ func count(parts [2]C.uint64_t) (*big.Int, error) {
 // HomflyPolynomial returns the Rust two-variable polynomial in the pure Go window.
 func HomflyPolynomial(d *k.PdCode) (k.Poly2, error) { return call(pd(d), C.hp(), poly2) }
 
-func poly2(out C.rm_knots_poly2) (k.Poly2, error) {
+func poly2(out *C.rm_knots_poly2) (k.Poly2, error) {
 	p := k.Poly2Zero()
-	for a, row := range out.coeffs {
+	for a := range out.coeffs {
+		row := &out.coeffs[a]
 		for b, c := range row {
 			if err := p.AddTerm(int64(c), int32(a)+k.Poly2VMin, int32(b)+k.Poly2ZMin); err != nil {
 				return k.Poly2{}, err
@@ -195,4 +197,4 @@ func BraidsEqual(a, b *k.BraidWord) (bool, error) { return call(braid(a, b), C.b
 
 // SigmaCompare returns the Rust Dehornoy order for two braids.
 func SigmaCompare(a, b *k.BraidWord) (int, error) { return call(braid(a, b), C.co(), ordering) }
-func ordering(v C.int32_t) (int, error)           { return int(v), nil }
+func ordering(v *C.int32_t) (int, error)          { return int(*v), nil }
