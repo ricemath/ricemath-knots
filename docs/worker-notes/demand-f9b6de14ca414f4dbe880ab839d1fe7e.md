@@ -11,3 +11,4 @@ Go staticcheck and golangci-lint now pass with temporary writable caches. The ga
 - 2026-12-04T19:57:21Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-f9b6de14ca414f4dbe880ab839d1fe7e.md, excel-xll/tests/docs.c, go/alexander.go, go/bracket.go, go/braid.go, go/braid_test.go, go/cgo/knotscgo.go, go/colorings.go, go/dehornoy.go, go/homfly.go, go/pd.go.
 Go tests, cross builds, Perl syntax, documentation, lint, and formatting checks passed. The gate continues through Perl replay tests with no source failure reproduced.
 Perl Alexander, coloring, and Dehornoy tests passed; remaining Perl replay tests continue. The original target configuration and all gate checks remain unchanged.
+Perl (2827 tests), WebAssembly (2410 replay rows), Python (80 tests), and MATLAB passed. MATLAB completed in 15 seconds; the reported warning is nonfatal. Excel and XLL checks remain.
