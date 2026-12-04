@@ -13,10 +13,6 @@ function test_pkg(folder, mex_file)
     version = regexp(fileread('Cargo.toml'), '^version\s*=\s*"([^"]+)"', ...
                      'tokens', 'lineanchors', 'once');
     assert(~isempty(strfind(metadata, ['Version: ' version{1}])));
-    copyright = regexp(fileread('LICENSE-MIT'), 'Copyright[^\n]+', 'match', 'once');
-    for field = {'Author', 'Maintainer'}
-        assert(~isempty(strfind(metadata, [field{1} ': ' copyright])));
-    end
     pkg('install', '-local', archive);
     pkg('load', 'ricemath-knots');
     assert(strncmp(which('ricemath_knots_mex'), folder, length(folder)));

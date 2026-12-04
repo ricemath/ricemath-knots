@@ -212,6 +212,11 @@ static void rmx_prepare(const rmx_entry *e, const rmx_args *a, rmx_res *r)
     r->workspace = mxCalloc(33280, sizeof *r->workspace);
 }
 
+static void rmx_discard(size_t count, mxArray *outs[])
+{
+    for (size_t k = 0; k < count; k++) { if (outs[k] != NULL) { mxDestroyArray(outs[k]); } }
+}
+
 static void rmx_conversion_error(const rmx_entry *e, size_t k, const char *reason, mxArray *plhs[])
 {
     rm_knots_error_detail d;
@@ -250,9 +255,7 @@ static void rmx_run(const rmx_entry *e, const rmx_args *a0, const rmx_scalars *s
         mxFree(r.workspace);
         if (st != 0) {
             mxFree(r.matrix);
-            for (size_t k = 0; k < strlen(e->out); k++) {
-                if (outs[k] != NULL) { mxDestroyArray(outs[k]); }
-            }
+            rmx_discard(strlen(e->out), outs);
             rmx_failure(strlen(e->out), plhs, st, &d);
             return;
         }
