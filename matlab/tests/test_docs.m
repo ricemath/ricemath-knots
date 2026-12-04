@@ -30,14 +30,14 @@
 %! assert([err.set err.expected], [0 0]);
 %! [out, err] = ricemath.knots.writhe(zeros(0, 4));
 %! assert(out == 0 && isempty(err));
-%! [lo, hi, err] = ricemath.knots.fox_coloring_count(zeros(0, 4), 4);
-%! assert(isempty([lo hi]) && err.kind == 1);
 %! [out, err] = ricemath.knots.writhe([1 2 3]);
 %! assert(isempty(out) && err.kind == 1);
 %!error id=ricemath:knots:invalid_input ricemath.knots.linking_number(zeros(0, 4), 0, 1)
 %!test
-%! [lo, hi, err] = ricemath.knots.fox_coloring_count(zeros(0, 4), [3 4]);
-%! assert(isempty([lo hi]) && err.kind == 1);
+%! for primes = {4, [3 4]}
+%!   [lo, hi, err] = ricemath.knots.fox_coloring_count(zeros(0, 4), primes{1});
+%!   assert(isempty([lo hi]) && err.kind == 1);
+%! end
 %! [lo, hi, err] = ricemath.knots.fox_coloring_count(zeros(0, 4), [3 5]);
 %! assert(isequal(lo, [3 5]) && isequal(hi, [0 0]) && isempty(err));
 %! [pd, circles, err] = ricemath.knots.remove_kinks(zeros(0, 4));
@@ -47,14 +47,10 @@
 %! [lo, hi, err] = ricemath.knots.fox_coloring_count(zeros(0, 4), zeros(0, 1));
 %! assert(isempty(lo) && isempty(hi) && isempty(err));
 %!function values = decode(words, raw)
-%! if strcmp(words, '-')
-%!   values = [];
-%! else
-%!   values = hex2num(char(strsplit(words, ','))).';
-%!   types = {'int64', 'uint64'};
-%!   if raw ~= 0
-%!     values = double(typecast(values, types{raw}));
-%!   end
+%! values = [];
+%! if ~strcmp(words, '-')
+%!   types = {'double', 'int64', 'uint64'};
+%!   values = double(typecast(hex2num(char(strsplit(words, ','))).', types{raw+1}));
 %! end
 %!endfunction
 %!function args = arguments_for(name, v)
@@ -103,15 +99,14 @@
 %! end
 %!endfunction
 %!test
-%! names = {'alexander_polynomial', 'conway_polynomial', 'knot_determinant', ...
-%!   'arf_invariant', 'braid_closure', 'exponent_sum', 'fox_coloring_count', ...
-%!   'is_tricolorable', 'fox_coloring_count_mod', 'is_fox_colorable', ...
-%!   'handle_reduce', 'is_trivial_braid', 'braids_equal', 'sigma_compare', ...
-%!   'burau_matrix', 'component_count', 'writhe', 'linking_number', ...
-%!   'kauffman_bracket', 'jones_polynomial', 'all_a_state_circles', ...
-%!   'all_b_state_circles', 'is_plus_adequate', 'is_minus_adequate', ...
-%!   'homfly_polynomial', 'braid_index_lower_bound', 'mirror', ...
-%!   'seifert_circle_count', 'is_alternating', 'kink_count', 'remove_kinks'};
+%! names = {'alexander_polynomial', 'conway_polynomial', 'knot_determinant', 'arf_invariant', ...
+%!   'braid_closure', 'exponent_sum', 'fox_coloring_count', 'is_tricolorable', ...
+%!   'fox_coloring_count_mod', 'is_fox_colorable', 'handle_reduce', 'is_trivial_braid', ...
+%!   'braids_equal', 'sigma_compare', 'burau_matrix', 'component_count', 'writhe', ...
+%!   'linking_number', 'kauffman_bracket', 'jones_polynomial', 'all_a_state_circles', ...
+%!   'all_b_state_circles', 'is_plus_adequate', 'is_minus_adequate', 'homfly_polynomial', ...
+%!   'braid_index_lower_bound', 'mirror', 'seifert_circle_count', 'is_alternating', ...
+%!   'kink_count', 'remove_kinks'};
 %! [status, bound] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
 %! assert(sort(strsplit(strtrim(bound), '\n')), sort(names));

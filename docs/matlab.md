@@ -5,37 +5,31 @@
 The `ricemath.knots` functions are not published; no File Exchange upload or registry release exists. Octave 8 or newer is required. One MEX gateway calls the Rust C library. Binary packages require the same platform and Octave ABI as their MEX file.
 
 ## Build with Octave
-
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-knots-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_knots_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_knots_mex.mex
 ```
 In Octave, use absolute paths; choose package output outside the checkout. The builder stages there, generates INDEX from `--list`, includes both licences (MIT also as COPYING), and removes staging on return or error.
-
 ```octave
 addpath(fullfile(pwd(), 'matlab/src'), fullfile(pwd(), 'matlab/generated'), fullfile(pwd(), 'target/matlab'), fullfile(pwd(), 'matlab/pkg'));
 run('matlab/examples/example.m');
 archive = build_pkg(tempname(), fullfile(pwd(), 'target/matlab/ricemath_knots_mex.mex'));
 pkg('install', '-local', archive);
 pkg('load', 'ricemath-knots');
-ricemath.knots.version()
 ```
 Use `pkg unload ricemath-knots` and `pkg uninstall ricemath-knots` to unload and remove the package. Tests install in a separate process with temporary prefix, package list and configuration directory, then uninstall and clean up.
 
 ## Build with MATLAB
 
 Build the static library above, create `target/matlab`, then run this Linux command in MATLAB (adapt link flags on other platforms). No MATLAB licence is available: the gate does not run MATLAB; `checkcode` remains an owner step (D54). The package builder uses Octave.
-
 ```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', 'CFLAGS=$CFLAGS -std=c99', 'matlab/src/mex_core.c', 'target/release/libricemath_knots_capi.a', '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', '-output', 'ricemath_knots_mex');
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
-
 ## API
 
 Prefix calls with `ricemath.knots.`. Numeric inputs are converted to double; numeric results and fields are double, including booleans 0/1. All quantities are dimensionless. `pd` is real n-by-4, at most 64 crossings; `zeros(0, 4)` is one unknot. Labels determine orientation ([C API](c-api.md)); pass returned `.crossings` to diagram calls. Braids have `strands` (2..16), real vector `letters` (at most 64, nonzero, absolute value below strands; empty allowed). Indices are zero-based. Integer arrays broadcast by equal element counts; the last nonscalar determines shape. Struct results need scalar parameters.
-
 | C export | MATLAB call (prefix omitted) | Arguments | Results |
 |---|---|---|---|
 | `rm_knots_version` | `version()` | none | text |
@@ -79,7 +73,6 @@ Error fields: `code`, `kind`, `kind_name`, `position` (zero-based C argument, -1
 The core uses exact integers; binary64 boundary conversions can lose precision above 2^53, including coefficients, determinants and either Fox word. Combining words can lose further precision; arbitrary-precision output is unavailable. Fixture replay in `test_docs.m` compares `num2hex` bits after decoding native integer words and converting to double, with no tolerance. It checks full status and detail fields; the producer supplies no reason text. Named coverage assertions detect functions without rows or bindings (currently neither).
 
 ## Lint and tests
-
 ```sh
 python3 -I tools/matlab/gen_mex.py --check
 mh_style matlab
@@ -89,13 +82,11 @@ nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-knots-wasm --ex
 RICEMATH_KNOTS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 tools/gate.sh
 ```
-
 The gate checks generation, installed miss_hit tools, strict GCC gateway lint and installed clang-tidy/cppcheck, builds the MEX, and runs every `matlab/tests/test_*.m` through `run_tests.m`. Tests cover shapes, errors, replay, example equality and package installation; Octave tests must finish within one minute. Exceptions use `% mh:ignore_style -- <reason>` or `%| pragma Justify(mh_metric, "<metric>", "<reason>");` on the smallest item. Change generated wrappers only through `tools/matlab/gen_mex.py`.
 
 ## Example
 
 [example.m](../matlab/examples/example.m) closes a braid and calls other modules; `test_docs.m` compares its code and each output line with these blocks.
-
 ```matlab
 % EXAMPLE Compute invariants and inspect a caller-owned error.
 % Copyright (c) 2026 Kevin J. Rice
@@ -109,7 +100,6 @@ fprintf('tricolorable: %.12g\n', ricemath.knots.is_tricolorable(pd.crossings));
 fprintf('linking: code=%.12g kind=%.12g position=%.12g field=%s\n', ...
         err.code, err.kind, err.position, err.field);
 ```
-
 <!-- expected output of matlab/examples/example.m -->
 ```text
 crossings: 3

@@ -1,6 +1,5 @@
 function archive = build_pkg(out_dir, mex_file)
     % BUILD_PKG Stage a binary Octave package outside the checkout.
-    %   mex_file must match the installing Octave platform and version.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     out_dir = make_absolute_filename(out_dir);
@@ -18,10 +17,11 @@ function archive = build_pkg(out_dir, mex_file)
     assert(exist(mex_file, 'file') ~= 0, 'MEX file does not exist');
     description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
     version = regexp(description, 'Version: ([^\n]+)', 'tokens', 'once');
+    package_name = ['ricemath-knots-' version{1}];
     stage = tempname(out_dir);
     mkdir(stage);
     cleanup = onCleanup(@() rmdir(stage, 's'));
-    package = fullfile(stage, ['ricemath-knots-' version{1}]);
+    package = fullfile(stage, package_name);
     mkdir(package);
     inst = fullfile(package, 'inst');
     copyfile(fullfile(root, 'matlab', 'src'), inst);
@@ -30,9 +30,8 @@ function archive = build_pkg(out_dir, mex_file)
     copyfile(mex_file, inst);
     copyfile(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'), package);
     copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(package, 'COPYING'));
-    for license = {'LICENSE-MIT', 'LICENSE-APACHE'}
-        copyfile(fullfile(root, license{1}), package);
-    end
+    copyfile(fullfile(root, 'LICENSE-MIT'), package);
+    copyfile(fullfile(root, 'LICENSE-APACHE'), package);
     generator = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
     [status, names] = system(sprintf('python3 -I "%s" --list', generator));
     assert(status == 0, 'Cannot list bindings');
@@ -45,6 +44,6 @@ function archive = build_pkg(out_dir, mex_file)
     end
     fprintf(fid, ' ricemath.knots.version\n');
     clear close_index;
-    archive = fullfile(out_dir, ['ricemath-knots-' version{1} '.tar.gz']);
-    tar(archive, {['ricemath-knots-' version{1}]}, stage);
+    archive = fullfile(out_dir, [package_name '.tar.gz']);
+    tar(archive, {package_name}, stage);
 end
