@@ -15,6 +15,7 @@ sub _check_touched {
     return if !grep { !$touched{$_} } 0 .. $b->strands - 1;
     Math::RiceMath::Knots::Error::InvalidInput->throw( 'b',
         'every strand position must take part in a letter' );
+    return;
 }
 
 sub _roles {
