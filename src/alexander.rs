@@ -410,5 +410,4 @@ mod mutant_tests {
         let expected = LaurentPoly::from_coefficients(-1, &[2, -3, 2]).unwrap();
         assert_eq!(normalize(&[0, 2, -3, 2, 0]), Ok(expected));
     }
-
 }

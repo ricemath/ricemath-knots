@@ -3,7 +3,9 @@
 mod common;
 
 use ricemath_knots::colorings::{fox_coloring_count_mod, is_fox_colorable};
-use ricemath_knots::{BraidWord, Error, PdCode, braid_closure, is_alternating, seifert_circle_count};
+use ricemath_knots::{
+    BraidWord, Error, PdCode, braid_closure, is_alternating, seifert_circle_count,
+};
 
 #[test]
 fn two_edge_component_and_invalid_multiplicities() {
@@ -16,7 +18,13 @@ fn two_edge_component_and_invalid_multiplicities() {
     assert_eq!(seifert_circle_count(&pd), 2);
     assert!(is_alternating(&pd));
     for cr in [[[0, 1, 1, 2]], [[1, 1, 1, 2]], [[1, 2, 3, 3]]] {
-        assert!(matches!(PdCode::new(&cr), Err(Error::InvalidInput { name: "crossings", .. })));
+        assert!(matches!(
+            PdCode::new(&cr),
+            Err(Error::InvalidInput {
+                name: "crossings",
+                ..
+            })
+        ));
     }
 }
 
