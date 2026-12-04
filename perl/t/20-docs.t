@@ -11,7 +11,7 @@ use Math::RiceMath::Knots ();
 sub read_text {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $!";
-    my $text = do { local $/; <$fh> };
+    my $text = do { local $/ = undef; <$fh> };
     close $fh or croak "$path: $!";
     return $text;
 }
@@ -26,10 +26,10 @@ is( $source, read_text($script), 'Perl block equals the complete example script'
 # Given the checked example, when it runs, then every documented output line agrees.
 open my $run, '-|', $^X, '-I', File::Spec->catdir( $root, 'perl/lib' ), $script
     or croak "example: $!";
-my $output = do { local $/; <$run> };
+my $output = do { local $/ = undef; <$run> };
 ok( close($run), 'example exits successfully' );
-my ($expected)
-    = $doc =~ m{<!-- expected output of perl/examples/example[.]pl -->\s*```text\n(.*?)^```$}xmsg;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ($expected) = $doc =~ m{\Q$marker\E\s*```text\n(.*?)^```$}xmsg;
 ok( defined $expected, 'document has the marked output block' );
 my @expected = split /\n/xms, $expected // q{}, -1;
 my @actual   = split /\n/xms, $output, -1;

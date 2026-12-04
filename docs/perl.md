@@ -190,8 +190,10 @@ Alexander, colouring and diagram operations. Its fixed output is taken from a
 run of [perl/examples/example.pl](../perl/examples/example.pl).
 
 ```perl
+package main;
 use strict;
 use warnings;
+use Carp                  qw(croak);
 use Math::RiceMath::Knots qw(BraidWord braid_closure jones_polynomial
     knot_determinant fox_coloring_count is_alternating linking_number);
 
@@ -207,9 +209,11 @@ printf "alternating: %d\n", is_alternating($pd);
 my $ok    = eval { linking_number( $pd, 0, 1 ); 1 };
 my $error = $@;
 if ( !$ok ) {
-    die $error if !ref($error) || !$error->isa('Math::RiceMath::Knots::Error::InvalidInput');
+    croak $error if !ref($error) || !$error->isa('Math::RiceMath::Knots::Error::InvalidInput');
     printf "error: %s name=%s\n", $error->kind, $error->name;
 }
+
+1;
 ```
 
 <!-- expected output of perl/examples/example.pl -->

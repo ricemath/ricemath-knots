@@ -1,7 +1,7 @@
 package main;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp                  qw(croak);
 use Math::RiceMath::Knots qw(BraidWord braid_closure jones_polynomial
     knot_determinant fox_coloring_count is_alternating linking_number);
 
