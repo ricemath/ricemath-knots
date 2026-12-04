@@ -12,3 +12,4 @@ Go staticcheck and golangci-lint now pass with temporary writable caches. The ga
 Go tests, cross builds, Perl syntax, documentation, lint, and formatting checks passed. The gate continues through Perl replay tests with no source failure reproduced.
 Perl Alexander, coloring, and Dehornoy tests passed; remaining Perl replay tests continue. The original target configuration and all gate checks remain unchanged.
 Perl (2827 tests), WebAssembly (2410 replay rows), Python (80 tests), and MATLAB passed. MATLAB completed in 15 seconds; the reported warning is nonfatal. Excel and XLL checks remain.
+Excel tests and XLL build/lint passed. Wine stopped because /run/user/1000 is read-only; I am checking the XLL harness with a private temporary runtime directory before the final gate run.
