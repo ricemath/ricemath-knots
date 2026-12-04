@@ -93,5 +93,13 @@ entries above. The initial run used `--lib --test mutants_3_pd_alexander`, two w
 a 15-second test timeout, and test/dev debug information disabled.
 A rerun caught the first six kill witnesses and one additional match-guard
 variant (7 caught, no misses or timeouts).
+The final upper/lower triangular-minor rerun caught both determinant mutations
+(2 caught, no misses or timeouts), bringing the packet total to 8 caught and
+28 equivalent. The private helper accepts exact i128 matrices; this overflow
+witness does not assert that such large entries arise from a valid diagram.
 The full 737-mutant sweeps did not complete; no complete unfiltered result is
-claimed. The project gate is still in progress.
+claimed. The unchanged project gate passed its checks through XLL cross-build
+and static analysis, then failed at Wine startup: `/run/user/1000/wine` is
+read-only. `XDG_CACHE_HOME` was redirected into target/ for the Go tools;
+`XDG_RUNTIME_DIR`, `WINE_SERVER_DIR`, and `TMPDIR` overrides did not redirect
+Wine's server directory. No `GATE GREEN` result is claimed.
