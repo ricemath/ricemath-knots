@@ -4,7 +4,7 @@ use warnings;
 use Test2::V0;
 use Carp         qw(croak);
 use File::Copy   qw(copy);
-use File::Find ();
+use File::Find   ();
 use File::Path   qw(make_path);
 use File::Spec   ();
 use File::Temp   qw(tempdir);
@@ -26,7 +26,7 @@ for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
 }
 File::Find::find(
     {   no_chdir => 1,
-        wanted => sub {
+        wanted   => sub {
             return if !-f $_;
             my $file = File::Spec->abs2rel( $_, $source );
             my $dest = File::Spec->catfile( $temp, $file );
