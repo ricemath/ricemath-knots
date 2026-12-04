@@ -129,6 +129,8 @@ The private, unpublished package `python/ricemath_knots` calls the C library thr
 standard-library `ctypes`; no wheel is published. See [docs/python.md](docs/python.md)
 for setup, the public API, threads and a gate-checked example.
 
+A pure-Perl port in `perl/` needs no compiler; see [docs/perl.md](docs/perl.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record the citations below as `read: none` with `locator: missing`
