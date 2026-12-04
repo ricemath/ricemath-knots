@@ -71,17 +71,10 @@ C status kind enum: 0 success, 1 invalid input, 2 no value, 3 null pointer, 4 pa
 
 Run the project gate from the repository root:
 
-```sh
-nice -n 10 tools/gate.sh
-```
-
+`nice -n 10 tools/gate.sh`.
 XLL steps require mingw-w64 (`x86_64-w64-mingw32-gcc`), Rust target `x86_64-pc-windows-gnu`, and Wine for the harness. Missing tools or targets produce skips; a green gate with skips does not validate the XLL. The gate builds with:
 
-```sh
-cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-knots-capi
-mkdir -p target/xll
-```
-
+`cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-knots-capi`, then `mkdir -p target/xll`.
 It links `excel-xll/src/xll.c` as a shared library against `target/x86_64-pc-windows-gnu/release/libricemath_knots_capi.a` and native libraries from `cargo rustc --print native-static-libs` (after `--` as in the gate). Output: **`target/xll/ricemath_knots.xll`**. `-static-libgcc` embeds GCC runtime support. The C library also links into `target/xll/harness.exe`.
 
 ## Install and unblock (owner steps)
@@ -101,9 +94,7 @@ It links `excel-xll/src/xll.c` as a shared library against `target/x86_64-pc-win
 The gate uses C11, `-O2`, `-Icapi/include`, `-Iexcel-xll/src` and GCC flags:
 
 ```text
--Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion
--Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align
--Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
+-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
 ```
 
 clang-tidy uses `excel-xll/.clang-tidy`, the mingw target and system headers. cppcheck uses `--platform=win64`, C11, warning/style/performance/portability checks and `--error-exitcode=1 --inline-suppr`. Both check the XLL and harness, including the documentation checker. Exceptions use `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`; the repository baseline must not grow.
