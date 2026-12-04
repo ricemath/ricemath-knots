@@ -7,3 +7,4 @@ All 53 prerequisite tests now pass, including the target declaration regression.
 - 2026-12-04T19:01:26Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-f9b6de14ca414f4dbe880ab839d1fe7e.md, excel-xll/tests/docs.c, go/alexander.go, go/bracket.go, go/braid.go, go/braid_test.go, go/cgo/knotscgo.go, go/colorings.go, go/dehornoy.go, go/homfly.go, go/pd.go.
 The gate passed no_std host tests, rustdoc, the microcontroller build, and C library checks. It is now checking the Go port; no further source changes are needed.
 The gate stopped because staticcheck attempted to write a read-only home cache. Rerun with XDG_CACHE_HOME under /tmp to preserve the gate and respect the sandbox.
+The gate rerun includes the new regression and passes prerequisites and standard Rust tests. A writable temporary cache is configured for the remaining tools.
