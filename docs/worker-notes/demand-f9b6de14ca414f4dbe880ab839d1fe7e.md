@@ -7,3 +7,4 @@ Rust workspace tests, host no_std tests, and doctests passed. No repository fail
 The gate stopped at staticcheck because its default cache is outside the writable sandbox. I will rerun with temporary cache locations; this changes no checks or source behavior.
 The gate is rerunning with writable caches. I also started the Octave package test alone to determine whether the supplied timeout is reproducible independently.
 The isolated Octave package test passed despite the help-text warning shown in the reported failure. No code change is justified yet; the full gate is still running with writable caches.
+Go staticcheck and golangci-lint now pass with temporary writable caches. The gate is running Go tests; required targets and Octave package behavior both pass without source changes.
