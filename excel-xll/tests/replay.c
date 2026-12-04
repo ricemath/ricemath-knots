@@ -131,15 +131,17 @@ static int native_matches(unsigned id, const double *args, size_t count, const d
         for (size_t j = 0; j < length; ++j) { if (double_bits(values[j]) != double_bits(expected[j])) { return 0; } } return 1;
     } } return 0;
 }
+static int registered_procedure(const char *name) {
+    for (size_t i = 0; i < sizeof(procedures) / sizeof(*procedures); ++i) { if (strcmp(name, procedures[i]) == 0) { return 1; } }
+    return 0;
+}
 static unsigned replay_row(HMODULE module, char *line, unsigned *skipped, unsigned *valid) {
     char *fields[8] = {0}; char *cursor = line;
     for (size_t i = 0; i < 8; ++i) { fields[i] = cursor; char *tab = strchr(cursor, '\t'); if (i < 7 && tab == NULL) { return 1; } if (tab != NULL) { *tab = '\0'; cursor = tab + 1; } }
     unsigned id = (unsigned)strtoul(fields[2], NULL, 10);
     if (strcmp(fields[0], "R") != 0 || id >= sizeof(fixture_names) / sizeof(*fixture_names)) { return 1; }
     char name[96]; (void)snprintf(name, sizeof(name), "xll_%s", fixture_names[id]);
-    int registered_udf = 0;
-    for (size_t i = 0; i < sizeof(procedures) / sizeof(*procedures); ++i) { if (strcmp(name, procedures[i]) == 0) { registered_udf = 1; } }
-    if (registered_udf == 0) { ++*skipped; return 0; }
+    if (registered_procedure(name) == 0) { ++*skipped; return 0; }
     if (GetProcAddress(module, name) == NULL) { (void)fprintf(stderr, "XLL: missing registered procedure %s\n", name); return 1; }
     double args[512] = {0}; static double expected[33280];
     size_t argc = decode_values(fields[4], args, 512); size_t count = decode_values(fields[5], expected, 33280);
@@ -166,9 +168,8 @@ static unsigned export_coverage(void) {
     char line[1024]; unsigned missing = 0;
     while (fgets(line, sizeof(line), file) != NULL) {
         char name[96]; if (sscanf(line, "int32_t rm_knots_%95[a-z_](", name) != 1 || strcmp(name, "error_kind") == 0) { continue; }
-        char proc[112]; (void)snprintf(proc, sizeof(proc), "xll_%s", name); int found = 0;
-        for (size_t i = 0; i < sizeof(procedures) / sizeof(*procedures); ++i) { if (strcmp(proc, procedures[i]) == 0) { found = 1; } }
-        if (found == 0) { (void)fprintf(stderr, "XLL: missing row for rm_knots_%s\n", name); ++missing; }
+        char proc[112]; (void)snprintf(proc, sizeof(proc), "xll_%s", name);
+        if (registered_procedure(proc) == 0) { (void)fprintf(stderr, "XLL: missing row for rm_knots_%s\n", name); ++missing; }
     }
     (void)fclose(file); return missing;
 }
