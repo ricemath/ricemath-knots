@@ -18,3 +18,4 @@ Redirected gate passes C smoke and Go staticcheck/golangci-lint (0 issues); Go r
 Go race tests and one-shot benchmarks pass; cross-platform Go builds are running. Perl replay count for the launcher commit message: 868 rows.
 Full gate passes Go cross builds and all Perl lint/POD/format checks. Added explicit core sub declarations to avoid compile-time once warnings for exported aliases; product total is 400 added Perl lines.
 Final gate attempt exit status: 0. Replayed 868 fixture rows; all fourteen functions and edge tests are written.
+Finished: full tools/gate.sh exits 0 with GATE GREEN. Perl suite passes 2734 assertions; 868 fixture rows replayed. Only authorized Perl product paths plus this required work note changed.

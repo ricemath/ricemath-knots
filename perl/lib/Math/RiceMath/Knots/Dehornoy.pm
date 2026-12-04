@@ -86,15 +86,14 @@ sub burau_matrix {
 __END__
 =head1 NAME
 
-Math::RiceMath::Knots::Dehornoy - exact dehornoy functions
+Math::RiceMath::Knots::Dehornoy - exact braid functions
 
 =head1 FUNCTIONS
 
-C<handle_reduce(b)> returns a reduced braid of at most 64 letters;
-C<is_trivial_braid(b)> tests identity; C<braids_equal(a,b)> tests equality;
-C<sigma_compare(a,b)> gives -1/0/1. Strand mismatch throws C<InvalidInput:b>;
-work above 4096 letters throws C<NoValue>. C<burau_matrix(b,out)> writes
-row-major polynomials, returns their count, preserves extra entries, and throws
-C<InvalidInput:out> for short buffers or C<NoValue> on overflow.
+C<handle_reduce(b)> returns at most 64 letters; C<is_trivial_braid(b)> tests identity;
+C<braids_equal(a,b)> tests equality; C<sigma_compare(a,b)> gives -1/0/1.
+Strand mismatch: C<InvalidInput:b>; above 4096 work letters: C<NoValue>.
+C<burau_matrix(b,out)> writes row-major polynomials and returns their count;
+extra entries remain untouched. Errors: C<InvalidInput:out> or C<NoValue> on overflow.
 
 =cut
