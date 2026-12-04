@@ -93,14 +93,14 @@ func coloringMod(pd *PdCode, n uint32, count bool) (*big.Int, error) {
 	return result, nil
 }
 
-func coloringArcs(pd *PdCode) ([129]int, int) {
-	var owner [129]int // Zero means unpainted; stored arc IDs are one-based.
+func coloringArcs(pd *PdCode) (owner [129]int, count int) {
+	// Zero means unpainted; stored arc IDs are one-based.
 	var opens [129]bool
 	for x := range pd.CrossingCount() {
 		r, _ := pd.Roles(x)
 		opens[r.UnderOut] = true
 	}
-	count := pd.CrossingCount()
+	count = pd.CrossingCount()
 	for x := range pd.CrossingCount() {
 		r, _ := pd.Roles(x)
 		coloringPaint(pd, &opens, &owner, r.UnderOut, x)
@@ -131,8 +131,7 @@ func coloringPaint(pd *PdCode, opens *[129]bool, owner *[129]int, edge uint8, id
 
 type coloringRows [64][128]uint16
 
-func coloringMatrix(pd *PdCode, modulus uint32) (coloringRows, int) {
-	var matrix coloringRows
+func coloringMatrix(pd *PdCode, modulus uint32) (matrix coloringRows, width int) {
 	owner, width := coloringArcs(pd)
 	for x := range pd.CrossingCount() {
 		r, _ := pd.Roles(x)
@@ -191,8 +190,8 @@ func coloringInverse(value, q uint32) uint32 {
 }
 
 // Choose the first minimum-valuation entry, preserving row-major tie order.
-func coloringPivot(matrix *coloringRows, height, width, rank int, prime uint32) (int, int) {
-	row, column := -1, -1
+func coloringPivot(matrix *coloringRows, height, width, rank int, prime uint32) (row, column int) {
+	row, column = -1, -1
 	best := ^uint32(0)
 	for r := rank; r < height; r++ {
 		for c := rank; c < width; c++ {
@@ -223,7 +222,8 @@ func coloringKernel(pd *PdCode, prime, q, exponent uint32) uint32 {
 			matrix[r][rank], matrix[r][col] = matrix[r][col], matrix[r][rank]
 		}
 		v := coloringValuation(uint32(matrix[rank][rank]), prime)
-		part, _ := coloringPower(prime, v) // A pivot p-part is below q, so it fits uint128.
+		// A pivot p-part is below q, so coloringPower fits uint128.
+		part := alexValue(coloringPower(prime, v))
 		divisor := uint32(part.Uint64() & 0xffff)
 		inverse := coloringInverse(uint32(matrix[rank][rank])/divisor, q)
 		for c := rank; c < width; c++ {
