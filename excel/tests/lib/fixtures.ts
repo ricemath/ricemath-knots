@@ -22,7 +22,7 @@ export async function fixtures(): Promise<Map<string, string[][]>> {
 }
 export function argumentsOf(row: string[]): (number | number[][])[] {
   const [name = "", , pd = "-", words = "-", ints] = row;
-  if (words !== "-" && /^(braid|exponent|handle|is_trivial|burau|sigma)/.test(name)) {
+  if (words !== "-" && /^(braid_c|braids_|exponent|handle|is_trivial|burau|sigma)/.test(name)) {
     return words
       .split("|")
       .map((word): number[][] => [word.split(":").flatMap((v): number[] => numbers(v))]);
