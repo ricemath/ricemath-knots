@@ -30,11 +30,12 @@ sub linking_number {
 __END__
 =head1 NAME
 
-Math::RiceMath::Knots::Diagram - signed diagram invariants
+Math::RiceMath::Knots::Diagram - exact diagram functions
+
 =head1 FUNCTIONS
 
-C<component_count(pd)> counts components (empty code: one); C<writhe(pd)> sums
-signs. C<linking_number(pd, i, j)> returns half the intercomponent sign sum.
-Invalid zero-based indices throw C<InvalidInput:i> or C<InvalidInput:j>, in order.
+C<component_count(pd)> counts components (empty: one); C<writhe(pd)> sums signs.
+C<linking_number(pd,i,j)> halves intercomponent signs; invalid indices throw
+C<InvalidInput:i> or C<InvalidInput:j>, checked in order.
 
 =cut

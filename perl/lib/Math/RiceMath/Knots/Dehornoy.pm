@@ -86,15 +86,15 @@ sub burau_matrix {
 __END__
 =head1 NAME
 
-Math::RiceMath::Knots::Dehornoy - handle reduction and Burau matrices
+Math::RiceMath::Knots::Dehornoy - exact dehornoy functions
+
 =head1 FUNCTIONS
 
-C<handle_reduce(b)> returns a reduced braid, at most 64 letters.
-C<is_trivial_braid(b)> tests identity; C<braids_equal(a, b)> tests equality;
-C<sigma_compare(a, b)> returns -1, 0 or 1. Different strand counts throw
-C<InvalidInput:b>; work above 4096 letters throws C<NoValue>.
-C<burau_matrix(b, out)> writes row-major LaurentPoly entries and returns their
-count. Short buffers throw C<InvalidInput:out>; arithmetic overflow throws
-C<NoValue>. Extra buffer entries remain untouched.
+C<handle_reduce(b)> returns a reduced braid of at most 64 letters;
+C<is_trivial_braid(b)> tests identity; C<braids_equal(a,b)> tests equality;
+C<sigma_compare(a,b)> gives -1/0/1. Strand mismatch throws C<InvalidInput:b>;
+work above 4096 letters throws C<NoValue>. C<burau_matrix(b,out)> writes
+row-major polynomials, returns their count, preserves extra entries, and throws
+C<InvalidInput:out> for short buffers or C<NoValue> on overflow.
 
 =cut
