@@ -14,7 +14,7 @@ export async function fixtures(): Promise<Map<string, string[]>> {
     for (const line of text.split("\n")) {
       if (!line || line.startsWith("#") || line.startsWith("function\t")) continue;
       const fields = line.split("\t");
-      rows.set(`${file}:${fields[0]}:${fields[1]}`, fields);
+      rows.set(`${file}:${String(fields[0])}:${String(fields[1])}`, fields);
     }
   }
   return rows;
@@ -51,8 +51,8 @@ export function expected(name: string, field: string): unknown {
   let pos = 0;
   const take = (): bigint => {
     const value = values[pos++];
-    assert.notEqual(value, undefined);
-    return value as bigint;
+    assert.ok(value !== undefined);
+    return value;
   };
   const number = (): number => numeric(take());
   const signed = (): Cell => cell(BigInt.asIntN(64, take()));

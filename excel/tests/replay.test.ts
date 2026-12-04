@@ -63,10 +63,10 @@ await test("every native R line replays with equal bits or the mapped Excel erro
     } else assert.deepEqual(fn(...input), expected(name, result), key);
     replayed++;
   }
-  console.log(`Excel replay: ${replayed} R lines; ${unbound} unbound lines`);
+  console.log(`Excel replay: ${String(replayed)} R lines; ${String(unbound)} unbound lines`);
   assert.equal(unbound, 0, "every wrapper function must be bound");
   assert.ok(replayed > 0);
-  assert.equal(replayed, Number(content.trim().match(/END\s+(\d+)$/)?.[1]));
+  assert.equal(replayed, Number(/END\s+(\d+)$/.exec(content.trim())?.[1]));
   for (const [key, row] of rows) {
     if (row[5] !== "InvalidInput:out") assert.ok(seen.has(key), `missing R line ${key}`);
   }
