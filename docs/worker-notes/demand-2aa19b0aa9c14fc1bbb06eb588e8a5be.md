@@ -10,3 +10,5 @@ Rust workspace and no_std tests pass; C smoke passes 235 checks. Existing C expo
 Gate stopped because staticcheck tried writing its read-only home cache. Retrying with XDG and golangci-lint caches under /tmp; no source change needed.
 Final product diff is 399 added Perl lines in the six authorized paths. Replay profile is dominated by bracket state sums; focused test completes in 52 seconds.
 Full gate retry uses writable caches; waiting for Go, Perl and binding checks. Product source remains limited to the six named Perl paths.
+Gate retry reached C smoke linking but the filesystem is full (No space left on device). No source failure. Running the complete Perl suite and final Perl documentation/format checks directly.
+The project disk is full but /tmp has 23 GB free. Preserving original generated target directories under target and redirecting build outputs to /tmp for another full gate run.
