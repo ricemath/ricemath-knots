@@ -132,6 +132,7 @@ for setup, the public API, threads and a gate-checked example.
 A pure-Perl port in `perl/` needs no compiler; see [docs/perl.md](docs/perl.md).
 
 - MATLAB/Octave functions call the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
+- [Excel XLL](docs/excel-xll.md)
 ## Citations and licence
 
 The [specifications](spec/) record the citations below as `read: none` with `locator: missing`
