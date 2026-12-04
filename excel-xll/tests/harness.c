@@ -1,5 +1,5 @@
 /* XLL registration and UDF contract checks; no Excel installation required. */
-#include <corecrt.h>
+#include <corecrt.h> // NOLINT(misc-include-cleaner): mingw defines size_t in this header.
 #include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_knots.h"
