@@ -12,3 +12,4 @@ The temporary cache resolved the sandbox failure: staticcheck and golangci-lint 
 Go race tests and benchmarks passed. Waiting for the remaining cross-build and binding checks without changing their requirements.
 The gate remains active on cross-platform checks. The target manifest fix and all 53 prerequisite regressions remain validated; no additional changes made.
 Go cross-platform builds passed. The gate progressed to Perl syntax, documentation, and lint checks; awaiting completion of the remaining bindings.
+Perl lint and formatting passed, and its tests are running without failures so far. Continue waiting for the full gate rather than weakening any checks.
