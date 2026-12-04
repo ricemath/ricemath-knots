@@ -15,11 +15,13 @@ func alexValue[V any](v V, err error) V {
 	return v
 }
 
-func alexRecover(err *error) {
+func alexRecover(assign func(error)) {
 	switch p := recover().(type) {
 	case nil:
-	case *InvalidInputError, *NoValueError:
-		*err = p.(error)
+	case *InvalidInputError:
+		assign(p)
+	case *NoValueError:
+		assign(p)
 	default:
 		panic(p)
 	}
@@ -84,7 +86,7 @@ func alexArcs(pd *PdCode) [41]int {
 	return arcs
 }
 
-func alexSample(pd *PdCode, arcs [41]int, t int) *big.Int {
+func alexSample(pd *PdCode, arcs *[41]int, t int) *big.Int {
 	n := pd.CrossingCount() - 1
 	m := make([][19]big.Int, n)
 	for x := range m {
@@ -105,7 +107,7 @@ func alexSample(pd *PdCode, arcs [41]int, t int) *big.Int {
 
 // AlexanderPolynomial returns unitless symmetric Delta(t), Delta(1)=1; InvalidInputError names pd for links or more than 20 crossings; NoValueError reports checked arithmetic or normalization failure.
 func AlexanderPolynomial(pd *PdCode) (p LaurentPoly, err error) {
-	defer alexRecover(&err)
+	defer alexRecover(func(e error) { err = e })
 	return alexander(pd), nil
 }
 
@@ -119,7 +121,7 @@ func alexander(pd *PdCode) LaurentPoly {
 	arcs := alexArcs(pd)
 	d := make([]*big.Int, n+1)
 	for k := range d {
-		d[k] = alexSample(pd, arcs, k)
+		d[k] = alexSample(pd, &arcs, k)
 	}
 	for order := 1; order <= n; order++ {
 		for j := n; j >= order; j-- {
@@ -130,16 +132,17 @@ func alexander(pd *PdCode) LaurentPoly {
 	c[0] = *d[n]
 	for k := n - 1; k >= 0; k-- {
 		previous := big.NewInt(0)
-		for j, old := range c {
+		for j := range &c {
+			old := c[j]
 			c[j] = *alexSub(previous, alexMul(&old, big.NewInt(int64(k))))
 			previous = &old
 		}
 		c[0] = *alexAdd(&c[0], d[k])
 	}
-	return alexNormalize(c)
+	return alexNormalize(&c)
 }
 
-func alexNormalize(c [20]big.Int) LaurentPoly {
+func alexNormalize(c *[20]big.Int) LaurentPoly {
 	sum := big.NewInt(0)
 	for i := range c {
 		sum = alexAdd(sum, &c[i])
@@ -159,23 +162,27 @@ func alexNormalize(c [20]big.Int) LaurentPoly {
 
 // ConwayPolynomial returns unitless nabla(z), Delta(t)=nabla(t^(1/2)-t^(-1/2)); errors match AlexanderPolynomial, including polynomial overflow.
 func ConwayPolynomial(pd *PdCode) (p LaurentPoly, err error) {
-	defer alexRecover(&err)
+	defer alexRecover(func(e error) { err = e })
 	delta := alexander(pd)
 	u := alexValue(LaurentPolyFromCoefficients(0, []int64{2, 0, 1}))
 	previous, current := LaurentPolyMonomial(2, 0), u
 	result := LaurentPolyMonomial(delta.Coefficient(0), 0)
 	high, _ := delta.HighExponent()
 	for k := int32(1); k <= high; k++ {
-		result = alexValue(result.CheckedAdd(alexValue(current.CheckedScale(delta.Coefficient(k)))))
-		previous, current = current, alexValue(alexValue(u.CheckedMul(current)).CheckedSub(previous))
+		scaled := alexValue(current.CheckedScale(delta.Coefficient(k)))
+		result = alexValue(result.CheckedAdd(&scaled))
+		product := alexValue(u.CheckedMul(&current))
+		next := alexValue(product.CheckedSub(&previous))
+		previous, current = current, next
 	}
 	return result, nil
 }
 
 // KnotDeterminant returns unitless |Delta(-1)|; errors match AlexanderPolynomial, including evaluation and uint64 overflow.
 func KnotDeterminant(pd *PdCode) (v uint64, err error) {
-	defer alexRecover(&err)
-	value := alexValue(alexander(pd).Evaluate(-1))
+	defer alexRecover(func(e error) { err = e })
+	poly := alexander(pd)
+	value := alexValue(poly.Evaluate(-1))
 	value = alexValue(checkedInt128(value.Abs(value)))
 	alexRequire(value.IsUint64(), polynomialOverflow())
 	return value.Uint64(), nil
