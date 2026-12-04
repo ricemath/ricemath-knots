@@ -529,4 +529,17 @@ mod mutant_tests {
         assert_eq!(valuation(72, 2), 3);
         assert_eq!(valuation(0, 3), 0);
     }
+
+    #[test]
+    fn zero_exponents_and_prime_power_kernel_boundaries() {
+        assert_eq!(checked_pow(u32::MAX, 0), Ok(1));
+        assert_eq!(checked_pow(u32::MAX, 1), Ok(u128::from(u32::MAX)));
+        assert_eq!(mod_pow(65520, 1, 65521), 65520);
+        let kink = PdCode::new(&[[1, 1, 2, 2]]).unwrap();
+        // A kink has a single free colour, also at the prime-power boundary.
+        for (prime, q, exponent) in [(2, 4, 2), (3, 9, 2), (2, 32768, 15)] {
+            assert_eq!(super::kernel_exponent(&kink, prime, q, exponent), exponent);
+        }
+    }
+
 }
