@@ -98,6 +98,7 @@ static void test_##name(HMODULE module, XLOPER12 *input, const rm_knots_pd *pd) 
 #include "udf_list.h"
 #undef UDF
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds one harness translation unit containing the replay.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The gate builds one harness translation unit containing the documentation check.
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     WCHAR path[32768];
@@ -114,6 +115,7 @@ int main(int argc, char **argv) {
     XLOPER12 cells[RM_KNOTS_MAX_CROSSINGS * 4] = {0};
     for (uint32_t i = 0; i < pd.count; ++i) { for (uint32_t j = 0; j < 4; ++j) { cells[i * 4 + j].xltype = xltypeNum; cells[i * 4 + j].val.num = pd.crossings[i][j]; } }
     XLOPER12 input = {0}; input.xltype = xltypeMulti; input.val.array.lparray = cells; input.val.array.rows = (int32_t)pd.count; input.val.array.columns = 4;
+    failures += docs_check(module, &input);
 #define RUN_POLY(n) test_##n(module, &input, &pd);
 #define RUN_U64(n) RUN_POLY(n)
 #define RUN_I32(n) RUN_POLY(n)
