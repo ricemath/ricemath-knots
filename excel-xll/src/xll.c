@@ -2,6 +2,9 @@
 #include "xll_abi.h"
 #include "ricemath_knots.h"
 #include <string.h>
+#include <stdint.h>
+#include <stddef.h>
+#include <windows.h>
 static excel12_fn excel;
 static _Thread_local XLOPER12 answer;
 static _Thread_local XLOPER12 terms[RM_KNOTS_LAURENT_TERMS + 2];
@@ -77,7 +80,7 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
     FARPROC proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     _Static_assert(sizeof(proc) == sizeof(excel), "callback pointer size");
-    memcpy(&excel, &proc, sizeof(excel));
+    memcpy((void *)&excel, (const void *)&proc, sizeof(excel));
     if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
