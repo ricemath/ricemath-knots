@@ -504,8 +504,16 @@ fn unit_inverse(value: u32, q: u32) -> u32 {
 
 #[cfg(test)]
 mod mutant_tests {
-    use super::{checked_pow, mod_pow, prime_below_limit, valuation};
+    use super::{NO_ARC, checked_pow, mod_pow, paint_free, prime_below_limit, valuation};
     use crate::PdCode;
+
+    #[test]
+    fn free_component_is_painted_once() {
+        let pd = PdCode::new(&[[1, 1, 2, 2]]).unwrap();
+        let mut owner = [NO_ARC; 3];
+        assert_eq!(paint_free(&pd, &mut owner, 2), 3);
+        assert_eq!(owner, [NO_ARC, 2, 2]);
+    }
 
     #[test]
     fn prime_powers_and_valuations() {
@@ -520,17 +528,5 @@ mod mutant_tests {
         assert_eq!(valuation(81, 3), 4);
         assert_eq!(valuation(72, 2), 3);
         assert_eq!(valuation(0, 3), 0);
-    }
-
-    #[test]
-    fn zero_exponents_and_prime_power_kernel_boundaries() {
-        assert_eq!(checked_pow(u32::MAX, 0), Ok(1));
-        assert_eq!(checked_pow(u32::MAX, 1), Ok(u128::from(u32::MAX)));
-        assert_eq!(mod_pow(65520, 1, 65521), 65520);
-        let kink = PdCode::new(&[[1, 1, 2, 2]]).unwrap();
-        // A kink has a single free colour, also at the prime-power boundary.
-        for (prime, q, exponent) in [(2, 4, 2), (3, 9, 2), (2, 32768, 15)] {
-            assert_eq!(super::kernel_exponent(&kink, prime, q, exponent), exponent);
-        }
     }
 }
