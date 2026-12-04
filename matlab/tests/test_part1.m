@@ -1,9 +1,9 @@
 function test_part1()
-%TEST_PART1 Octave tests of the MEX gateway (part 1); run by run_tests.m from the repo root.
-%   The trefoil PD code comes from the fixture result file. Expected bits come from one Rust
-%   run (fixture_results, row t2_3): 3.0 is 4008000000000000, 1.0 is 3ff0000000000000.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Octave tests of the MEX gateway (part 1); run by run_tests.m from the repo root.
+    %   The trefoil PD code comes from the fixture result file. Expected bits come from one Rust
+    %   run (fixture_results, row t2_3): 3.0 is 4008000000000000, 1.0 is 3ff0000000000000.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function h = hx(x)
@@ -33,7 +33,8 @@ end
 %!error id=ricemath:knots:invalid_input ricemath.knots.knot_determinant([1 2 3])
 
 %!test
-%! tok = regexp(fileread('Cargo.toml'), '^version\s*=\s*"([^"]+)"', 'tokens', 'lineanchors', 'once');
+%! pattern = '^version\s*=\s*"([^"]+)"';
+%! tok = regexp(fileread('Cargo.toml'), pattern, 'tokens', 'lineanchors', 'once');
 %! assert(ricemath.knots.version(), tok{1});
 
 %!test
