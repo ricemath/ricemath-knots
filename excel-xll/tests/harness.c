@@ -1,10 +1,10 @@
 /* XLL registration and UDF contract checks; no Excel installation required. */
+#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_knots.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
-#include <stddef.h>
 #include <minwindef.h>
 #include <winnt.h>
 #include <libloaderapi.h>
@@ -99,7 +99,6 @@ static void test_##name(HMODULE module, XLOPER12 *input, const rm_knots_pd *pd) 
 #undef UDF
 /* Fixture replay lives in this translation unit; the fixed gate compiles only harness.c. */
 #include <stdlib.h>
-#include <inttypes.h>
 static const char *const fixture_names[] = {
     "alexander_polynomial", "conway_polynomial", "knot_determinant", "arf_invariant", "braid_closure", "exponent_sum",
     "fox_coloring_count", "is_tricolorable", "fox_coloring_count_mod", "is_fox_colorable", "handle_reduce", "is_trivial_braid",

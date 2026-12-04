@@ -342,3 +342,17 @@ pub fn is_plus_adequate(pd: &PdCode) -> bool {
 pub fn is_minus_adequate(pd: &PdCode) -> bool {
     extreme_state(pd, false).1
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::{LABELS, join, root};
+
+    #[test]
+    fn highest_supported_label_can_be_joined() {
+        // Given the maximum edge label, when joined, then it remains in the forest.
+        let mut parent: [usize; LABELS] = core::array::from_fn(|i| i);
+        assert_eq!(join(&mut parent, 48, 47), Ok(1));
+        assert_eq!(root(&parent, 48), Ok(47));
+        assert_eq!(join(&mut parent, 47, 48), Ok(0));
+    }
+}
