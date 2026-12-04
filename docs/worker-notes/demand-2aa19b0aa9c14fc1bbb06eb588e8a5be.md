@@ -12,3 +12,5 @@ Final product diff is 399 added Perl lines in the six authorized paths. Replay p
 Full gate retry uses writable caches; waiting for Go, Perl and binding checks. Product source remains limited to the six named Perl paths.
 Gate retry reached C smoke linking but the filesystem is full (No space left on device). No source failure. Running the complete Perl suite and final Perl documentation/format checks directly.
 The project disk is full but /tmp has 23 GB free. Preserving original generated target directories under target and redirecting build outputs to /tmp for another full gate run.
+Changed-file POD and perltidy checks pass. Full Perl suite has passed all earlier modules; the final replay and redirected full gate are running.
+Complete Perl suite passes: six test files, 2734 assertions, 44 seconds. All changed files pass POD, perltidy and perlcritic; waiting for the full gate retry.
