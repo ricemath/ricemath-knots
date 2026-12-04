@@ -53,3 +53,4 @@ Python tests, MATLAB tests and Excel tests, then exits 1 at the existing XLL
 `<inttypes.h>` include in `excel-xll/tests/harness.c:102`.
 Those files are outside this test-only task's scope and were not changed;
 the gate does not reach `GATE GREEN`. No checks were disabled.
+The required post-audit gate run reproduces the same three XLL errors.
