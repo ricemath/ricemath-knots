@@ -63,3 +63,5 @@ subtest 'edge inputs' => sub {
 };
 
 done_testing;
+
+1;
