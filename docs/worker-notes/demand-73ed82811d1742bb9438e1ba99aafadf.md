@@ -3,3 +3,6 @@ Inspect retained changes and reproduce gate failure.
 Apply smallest authorized lint or format correction, then run focused tests and gate.
 Focused replay passed 752 fixture rows plus edge subtest; reproduced Knots.pm perltidy mismatch and applied formatter output.
 Full gate is running after the formatting fix; CodeGraph has no indexed symbols, so source inspection used repository files.
+Corrected the replay count: 751 fixture rows, one count assertion, and one edge subtest produce 753 top-level tests.
+Replay labels now handle the absent modulus for tricolorability without warnings; focused tests pass cleanly.
+Applied configured perltidy formatting to the retained Colorings module and replay test; no mathematical behavior changed.
