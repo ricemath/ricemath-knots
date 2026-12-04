@@ -20,3 +20,4 @@ Every stage before Wine passed; wineserver cannot write /run/user/1000 in this s
 The final verification rerun includes writable cache and Wine runtime directories; the repository changes still consist only of this required work record.
 Final rerun again passed Rust and Go checks and is progressing through Perl checks; no source fix is indicated by the reproduced behavior.
 Perl syntax, POD, critic, and formatting passed again; fixture tests continue without failures while awaiting final Wine verification.
+The final full run remains active in Perl fixture replay, with no regression; continue unchanged to obtain the gate result.
