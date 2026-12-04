@@ -14,7 +14,7 @@ sub root {
     return $x;
 }
 
-sub state {
+sub smoothing_state {
     my ( $pd, $bits ) = @_;
     my @p     = 0 .. $pd->edge_count;
     my $loops = $pd->edge_count;
@@ -32,7 +32,7 @@ sub state {
 
 sub extreme {
     my ( $pd,    $b ) = @_;
-    my ( $loops, $p ) = state( $pd, $b ? -1 : 0 );
+    my ( $loops, $p ) = smoothing_state( $pd, $b ? -1 : 0 );
     for my $r ( @{ $pd->crossings } ) {
         return ( $loops, 0 ) if root( $p, $r->[0] ) == root( $p, $r->[ $b ? 1 : 2 ] );
     }
@@ -72,7 +72,7 @@ sub kauffman_bracket {
     my $most = 0;
 
     for my $s ( 0 .. ( 1 << $n ) - 1 ) {
-        my ($loops) = state( $pd, $s );
+        my ($loops) = smoothing_state( $pd, $s );
         my $a = $n - unpack( '%32b*', pack( 'L', $s ) );
         $counts[$loops][$a]++;
         $most = $loops if $loops > $most;

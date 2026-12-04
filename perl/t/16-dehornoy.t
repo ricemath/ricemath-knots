@@ -40,6 +40,7 @@ sub run_row {
     my $v = $call->(@args);
     return ref $v ? [ $v->strands, @{ $v->letters } ] : [ 0 + $v ];
 }
+sub replay {
 my %counts;
 for my $file ( 'tests/fixtures/exact.tsv',
     map {"tests/data/$_.tsv"} qw(adequacy arf braid_index burau coloring_mod kinks) )
@@ -62,29 +63,30 @@ for my $file ( 'tests/fixtures/exact.tsv',
     }
 }
 for my $f ( sort keys %MODULE ) { ok( $counts{$f}, "$f fixture rows: @{[$counts{$f} // 0]}" ) }
+return;
+}
+replay();
 subtest 'empty and boundary inputs' => sub {
-    my $e  = $Br->new( 3, [] );
-    my $pd = $Pd->unknot;
-    for my $f ( sort keys %MODULE ) {
-        my $call = Math::RiceMath::Knots->can($f);
-        if ( $f eq 'burau_matrix' ) {
+    my $e = $Br->new(3, []);
+    my %edge = (
+        handle_reduce => sub {is(Math::RiceMath::Knots::handle_reduce($e)->letters, [], 'empty word')},
+        is_trivial_braid => sub {ok(Math::RiceMath::Knots::is_trivial_braid($e), 'identity')},
+        braids_equal => sub {ok(Math::RiceMath::Knots::braids_equal($e, $e), 'equal')},
+        sigma_compare => sub {is(Math::RiceMath::Knots::sigma_compare($e, $e), 0, 'equal order')},
+        burau_matrix => sub {
             my @out = (undef) x 10;
-            is( $call->( $e, \@out ), 9, 'matrix count' );
-            ok( !defined $out[9], 'matrix tail untouched' );
-        }
-        elsif ( $f eq 'handle_reduce' )    { is( $call->($e)->letters, [], 'empty reduced word' ) }
-        elsif ( $f eq 'is_trivial_braid' ) { ok( $call->($e), 'identity' ) }
-        elsif ( $f eq 'braids_equal' )     { ok( $call->( $e, $e ), 'identity equality' ) }
-        elsif ( $f eq 'sigma_compare' )    { is( $call->( $e, $e ), 0, 'equal order' ) }
-        elsif ( $f eq 'linking_number' ) {
-            my $err = eval { $call->( $pd, 0, 0 ); 1 } ? undef : $@;
-            ok( Fixture::error_ok( 'InvalidInput:j', $err ), 'same component refused' );
-        }
-        elsif ( $f eq 'writhe' ) { is( $call->($pd), 0, 'empty writhe' ) }
-        else {
-            my $v = $call->($pd);
-            is( ref $v ? laurent($v) : 0 + $v, ref $v ? [ 0, 1 ] : 1, "$f unknot" );
-        }
+            is(Math::RiceMath::Knots::burau_matrix($e, \@out), 9, 'matrix count');
+            ok(!defined $out[9], 'tail untouched');
+        },
+        linking_number => sub {
+            my $err = eval {Math::RiceMath::Knots::linking_number($Pd->unknot, 0, 0); 1} ? undef : $@;
+            ok(Fixture::error_ok('InvalidInput:j', $err), 'same component refused');
+        },
+    );
+    for my $f (sort keys %MODULE) {
+        if (exists $edge{$f}) {$edge{$f}->(); next}
+        my $v = Math::RiceMath::Knots->can($f)->($Pd->unknot);
+        is(ref $v ? laurent($v) : 0 + $v, ref $v ? [0, 1] : ($f eq 'writhe' ? 0 : 1), "$f unknot");
     }
 };
 done_testing;
