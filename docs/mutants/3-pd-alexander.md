@@ -1,4 +1,4 @@
-36 originally missed; 11 kill witnesses added; 25 equivalent.
+36 originally missed; 8 killed by this row; 28 equivalent.
 
 The locations below use the original packet coordinates; added tests are confined to
 `#[cfg(test)]` modules and `tests/mutants_3_pd_alexander.rs`.
@@ -18,7 +18,7 @@ small matrices, crossing constraints or single-kink smoothing, rather than knot 
 | alexander.rs:258:56 | `-` to `+` | Equivalent: the longer slice adds only zeros after the last nonzero coefficient. |
 | bracket.rs:57:49 | `+` to `*` | Witness: highest_supported_label_can_be_joined checks storage for label 48. |
 | bracket.rs:57:49 | `+` to `-` | Witness: highest_supported_label_can_be_joined checks storage for label 48. |
-| bracket.rs:105:45 | `*` to `/` | Witness: two_strand_shortcut_is_used_for_a_kink checks the exponent of the one-crossing bracket. |
+| bracket.rs:105:45 | `*` to `/` | Equivalent: sign is always +1 or -1, and multiplication and division by either give the same exact integer. |
 | bracket.rs:157:53 | `+` to `*` | Witness: maximum_state_sum_accepts_its_first_state catches immediate rejection of the all-A state, whose A count is 24. |
 | bracket.rs:157:53 | `+` to `-` | Witness: maximum_state_sum_accepts_its_first_state catches the same missing column 24 on a valid disjoint-kink diagram. |
 | bracket.rs:164:45 | `==` to `!=` | Equivalent: swapping every state bit exchanges the two smoothing cases while preserving their assigned A counts, so the same states are summed. |
@@ -43,8 +43,8 @@ small matrices, crossing constraints or single-kink smoothing, rather than knot 
 | pd.rs:228:29 | `>` to `==` | Equivalent: consecutive labels either close the walk or fail the label check before k can reach 2n. |
 | pd.rs:228:29 | `>` to `>=` | Equivalent: at k=2n the next label must close or fail the consecutive-label check first. |
 | pd.rs:243:42 | `%` to `+` | Equivalent: the outer remainder makes (h%4+2)%4 equal to (h+4+2)%4. |
-| pd.rs:807:23 | `||` to `&&` | Witness: successor_rejects_each_zero_and_duplicate_input checks zero incoming ids separately. |
-| pd.rs:807:33 | `||` to `&&` | Witness: successor_rejects_each_zero_and_duplicate_input checks zero outgoing and duplicate incoming ids. |
+| pd.rs:807:23 | `||` to `&&` | Equivalent: unique outgoing ids and the final same check require one nonzero successor per pair, so zero ids still force rejection. |
+| pd.rs:807:33 | `||` to `&&` | Equivalent: unique outgoing ids and the final same check require as many nonzero successor slots as pairs, rejecting repeated incoming ids and zeros despite the weaker guard. |
 
 ## Original timeout audit (21 mutations)
 
