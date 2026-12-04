@@ -15,3 +15,4 @@ The project disk is full but /tmp has 23 GB free. Preserving original generated 
 Changed-file POD and perltidy checks pass. Full Perl suite has passed all earlier modules; the final replay and redirected full gate are running.
 Complete Perl suite passes: six test files, 2734 assertions, 44 seconds. All changed files pass POD, perltidy and perlcritic; waiting for the full gate retry.
 Redirected gate passes C smoke and Go staticcheck/golangci-lint (0 issues); Go race tests are running. No product changes since the passing Perl suite.
+Go race tests and one-shot benchmarks pass; cross-platform Go builds are running. Perl replay count for the launcher commit message: 868 rows.
