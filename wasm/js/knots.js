@@ -161,6 +161,8 @@ export async function load(source) {
   };
   /** @type {Record<string, unknown> & {call: typeof call}} */
   const f64 = {call};
-  for (const [member, name, names] of members) f64[member] = (.../** @type {Argument[]} */ args) => call(name, encode(names, args));
+  for (const [member, name, names] of members) {
+    f64[member] = /** @param {...Argument} args */ (...args) => call(name, encode(names, args));
+  }
   return Object.freeze({version, exports: instance.exports, functionNames, f64: Object.freeze(f64)});
 }
