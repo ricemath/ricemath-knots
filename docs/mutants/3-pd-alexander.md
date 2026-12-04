@@ -1,4 +1,4 @@
-36 originally missed; 8 killed by this row; 28 equivalent.
+36 originally missed; 6 killed by this row; 30 equivalent.
 
 The locations below use the original packet coordinates; added tests are confined to
 `#[cfg(test)]` modules and `tests/mutants_3_pd_alexander.rs`.
@@ -31,8 +31,8 @@ small matrices, crossing constraints or single-kink smoothing, rather than knot 
 | colorings.rs:476:64 | `+` to `*` | Equivalent: only rank=0 additionally clears its processed pivot entry, which subsequent searches exclude. |
 | dehornoy.rs:275:36 | `>` to `>=` | Equivalent: validated braid letters and handle replacements are nonzero. |
 | dehornoy.rs:326:51 | `>` to `>=` | Equivalent: BraidWord rejects zero letters. |
-| moves.rs:90:39 | `+` to `*` | Witness: maximum_diagram_seifert_smoothing_has_two_strand_circles exercises label 128, which no longer fits. |
-| moves.rs:90:39 | `+` to `-` | Witness: maximum_diagram_seifert_smoothing_has_two_strand_circles exercises labels 127 and 128, which no longer fit. |
+| moves.rs:90:39 | `+` to `*` | Equivalent: find returns the omitted label 128 as a fixed root, which preserves connectivity in its directed smoothing cycle. |
+| moves.rs:90:39 | `+` to `-` | Equivalent: omitted consecutive labels 127 and 128 lie on distinct Seifert circles, so each directed smoothing cycle still has at most one fixed root. |
 | moves.rs:142:57 | `&&` to `||` | Equivalent: every validated label has exactly two ends, so either end count equals one exactly when both do. |
 | pd.rs:144:23 | `||` to `&&` | Witness: two_edge_component_and_invalid_multiplicities asserts the exact out-of-range error reason. |
 | pd.rs:149:33 | guard to true | Witness: two_edge_component_and_invalid_multiplicities asserts the exact third-occurrence error reason. |
@@ -45,6 +45,13 @@ small matrices, crossing constraints or single-kink smoothing, rather than knot 
 | pd.rs:243:42 | `%` to `+` | Equivalent: the outer remainder makes (h%4+2)%4 equal to (h+4+2)%4. |
 | pd.rs:807:23 | `||` to `&&` | Equivalent: unique outgoing ids and the final same check require one nonzero successor per pair, so zero ids still force rejection. |
 | pd.rs:807:33 | `||` to `&&` | Equivalent: unique outgoing ids and the final same check require as many nonzero successor slots as pairs, rejecting repeated incoming ids and zeros despite the weaker guard. |
+
+An absent parent entry is an immutable root: `find` returns that label and
+`unite` ignores writes to it. Fixing one root preserves a directed cycle's
+connectivity. Consecutive labels pass through opposite ends of a crossing;
+its two oriented smoothing arcs are locally parallel and cannot belong to the
+same oriented Jordan curve in a planar diagram. Thus the last two labels lie
+on different Seifert circles, including when their component has only two edges.
 
 ## Original timeout audit (21 mutations)
 
@@ -78,6 +85,10 @@ A storage bound is distinguished from an iteration bound. No production fix is m
 
 The bounded acceptance probe cancels and reaps a still-running exhaustive child
 after 500 ms; it checks early acceptance, not the final 24-crossing polynomial.
-Serial execution passes in 0.59 seconds. A focused cargo-mutants 27.1.0 rerun
-caught both bracket.rs:157 mutations. Verification of the remaining packet
-locations and the gate is in progress.
+Serial execution passes in 0.59 seconds; the focused integration suite passes
+in 2.52 seconds. A cargo-mutants 27.1.0 run selected exactly the 36 packet
+survivors: 6 caught, 30 missed, no timeouts. Every missed case is listed above
+as equivalent. It ran `--lib --test mutants_3_pd_alexander`, two workers,
+a 15-second test timeout, and test/dev debug information disabled.
+The full 737-mutant sweeps did not complete; no complete unfiltered result is
+claimed. The project gate is still in progress.
