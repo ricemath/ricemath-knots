@@ -3,23 +3,26 @@ use strict;
 use warnings;
 use Math::RiceMath::Knots::Error;
 our $VERSION = '0.1.0';
-sub component_count {my ($pd) = @_; return $pd->component_count}
+sub component_count { my ($pd) = @_; return $pd->component_count }
+
 sub writhe {
     my ($pd) = @_;
     my $sum = 0;
     $sum += $pd->sign($_) for 0 .. $pd->crossing_count - 1;
     return $sum;
 }
+
 sub linking_number {
-    my ($pd, $i, $j) = @_;
+    my ( $pd, $i, $j ) = @_;
     my $invalid = 'Math::RiceMath::Knots::Error::InvalidInput';
-    $invalid->throw('i', 'must be below component count') if $i < 0 || $i >= $pd->component_count;
-    $invalid->throw('j', 'must differ from i and be below component count') if $j < 0 || $j >= $pd->component_count || $j == $i;
+    $invalid->throw( 'i', 'must be below component count' ) if $i < 0 || $i >= $pd->component_count;
+    $invalid->throw( 'j', 'must differ from i and be below component count' )
+        if $j < 0 || $j >= $pd->component_count || $j == $i;
     my $sum = 0;
-    for my $x (0 .. $pd->crossing_count - 1) {
+    for my $x ( 0 .. $pd->crossing_count - 1 ) {
         my $r = $pd->roles($x);
-        my ($u, $o) = map {$pd->component_of($r->{$_})} qw(under_in over_in);
-        $sum += $r->{positive} ? 1 : -1 if ($u == $i && $o == $j) || ($u == $j && $o == $i);
+        my ( $u, $o ) = map { $pd->component_of( $r->{$_} ) } qw(under_in over_in);
+        $sum += $r->{positive} ? 1 : -1 if ( $u == $i && $o == $j ) || ( $u == $j && $o == $i );
     }
     return $sum / 2;
 }
