@@ -21,8 +21,8 @@ static int text_equal(const XLOPER12 *value, const char *text) {
     for (size_t i = 0; i < len; ++i) { if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; } }
     return 1;
 }
-__declspec(dllexport) int WINAPI MdCallBack12(int fn, XLOPER12 *result, int count, XLOPER12 **args);
-int WINAPI MdCallBack12(int fn, XLOPER12 *result, int count, XLOPER12 **args) {
+__declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result);
+int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR path[] = {4, 't', 'e', 's', 't'};
     if (fn == xlGetName && result != NULL) { result->xltype = xltypeStr; result->val.str = path; return xlretSuccess; }
     if (fn == xlFree) { return xlretSuccess; }
