@@ -20,7 +20,7 @@ fn zero_product_at_exponent_and_coefficient_limits() {
             assert_eq!(product, zero);
             assert_eq!(product.low_exponent(), None);
             assert_eq!(product.high_exponent(), None);
-            assert!(product.coefficients().is_empty());
+            assert_eq!(product.coefficients(), []);
         }
     }
 }
