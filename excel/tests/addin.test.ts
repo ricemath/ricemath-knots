@@ -61,3 +61,25 @@ await test("registration map contains exactly the 31 generated ids", (): void =>
   assert.equal(metadata.functions.length, 31);
   assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
 });
+await test("build preserves browser imports and writes every manifest resource", (): void => {
+  const root = sandbox();
+  cpSync(new URL("wasm/js", repository), join(root, "wasm/js"), { recursive: true });
+  const built = run(root, "build", join(root, "dist"));
+  assert.equal(built.status, 0, String(built.stderr));
+  assert.match(String(built.stdout), /SKIPPED: ricemath_knots_wasm.wasm/);
+  for (const file of [
+    "excel/src/register.js",
+    "excel/src/functions.js",
+    "excel/src/engine.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "excel/manifest.xml",
+    "wasm/js/knots.js",
+    "wasm/js/package.json",
+    "excel/package.json",
+  ])
+    assert.ok(readFileSync(join(root, "dist", file)).length);
+  assert.match(readFileSync(join(root, "dist/excel/src/register.js"), "utf8"), /\.\/engine\.js/);
+  change(root, "manifest.xml", "/excel/src/register.js", "/missing.js");
+  assert.notEqual(run(root, "build", join(root, "bad-dist")).status, 0);
+});
