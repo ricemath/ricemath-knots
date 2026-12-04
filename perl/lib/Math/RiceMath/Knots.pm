@@ -11,18 +11,75 @@ use Math::RiceMath::Knots::Pd;
 use Math::RiceMath::Knots::Poly;
 use Math::RiceMath::Knots::Alexander;
 use Math::RiceMath::Knots::Braids;
+use Math::RiceMath::Knots::Colorings;
+
+use Math::RiceMath::Knots::Dehornoy;
+use Math::RiceMath::Knots::Diagram;
+use Math::RiceMath::Knots::Bracket;
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(BraidWord PdCode Roles LaurentPoly Poly2
     alexander_polynomial conway_polynomial knot_determinant arf_invariant
-    braid_closure exponent_sum);
+    braid_closure exponent_sum
+    fox_coloring_count is_tricolorable fox_coloring_count_mod is_fox_colorable
+    handle_reduce is_trivial_braid braids_equal sigma_compare burau_matrix
+    component_count writhe linking_number
+    kauffman_bracket jones_polynomial all_a_state_circles all_b_state_circles is_plus_adequate is_minus_adequate);
 
-sub alexander_polynomial { return Math::RiceMath::Knots::Alexander::alexander_polynomial(@_) }
-sub conway_polynomial    { return Math::RiceMath::Knots::Alexander::conway_polynomial(@_) }
-sub knot_determinant     { return Math::RiceMath::Knots::Alexander::knot_determinant(@_) }
-sub arf_invariant        { return Math::RiceMath::Knots::Alexander::arf_invariant(@_) }
-sub braid_closure        { return Math::RiceMath::Knots::Braids::braid_closure(@_) }
-sub exponent_sum         { return Math::RiceMath::Knots::Braids::exponent_sum(@_) }
+sub fox_coloring_count {
+    my @args = @_;
+    return Math::RiceMath::Knots::Colorings::fox_coloring_count(@args);
+}
+
+sub is_tricolorable {
+    my @args = @_;
+    return Math::RiceMath::Knots::Colorings::is_tricolorable(@args);
+}
+
+sub fox_coloring_count_mod {
+    my @args = @_;
+    return Math::RiceMath::Knots::Colorings::fox_coloring_count_mod(@args);
+}
+
+sub is_fox_colorable {
+    my @args = @_;
+    return Math::RiceMath::Knots::Colorings::is_fox_colorable(@args);
+}
+
+sub alexander_polynomial {
+    my @args = @_;
+    return Math::RiceMath::Knots::Alexander::alexander_polynomial(@args);
+}
+
+sub conway_polynomial {
+    my @args = @_;
+    return Math::RiceMath::Knots::Alexander::conway_polynomial(@args);
+}
+
+sub knot_determinant {
+    my @args = @_;
+    return Math::RiceMath::Knots::Alexander::knot_determinant(@args);
+}
+sub arf_invariant { my @args = @_; return Math::RiceMath::Knots::Alexander::arf_invariant(@args) }
+sub braid_closure { my @args = @_; return Math::RiceMath::Knots::Braids::braid_closure(@args) }
+sub exponent_sum  { my @args = @_; return Math::RiceMath::Knots::Braids::exponent_sum(@args) }
+
+use subs
+    qw(handle_reduce is_trivial_braid braids_equal sigma_compare burau_matrix component_count writhe linking_number kauffman_bracket jones_polynomial all_a_state_circles all_b_state_circles is_plus_adequate is_minus_adequate);
+*handle_reduce       = \&Math::RiceMath::Knots::Dehornoy::handle_reduce;
+*is_trivial_braid    = \&Math::RiceMath::Knots::Dehornoy::is_trivial_braid;
+*braids_equal        = \&Math::RiceMath::Knots::Dehornoy::braids_equal;
+*sigma_compare       = \&Math::RiceMath::Knots::Dehornoy::sigma_compare;
+*burau_matrix        = \&Math::RiceMath::Knots::Dehornoy::burau_matrix;
+*component_count     = \&Math::RiceMath::Knots::Diagram::component_count;
+*writhe              = \&Math::RiceMath::Knots::Diagram::writhe;
+*linking_number      = \&Math::RiceMath::Knots::Diagram::linking_number;
+*kauffman_bracket    = \&Math::RiceMath::Knots::Bracket::kauffman_bracket;
+*jones_polynomial    = \&Math::RiceMath::Knots::Bracket::jones_polynomial;
+*all_a_state_circles = \&Math::RiceMath::Knots::Bracket::all_a_state_circles;
+*all_b_state_circles = \&Math::RiceMath::Knots::Bracket::all_b_state_circles;
+*is_plus_adequate    = \&Math::RiceMath::Knots::Bracket::is_plus_adequate;
+*is_minus_adequate   = \&Math::RiceMath::Knots::Bracket::is_minus_adequate;
 
 sub BraidWord   { return 'Math::RiceMath::Knots::Braid' }
 sub PdCode      { return 'Math::RiceMath::Knots::Pd::PdCode' }
@@ -80,6 +137,24 @@ The knot invariants of a knot diagram. See L<Math::RiceMath::Knots::Alexander>.
 
 The closure of a braid word as a PD code, and its exponent sum.
 See L<Math::RiceMath::Knots::Braids>.
+
+=head2 fox_coloring_count, is_tricolorable, fox_coloring_count_mod, is_fox_colorable
+
+The Fox colorings of a PD code: the count modulo a prime, tricolorability, the count
+modulo any C<n> below 2^16, and whether a nonconstant coloring modulo C<n> exists.
+See L<Math::RiceMath::Knots::Colorings>.
+
+=head2 handle_reduce, is_trivial_braid, braids_equal, sigma_compare, burau_matrix
+
+See L<Math::RiceMath::Knots::Dehornoy>.
+
+=head2 component_count, writhe, linking_number
+
+See L<Math::RiceMath::Knots::Diagram>.
+
+=head2 kauffman_bracket, jones_polynomial, all_a_state_circles, all_b_state_circles, is_plus_adequate, is_minus_adequate
+
+See L<Math::RiceMath::Knots::Bracket>.
 
 =head1 LICENSE
 
