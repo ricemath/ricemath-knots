@@ -50,7 +50,7 @@ An absent parent entry is an immutable root: `find` returns that label and
 `unite` ignores writes to it. Fixing one root preserves a directed cycle's
 connectivity. Consecutive labels pass through opposite ends of a crossing;
 its two oriented smoothing arcs are locally parallel and cannot belong to the
-same oriented Jordan curve in a planar diagram. Thus the last two labels lie
+same oriented simple closed curve in a planar diagram. Thus the last two labels lie
 on different Seifert circles, including when their component has only two edges.
 
 ## Original timeout audit (21 mutations)
