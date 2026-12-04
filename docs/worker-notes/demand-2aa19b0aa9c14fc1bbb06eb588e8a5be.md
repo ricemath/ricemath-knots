@@ -1,0 +1,3 @@
+Port the fourteen Dehornoy, diagram and bracket functions to pure Perl.
+Write fixture replay and edge tests first, then preserve Rust operation order and errors.
+Limit product edits to the six named Perl paths; run focused tests and the project gate.
