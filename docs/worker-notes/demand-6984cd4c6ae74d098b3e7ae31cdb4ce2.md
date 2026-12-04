@@ -3,3 +3,5 @@ I will reproduce the gate failure and fix the authorized code or tests that caus
 I will preserve fixture generation rules, the base branch, and the existing plan.
 I will run focused checks and the declared project gate before handing back the result.
 The existing change adds mutation witnesses and an audit; the gate has passed formatting, Rust lint, and fixture checks so far. Focused Rust tests are running to separate a test failure from the previously reported Wine environment failure.
+All workspace Rust tests, no_std host tests, documentation tests, and C checks have passed. The gate is now checking the language ports; I am checking the MATLAB runner because the supplied failure text names run_tests.
+The first gate stopped at staticcheck because its default cache is read-only. I restarted the unchanged gate with XDG_CACHE_HOME inside target/; no test or implementation failure has reproduced.
