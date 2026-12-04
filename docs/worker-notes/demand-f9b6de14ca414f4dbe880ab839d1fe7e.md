@@ -18,3 +18,4 @@ All 2827 Perl tests, 2410 WebAssembly replay rows, and 80 Python tests passed; M
 Octave completed with zero failures in 20 seconds, and all ten Excel tests passed; Windows XLL cross-build passed and the final lint/harness stages remain.
 Every stage before Wine passed; wineserver cannot write /run/user/1000 in this sandbox. Rerun with a private writable XDG_RUNTIME_DIR under target/, preserving every gate check.
 The final verification rerun includes writable cache and Wine runtime directories; the repository changes still consist only of this required work record.
+Final rerun again passed Rust and Go checks and is progressing through Perl checks; no source fix is indicated by the reproduced behavior.
