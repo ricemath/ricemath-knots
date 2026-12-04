@@ -22,18 +22,17 @@ From the repository root, run the example directly from the checkout:
 perl -I perl/lib perl/examples/example.pl
 ```
 
-To install into a local prefix, run these commands from `perl/`:
+For another script, point Perl at the checkout's module directory, either with
+`-I` or with `PERL5LIB`:
 
 ```sh
-perl Makefile.PL INSTALL_BASE="$HOME/perl5"
-make
-make test
-make install
+PERL5LIB="$PWD/perl/lib" perl your_script.pl
 ```
 
-The complete test suite needs the repository's fixtures and documents, so run
-`make test` in the checkout. For the local installation, add the prefix's
-`lib/perl5` directory to `PERL5LIB`. No runtime dependency needs to be downloaded.
+Run the complete test suite from the repository root with
+`prove -I perl/lib -r perl/t`. The tests need the repository's fixtures and
+documents. Run them against the source checkout before MakeMaker builds: the
+MANIFEST test intentionally rejects extra files inside `perl/`.
 Test2::V0, Perl::Critic and Perl::Tidy are development tools, not runtime requirements.
 
 ## API
