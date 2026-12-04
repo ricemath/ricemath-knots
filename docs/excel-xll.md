@@ -195,3 +195,8 @@ three-column range to writhe to demonstrate `#NUM!`. Numeric results use
 
 <!-- expected output of the XLL harness example -->
 ```text
+KNOTS.WRITHE: 3
+KNOTS.KNOT_DETERMINANT: 3
+KNOTS.SEIFERT_CIRCLE_COUNT: 2
+KNOTS.WRITHE (three columns): #NUM!
+```
