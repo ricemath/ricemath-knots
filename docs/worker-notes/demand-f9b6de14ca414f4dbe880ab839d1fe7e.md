@@ -10,3 +10,4 @@ The gate stopped because staticcheck attempted to write a read-only home cache. 
 The gate rerun includes the new regression and passes prerequisites and standard Rust tests. A writable temporary cache is configured for the remaining tools.
 The temporary cache resolved the sandbox failure: staticcheck and golangci-lint passed with zero issues. The gate is running Go race tests and the remaining bindings.
 Go race tests and benchmarks passed. Waiting for the remaining cross-build and binding checks without changing their requirements.
+The gate remains active on cross-platform checks. The target manifest fix and all 53 prerequisite regressions remain validated; no additional changes made.
