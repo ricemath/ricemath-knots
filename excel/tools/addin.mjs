@@ -1,11 +1,20 @@
-import { existsSync, readFileSync, readdirSync, mkdirSync, writeFileSync, copyFileSync } from "node:fs";
+import {
+  existsSync,
+  readFileSync,
+  readdirSync,
+  mkdirSync,
+  writeFileSync,
+  copyFileSync,
+} from "node:fs";
 import { dirname, resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = (path) => readFileSync(resolve(root, path), "utf8");
-const fail = (message) => { throw new Error(message); };
+const fail = (message) => {
+  throw new Error(message);
+};
 const resources = {
   "excel/src/functions.html": "excel/src/functions.html",
   "excel/src/register.js": "excel/src/register.ts",
@@ -14,25 +23,44 @@ const resources = {
 function shape(type) {
   const base = type.replaceAll("[]", "").trim();
   if (!["number", "boolean", "string", "Cell"].includes(base)) fail(`Unsupported type ${type}`);
-  return { type: base === "Cell" ? "any" : base, dimensionality: type.includes("[][]") ? "matrix" : "scalar" };
+  return {
+    type: base === "Cell" ? "any" : base,
+    dimensionality: type.includes("[][]") ? "matrix" : "scalar",
+  };
 }
 function metadata() {
   const functions = [];
-  for (const file of readdirSync(resolve(root, "excel/src")).filter((name) => name.endsWith(".ts")).sort()) {
+  for (const file of readdirSync(resolve(root, "excel/src"))
+    .filter((name) => name.endsWith(".ts"))
+    .sort()) {
     const source = read(`excel/src/${file}`);
-    for (const match of source.matchAll(/\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([^)]*)\): ([\w[\]]+)\s*\{/g)) {
+    for (const match of source.matchAll(
+      /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([^)]*)\): ([\w[\]]+)\s*\{/g,
+    )) {
       const [, block, name, args, result] = match;
       if (!block.includes("@customfunction")) continue;
       const lines = block.split("\n").map((line) => line.replace(/^\s*\*?\s?/, "").trim());
       const id = lines.join("\n").match(/@customfunction\s+(\w+)/)?.[1];
-      const description = lines.slice(0, lines.findIndex((line) => line.startsWith("@"))).join(" ").trim();
+      const description = lines
+        .slice(
+          0,
+          lines.findIndex((line) => line.startsWith("@")),
+        )
+        .join(" ")
+        .trim();
       if (!id || !description) fail(`${id ?? name}: missing description`);
-      const parameters = args.split(",").filter(Boolean).map((arg) => {
-        const [parameter, type] = arg.split(":").map((part) => part.trim());
-        const text = lines.find((line) => line.startsWith(`@param ${parameter} `))?.slice(parameter.length + 8).trim();
-        if (!text) fail(`${id}: @param ${parameter} missing text`);
-        return { name: parameter, description: text, ...shape(type) };
-      });
+      const parameters = args
+        .split(",")
+        .filter(Boolean)
+        .map((arg) => {
+          const [parameter, type] = arg.split(":").map((part) => part.trim());
+          const text = lines
+            .find((line) => line.startsWith(`@param ${parameter} `))
+            ?.slice(parameter.length + 8)
+            .trim();
+          if (!text) fail(`${id}: @param ${parameter} missing text`);
+          return { name: parameter, description: text, ...shape(type) };
+        });
       if (functions.some((fn) => fn.id === id)) fail(`Duplicate function ${id}`);
       functions.push({ id, name: id, description, parameters, result: shape(result) });
     }
@@ -66,10 +94,15 @@ function xmlTree(text) {
   for (const token of tokens) {
     if (token.startsWith("<!--") || /^<\?xml\s[^?]*\?>$/.test(token)) continue;
     if (!token.startsWith("<")) {
-      if ((!stack.length && token.trim()) || /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-f]+);)/i.test(token)) fail("Malformed XML text");
+      if (
+        (!stack.length && token.trim()) ||
+        /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-f]+);)/i.test(token)
+      )
+        fail("Malformed XML text");
       if (stack.length) stack.at(-1).text += token;
     } else if (token.startsWith("</")) {
-      if (!/^<\/[\w:.-]+\s*>$/.test(token) || stack.pop()?.tag !== token.slice(2, -1).trim()) fail("Malformed XML closing tag");
+      if (!/^<\/[\w:.-]+\s*>$/.test(token) || stack.pop()?.tag !== token.slice(2, -1).trim())
+        fail("Malformed XML closing tag");
     } else {
       // Attribute parsing below also checks that no unparsed material remains.
       const tag = token.match(/^<([A-Za-z_][\w:.-]*)/);
@@ -95,20 +128,31 @@ function xmlTree(text) {
 function checkManifest() {
   const tree = xmlTree(read("excel/manifest.xml"));
   const nodes = [];
-  const visit = (node) => { nodes.push(node); node.children.forEach(visit); };
+  const visit = (node) => {
+    nodes.push(node);
+    node.children.forEach(visit);
+  };
   visit(tree);
   const named = (tag) => nodes.find((node) => node.tag === tag);
-  if (!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(named("Id")?.text.trim() ?? "")) fail("Manifest Id must be a GUID");
-  if (named("Version")?.text.trim() !== JSON.parse(read("excel/package.json")).version + ".0") fail("Manifest Version differs from package.json");
+  if (!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(named("Id")?.text.trim() ?? ""))
+    fail("Manifest Id must be a GUID");
+  if (named("Version")?.text.trim() !== JSON.parse(read("excel/package.json")).version + ".0")
+    fail("Manifest Version differs from package.json");
   const strings = nodes.filter((node) => node.tag === "bt:String");
   const namespace = strings.find((node) => node.attrs.id === named("Namespace")?.attrs.resid);
   if (namespace?.attrs.DefaultValue !== "KNOTS") fail("Manifest namespace must be KNOTS");
   for (const node of nodes) {
-    if (node.attrs.resid && !nodes.some((entry) => entry.attrs.id === node.attrs.resid)) fail(`Missing resource ${node.attrs.resid}`);
+    if (node.attrs.resid && !nodes.some((entry) => entry.attrs.id === node.attrs.resid))
+      fail(`Missing resource ${node.attrs.resid}`);
     for (const value of Object.values(node.attrs).filter((value) => value.startsWith("https://"))) {
       const url = new URL(value);
       const path = url.pathname.slice(1);
-      if (url.origin !== "https://localhost:3000" || !resources[path] || !existsSync(resolve(root, resources[path]))) fail(`Missing build resource ${value}`);
+      if (
+        url.origin !== "https://localhost:3000" ||
+        !resources[path] ||
+        !existsSync(resolve(root, resources[path]))
+      )
+        fail(`Missing build resource ${value}`);
     }
   }
 }
@@ -116,24 +160,38 @@ function build(out) {
   checkManifest();
   functionsJson(true);
   const target = resolve(out);
-  const result = spawnSync("tsc", ["-p", resolve(root, "excel/tsconfig.json"), "--rootDir", root, "--outDir", target], { stdio: "inherit" });
+  const result = spawnSync(
+    "tsc",
+    ["-p", resolve(root, "excel/tsconfig.json"), "--rootDir", root, "--outDir", target],
+    { stdio: "inherit" },
+  );
   if (result.error) throw result.error;
   if (result.status !== 0) fail("tsc failed");
   const copy = (from, to = from) => {
     mkdirSync(dirname(resolve(target, to)), { recursive: true });
     copyFileSync(resolve(root, from), resolve(target, to));
   };
-  for (const path of ["wasm/js/knots.js", "wasm/js/package.json", "excel/package.json", "excel/src/functions.html", "excel/generated/functions.json", "excel/manifest.xml"]) copy(path);
+  for (const path of [
+    "wasm/js/knots.js",
+    "wasm/js/package.json",
+    "excel/package.json",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "excel/manifest.xml",
+  ])
+    copy(path);
   const wasm = "target/wasm/ricemath_knots_wasm.wasm";
   if (existsSync(resolve(root, wasm))) copy(wasm, "excel/src/ricemath_knots_wasm.wasm");
   else console.log("SKIPPED: ricemath_knots_wasm.wasm is not built");
-  for (const path of Object.keys(resources)) if (!existsSync(resolve(target, path))) fail(`Missing manifest file ${path}`);
+  for (const path of Object.keys(resources))
+    if (!existsSync(resolve(target, path))) fail(`Missing manifest file ${path}`);
   console.log(`Built ${relative(root, target)}`);
 }
 try {
   const [command, option, extra] = process.argv.slice(2);
   if (extra) fail("Too many arguments");
-  if (command === "functions-json" && (!option || option === "--check")) functionsJson(option === "--check");
+  if (command === "functions-json" && (!option || option === "--check"))
+    functionsJson(option === "--check");
   else if (command === "check-manifest" && !option) checkManifest();
   else if (command === "build" && option) build(option);
   else fail("Usage: addin.mjs functions-json [--check] | check-manifest | build <out>");

@@ -35,7 +35,7 @@ await test("metadata is current and rejects changed or missing documentation", (
 });
 await test("manifest accepts the build resources and rejects invalid declarations", (): void => {
   for (const [before, after] of [
-    [">KNOTS<", ">WRONG<"],
+    ['DefaultValue="KNOTS"', 'DefaultValue="WRONG"'],
     ["/excel/src/register.js", "/missing.js"],
     ["<Version>0.1.0.0</Version>", "<Version>0.2.0.0</Version>"],
     ["</Hosts>", "</Broken>"],
