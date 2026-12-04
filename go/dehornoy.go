@@ -45,7 +45,7 @@ func reduceWords(w []int8) []int8 {
 
 // HandleReduce applies earliest-ending handle substitutions on b's strands (unitless); NoValueError reports work above 4096 or a result above 64 letters.
 func HandleReduce(b *BraidWord) (result BraidWord, err error) {
-	defer alexRecover(&err)
+	defer alexRecover(func(e error) { err = e })
 	w := reduceWords(b.Letters())
 	alexRequire(len(w) <= 64, &NoValueError{"the reduced word has more than MAX_LETTERS letters"})
 	return NewBraidWord(b.Strands(), w)
@@ -64,7 +64,7 @@ func BraidsEqual(a, b *BraidWord) (bool, error) {
 
 // SigmaCompare returns the unitless Dehornoy order (-1,0,1) from the least-index sign of reduced a^-1*b; InvalidInputError names b for differing strands, NoValueError reports capacity.
 func SigmaCompare(a, b *BraidWord) (order int, err error) {
-	defer alexRecover(&err)
+	defer alexRecover(func(e error) { err = e })
 	if a.Strands() != b.Strands() {
 		return 0, &InvalidInputError{"b", "must have the strands of a"}
 	}
@@ -82,7 +82,7 @@ func SigmaCompare(a, b *BraidWord) (order int, err error) {
 
 // BurauMatrix writes unitless row-major Burau blocks [[1-t,t],[1,0]] or [[0,1],[t^-1,1-t^-1]], returning strands squared; InvalidInputError names short out, NoValueError reports overflow after possible partial writes.
 func BurauMatrix(b *BraidWord, out []LaurentPoly) (result int, err error) {
-	defer alexRecover(&err)
+	defer alexRecover(func(e error) { err = e })
 	n := b.Strands()
 	count := n * n
 	if len(out) < count {
@@ -104,8 +104,12 @@ func BurauMatrix(b *BraidWord, out []LaurentPoly) (result int, err error) {
 func burauColumns(left, right LaurentPoly, positive bool) (LaurentPoly, LaurentPoly) {
 	if positive {
 		shift := alexValue(left.Shifted(1))
-		return alexValue(alexValue(left.CheckedSub(shift)).CheckedAdd(right)), shift
+		diff := alexValue(left.CheckedSub(&shift))
+		sum := alexValue(diff.CheckedAdd(&right))
+		return sum, shift
 	}
 	shift := alexValue(right.Shifted(-1))
-	return shift, alexValue(left.CheckedAdd(alexValue(right.CheckedSub(shift))))
+	diff := alexValue(right.CheckedSub(&shift))
+	sum := alexValue(left.CheckedAdd(&diff))
+	return shift, sum
 }
