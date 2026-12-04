@@ -3,6 +3,9 @@
 #include "ricemath_knots.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
+#include <stddef.h>
+#include <windows.h>
 static unsigned registered;
 static unsigned failures;
 static const char *const names[] = {
@@ -48,11 +51,21 @@ static void compare_poly(const XLOPER12 *actual, const rm_knots_laurent *expecte
 #define VERIFY_POLY(name, result, pd) do { rm_knots_laurent expected = {0}; check(rm_knots_##name(pd, &expected, NULL) == 0); compare_poly(result, &expected); } while (0)
 #define VERIFY_U64(name, result, pd) do { uint64_t expected = 0; check(rm_knots_##name(pd, &expected, NULL) == 0); check((result)->xltype == xltypeNum && (result)->val.num == (double)expected); } while (0)
 #define VERIFY_I32(name, result, pd) do { int32_t expected = 0; check(rm_knots_##name(pd, &expected, NULL) == 0); check((result)->xltype == xltypeNum && (result)->val.num == (double)expected); } while (0)
+#define UDF(name, id, shape, help) \
+static void test_##name(HMODULE module, XLOPER12 *input, const rm_knots_pd *pd) { \
+    FARPROC proc = symbol(module, "xll_" #name); udf_fn call = NULL; memcpy((void *)&call, (const void *)&proc, sizeof(call)); \
+    if (call != NULL) { const XLOPER12 *result = call(input); VERIFY_##shape(name, result, pd); \
+        XLOPER12 *cells = input->val.array.lparray; double saved = cells[0].val.num; cells[0].val.num = 0; result = call(input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); cells[0].val.num = saved; \
+        input->val.array.columns = 3; result = call(input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); input->val.array.columns = 4; } }
+#include "udf_list.h"
+#undef UDF
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
-    HMODULE module = LoadLibraryA(argv[1]);
+    WCHAR path[32768];
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 2; }
+    HMODULE module = LoadLibraryW(path);
     if (module == NULL) { (void)fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError()); return 1; }
-    FARPROC proc = symbol(module, "xlAutoOpen"); auto_fn open_fn = NULL; memcpy(&open_fn, &proc, sizeof(open_fn));
+    FARPROC proc = symbol(module, "xlAutoOpen"); auto_fn open_fn = NULL; memcpy((void *)&open_fn, (const void *)&proc, sizeof(open_fn));
     if (open_fn == NULL) { return 1; }
     check(open_fn() == 1); check(registered == sizeof(names) / sizeof(*names));
     for (size_t i = 0; i < sizeof(seen) / sizeof(*seen); ++i) { check(seen[i] == 1); }
@@ -62,11 +75,7 @@ int main(int argc, char **argv) {
     XLOPER12 cells[RM_KNOTS_MAX_CROSSINGS * 4] = {0};
     for (uint32_t i = 0; i < pd.count; ++i) { for (uint32_t j = 0; j < 4; ++j) { cells[i * 4 + j].xltype = xltypeNum; cells[i * 4 + j].val.num = pd.crossings[i][j]; } }
     XLOPER12 input = {0}; input.xltype = xltypeMulti; input.val.array.lparray = cells; input.val.array.rows = (int32_t)pd.count; input.val.array.columns = 4;
-#define UDF(name, id, shape, help) { \
-    proc = symbol(module, "xll_" #name); udf_fn call = NULL; memcpy(&call, &proc, sizeof(call)); \
-    if (call != NULL) { const XLOPER12 *result = call(&input); VERIFY_##shape(name, result, &pd); \
-        double saved = cells[0].val.num; cells[0].val.num = 0; result = call(&input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); cells[0].val.num = saved; \
-        input.val.array.columns = 3; result = call(&input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); input.val.array.columns = 4; } }
+#define UDF(name, id, shape, help) test_##name(module, &input, &pd);
 #include "udf_list.h"
 #undef UDF
     check(FreeLibrary(module) != 0);
