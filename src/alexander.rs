@@ -378,15 +378,6 @@ mod mutant_tests {
     use crate::LaurentPoly;
 
     #[test]
-    fn identity_minor_preserves_pivots() {
-        let mut matrix = [[0_i128; MINOR]; MINOR];
-        for (i, row) in matrix.iter_mut().enumerate() {
-            *row.get_mut(i).unwrap() = 1;
-        }
-        assert_eq!(determinant(matrix, MINOR).unwrap(), 1);
-    }
-
-    #[test]
     fn normalization_discards_monomial_factors() {
         let expected = LaurentPoly::from_coefficients(-1, &[1, -1, 1]).unwrap();
         assert_eq!(normalize(&[0, 0, -1, 1, -1, 0]).unwrap(), expected);

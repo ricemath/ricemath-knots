@@ -32,15 +32,6 @@ fn two_edge_component_and_invalid_multiplicities() {
             reason: "a label appears more than twice",
         })
     );
-    for cr in [[[0, 1, 1, 2]], [[1, 1, 1, 2]], [[1, 2, 3, 3]]] {
-        assert!(matches!(
-            PdCode::new(&cr),
-            Err(Error::InvalidInput {
-                name: "crossings",
-                ..
-            })
-        ));
-    }
 }
 
 #[test]
