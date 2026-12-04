@@ -16,3 +16,7 @@ Go cross builds passed; all Perl files passed syntax and POD checks. Full gate h
 Gate found one more retained formatting failure in perl/t/14-alexander.t; applied perltidy only, as the row permits for pre-existing lint failures.
 Final gate rerun is in progress after the Alexander replay format-only correction; all behavior and fixture data remain unchanged.
 Perltidy required a second pass for one nested call in the retained Alexander test; repeated formatting until the output was stable.
+Gate rerun continues after verifying stable perltidy output; no further source changes are planned.
+Final gate passed all Perl syntax, POD, perlcritic, and perltidy checks; replay and binding checks are running.
+Completed: tools/gate.sh exited 0 and ended GATE GREEN with writable temporary caches; Perl passed 1714 tests, including 751 colorings fixture rows and edge inputs.
+Final changes resolve retained formatting failures and missing-modulus test-label warnings; no fixture values or mathematical behavior changed.
