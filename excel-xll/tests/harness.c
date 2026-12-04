@@ -5,7 +5,6 @@
 #include <string.h>
 #include <stdint.h>
 #include <stddef.h>
-#include <windows.h>
 static unsigned registered;
 static unsigned failures;
 static const char *const names[] = {

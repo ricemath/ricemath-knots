@@ -1,7 +1,7 @@
 /* Own interface declarations, 64-bit Windows only; no SDK header is used. */
 #ifndef RICEMATH_XLL_ABI_H
 #define RICEMATH_XLL_ABI_H
-#include <windows.h>
+#include <windows.h> // IWYU pragma: export
 #include <stddef.h>
 #include <stdint.h>
 #ifndef _WIN64
@@ -30,5 +30,5 @@ enum { xltypeNum = 0x0001, xltypeStr = 0x0002, xltypeErr = 0x0010,
        xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
        xlSpecial = 0x4000, xlFree = xlSpecial, xlCoerce = xlSpecial + 2,
        xlGetName = xlSpecial + 9, xlfRegister = 149 };
-typedef int (WINAPI *excel12_fn)(int, XLOPER12 *, int, XLOPER12 **);
+typedef int (WINAPI *excel12_fn)(int, int, XLOPER12 **, XLOPER12 *);
 #endif
