@@ -14,3 +14,4 @@ The gate remains active on cross-platform checks. The target manifest fix and al
 Go cross-platform builds passed. The gate progressed to Perl syntax, documentation, and lint checks; awaiting completion of the remaining bindings.
 Perl lint and formatting passed, and its tests are running without failures so far. Continue waiting for the full gate rather than weakening any checks.
 Perl Alexander and coloring tests passed. The remaining Perl tests are still running; the gate has reported no further failures.
+Perl Dehornoy tests passed. Waiting for HOMFLY and documentation tests before the gate advances to the other language bindings.
