@@ -84,14 +84,15 @@ use subs
 *is_plus_adequate    = \&Math::RiceMath::Knots::Bracket::is_plus_adequate;
 *is_minus_adequate   = \&Math::RiceMath::Knots::Bracket::is_minus_adequate;
 
-use subs qw(homfly_polynomial braid_index_lower_bound mirror seifert_circle_count is_alternating kink_count remove_kinks);
-*homfly_polynomial = \&Math::RiceMath::Knots::Homfly::homfly_polynomial;
+use subs
+    qw(homfly_polynomial braid_index_lower_bound mirror seifert_circle_count is_alternating kink_count remove_kinks);
+*homfly_polynomial       = \&Math::RiceMath::Knots::Homfly::homfly_polynomial;
 *braid_index_lower_bound = \&Math::RiceMath::Knots::Homfly::braid_index_lower_bound;
-*mirror = \&Math::RiceMath::Knots::Moves::mirror;
-*seifert_circle_count = \&Math::RiceMath::Knots::Moves::seifert_circle_count;
-*is_alternating = \&Math::RiceMath::Knots::Moves::is_alternating;
-*kink_count = \&Math::RiceMath::Knots::Moves::kink_count;
-*remove_kinks = \&Math::RiceMath::Knots::Moves::remove_kinks;
+*mirror                  = \&Math::RiceMath::Knots::Moves::mirror;
+*seifert_circle_count    = \&Math::RiceMath::Knots::Moves::seifert_circle_count;
+*is_alternating          = \&Math::RiceMath::Knots::Moves::is_alternating;
+*kink_count              = \&Math::RiceMath::Knots::Moves::kink_count;
+*remove_kinks            = \&Math::RiceMath::Knots::Moves::remove_kinks;
 
 sub BraidWord   { return 'Math::RiceMath::Knots::Braid' }
 sub PdCode      { return 'Math::RiceMath::Knots::Pd::PdCode' }
