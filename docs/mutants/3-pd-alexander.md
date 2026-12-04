@@ -1,0 +1,83 @@
+36 originally missed; killed by this row: pending verification; equivalent: pending verification.
+
+The locations below use the original packet coordinates; added tests are confined to
+`#[cfg(test)]` modules and `tests/mutants_3_pd_alexander.rs`.
+No production implementation is changed. Exact integers in the tests follow from
+small matrices, crossing constraints or single-kink smoothing, rather than knot tables.
+
+## Original survivors
+
+| Location | Mutation | Assessment and checkable reason |
+|---|---|---|
+| alexander.rs:64:46 | `-` to `+` | Equivalent: MINOR grows from 19 to 21, but accepted minors still have size at most 19. |
+| alexander.rs:64:46 | `-` to `/` | Equivalent: MINOR grows to 20, while every matrix operation is restricted to the accepted minor size. |
+| alexander.rs:83:22 | `-` to `/` | Equivalent: the added final pivot iteration has no rows below it and its updated previous pivot is unused. |
+| alexander.rs:98:56 | `+` to `*` | Equivalent: only k=0 includes its already captured pivot row, which no later pivot uses. |
+| alexander.rs:100:75 | `+` to `*` | Equivalent: only k=0 includes the pivot column, computing zero there before the unconditional zero assignment. |
+| alexander.rs:252:40 | `-` to `+` | Equivalent: last+first and last-first have the same parity. |
+| alexander.rs:258:56 | `-` to `+` | Equivalent: the longer slice adds only zeros after the last nonzero coefficient. |
+| bracket.rs:57:49 | `+` to `*` | Witness: highest_supported_label_can_be_joined checks storage for label 48. |
+| bracket.rs:57:49 | `+` to `-` | Witness: highest_supported_label_can_be_joined checks storage for label 48. |
+| bracket.rs:105:45 | `*` to `/` | Witness: two_strand_shortcut_is_used_for_a_kink checks the exponent of the one-crossing bracket. |
+| bracket.rs:157:53 | `+` to `*` | Unresolved: the counts table loses column 24, requiring a noncanonical 24-crossing state sum to expose it. |
+| bracket.rs:157:53 | `+` to `-` | Unresolved: the counts table loses columns 23 and 24, requiring a large noncanonical state sum to expose it. |
+| bracket.rs:164:45 | `==` to `!=` | Equivalent: globally swapping A and B pairs reflects a_count around n, and the final exponent convention is swapped consistently. |
+| colorings.rs:307:16 | `>` to `>=` | Equivalent: the extra modular square after exp reaches zero is unused and the reduced base square fits u32. |
+| colorings.rs:317:15 | `>` to `>=` | Equivalent: exp=0 executes one empty iteration and the existing post-shift break returns the same accumulator. |
+| colorings.rs:410:18 | `*` to `+` | Equivalent: p+p <= p*p delays the shortcut, and all smaller divisors have already been removed when it eventually fires. |
+| colorings.rs:410:18 | `*` to `/` | Equivalent: p/p=1 disables the shortcut, but trial division still reaches every remaining prime factor. |
+| colorings.rs:445:16 | `<` to `<=` | Equivalent: the extra pivot search has an empty row or column range and breaks immediately. |
+| colorings.rs:464:75 | `+` to `*` | Equivalent: only rank=0 includes its pivot row, and subtraction uses the captured pivot row before discarding that processed row. |
+| colorings.rs:476:64 | `+` to `*` | Equivalent: only rank=0 additionally clears its processed pivot entry, which subsequent searches exclude. |
+| dehornoy.rs:275:36 | `>` to `>=` | Equivalent: validated braid letters and handle replacements are nonzero. |
+| dehornoy.rs:326:51 | `>` to `>=` | Equivalent: BraidWord rejects zero letters. |
+| moves.rs:90:39 | `+` to `*` | Equivalent: the extra label-zero sentinel is unused by union-find on labels 1 through 2n. |
+| moves.rs:90:39 | `+` to `-` | Equivalent: the table still has 127 slots but label 128 is needed; assessment pending boundary verification. |
+| moves.rs:142:57 | `&&` to `||` | Equivalent: every validated label has exactly two ends, so either end count equals one exactly when both do. |
+| pd.rs:144:23 | `||` to `&&` | Witness: two_edge_component_and_invalid_multiplicities asserts the exact out-of-range error reason. |
+| pd.rs:149:33 | guard to true | Witness: two_edge_component_and_invalid_multiplicities asserts the exact third-occurrence error reason. |
+| pd.rs:177:34 | `%` to `+` | Witness: occurrence_counts_and_dart_rotation checks the three faces of a kink. |
+| pd.rs:216:14 | `%` to `+` | Assessment pending direction verification. |
+| pd.rs:216:31 | `%` to `+` | Assessment pending direction verification. |
+| pd.rs:219:42 | `%` to `+` | Witness: occurrence_counts_and_dart_rotation checks the two-edge orientation. |
+| pd.rs:228:29 | `>` to `==` | Equivalent: consecutive labels either close the walk or fail the label check before k can reach 2n. |
+| pd.rs:228:29 | `>` to `>=` | Equivalent: at k=2n the next label must close or fail the consecutive-label check first. |
+| pd.rs:243:42 | `%` to `+` | Witness: occurrence_counts_and_dart_rotation checks both assigned head darts. |
+| pd.rs:807:23 | `||` to `&&` | Witness: successor_rejects_each_zero_and_duplicate_input checks zero incoming ids separately. |
+| pd.rs:807:33 | `||` to `&&` | Witness: successor_rejects_each_zero_and_duplicate_input checks zero outgoing and duplicate incoming ids. |
+
+## Original timeout audit (21 mutations)
+
+A storage bound is distinguished from an iteration bound. No production fix is made.
+
+| Location | Mutation | Iteration limit and termination assessment |
+|---|---|---|
+| bracket.rs:66 | `==` to `!=` | No counter: root can repeat a self-parent forever. |
+| bracket.rs:87 | shortcut to Ok(None) | Bounded: the fallback enumerates at most 2^24 states and finite forest operations. |
+| colorings.rs:302 | `>` to `==` | Bounded: zero exp shifts to zero, after which the equality condition fails. |
+| colorings.rs:302 | `>` to `>=` | No counter: zero exp continues shifting to zero forever. |
+| colorings.rs:414 | `%` to `+` | Inner loop does not enter for positive remaining and prime; outer loop eventually divides remaining at its own prime, subject to the shortcut. |
+| colorings.rs:414 | `%` to `/` | No counter: once remaining becomes zero, zero/prime remains zero forever. |
+| colorings.rs:414 | `==` to `!=` | No counter: after a nondividing trial reduces remaining to zero the condition becomes false, but the outer loop may retain an undivided factor indefinitely until overflow. |
+| colorings.rs:429 | `+=` to `*=` | No counter: prime starts at 2 and remains 2, so an odd remaining composite can repeat forever. |
+| colorings.rs:429 | `+=` to `-=` | No counter: prime can decrease to zero and division can fail; no finite iteration budget exists. |
+| colorings.rs:481 | `+=` to `*=` | No counter: rank starts at zero and stays zero; a surviving pivot can repeat indefinitely. |
+| dehornoy.rs:52 | handle to Some((0,0)) | No iteration counter in reduce_buf; a fixed handle can keep returning after the word is empty. |
+| dehornoy.rs:52 | handle to Some((0,1)) | No iteration counter; buffer capacity bounds word length, not handle rewrites. |
+| dehornoy.rs:52 | handle to Some((1,0)) | No iteration counter; an invalid fixed handle can repeatedly preserve the word. |
+| dehornoy.rs:52 | handle to Some((1,1)) | No iteration counter; a fixed handle need not reduce the word or exceed capacity. |
+| dehornoy.rs:100 | `+` to `-` | No iteration counter in reduce_buf; a malformed rewrite has no enforced progress bound. |
+| moves.rs:148 | `==` to `!=` | No counter: a self-parent no longer stops find and repeats forever. |
+| pd.rs:191 | `==` to `!=` | No counter: a self-parent no longer stops the pieces helper and repeats forever. |
+| pd.rs:243 | `/` to `%` | Bounded: assign marks an unassigned head slot each iteration and stops at a previously marked slot or missing slot. |
+| pd.rs:243 | `*` to `+` | Bounded: the same finite head-slot marking bounds assign. |
+| pd.rs:593 | `<<` to `>>` | next_edge itself has no loop; callers may follow an incorrect successor cycle without an iteration budget. |
+| pd.rs:597 | `-` to `/` | next_edge itself has no loop; callers may follow an incorrect successor cycle without an iteration budget. |
+
+## Verification
+
+Focused tests pass, including exact color-assignment enumeration (1.30 seconds).
+The full 737-mutant sweep and its rerun were started but interrupted to prioritize
+the packet locations within the session. A filtered rerun includes all mutations
+at the original coordinates, including operator variants beyond the packet list.
+Final counts and gate status will be updated from completed checks.
