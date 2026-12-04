@@ -112,3 +112,34 @@ for (const [name, workflow] of [
     assert.doesNotMatch(result.stderr, /gate: ERROR:/);
   });
 }
+
+test('only repository-file guards may skip checks', () => {
+  const skips = gate.split('\n').filter((line) => line.includes('SKIPPED'));
+  assert.equal(skips.length, 6);
+  for (const line of skips) {
+    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|no wasm\/js JavaScript files for TypeScript checking|excel\/(?:tools\/addin\.mjs|manifest\.xml) is not present)/);
+  }
+  assert.doesNotMatch(gate, /\b(?:have|have_go|xll_ready)\b|rustc --print sysroot/);
+  assert.equal(gate.match(/export PATH=/g)?.length, 1);
+  assert.doesNotMatch(gate, /CGO_ENABLED=0 go test/);
+});
+
+for (const action of [
+  'actions/checkout@v4 # v4',
+  `actions/checkout@${'a'.repeat(39)} # v4`,
+  `actions/checkout@${'a'.repeat(41)} # v4`,
+  `actions/checkout@${'g'.repeat(40)} # v4`,
+  `actions/checkout@${'a'.repeat(40)}`,
+]) {
+  test(`workflow rejects invalid pin ${action}`, () => {
+    failure(runGate({ workflow: `    - uses: ${action}\n` }),
+      'workflow action must use a full commit hash and tag comment');
+  });
+}
+test('workflow accepts a pinned reusable workflow path', () => {
+  const result = runGate({
+    workflow: `    uses: owner/repo/.github/workflows/check.yml@${'A'.repeat(40)} # v1\n`,
+  });
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.match(result.stderr, /unexpected cargo invocation/);
+});
