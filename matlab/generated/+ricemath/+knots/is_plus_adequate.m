@@ -1,4 +1,4 @@
-function [out] = is_plus_adequate(pd)
+function [out, err] = is_plus_adequate(pd)
 %IS_PLUS_ADEQUATE Test plus-adequacy of the diagram.
 %   [out] = ricemath.knots.is_plus_adequate(pd)
 %
@@ -12,4 +12,4 @@ function [out] = is_plus_adequate(pd)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out] = ricemath_knots_call('is_plus_adequate', pd);
+[out, err] = ricemath_knots_result(2, nargout, 'is_plus_adequate', pd);

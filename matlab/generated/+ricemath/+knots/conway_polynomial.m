@@ -1,4 +1,4 @@
-function [out] = conway_polynomial(pd)
+function [out, err] = conway_polynomial(pd)
 %CONWAY_POLYNOMIAL Conway polynomial in z; knots up to `MAX_ALEXANDER_CROSSINGS` crossings.
 %   [out] = ricemath.knots.conway_polynomial(pd)
 %
@@ -12,4 +12,4 @@ function [out] = conway_polynomial(pd)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out] = ricemath_knots_call('conway_polynomial', pd);
+[out, err] = ricemath_knots_result(2, nargout, 'conway_polynomial', pd);
