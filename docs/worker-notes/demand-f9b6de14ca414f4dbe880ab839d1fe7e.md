@@ -24,3 +24,5 @@ Perl lint and formatting passed again; its test suite is running. Wine runtime v
 The final gate remains active in Perl tests with no failures. Continue to the full gate result; no changes to fixtures, lint rules, or optional checks.
 All 2827 Perl tests passed again. The gate advanced to WebAssembly and the remaining binding checks with both sandbox environment overrides in place.
 WebAssembly replay, all 80 Python tests, and MATLAB/Octave passed again. The final gate is completing Excel and Windows XLL validation.
+The complete rerun passed through Windows build/lint but Wine still selected read-only /run/user/1000 despite XDG_RUNTIME_DIR. No code failures remain; investigate only the final harness environment before stopping.
+Final: implemented gate target provisioning in rust-toolchain.toml with a regression that failed before the fix and now passes (53/53 prerequisite tests). Full gate passed all stages before the XLL Wine runtime harness; that harness is blocked by read-only /run/user/1000 even with temporary cache/runtime overrides. No gate checks were weakened; GATE GREEN could not be obtained in this sandbox.
