@@ -86,7 +86,7 @@ fprintf('linking: code=%.12g kind=%.12g position=%.12g field=%s\n', ...
 ```
 <!-- expected output of matlab/examples/example.m -->
 ```text
-crossings: 3
+crossings: 3 changed
 writhe: 3
 determinant: 3
 tricolorable: 1
