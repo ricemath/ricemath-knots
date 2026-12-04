@@ -77,7 +77,7 @@ static int equal_result(const XLOPER12 *actual, const double *expected, size_t c
     return 1;
 }
 /* A successful fixture also compares the adapter with the actual C export. */
-typedef struct { rm_knots_pd pd; rm_knots_braid a; rm_knots_braid b; uint32_t n; size_t i; size_t j; } native_input;
+typedef struct { rm_knots_pd pd; rm_knots_braid a; rm_knots_braid b; uint32_t modulus; size_t i; size_t j; } native_input;
 static size_t native_poly(double *values, const rm_knots_laurent *p) { values[0] = p->low; values[1] = p->len; for (uint32_t i = 0; i < p->len; ++i) { values[i + 2] = (double)p->coeffs[i]; } return p->len + 2; }
 static size_t native_pd(double *values, const rm_knots_pd *pd) { values[0] = pd->count; for (uint32_t i = 0; i < pd->count; ++i) { for (uint32_t j = 0; j < 4; ++j) { values[1 + i * 4 + j] = pd->crossings[i][j]; } values[1 + pd->count * 4 + i] = pd->signs[i]; } return 1 + pd->count * 5; }
 static size_t native_word(double *values, const rm_knots_braid *b) { values[0] = b->strands; values[1] = b->len; for (uint32_t i = 0; i < b->len; ++i) { values[i + 2] = b->letters[i]; } return b->len + 2; }
@@ -94,10 +94,10 @@ static size_t native_##name(const native_input *input, double *values) { static 
 #define NATIVE_B_I32(n) NATIVE(n, int32_t, rm_knots_##n(&input->a, &out, NULL), (values[0] = out, 1))
 #define NATIVE_B_WORD(n) NATIVE(n, rm_knots_braid, rm_knots_##n(&input->a, &out, NULL), native_word(values, &out))
 #define NATIVE_PAIR(n) NATIVE(n, int32_t, rm_knots_##n(&input->a, &input->b, &out, NULL), (values[0] = out, 1))
-#define NATIVE_MODBOOL(n) NATIVE(n, int32_t, rm_knots_##n(&input->pd, input->n, &out, NULL), (values[0] = out, 1))
+#define NATIVE_MODBOOL(n) NATIVE(n, int32_t, rm_knots_##n(&input->pd, input->modulus, &out, NULL), (values[0] = out, 1))
 #define NATIVE_LINK(n) NATIVE(n, int32_t, rm_knots_##n(&input->pd, input->i, input->j, &out, NULL), (values[0] = out, 1))
 typedef struct { uint64_t lo; uint64_t hi; } native_wide;
-#define NATIVE_COUNT(n) NATIVE(n, native_wide, rm_knots_##n(&input->pd, input->n, &out.lo, &out.hi, NULL), (values[0] = (double)out.lo + (double)out.hi * 18446744073709551616.0, 1))
+#define NATIVE_COUNT(n) NATIVE(n, native_wide, rm_knots_##n(&input->pd, input->modulus, &out.lo, &out.hi, NULL), (values[0] = (double)out.lo + (double)out.hi * 18446744073709551616.0, 1))
 typedef struct { rm_knots_pd pd; size_t circles; } native_removed;
 #define NATIVE_REMOVED(n) NATIVE(n, native_removed, rm_knots_##n(&input->pd, &out.pd, &out.circles, NULL), (values[native_pd(values, &out.pd)] = (double)out.circles, 2 + out.pd.count * 5))
 typedef struct { uint64_t work[33280]; rm_knots_laurent polys[256]; size_t written; } native_matrix;
@@ -117,7 +117,7 @@ static int native_matches(unsigned id, const double *args, size_t count, const d
     if (id == 12 || id == 13) { size_t first = (size_t)args[0] + 1; native_braid(&input.a, args + 1, first); native_braid(&input.b, args + first + 1, count - first - 1); }
     else if (id == 4 || id == 5 || (id >= 10 && id <= 14)) { native_braid(&input.a, args, count); }
     else {
-        size_t offset = 0; if (id == 6 || id == 8 || id == 9) { input.n = (uint32_t)args[0]; offset = 1; }
+        size_t offset = 0; if (id == 6 || id == 8 || id == 9) { input.modulus = (uint32_t)args[0]; offset = 1; }
         if (id == 17) { input.i = (size_t)args[0]; input.j = (size_t)args[1]; offset = 2; }
         input.pd.count = (uint32_t)((count - offset) / 4);
         for (uint32_t i = 0; i < input.pd.count; ++i) { for (uint32_t j = 0; j < 4; ++j) { input.pd.crossings[i][j] = (uint8_t)args[offset + i * 4 + j]; } }
