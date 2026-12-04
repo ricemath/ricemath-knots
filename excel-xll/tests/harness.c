@@ -64,7 +64,7 @@ int main(int argc, char **argv) {
     XLOPER12 input = {0}; input.xltype = xltypeMulti; input.val.array.lparray = cells; input.val.array.rows = (int32_t)pd.count; input.val.array.columns = 4;
 #define UDF(name, id, shape, help) { \
     proc = symbol(module, "xll_" #name); udf_fn call = NULL; memcpy(&call, &proc, sizeof(call)); \
-    if (call != NULL) { XLOPER12 *result = call(&input); VERIFY_##shape(name, result, &pd); \
+    if (call != NULL) { const XLOPER12 *result = call(&input); VERIFY_##shape(name, result, &pd); \
         double saved = cells[0].val.num; cells[0].val.num = 0; result = call(&input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); cells[0].val.num = saved; \
         input.val.array.columns = 3; result = call(&input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); input.val.array.columns = 4; } }
 #include "udf_list.h"
