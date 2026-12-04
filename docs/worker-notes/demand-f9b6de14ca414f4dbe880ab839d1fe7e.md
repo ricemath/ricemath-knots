@@ -15,3 +15,4 @@ Go race tests, benchmarks, and all cross builds passed; Perl syntax, documentati
 Perl formatting passed and fixture-based Perl tests are passing so far; continue the unchanged gate to reach the Octave and XLL stages.
 Perl tests through handle reduction passed; HOMFLY fixture replay is still running, with no new failure output.
 All 2827 Perl tests, 2410 WebAssembly replay rows, and 80 Python tests passed; MATLAB lint passed and Octave tests now run at the previously reported timeout stage.
+Octave completed with zero failures in 20 seconds, and all ten Excel tests passed; Windows XLL cross-build passed and the final lint/harness stages remain.
