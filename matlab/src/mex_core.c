@@ -39,8 +39,9 @@ static mxArray *rmx_error(int32_t status, const rm_knots_error_detail *d)
     const char *names[] = {"code", "kind", "kind_name", "position", "set", "expected", "found",
                           "index", "expected_value", "found_value", "field", "reason"};
     mxArray *out = mxCreateStructMatrix(1, 1, 12, names);
+    const int32_t position = status / 256 - 1;
     const double values[] = {(double)status, (double)rm_knots_error_kind(status),
-        (double)(status / 256 - 1), (double)d->set, (double)d->expected, (double)d->found,
+        (double)position, (double)d->set, (double)d->expected, (double)d->found,
         (double)d->index, d->expected_value, d->found_value};
     const char *keys[] = {"code", "kind", "position", "set", "expected", "found", "index",
                          "expected_value", "found_value"};
@@ -218,6 +219,26 @@ static void rmx_prepare(const rmx_entry *e, const rmx_args *a, rmx_res *r)
     r->workspace = mxCalloc(33280, sizeof *r->workspace);
 }
 
+static void rmx_discard(size_t count, mxArray *outs[])
+{
+    for (size_t k = 0; k < count; k++) {
+        if (outs[k] != NULL) { mxDestroyArray(outs[k]); }
+    }
+}
+
+static void rmx_conversion_error(const rmx_entry *e, size_t k, const char *reason, mxArray *plhs[])
+{
+    rm_knots_error_detail d;
+    (void)memset(&d, 0, sizeof d);
+    d.code = 1 + 256 * (int32_t)(k + 1);
+    const char *field = "";
+    if (e->in[k] == 'p') { field = "crossings"; }
+    if (e->in[k] == 'b') { field = "letters"; }
+    (void)snprintf(d.field, sizeof d.field, "%s", field);
+    (void)snprintf(d.reason, sizeof d.reason, "%s", reason);
+    rmx_failure(strlen(e->out), plhs, d.code, &d);
+}
+
 /* Numeric outputs get the shape of the first array argument; struct outputs need one element. */
 static void rmx_run(const rmx_entry *e, const rmx_args *a0, const rmx_scalars *s, int nlhs, mxArray *plhs[])
 {
@@ -243,9 +264,7 @@ static void rmx_run(const rmx_entry *e, const rmx_args *a0, const rmx_scalars *s
         mxFree(r.workspace);
         if (st != 0) {
             mxFree(r.matrix);
-            for (size_t k = 0; k < strlen(e->out); k++) {
-                if (outs[k] != NULL) { mxDestroyArray(outs[k]); }
-            }
+            rmx_discard(strlen(e->out), outs);
             rmx_failure(strlen(e->out), plhs, st, &d);
             return;
         }
@@ -288,17 +307,7 @@ static void rmx_call(const char *name, int nlhs, mxArray *plhs[], int nrhs, cons
         if (e->in[k] == 'p') { err = rmx_read_pd(prhs[k + 1], &a.pd); }
         else if (e->in[k] == 'b') { err = rmx_read_braid(prhs[k + 1], &a.br[nb++]); }
         else { err = rmx_read_scalar(prhs[k + 1], e->in[k], &s); }
-        if (err != NULL) {
-            rm_knots_error_detail d;
-            (void)memset(&d, 0, sizeof d);
-            d.code = 1 + 256 * (int32_t)(k + 1);
-            const char *field = e->in[k] == 'p' ? "crossings" :
-                                e->in[k] == 'b' ? "letters" : "";
-            (void)snprintf(d.field, sizeof d.field, "%s", field);
-            (void)snprintf(d.reason, sizeof d.reason, "%s", err);
-            rmx_failure(strlen(e->out), plhs, d.code, &d);
-            return;
-        }
+        if (err != NULL) { rmx_conversion_error(e, k, err, plhs); return; }
     }
     rmx_run(e, &a, &s, nlhs, plhs);
 }
