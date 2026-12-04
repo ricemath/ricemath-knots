@@ -45,10 +45,10 @@ await test("error mapping and injected Excel error factory", (): void => {
 });
 
 await test("four functions over the wasm module and invalid ranges", async (): Promise<void> => {
-const wasmPath = process.env.RICEMATH_KNOTS_WASM;
-assert.ok(wasmPath, "RICEMATH_KNOTS_WASM must name the wasm module");
-const knots = await load(await readFile(wasmPath));
-setEngine(knots);
+  const wasmPath = process.env.RICEMATH_KNOTS_WASM;
+  assert.ok(wasmPath, "RICEMATH_KNOTS_WASM must name the wasm module");
+  const knots = await load(await readFile(wasmPath));
+  setEngine(knots);
 
   for (const letters of [[], [1], [1, 1, 1], [-1, -1, -1], [1, -2, 1, -2]]) {
     const pd =
@@ -77,9 +77,22 @@ setEngine(knots);
   const wide = BigInt(Number.MAX_SAFE_INTEGER) + 2n;
   setEngine({ ...knots, f64: { ...knots.f64, knotDeterminant: (): bigint => wide } });
   assert.equal(knot_determinant([]), wide.toString());
-  setEngine({ ...knots, f64: { ...knots.f64, alexanderPolynomial: (): ReturnType<typeof knots.f64.alexanderPolynomial> => ({low: 0, len: 1, coeffs: [-wide]}) } });
+  setEngine({
+    ...knots,
+    f64: {
+      ...knots.f64,
+      alexanderPolynomial: (): ReturnType<typeof knots.f64.alexanderPolynomial> => ({
+        low: 0,
+        len: 1,
+        coeffs: [-wide],
+      }),
+    },
+  });
   assert.deepEqual(alexander_polynomial([]), [[0, 1, (-wide).toString()]]);
   setEngine(knots);
-  const link = knots.f64.braidClosure({strands: 2, letters: [1, 1]}).crossings;
-  assert.throws((): unknown => knot_determinant(link.map((row): number[] => [...row])), /#NUM!.*pd/);
+  const link = knots.f64.braidClosure({ strands: 2, letters: [1, 1] }).crossings;
+  assert.throws(
+    (): unknown => knot_determinant(link.map((row): number[] => [...row])),
+    /#NUM!.*pd/,
+  );
 });
