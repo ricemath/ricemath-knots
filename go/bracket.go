@@ -42,7 +42,7 @@ func smoothingState(pd *PdCode, state uint64) ([129]int, int, int) {
 
 // KauffmanBracket returns unitless sum A^(#A-#B)*(-A^2-A^-2)^(loops-1), one circle normalized to 1; InvalidInputError names pd above 24 crossings, NoValueError reports overflow or capacity.
 func KauffmanBracket(pd *PdCode) (p LaurentPoly, err error) {
-	defer alexRecover(&err)
+	defer alexRecover(func(e error) { err = e })
 	n := pd.CrossingCount()
 	if n < 0 || n > MaxBracketCrossings {
 		return LaurentPoly{}, &InvalidInputError{"pd", "too many crossings for the bracket state sum"}
@@ -61,11 +61,11 @@ func KauffmanBracket(pd *PdCode) (p LaurentPoly, err error) {
 			if count != 0 {
 				term := alexValue(power.CheckedScale(count))
 				term = alexValue(term.Shifted(2*int32(as) - int32(n)))
-				out = alexValue(out.CheckedAdd(term))
+				out = alexValue(out.CheckedAdd(&term))
 			}
 		}
 		if loops < most {
-			power = alexValue(power.CheckedMul(delta))
+			power = alexValue(power.CheckedMul(&delta))
 		}
 	}
 	return out, nil
@@ -73,7 +73,7 @@ func KauffmanBracket(pd *PdCode) (p LaurentPoly, err error) {
 
 // JonesPolynomial returns unitless (-A^3)^(-w)*<D>, A^k=s^(-k/2), s=t^(1/2); InvalidInputError names pd above 24 crossings, NoValueError reports overflow, odd powers or capacity.
 func JonesPolynomial(pd *PdCode) (p LaurentPoly, err error) {
-	defer alexRecover(&err)
+	defer alexRecover(func(e error) { err = e })
 	bracket := alexValue(KauffmanBracket(pd))
 	alexRequire(!bracket.IsZero(), bracketInternal())
 	low, _ := bracket.LowExponent()
@@ -89,7 +89,9 @@ func JonesPolynomial(pd *PdCode) (p LaurentPoly, err error) {
 		at := -k/2 - start
 		alexRequire(k%2 == 0 && at >= 0 && at < LaurentTerms, bracketInternal())
 		if w%2 != 0 {
-			c = alexValue(LaurentPolyMonomial(c, 0).CheckedScale(-1)).Coefficient(0)
+			mono := LaurentPolyMonomial(c, 0)
+			scaled := alexValue(mono.CheckedScale(-1))
+			c = scaled.Coefficient(0)
 		}
 		coefficients[at] = c
 	}
