@@ -121,7 +121,7 @@ step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
-  cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
+cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
@@ -129,11 +129,11 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-knots-capi
 mkdir -p target/capi
 step "C library: C99 smoke test"
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_knots_capi.a -ldl -lpthread -lm -o target/capi/smoke
-  target/capi/smoke
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_knots_capi.a -ldl -lpthread -lm -o target/capi/smoke
+target/capi/smoke
 step "C library: no_std static library for thumbv7em-none-eabihf"
-  cargo rustc --offline --locked $J --release -p ricemath-knots-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
-  test -s target/thumbv7em-none-eabihf/release/libricemath_knots_capi.a
+cargo rustc --offline --locked $J --release -p ricemath-knots-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
+test -s target/thumbv7em-none-eabihf/release/libricemath_knots_capi.a
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
   cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_knots_capi.a -ldl -lpthread -lm -o target/capi/example
@@ -153,22 +153,22 @@ step "C library: example of docs/c-api.md, static and shared library, output as 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 
 step "Go: build, vet, standard library only (go/)"
-  test ! -e go/go.sum
-  ! grep -q '^require' go/go.mod || exit 1
-  (cd go && go build ./... && go vet ./...)
+test ! -e go/go.sum
+! grep -q '^require' go/go.mod || exit 1
+(cd go && go build ./... && go vet ./...)
 
 step "Go: gofumpt -l and goimports -l print nothing"
-  for tool in gofumpt goimports; do
-      out=$("$tool" -l go)
-      if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
-  done
+for tool in gofumpt goimports; do
+    out=$("$tool" -l go)
+    if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
+done
 
 step "Go: staticcheck and golangci-lint"
-  (cd go && staticcheck ./...)
-  (cd go && golangci-lint run ./...)
+(cd go && staticcheck ./...)
+(cd go && golangci-lint run ./...)
 
 step "Go: tests with the race detector, benchmarks once"
-    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
   for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
@@ -205,40 +205,40 @@ if grep -nE '##[[:space:]]*no[[:space:]]+critic' $PERL_FILES | grep -vE '##[[:sp
 fi
 
 step "Perl: perltidy -st shows no change"
-  for f in $PERL_FILES; do
-    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
-  done
+for f in $PERL_FILES; do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+done
 
 step "Perl: tests under prove"
-  prove -I perl/lib -r perl/t
+prove -I perl/lib -r perl/t
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
-  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-knots-wasm
-  mkdir -p target/wasm
-  cp target/wasm32-unknown-unknown/release/ricemath_knots_wasm.wasm target/wasm/ricemath_knots_wasm.wasm
-  node wasm/tests/check-types.mjs target/wasm/ricemath_knots_wasm.wasm
-  cargo run --offline --locked $J --quiet -p ricemath-knots-wasm --example fixture_results > target/wasm/fixture_results.tsv
-  node wasm/tests/replay.mjs target/wasm/ricemath_knots_wasm.wasm target/wasm/fixture_results.tsv
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-knots-wasm
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_knots_wasm.wasm target/wasm/ricemath_knots_wasm.wasm
+node wasm/tests/check-types.mjs target/wasm/ricemath_knots_wasm.wasm
+cargo run --offline --locked $J --quiet -p ricemath-knots-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_knots_wasm.wasm target/wasm/fixture_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
-  mkdir -p target/wasm
-  node wasm/js/example.mjs target/wasm/ricemath_knots_wasm.wasm > target/wasm/example.out
-  awk '
-    $0 == "<!-- expected output of wasm/js/example.mjs -->" { marked = 1; next }
-    marked && $0 == "```text" { block = 1; marked = 0; next }
-    block && $0 == "```" { exit }
-    block { print }
-  ' docs/wasm.md > target/wasm/example.expected
-  test -s target/wasm/example.expected
-  diff -u target/wasm/example.expected target/wasm/example.out
+mkdir -p target/wasm
+node wasm/js/example.mjs target/wasm/ricemath_knots_wasm.wasm > target/wasm/example.out
+awk '
+  $0 == "<!-- expected output of wasm/js/example.mjs -->" { marked = 1; next }
+  marked && $0 == "```text" { block = 1; marked = 0; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/wasm.md > target/wasm/example.expected
+test -s target/wasm/example.expected
+diff -u target/wasm/example.expected target/wasm/example.out
 
 step "Python: ruff check and ruff format --check (python/)"
-  ruff check --config tools/lint/ruff.toml python
-  ruff format --config tools/lint/ruff.toml --check python
+ruff check --config tools/lint/ruff.toml python
+ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
-  mkdir -p target/python
-  cargo run --offline --locked $J --quiet -p ricemath-knots-wasm --example fixture_results > target/python/fixture_results.tsv
-  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_KNOTS_LIB="$PWD/target/release/libricemath_knots_capi.so" RICEMATH_KNOTS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-knots-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_KNOTS_LIB="$PWD/target/release/libricemath_knots_capi.so" RICEMATH_KNOTS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
@@ -249,11 +249,11 @@ if [ -n "$BAD" ]; then echo "lint exception without a reason:"; echo "$BAD"; exi
 for T in mh_style mh_lint "mh_metric --ci"; do $T matlab; done
 
 step "MATLAB: MEX gateway C lint"
-  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $(mkoctfile -p OCTINCLUDEDIR)"
-  # shellcheck disable=SC2086
-  gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -c matlab/src/mex_core.c -o /dev/null
-  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC
-  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I "$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c
+M_INC="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $(mkoctfile -p OCTINCLUDEDIR)"
+# shellcheck disable=SC2086
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I "$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c
 
 step "MATLAB: mkoctfile --mex build and Octave tests"
   M_START=$(date +%s)
@@ -271,8 +271,8 @@ if [ -f excel/tools/addin.mjs ]; then
 else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
 
 step "Excel: tsc --strict --noEmit"
-  tsc -p excel/tsconfig.json --noEmit
-    tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+tsc -p excel/tsconfig.json --noEmit
+  tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 python3 -I - <<'PYEXCEL'
@@ -287,7 +287,7 @@ for path in sorted(Path('excel').rglob('*')):
         ):
             raise SystemExit(f'{path}:{number}: eslint-disable needs a rule and -- reason')
 PYEXCEL
-  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 prettier --config excel/package.json --check excel
 
 step "Excel: manifest check"
@@ -296,7 +296,7 @@ if [ -f excel/manifest.xml ]; then
 else echo "SKIPPED: excel/manifest.xml is not present"; fi
 
 step "Excel: custom functions under Node over the wasm module"
-  RICEMATH_KNOTS_WASM="$PWD/target/wasm/ricemath_knots_wasm.wasm" RICEMATH_KNOTS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+RICEMATH_KNOTS_WASM="$PWD/target/wasm/ricemath_knots_wasm.wasm" RICEMATH_KNOTS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
@@ -310,19 +310,19 @@ XLL_TARGET=x86_64-pc-windows-gnu
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
 XLL_START=$(date +%s)
 step "XLL: capi static library (windows-gnu)"
-  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-knots-capi
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-knots-capi
 step "XLL: cross build with -Werror"
-  mkdir -p target/xll
-  XLL_LIB="target/$XLL_TARGET/release/libricemath_knots_capi.a"
-  NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-knots-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
-  NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
-  # Thread-local results need GCC runtime support; embed it so Excel needs no GCC DLL.
-  $XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_knots.xll
-  $XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+mkdir -p target/xll
+XLL_LIB="target/$XLL_TARGET/release/libricemath_knots_capi.a"
+NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-knots-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+# Thread-local results need GCC runtime support; embed it so Excel needs no GCC DLL.
+$XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_knots.xll
+$XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 step "XLL: clang-tidy and cppcheck"
-  XLL_INCLUDE="$(dirname "$("$XLL_CC" -print-file-name=libkernel32.a)")/../include"
-    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
-    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+XLL_INCLUDE="$(dirname "$("$XLL_CC" -print-file-name=libkernel32.a)")/../include"
+  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
+  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
   cargo run --offline --locked $J --quiet -p ricemath-knots-wasm --example fixture_results > target/xll/fixture_results.tsv
   XLL_WINE_START=$(date +%s)
