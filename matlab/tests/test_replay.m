@@ -8,18 +8,11 @@ end
 %!   values = [];
 %!   return;
 %! end
-%! words = strsplit(words, ',');
-%! values = zeros(1, numel(words));
-%! for k = 1:numel(words)
-%!   h = words{k};
-%!   bits = bitor(bitshift(uint64(hex2dec(h(1:8))), 32), uint64(hex2dec(h(9:16))));
-%!   if raw == 1
-%!     values(k) = double(typecast(bits, 'int64'));
-%!   elseif raw == 2
-%!     values(k) = double(bits);
-%!   else
-%!     values(k) = typecast(bits, 'double');
-%!   end
+%! values = hex2num(char(strsplit(words, ','))).';
+%! if raw == 1
+%!   values = double(typecast(values, 'int64'));
+%! elseif raw == 2
+%!   values = double(typecast(values, 'uint64'));
 %! end
 %!endfunction
 
