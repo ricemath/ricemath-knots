@@ -144,15 +144,15 @@ See L<Math::RiceMath::Knots::Colorings>.
 
 =head2 handle_reduce, is_trivial_braid, braids_equal, sigma_compare, burau_matrix
 
-See L<Math::RiceMath::Knots::Dehornoy> for arguments, results and errors.
+See L<Math::RiceMath::Knots::Dehornoy>.
 
 =head2 component_count, writhe, linking_number
 
-See L<Math::RiceMath::Knots::Diagram> for arguments, results and errors.
+See L<Math::RiceMath::Knots::Diagram>.
 
 =head2 kauffman_bracket, jones_polynomial, all_a_state_circles, all_b_state_circles, is_plus_adequate, is_minus_adequate
 
-See L<Math::RiceMath::Knots::Bracket> for arguments, results and errors.
+See L<Math::RiceMath::Knots::Bracket>.
 
 =head1 LICENSE
 
