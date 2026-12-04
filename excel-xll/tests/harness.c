@@ -71,15 +71,16 @@ static void test_##name(HMODULE module, XLOPER12 *input, const rm_knots_pd *pd) 
         unsigned before = frees; input->val.array.columns = 3; result = call(input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); check(frees == before + 1); input->val.array.columns = 4; } }
 #include "udf_list.h"
 #undef UDF
+#include "replay.c"
 int main(int argc, char **argv) {
-    if (argc < 2) { return 2; }
+    if (argc < 3) { return 2; }
     WCHAR path[32768];
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 2; }
     HMODULE module = LoadLibraryW(path);
     if (module == NULL) { (void)fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError()); return 1; }
     FARPROC proc = symbol(module, "xlAutoOpen"); auto_fn open_fn = NULL; memcpy((void *)&open_fn, (const void *)&proc, sizeof(open_fn));
     if (open_fn == NULL) { return 1; }
-    check(open_fn() == 1); check(registered == sizeof(names) / sizeof(*names));
+    check(open_fn() == 1); failures += export_coverage(); failures += replay(module, argv[2]); check(registered == sizeof(names) / sizeof(*names));
     for (size_t i = 0; i < sizeof(seen) / sizeof(*seen); ++i) { check(seen[i] == 1); }
     rm_knots_braid braid = {0}; braid.strands = 2; braid.len = 3;
     for (uint32_t i = 0; i < braid.len; ++i) { braid.letters[i] = 1; }
