@@ -63,33 +63,54 @@ sub arf_invariant { my @args = @_; return Math::RiceMath::Knots::Alexander::arf_
 sub braid_closure { my @args = @_; return Math::RiceMath::Knots::Braids::braid_closure(@args) }
 sub exponent_sum  { my @args = @_; return Math::RiceMath::Knots::Braids::exponent_sum(@args) }
 
-sub handle_reduce {my @args = @_; return Math::RiceMath::Knots::Dehornoy::handle_reduce(@args)}
+sub handle_reduce { my @args = @_; return Math::RiceMath::Knots::Dehornoy::handle_reduce(@args) }
 
-sub is_trivial_braid {my @args = @_; return Math::RiceMath::Knots::Dehornoy::is_trivial_braid(@args)}
+sub is_trivial_braid {
+    my @args = @_;
+    return Math::RiceMath::Knots::Dehornoy::is_trivial_braid(@args);
+}
 
-sub braids_equal {my @args = @_; return Math::RiceMath::Knots::Dehornoy::braids_equal(@args)}
+sub braids_equal { my @args = @_; return Math::RiceMath::Knots::Dehornoy::braids_equal(@args) }
 
-sub sigma_compare {my @args = @_; return Math::RiceMath::Knots::Dehornoy::sigma_compare(@args)}
+sub sigma_compare { my @args = @_; return Math::RiceMath::Knots::Dehornoy::sigma_compare(@args) }
 
-sub burau_matrix {my @args = @_; return Math::RiceMath::Knots::Dehornoy::burau_matrix(@args)}
+sub burau_matrix { my @args = @_; return Math::RiceMath::Knots::Dehornoy::burau_matrix(@args) }
 
-sub component_count {my @args = @_; return Math::RiceMath::Knots::Diagram::component_count(@args)}
+sub component_count { my @args = @_; return Math::RiceMath::Knots::Diagram::component_count(@args) }
 
-sub writhe {my @args = @_; return Math::RiceMath::Knots::Diagram::writhe(@args)}
+sub writhe { my @args = @_; return Math::RiceMath::Knots::Diagram::writhe(@args) }
 
-sub linking_number {my @args = @_; return Math::RiceMath::Knots::Diagram::linking_number(@args)}
+sub linking_number { my @args = @_; return Math::RiceMath::Knots::Diagram::linking_number(@args) }
 
-sub kauffman_bracket {my @args = @_; return Math::RiceMath::Knots::Bracket::kauffman_bracket(@args)}
+sub kauffman_bracket {
+    my @args = @_;
+    return Math::RiceMath::Knots::Bracket::kauffman_bracket(@args);
+}
 
-sub jones_polynomial {my @args = @_; return Math::RiceMath::Knots::Bracket::jones_polynomial(@args)}
+sub jones_polynomial {
+    my @args = @_;
+    return Math::RiceMath::Knots::Bracket::jones_polynomial(@args);
+}
 
-sub all_a_state_circles {my @args = @_; return Math::RiceMath::Knots::Bracket::all_a_state_circles(@args)}
+sub all_a_state_circles {
+    my @args = @_;
+    return Math::RiceMath::Knots::Bracket::all_a_state_circles(@args);
+}
 
-sub all_b_state_circles {my @args = @_; return Math::RiceMath::Knots::Bracket::all_b_state_circles(@args)}
+sub all_b_state_circles {
+    my @args = @_;
+    return Math::RiceMath::Knots::Bracket::all_b_state_circles(@args);
+}
 
-sub is_plus_adequate {my @args = @_; return Math::RiceMath::Knots::Bracket::is_plus_adequate(@args)}
+sub is_plus_adequate {
+    my @args = @_;
+    return Math::RiceMath::Knots::Bracket::is_plus_adequate(@args);
+}
 
-sub is_minus_adequate {my @args = @_; return Math::RiceMath::Knots::Bracket::is_minus_adequate(@args)}
+sub is_minus_adequate {
+    my @args = @_;
+    return Math::RiceMath::Knots::Bracket::is_minus_adequate(@args);
+}
 
 sub BraidWord   { return 'Math::RiceMath::Knots::Braid' }
 sub PdCode      { return 'Math::RiceMath::Knots::Pd::PdCode' }
