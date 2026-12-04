@@ -9,10 +9,10 @@ use Math::RiceMath::Knots::Poly;
 
 our $VERSION = '0.1.0';
 
-my $MAX     = 20;
-my $INVALID = 'Math::RiceMath::Knots::Error::InvalidInput';
-my $NO      = 'Math::RiceMath::Knots::Error::NoValue';
-my $SMALL   = 2**31;
+my $MAX         = 20;
+my $INVALID     = 'Math::RiceMath::Knots::Error::InvalidInput';
+my $NO          = 'Math::RiceMath::Knots::Error::NoValue';
+my $SMALL       = 2**31;
 my $LaurentPoly = 'Math::RiceMath::Knots::Poly::LaurentPoly';
 
 # A value is a native integer while it is small, else a Math::BigInt inside the i128 range.
@@ -61,9 +61,9 @@ sub _determinant {
         }
         my $pivot = $m->[$k][$k];
         for my $i ( $k + 1 .. $size - 1 ) {
-            my $left = $m->[$i][$k];
+            my $lead = $m->[$i][$k];
             for my $j ( $k + 1 .. $size - 1 ) {
-                my $diff = _sub( _mul( $m->[$i][$j], $pivot ), _mul( $left, $m->[$k][$j] ) );
+                my $diff = _sub( _mul( $m->[$i][$j], $pivot ), _mul( $lead, $m->[$k][$j] ) );
                 $m->[$i][$j] = _div( $diff, $previous );
             }
             $m->[$i][$k] = 0;
@@ -93,12 +93,15 @@ sub _arcs {
 sub _sample {
     my ( $pd, $arc, $t ) = @_;
     my $size = $pd->crossing_count - 1;
-    my @m = map { [ (0) x $size ] } 1 .. $size;
+    my @m    = map { [ (0) x $size ] } 1 .. $size;
     for my $x ( 0 .. $size - 1 ) {
         my $r     = $pd->roles($x);
         my @under = $r->{positive} ? ( $t, -1 ) : ( -1, $t );
-        for my $pair ( [ $r->{over_in}, 1 - $t ], [ $r->{under_in}, $under[0] ],
-            [ $r->{under_out}, $under[1] ] )
+        for my $pair (
+            [ $r->{over_in},   1 - $t ],
+            [ $r->{under_in},  $under[0] ],
+            [ $r->{under_out}, $under[1] ]
+            )
         {
             my $column = $arc->{ $pair->[0] };
             $m[$x][$column] = _add( $m[$x][$column], $pair->[1] ) if $column < $size;
@@ -120,7 +123,7 @@ sub _interpolate {
         my $previous = 0;
         for my $i ( 0 .. $MAX - 1 ) {
             my $old = $c[$i];
-            $c[$i]    = _sub( $previous, _mul( $old, $k ) );
+            $c[$i] = _sub( $previous, _mul( $old, $k ) );
             $previous = $old;
         }
         $c[0] = _add( $c[0], $d->[$k] );
@@ -130,16 +133,17 @@ sub _interpolate {
 
 sub _normalize {
     my ($c) = @_;
-    my @nz  = grep { $c->[$_] != 0 } 0 .. $#{$c};
+    my @nz = grep { $c->[$_] != 0 } 0 .. $#{$c};
     $NO->throw('integer overflow') if !@nz;
-    my ( $first, $last ) = ( $nz[0], $nz[-1] );
+    my ( $first, $final ) = ( $nz[0], $nz[-1] );
     my $sum = 0;
     $sum = _add( $sum, $_ ) for @{$c};
     $NO->throw('the Alexander minor cannot be normalized')
-        if ( $sum != 1 && $sum != -1 ) || ( $last - $first ) % 2;
-    my @out = map { Math::RiceMath::Knots::Poly::checked( Math::BigInt->new( _mul( $_, $sum ) ), 64 ) }
-        @{$c}[ $first .. $last ];
-    return $LaurentPoly->from_coefficients( -( $last - $first ) / 2, \@out );
+        if ( $sum != 1 && $sum != -1 ) || ( $final - $first ) % 2;
+    my @out
+        = map { Math::RiceMath::Knots::Poly::checked( Math::BigInt->new( _mul( $_, $sum ) ), 64 ) }
+        @{$c}[ $first .. $final ];
+    return $LaurentPoly->from_coefficients( -( $final - $first ) / 2, \@out );
 }
 
 sub alexander_polynomial {
