@@ -98,7 +98,8 @@ static void test_##name(HMODULE module, XLOPER12 *input, const rm_knots_pd *pd) 
 #include "udf_list.h"
 #undef UDF
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds one harness translation unit containing the replay.
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The gate builds one harness translation unit containing the documentation check.
+// Include the documentation checks in the gate's harness translation unit.
+#include "docs.c"
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     WCHAR path[32768];
