@@ -5,6 +5,12 @@
 #include <string.h>
 #include <stdint.h>
 #include <stddef.h>
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
+#include <errhandlingapi.h>
+#include <stringapiset.h>
+#include <winnls.h>
 static unsigned registered;
 static unsigned failures;
 static unsigned frees;
@@ -60,7 +66,7 @@ static void compare_poly(const XLOPER12 *actual, const rm_knots_laurent *expecte
 static void test_##name(HMODULE module, XLOPER12 *input, const rm_knots_pd *pd) { \
     FARPROC proc = symbol(module, "xll_" #name); udf_fn call = NULL; memcpy((void *)&call, (const void *)&proc, sizeof(call)); \
     if (call != NULL) { const XLOPER12 *result = call(input); VERIFY_##shape(name, result, pd); \
-        XLOPER12 *cells = input->val.array.lparray; double saved = cells[0].val.num; cells[0].val.num = 0; result = call(input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); cells[0].val.num = saved; \
+        XLOPER12 *cells = input->val.array.lparray; double saved = cells[0].val.num; cells[0].val.num = 0; result = call(input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); \
         cells[0].val.num = cells[1].val.num; result = call(input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); cells[0].val.num = saved; \
         unsigned before = frees; input->val.array.columns = 3; result = call(input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); check(frees == before + 1); input->val.array.columns = 4; } }
 #include "udf_list.h"

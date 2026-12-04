@@ -4,6 +4,8 @@
 #include <string.h>
 #include <stdint.h>
 #include <stddef.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
 static excel12_fn excel;
 /* MdCallBack12 takes count and operands before the result pointer. */
 static int excel12v(int fn, XLOPER12 *result, int count, XLOPER12 **args) {
