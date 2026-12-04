@@ -105,26 +105,30 @@ static mxArray *rmx_struct(int nf, const char *const names[], const size_t rows[
 static mxArray *rmx_poly2(const rmx_res *r)
 {
     const char *const names[1] = {"coeffs"};
-    const size_t rows[1] = {64}, cols[1] = {32};
+    const size_t rows[1] = {64};
+    const size_t cols[1] = {32};
     double v[64 * 32];
-    const double *const data[1] = {v};
     for (size_t col = 0; col < 32; col++) {
         for (size_t row = 0; row < 64; row++) { v[row + col * 64] = (double)r->p2.coeffs[row][col]; }
     }
+    const double *const data[1] = {v};
     return rmx_struct(1, names, rows, cols, data);
 }
 
 static mxArray *rmx_pd(const rmx_res *r)
 {
     const char *const names[3] = {"count", "crossings", "signs"};
-    const size_t n = r->pd.count, rows[3] = {1, n, n}, cols[3] = {1, 4, 1};
+    const size_t n = r->pd.count;
+    const size_t rows[3] = {1, n, n};
+    const size_t cols[3] = {1, 4, 1};
     const double count = (double)n;
-    double v[RM_KNOTS_MAX_CROSSINGS * 4], signs[RM_KNOTS_MAX_CROSSINGS];
-    const double *const data[3] = {&count, v, signs};
+    double v[RM_KNOTS_MAX_CROSSINGS * 4];
+    double signs[RM_KNOTS_MAX_CROSSINGS];
     for (size_t col = 0; col < 4; col++) {
         for (size_t row = 0; row < n; row++) { v[row + col * n] = (double)r->pd.crossings[row][col]; }
     }
     RMX_COPY(signs, r->pd.signs, n)
+    const double *const data[3] = {&count, v, signs};
     return rmx_struct(3, names, rows, cols, data);
 }
 
@@ -137,10 +141,11 @@ static mxArray *rmx_convert(char code, const rmx_res *r)
     const size_t n = laurent ? r->lau.len : r->br.len;
     const double head[2] = {laurent ? (double)r->lau.low : (double)r->br.strands, (double)n};
     double v[RM_KNOTS_LAURENT_TERMS];
-    const size_t rows[3] = {1, 1, n}, cols[3] = {1, 1, 1};
-    const double *const data[3] = {&head[0], &head[1], v};
+    const size_t rows[3] = {1, 1, n};
+    const size_t cols[3] = {1, 1, 1};
     if (laurent) { RMX_COPY(v, r->lau.coeffs, n) }
     else { RMX_COPY(v, r->br.letters, n) }
+    const double *const data[3] = {&head[0], &head[1], v};
     return rmx_struct(3, names, rows, cols, data);
 }
 

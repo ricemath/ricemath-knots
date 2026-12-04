@@ -44,3 +44,22 @@ end
 %! for k = 1:numel(names)
 %!   assert(exist(['matlab/generated/+ricemath/+knots/' names{k} '.m'], 'file'), 2);
 %! end
+
+%!test
+%! pd = trefoil();
+%! mirrored = ricemath.knots.mirror(pd);
+%! restored = ricemath.knots.mirror(mirrored.crossings);
+%! assert(restored.crossings, pd);
+%! assert(mirrored.count, size(pd, 1));
+%! assert(size(mirrored.signs), [size(pd, 1), 1]);
+%! poly = ricemath.knots.alexander_polynomial(pd);
+%! assert(numel(poly.coeffs), poly.len);
+%! powers = poly.low + (0:poly.len - 1);
+%! assert(abs(sum(poly.coeffs(:).' .* (-1).^powers)), ricemath.knots.knot_determinant(pd));
+%! homfly = ricemath.knots.homfly_polynomial(pd);
+%! assert(size(homfly.coeffs), [64 32]);
+%! braid = struct('strands', 2, 'letters', [1 -1]);
+%! reduced = ricemath.knots.handle_reduce(braid);
+%! assert(reduced.strands, braid.strands);
+%! assert(reduced.len, numel(reduced.letters));
+%! assert(ricemath.knots.is_trivial_braid(reduced), 1);
