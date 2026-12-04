@@ -10,7 +10,7 @@ our $VERSION = '0.1.0';
 my $MAX_STRANDS = 16;
 
 sub _check_touched {
-    my ($b) = @_;
+    my ($b)     = @_;
     my %touched = map { ( abs($_) - 1 => 1, abs $_ => 1 ) } @{ $b->letters };
     return if !grep { !$touched{$_} } 0 .. $b->strands - 1;
     Math::RiceMath::Knots::Error::InvalidInput->throw( 'b',
@@ -21,10 +21,13 @@ sub _check_touched {
 sub _roles {
     my ( $l, @e ) = @_;
     my ( $a_in, $b_in, $a_out, $b_out ) = @e;
-    my ( $ui, $uo, $oi, $oo ) = $l > 0 ? ( $b_in, $b_out, $a_in, $a_out ) : @e[ 0, 2, 1, 3 ];
+    my ( $ui,   $uo,   $oi,    $oo ) = $l > 0 ? ( $b_in, $b_out, $a_in, $a_out ) : @e[ 0, 2, 1, 3 ];
     return Math::RiceMath::Knots::Pd::Roles->new(
-        under_in => $ui, under_out => $uo, over_in => $oi, over_out => $oo,
-        positive => $l > 0 ? 1 : 0
+        under_in  => $ui,
+        under_out => $uo,
+        over_in   => $oi,
+        over_out  => $oo,
+        positive  => $l > 0 ? 1 : 0
     );
 }
 
