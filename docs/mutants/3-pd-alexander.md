@@ -13,7 +13,7 @@ small matrices, crossing constraints or single-kink smoothing, rather than knot 
 | alexander.rs:64:46 | `-` to `/` | Equivalent: MINOR grows to 20, while every matrix operation is restricted to the accepted minor size. |
 | alexander.rs:83:22 | `-` to `/` | Equivalent: the added final pivot iteration has no rows below it and its updated previous pivot is unused. |
 | alexander.rs:98:56 | `+` to `*` | Witness: triangular_minor_does_not_square_discarded_pivots requires the exact determinant 2^64, while the extra pivot row overflows by squaring that pivot. |
-| alexander.rs:100:75 | `+` to `*` | Witness: the same triangular minor catches overflow when the extra pivot column unnecessarily multiplies two entries equal to 2^64. |
+| alexander.rs:100:75 | `+` to `*` | Witness: the transposed triangular minor catches overflow when the extra pivot column unnecessarily multiplies two entries equal to 2^64. |
 | alexander.rs:252:40 | `-` to `+` | Equivalent: last+first and last-first have the same parity. |
 | alexander.rs:258:56 | `-` to `+` | Equivalent: the longer slice adds only zeros after the last nonzero coefficient. |
 | bracket.rs:57:49 | `+` to `*` | Witness: highest_supported_label_can_be_joined checks storage for label 48. |
@@ -86,11 +86,12 @@ A storage bound is distinguished from an iteration bound. No production fix is m
 The bounded acceptance probe cancels and reaps a still-running exhaustive child
 after 500 ms; it checks early acceptance, not the final 24-crossing polynomial.
 Serial execution passes in 0.59 seconds; the final gate's integration suite passes
-in 0.84 seconds. A cargo-mutants 27.1.0 run selected exactly the 36 packet
-survivors: 6 caught, 30 missed, no timeouts. Every missed case is listed above
-as equivalent. It ran `--lib --test mutants_3_pd_alexander`, two workers,
+in 0.84 seconds. An initial cargo-mutants 27.1.0 run selected exactly the 36
+packet survivors: 6 caught, 30 missed, no timeouts. The determinant overflow
+follow-up distinguishes two of those survivors; the other 28 have equivalence
+entries above. The initial run used `--lib --test mutants_3_pd_alexander`, two workers,
 a 15-second test timeout, and test/dev debug information disabled.
-A final rerun caught all six kill witnesses and one additional match-guard
+A rerun caught the first six kill witnesses and one additional match-guard
 variant (7 caught, no misses or timeouts).
 The full 737-mutant sweeps did not complete; no complete unfiltered result is
 claimed. The project gate is still in progress.
