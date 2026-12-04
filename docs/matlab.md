@@ -6,14 +6,11 @@ The `ricemath.knots` functions are not published; no File Exchange upload or reg
 
 ## Build with Octave
 
-From the repository root, build with the gate commands:
-
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-knots-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_knots_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_knots_mex.mex
 ```
-
 In Octave, use absolute paths; choose package output outside the checkout. The builder stages there, generates INDEX from `--list`, includes both licences (MIT also as COPYING), and removes staging on return or error.
 
 ```octave
@@ -24,7 +21,6 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-knots');
 ricemath.knots.version()
 ```
-
 Use `pkg unload ricemath-knots` and `pkg uninstall ricemath-knots` to unload and remove the package. Tests install in a separate process with temporary prefix, package list and configuration directory, then uninstall and clean up.
 
 ## Build with MATLAB
@@ -74,11 +70,8 @@ Prefix calls with `ricemath.knots.`. Numeric inputs are converted to double; num
 | `rm_knots_seifert_circle_count` | `seifert_circle_count(pd)` | pd: PD code, real n-by-4 matrix (no unit). | out: count, as double. |
 | `rm_knots_sigma_compare` | `sigma_compare(a, b)` | a: braid, struct strands, letters.; b: braid, struct strands, letters. | out: integer, as double. |
 | `rm_knots_writhe` | `writhe(pd)` | pd: PD code, real n-by-4 matrix (no unit). | out: integer, as double. |
-
 Laurent `coeffs` is a column: entry k has exponent `low+k-1`; variables are A (bracket), s=t^(1/2) (Jones), t (Alexander/Burau), z (Conway). HOMFLY-PT `coeffs(v+33,z+13)` covers v=-32..31, z=-12..19. Burau entries form a row-major column. Diagram `crossings` is n-by-4 and `signs` n-by-1; braid `letters` is a column. Fox counts are `lo+2^64*hi`. Bracket/Jones allow 24 crossings; Alexander, Conway, determinant and HOMFLY-PT allow 20; knot-only calls reject links. Capacity and arithmetic overflow give `no_value`. Exponential algorithms have no execution-time guarantee.
-
 `result = ricemath.knots.writhe(pd)` raises on failure; `[result, err] = ricemath.knots.writhe(pd)` returns empty `err` on success, empty results and copied error detail on failure. Existing two-result calls append `err`: `[lo, hi, err] = ricemath.knots.fox_coloring_count(pd, p)` and `[diagram, circles, err] = ricemath.knots.remove_kinks(pd)`. Omitting `err` preserves exceptions; `version` supports optional empty `err`. Identifiers are `ricemath:knots:` plus `invalid_input`, `no_value`, `null_pointer`, `panic`, `unknown_error` or `unknown`. Gateway name/arity errors raise. The first failed array element empties all results; no error state persists.
-
 Error fields: `code`, `kind`, `kind_name`, `position` (zero-based C argument, -1 if absent), `field`, `reason`, `set`, `expected`, `found`, `index`, `expected_value`, `found_value`. Full status is `kind+256*(position+1)` when an argument is identified. Presence bits 1,2,4,8,16 select the five numeric detail fields; current errors have zero bits and numeric payloads. Conversion failures also return detail.
 
 ## Bits

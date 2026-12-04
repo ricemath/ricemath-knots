@@ -31,13 +31,13 @@
 %! [out, err] = ricemath.knots.writhe(zeros(0, 4));
 %! assert(out == 0 && isempty(err));
 %! [lo, hi, err] = ricemath.knots.fox_coloring_count(zeros(0, 4), 4);
-%! assert(isempty(lo) && isempty(hi) && err.kind == 1);
+%! assert(isempty([lo hi]) && err.kind == 1);
 %! [out, err] = ricemath.knots.writhe([1 2 3]);
 %! assert(isempty(out) && err.kind == 1);
 %!error id=ricemath:knots:invalid_input ricemath.knots.linking_number(zeros(0, 4), 0, 1)
 %!test
 %! [lo, hi, err] = ricemath.knots.fox_coloring_count(zeros(0, 4), [3 4]);
-%! assert(isempty(lo) && isempty(hi) && err.kind == 1);
+%! assert(isempty([lo hi]) && err.kind == 1);
 %! [lo, hi, err] = ricemath.knots.fox_coloring_count(zeros(0, 4), [3 5]);
 %! assert(isequal(lo, [3 5]) && isequal(hi, [0 0]) && isempty(err));
 %! [pd, circles, err] = ricemath.knots.remove_kinks(zeros(0, 4));
@@ -49,12 +49,12 @@
 %!function values = decode(words, raw)
 %! if strcmp(words, '-')
 %!   values = [];
-%!   return;
-%! end
-%! values = hex2num(char(strsplit(words, ','))).';
-%! types = {'int64', 'uint64'};
-%! if raw ~= 0
-%!   values = double(typecast(values, types{raw}));
+%! else
+%!   values = hex2num(char(strsplit(words, ','))).';
+%!   types = {'int64', 'uint64'};
+%!   if raw ~= 0
+%!     values = double(typecast(values, types{raw}));
+%!   end
 %! end
 %!endfunction
 %!function args = arguments_for(name, v)
@@ -123,10 +123,10 @@
 %!   index = str2double(fields{3}) + 1;
 %!   seen(index) = true;
 %!   name = names{index};
-%!   args = arguments_for(name, decode(fields{5}, 0));
 %!   count = 1 + any(strcmp(name, ...
 %!     {'fox_coloring_count', 'fox_coloring_count_mod', 'remove_kinks'}));
 %!   out = cell(1, count+1);
+%!   args = arguments_for(name, decode(fields{5}, 0));
 %!   [out{:}] = feval(['ricemath.knots.' name], args{:});
 %!   err = out{end};
 %!   context = [name ' ' fields{4}];

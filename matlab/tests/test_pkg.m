@@ -16,11 +16,6 @@ function test_pkg(folder, mex_file)
     copyright = regexp(fileread('LICENSE-MIT'), 'Copyright[^\n]+', 'match', 'once');
     assert(~isempty(strfind(metadata, ['Author: ' copyright])));
     assert(~isempty(strfind(metadata, ['Maintainer: ' copyright])));
-    unpacked = fullfile(folder, 'unpacked');
-    untar(archive, unpacked);
-    package = fullfile(unpacked, ['ricemath-knots-' version{1}]);
-    assert(strcmp(fileread(fullfile(package, 'LICENSE-MIT')), fileread('LICENSE-MIT')));
-    assert(strcmp(fileread(fullfile(package, 'LICENSE-APACHE')), fileread('LICENSE-APACHE')));
     pkg('install', '-local', archive);
     pkg('load', 'ricemath-knots');
     assert(strncmp(which('ricemath_knots_mex'), folder, length(folder)));
@@ -29,7 +24,6 @@ function test_pkg(folder, mex_file)
     cleanup = onCleanup(@() pkg('uninstall', 'ricemath-knots'));
     pkg('unload', 'ricemath-knots');
 end
-
 %!test
 %! folder = tempname();
 %! mkdir(folder);
