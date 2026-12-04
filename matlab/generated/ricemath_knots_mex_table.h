@@ -34,6 +34,11 @@ static int32_t rmx_braids_equal(const rmx_args *a, rmx_res *r,
 {
     return rm_knots_braids_equal(&a->br[0], &a->br[1], &r->i, d);
 }
+static int32_t rmx_burau_matrix(const rmx_args *a, rmx_res *r,
+                           rm_knots_error_detail *d)
+{
+    return rm_knots_burau_matrix(&a->br[0], r->workspace, r->capacity, r->matrix, &r->written, d);
+}
 static int32_t rmx_component_count(const rmx_args *a, rmx_res *r,
                            rm_knots_error_detail *d)
 {
@@ -157,6 +162,7 @@ static const rmx_entry rmx_table[] = {
     {"braid_closure", rmx_braid_closure, "b", "P"},
     {"braid_index_lower_bound", rmx_braid_index_lower_bound, "p", "z"},
     {"braids_equal", rmx_braids_equal, "bb", "i"},
+    {"burau_matrix", rmx_burau_matrix, "b", "M"},
     {"component_count", rmx_component_count, "p", "z"},
     {"conway_polynomial", rmx_conway_polynomial, "p", "L"},
     {"exponent_sum", rmx_exponent_sum, "b", "i"},
