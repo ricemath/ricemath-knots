@@ -30,16 +30,31 @@ OUTS = {
     "rm_knots_braid *": ("B", "struct strands, len, letters.", "&r->br"),
 }
 VERSION = ("version", "The version of the core library.", [], [("v", "text.")], "")
-SKIP = ("workspace", "capacity", "written")
+BUFFER = ("workspace", "capacity", "written")
 
 
 def parse(text: str) -> tuple[list, list]:
     """Return the bound functions and the skipped (name, reason) pairs."""
     bound, skipped = [], []
     for found, name, argtext in PROTO.findall(text):
+        if name == "error_kind":
+            # Status decoding is internal to the gateway, like error_kind_name.
+            continue
         args = [(t.strip(), n) for t, n in ARG.findall(argtext)]
-        if args[-1][1] != "detail" or any(n in SKIP for _, n in args):
-            skipped.append((name, "no status and detail, or caller buffer"))
+        if args[-1][1] != "detail":
+            skipped.append((name, "no status and detail"))
+            continue
+        if any(n in BUFFER for _, n in args):
+            if name != "burau_matrix":
+                skipped.append((name, "unknown caller buffer length rule"))
+                continue
+            bound.append((
+                name,
+                "Unreduced Burau matrix in t, in row-major order.",
+                [("b", "b", "braid, struct strands, letters (real vector; empty allowed).")],
+                [("M", "out", "strands-squared column of structs low, len, coeffs.")],
+                "&a->br[0], r->workspace, r->capacity, r->matrix, &r->written, d",
+            ))
             continue
         generic = not found or found.startswith(("Pointers", "All outputs"))
         doc = f"Call {name} of the ricemath knots C library." if generic else found
@@ -95,7 +110,7 @@ def main(argv: list[str]) -> int:
     if "--list" in argv:
         print("\n".join(f[0] for f in bound))
     elif "--list-skipped" in argv:
-        print("\n".join(f"{n}: {w}" for n, w in skipped))
+        sys.stdout.write("".join(f"{n}: {w}\n" for n, w in skipped))
     else:
         want = {
             "ricemath_knots_mex_table.h": table(bound),
