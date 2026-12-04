@@ -1,14 +1,16 @@
-function [v] = version()
+function [v, err] = version()
 %VERSION The version of the core library.
-%   [v] = ricemath.knots.version()
+%   [v, err] = ricemath.knots.version()
 %
 %   Inputs:
 %
 %   Outputs:
 %     v  text.
-%
-%   Errors:
-%     ricemath:knots:<kind> with the detail text.
-%
+%     err  Empty on success; C status and detail on failure.
+%   Omitting err raises ricemath:knots:<kind> on failure.
 %   Copyright (c) 2026 Kevin J. Rice
-[v] = ricemath_knots_call('version');
+[v, err] = ricemath_knots_call('version');
+if nargout < 2 && ~isempty(err)
+    error(['ricemath:knots:' err.kind_name], '%s', err.reason);
+end
+end

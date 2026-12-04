@@ -89,19 +89,20 @@ def wrapper(f: tuple) -> str:
     """Return the text of one MATLAB wrapper with its help."""
     name, doc, ins, outs, _ = f
     i, o = (", ".join(x[-2] for x in y) for y in (ins, outs))
-    lines = [f"function [{o}] = {name}({i})", f"%{name.upper()} {doc}"]
-    lines += [f"%   [{o}] = ricemath.knots.{name}({i})", "%", "%   Inputs:"]
+    outputs = o + ", err"
+    lines = [f"function [{outputs}] = {name}({i})", f"%{name.upper()} {doc}"]
+    lines += [f"%   [{outputs}] = ricemath.knots.{name}({i})", "%", "%   Inputs:"]
     lines += [f"%     {x[-2]}  {x[-1]}" for x in ins]
     lines += ["%", "%   Outputs:", *[f"%     {x[-2]}  {x[-1]}" for x in outs]]
-    lines += [
-        "%",
-        "%   Errors:",
-        "%     ricemath:knots:<kind> with the detail text.",
-        "%",
-    ]
-    lines += ["%   Copyright (c) 2026 Kevin J. Rice"]
+    lines += ["%     err  Empty on success; C status and detail on failure.",
+              "%   Omitting err raises ricemath:knots:<kind> on failure.",
+              "%   Copyright (c) 2026 Kevin J. Rice"]
     args = "".join(f", {x[1]}" for x in ins)
-    return "\n".join([*lines, f"[{o}] = ricemath_knots_call('{name}'{args});", ""])
+    lines += [f"[{outputs}] = ricemath_knots_call('{name}'{args});",
+              f"if nargout < {len(outs) + 1} && ~isempty(err)",
+              "    error(['ricemath:knots:' err.kind_name], '%s', err.reason);",
+              "end", "end", ""]
+    return "\n".join(lines)
 
 
 def main(argv: list[str]) -> int:

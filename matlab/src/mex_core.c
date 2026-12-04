@@ -33,6 +33,31 @@ static void rmx_fail(const char *kind, const char *msg)
     mexErrMsgIdAndTxt(id, "%s", msg);
 }
 
+/* Copy all caller-owned status fields before its stack storage expires. */
+static mxArray *rmx_error(int32_t status, const rm_knots_error_detail *d)
+{
+    const char *names[] = {"code", "kind", "kind_name", "position", "set", "expected", "found",
+                          "index", "expected_value", "found_value", "field", "reason"};
+    mxArray *out = mxCreateStructMatrix(1, 1, 12, names);
+    const double values[] = {(double)status, (double)rm_knots_error_kind(status),
+        (double)(status / 256 - 1), (double)d->set, (double)d->expected, (double)d->found,
+        (double)d->index, d->expected_value, d->found_value};
+    const char *keys[] = {"code", "kind", "position", "set", "expected", "found", "index",
+                         "expected_value", "found_value"};
+    for (size_t k = 0; k < 9; k++) { mxSetField(out, 0, keys[k], mxCreateDoubleScalar(values[k])); }
+    mxSetField(out, 0, "kind_name", mxCreateString(rm_knots_error_kind_name(status)));
+    mxSetField(out, 0, "field", mxCreateString(d->field));
+    mxSetField(out, 0, "reason", mxCreateString(d->reason));
+    return out;
+}
+
+static void rmx_failure(size_t count, mxArray *plhs[], int32_t status,
+                        const rm_knots_error_detail *d)
+{
+    for (size_t k = 0; k < count; k++) { plhs[k] = mxCreateDoubleMatrix(0, 0, mxREAL); }
+    plhs[count] = rmx_error(status, d);
+}
+
 static int rmx_int(double x, double lo, double hi) { return x >= lo && x <= hi && x == floor(x); }
 static int rmx_real(const mxArray *m) { return mxIsDouble(m) && !mxIsComplex(m) && !mxIsSparse(m); }
 
@@ -217,10 +242,11 @@ static void rmx_run(const rmx_entry *e, const rmx_args *a0, const rmx_scalars *s
         const int32_t st = e->fn(&a, &r, &d);
         mxFree(r.workspace);
         if (st != 0) {
-            char msg[320];
-            (void)snprintf(msg, sizeof msg, "argument %d: %s", (int)(st / 256), d.reason);
             mxFree(r.matrix);
-            rmx_fail(rm_knots_error_kind_name(st), msg);
+            for (size_t k = 0; k < strlen(e->out); k++) {
+                if (outs[k] != NULL) { mxDestroyArray(outs[k]); }
+            }
+            rmx_failure(strlen(e->out), plhs, st, &d);
             return;
         }
         size_t nu = 0;
@@ -235,7 +261,9 @@ static void rmx_run(const rmx_entry *e, const rmx_args *a0, const rmx_scalars *s
         }
         mxFree(r.matrix);
     }
-    for (size_t k = 0; k < strlen(e->out) && (int)k < (nlhs > 1 ? nlhs : 1); k++) { plhs[k] = outs[k]; }
+    for (size_t k = 0; k < strlen(e->out); k++) { plhs[k] = outs[k]; }
+    plhs[strlen(e->out)] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    (void)nlhs;
 }
 
 static void rmx_call(const char *name, int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
@@ -248,7 +276,7 @@ static void rmx_call(const char *name, int nlhs, mxArray *plhs[], int nrhs, cons
         if (strcmp(rmx_table[k].name, name) == 0) { e = &rmx_table[k]; }
     }
     if (e == NULL) { rmx_fail("invalid_input", "unknown function name"); return; }
-    if ((size_t)nrhs != strlen(e->in) + 1 || (size_t)nlhs > (strlen(e->out) > 1 ? strlen(e->out) : 1)) {
+    if ((size_t)nrhs != strlen(e->in) + 1 || (size_t)nlhs != strlen(e->out) + 1) {
         rmx_fail("invalid_input", "wrong number of input or output arguments");
         return;
     }
@@ -260,7 +288,17 @@ static void rmx_call(const char *name, int nlhs, mxArray *plhs[], int nrhs, cons
         if (e->in[k] == 'p') { err = rmx_read_pd(prhs[k + 1], &a.pd); }
         else if (e->in[k] == 'b') { err = rmx_read_braid(prhs[k + 1], &a.br[nb++]); }
         else { err = rmx_read_scalar(prhs[k + 1], e->in[k], &s); }
-        if (err != NULL) { rmx_fail("invalid_input", err); return; }
+        if (err != NULL) {
+            rm_knots_error_detail d;
+            (void)memset(&d, 0, sizeof d);
+            d.code = 1 + 256 * (int32_t)(k + 1);
+            const char *field = e->in[k] == 'p' ? "crossings" :
+                                e->in[k] == 'b' ? "letters" : "";
+            (void)snprintf(d.field, sizeof d.field, "%s", field);
+            (void)snprintf(d.reason, sizeof d.reason, "%s", err);
+            rmx_failure(strlen(e->out), plhs, d.code, &d);
+            return;
+        }
     }
     rmx_run(e, &a, &s, nlhs, plhs);
 }
@@ -272,6 +310,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         rmx_fail("invalid_input", "the first argument must be a command or function name");
     } else if (strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(rm_knots_version());
+        if (nlhs > 1) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
     } else if (strcmp(name, "functions") == 0) {
         const size_t n = sizeof rmx_table / sizeof rmx_table[0];
         plhs[0] = mxCreateCellMatrix((mwSize)n, 1);
