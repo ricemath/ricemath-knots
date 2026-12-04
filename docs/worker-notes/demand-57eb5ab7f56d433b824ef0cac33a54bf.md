@@ -13,3 +13,4 @@ Host no_std tests also passed. The gate has advanced through documentation; all 
 - 2026-12-04T14:17:52Z launcher: no commit for 60 s; 337 s elapsed. Files changed so far: docs/worker-notes/demand-57eb5ab7f56d433b824ef0cac33a54bf.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c, excel/generated/functions.json, excel/manifest.xml, excel/src/functions.html, excel/src/register.ts, excel/tests/addin.test.ts, excel/tools/addin.mjs, tools/lint/baseline.txt.
 First gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Retrying the unchanged gate with XDG and Go lint caches under target/.
 Gate retry remains in progress with writable target-local caches; XLL compilation and lint passed independently.
+Gate retry remains in progress with writable target-local caches; XLL compilation and lint passed independently.
