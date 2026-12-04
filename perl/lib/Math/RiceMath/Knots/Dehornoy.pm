@@ -72,12 +72,12 @@ sub burau_matrix {
         my $i = abs($l) - 1;
         for my $r ( 0 .. $n - 1 ) {
             my $at = $r * $n + $i;
-            my ( $left, $right ) = @{$out}[ $at, $at + 1 ];
-            my $s = $l > 0 ? $left->shifted(1) : $right->shifted(-1);
+            my ( $col_a, $col_b ) = @{$out}[ $at, $at + 1 ];
+            my $s = $l > 0 ? $col_a->shifted(1) : $col_b->shifted(-1);
             @{$out}[ $at, $at + 1 ]
                 = $l > 0
-                ? ( $left->checked_sub($s)->checked_add($right), $s )
-                : ( $s, $left->checked_add( $right->checked_sub($s) ) );
+                ? ( $col_a->checked_sub($s)->checked_add($col_b), $s )
+                : ( $s, $col_a->checked_add( $col_b->checked_sub($s) ) );
         }
     }
     return $n * $n;
