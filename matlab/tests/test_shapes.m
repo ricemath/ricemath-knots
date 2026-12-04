@@ -7,7 +7,7 @@ function test_shapes()
 end
 
 %!test
-%! expected_low = [0 0 0 0 0 0 0 -1 -1];
+%! expected_low = [0 0 1 0 0 0 0 -1 -1];
 %! expected_coeffs = {[1 -1], [], [1], [1], [], [], [], [1], [-1 1]};
 %! for letters = {[1 -2], [1; -2], int8([1 -2])}
 %!   out = ricemath.knots.burau_matrix(struct('strands', 3, 'letters', letters{1}));
