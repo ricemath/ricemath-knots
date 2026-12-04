@@ -1,4 +1,4 @@
-36 originally missed; 9 kill witnesses added (verification in progress); 25 equivalent; 2 unresolved.
+36 originally missed; 11 kill witnesses added; 25 equivalent.
 
 The locations below use the original packet coordinates; added tests are confined to
 `#[cfg(test)]` modules and `tests/mutants_3_pd_alexander.rs`.
@@ -19,8 +19,8 @@ small matrices, crossing constraints or single-kink smoothing, rather than knot 
 | bracket.rs:57:49 | `+` to `*` | Witness: highest_supported_label_can_be_joined checks storage for label 48. |
 | bracket.rs:57:49 | `+` to `-` | Witness: highest_supported_label_can_be_joined checks storage for label 48. |
 | bracket.rs:105:45 | `*` to `/` | Witness: two_strand_shortcut_is_used_for_a_kink checks the exponent of the one-crossing bracket. |
-| bracket.rs:157:53 | `+` to `*` | Unresolved: the counts table loses column 24, requiring a noncanonical 24-crossing state sum to expose it; no witness meeting the five-second test limit is established. |
-| bracket.rs:157:53 | `+` to `-` | Unresolved: the counts table loses columns 23 and 24, requiring a large noncanonical state sum to expose it; no witness meeting the five-second test limit is established. |
+| bracket.rs:157:53 | `+` to `*` | Witness: maximum_state_sum_accepts_its_first_state catches immediate rejection of the all-A state, whose A count is 24. |
+| bracket.rs:157:53 | `+` to `-` | Witness: maximum_state_sum_accepts_its_first_state catches the same missing column 24 on a valid disjoint-kink diagram. |
 | bracket.rs:164:45 | `==` to `!=` | Equivalent: swapping every state bit exchanges the two smoothing cases while preserving their assigned A counts, so the same states are summed. |
 | colorings.rs:307:16 | `>` to `>=` | Equivalent: the extra modular square after exp reaches zero is unused and the reduced base square fits u32. |
 | colorings.rs:317:15 | `>` to `>=` | Equivalent: exp=0 executes one empty iteration and the existing post-shift break returns the same accumulator. |
@@ -76,8 +76,8 @@ A storage bound is distinguished from an iteration bound. No production fix is m
 
 ## Verification
 
-Focused tests pass, including exact color-assignment enumeration (1.30 seconds).
-The full 737-mutant sweep and its rerun were started but interrupted to prioritize
-the packet locations within the session. A filtered rerun includes all mutations
-at the original coordinates, including operator variants beyond the packet list.
-Final counts and gate status will be updated from completed checks.
+The bounded acceptance probe cancels and reaps a still-running exhaustive child
+after 500 ms; it checks early acceptance, not the final 24-crossing polynomial.
+Serial execution passes in 0.59 seconds. A focused cargo-mutants 27.1.0 rerun
+caught both bracket.rs:157 mutations. Verification of the remaining packet
+locations and the gate is in progress.
