@@ -52,13 +52,13 @@ func LaurentPolyFromCoefficients(low int32, coefficients []int64) (LaurentPoly, 
 }
 
 // IsZero reports sum c_e*x^e == 0; no units or errors.
-func (p LaurentPoly) IsZero() bool { return p.length == 0 }
+func (p *LaurentPoly) IsZero() bool { return p.length == 0 }
 
 // LowExponent returns min{e:c_e!=0}, dimensionless, and false for zero; no errors.
-func (p LaurentPoly) LowExponent() (int32, bool) { return p.low, !p.IsZero() }
+func (p *LaurentPoly) LowExponent() (int32, bool) { return p.low, !p.IsZero() }
 
 // HighExponent returns max{e:c_e!=0}, dimensionless, and false for zero; no errors.
-func (p LaurentPoly) HighExponent() (int32, bool) {
+func (p *LaurentPoly) HighExponent() (int32, bool) {
 	high := int64(p.low) + int64(p.length) - 1
 	if p.IsZero() || high < math.MinInt32 || high > math.MaxInt32 {
 		return 0, false
@@ -67,10 +67,13 @@ func (p LaurentPoly) HighExponent() (int32, bool) {
 }
 
 // Coefficients returns copied c_low through c_high in caller units; empty for zero, no errors.
-func (p LaurentPoly) Coefficients() []int64 { return p.coeffs[:p.length] }
+func (p *LaurentPoly) Coefficients() []int64 {
+	coeffs := p.coeffs
+	return coeffs[:p.length]
+}
 
 // Coefficient returns c_exponent in caller units, zero outside the dimensionless span; no errors.
-func (p LaurentPoly) Coefficient(exponent int32) int64 {
+func (p *LaurentPoly) Coefficient(exponent int32) int64 {
 	i := int64(exponent) - int64(p.low)
 	if i < 0 || i >= int64(p.length) {
 		return 0
@@ -79,22 +82,23 @@ func (p LaurentPoly) Coefficient(exponent int32) int64 {
 }
 
 // CheckedAdd returns p+other in caller units; overflow or excessive span returns NoValueError.
-func (p LaurentPoly) CheckedAdd(other LaurentPoly) (LaurentPoly, error) {
+func (p *LaurentPoly) CheckedAdd(other *LaurentPoly) (LaurentPoly, error) {
 	return combineLaurent(p, other, 1)
 }
 
 // CheckedSub returns p-other in caller units; NoValueError includes negation before cancellation.
-func (p LaurentPoly) CheckedSub(other LaurentPoly) (LaurentPoly, error) {
+func (p *LaurentPoly) CheckedSub(other *LaurentPoly) (LaurentPoly, error) {
 	return combineLaurent(p, other, -1)
 }
 
 // CheckedScale returns c*p with multiplied coefficient units; overflow returns NoValueError.
-func (p LaurentPoly) CheckedScale(c int64) (LaurentPoly, error) {
-	return p.CheckedMul(LaurentPolyMonomial(c, 0))
+func (p *LaurentPoly) CheckedScale(c int64) (LaurentPoly, error) {
+	mono := LaurentPolyMonomial(c, 0)
+	return p.CheckedMul(&mono)
 }
 
 // CheckedMul returns p*other in multiplied units, increasing-index convolution; overflow returns NoValueError.
-func (p LaurentPoly) CheckedMul(other LaurentPoly) (LaurentPoly, error) {
+func (p *LaurentPoly) CheckedMul(other *LaurentPoly) (LaurentPoly, error) {
 	if p.IsZero() || other.IsZero() {
 		return LaurentPolyZero(), nil
 	}
@@ -110,13 +114,13 @@ func (p LaurentPoly) CheckedMul(other LaurentPoly) (LaurentPoly, error) {
 }
 
 // Shifted returns x^k*p, dimensionless k; NoValueError for exponents outside int32. Zero stays zero.
-func (p LaurentPoly) Shifted(k int32) (LaurentPoly, error) {
+func (p *LaurentPoly) Shifted(k int32) (LaurentPoly, error) {
 	return buildLaurent(int64(p.low)+int64(k), p.coeffs[:p.length])
 }
 
 // Evaluate returns sum c_e*t^e as big.Int with substitution units and checked i128 Horner steps.
 // Negative powers require t=1 or -1 (InvalidInputError naming t); overflow returns NoValueError.
-func (p LaurentPoly) Evaluate(t int64) (*big.Int, error) {
+func (p *LaurentPoly) Evaluate(t int64) (*big.Int, error) {
 	if p.IsZero() {
 		return new(big.Int), nil
 	}
@@ -200,9 +204,9 @@ func buildLaurent(low int64, raw []int64) (LaurentPoly, error) {
 	return p, nil
 }
 
-func combineLaurent(a, b LaurentPoly, sign int64) (LaurentPoly, error) {
+func combineLaurent(a, b *LaurentPoly, sign int64) (LaurentPoly, error) {
 	if b.IsZero() {
-		return a, nil
+		return *a, nil
 	}
 	if a.IsZero() {
 		return b.CheckedScale(sign)
@@ -210,7 +214,7 @@ func combineLaurent(a, b LaurentPoly, sign int64) (LaurentPoly, error) {
 	low := int64(min(a.low, b.low))
 	var out [2 * LaurentTerms]int64
 	used := 0
-	for n, p := range [2]LaurentPoly{a, b} {
+	for n, p := range [2]*LaurentPoly{a, b} {
 		s := [2]int64{1, sign}[n]
 		offset := int64(p.low) - low
 		for i, c := range p.coeffs[:p.length] {
@@ -259,17 +263,18 @@ func (p *Poly2) AddTerm(coefficient int64, vExp, zExp int32) error {
 }
 
 // CheckedAdd returns p+other in caller units and row-major order; overflow returns NoValueError.
-func (p Poly2) CheckedAdd(other Poly2) (Poly2, error) {
-	for i, c := range other.coeffs {
-		if err := accumulateCoefficient(&p.coeffs[i], c, 1); err != nil {
+func (p *Poly2) CheckedAdd(other *Poly2) (Poly2, error) {
+	out := *p
+	for i, c := range &other.coeffs {
+		if err := accumulateCoefficient(&out.coeffs[i], c, 1); err != nil {
 			return Poly2{}, err
 		}
 	}
-	return p, nil
+	return out, nil
 }
 
 // Coefficient returns c_vExp,zExp in caller units, zero outside dimensionless window; no errors.
-func (p Poly2) Coefficient(vExp, zExp int32) int64 {
+func (p *Poly2) Coefficient(vExp, zExp int32) int64 {
 	i, ok := poly2Index(vExp, zExp)
 	if !ok {
 		return 0
@@ -278,17 +283,17 @@ func (p Poly2) Coefficient(vExp, zExp int32) int64 {
 }
 
 // IsZero reports sum c_ij*v^i*z^j == 0; no units or errors.
-func (p Poly2) IsZero() bool { return p == (Poly2{}) }
+func (p *Poly2) IsZero() bool { return *p == (Poly2{}) }
 
 // VRange returns min/max dimensionless v powers, false for zero; no errors.
-func (p Poly2) VRange() (int32, int32, bool) { return p.exponentRange(true) }
+func (p *Poly2) VRange() (int32, int32, bool) { return p.exponentRange(true) }
 
 // ZRange returns min/max dimensionless z powers, false for zero; no errors.
-func (p Poly2) ZRange() (int32, int32, bool) { return p.exponentRange(false) }
+func (p *Poly2) ZRange() (int32, int32, bool) { return p.exponentRange(false) }
 
-func (p Poly2) exponentRange(vAxis bool) (int32, int32, bool) {
+func (p *Poly2) exponentRange(vAxis bool) (int32, int32, bool) {
 	low, high := int32(64), int32(-33)
-	for i, c := range p.coeffs {
+	for i, c := range &p.coeffs {
 		if c == 0 {
 			continue
 		}
