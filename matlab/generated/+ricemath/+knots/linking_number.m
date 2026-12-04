@@ -11,8 +11,7 @@ function [out, err] = linking_number(pd, i, j)
 %     out  integer, as double.
 %
 %   Errors:
-%     Optional last output err: empty on success; C status and detail on failure.
-%     Omitting err raises ricemath:knots:<kind> on failure.
+%     Optional err returns C status and detail; otherwise raises ricemath:knots:<kind>.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 [out, err] = ricemath_knots_result(2, nargout, 'linking_number', pd, i, j);
