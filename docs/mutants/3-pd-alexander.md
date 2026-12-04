@@ -54,10 +54,10 @@ A storage bound is distinguished from an iteration bound. No production fix is m
 |---|---|---|
 | bracket.rs:66 | `==` to `!=` | No counter: root can repeat a self-parent forever. |
 | bracket.rs:87 | shortcut to Ok(None) | Bounded: the fallback enumerates at most 2^24 states and finite forest operations. |
-| colorings.rs:302 | `>` to `==` | Bounded: zero exp shifts to zero, after which the equality condition fails. |
+| colorings.rs:302 | `>` to `==` | No counter: exp=0 satisfies the mutated condition forever because shifting zero leaves zero; positive exponents instead skip the loop. |
 | colorings.rs:302 | `>` to `>=` | No counter: zero exp continues shifting to zero forever. |
 | colorings.rs:414 | `%` to `+` | No counter: positive remaining+prime never equals zero, so remaining is never divided and the outer loop can repeat until overflow. |
-| colorings.rs:414 | `%` to `/` | No counter: once remaining becomes zero, zero/prime remains zero forever. |
+| colorings.rs:414 | `%` to `/` | No counter: at remaining=prime the quotient is one, division is skipped, and the outer shortcut repeatedly resets prime to unchanged remaining. |
 | colorings.rs:414 | `==` to `!=` | No explicit counter: each inner step divides remaining by prime; for an initial factor 2 of an even composite, the mutated condition skips division and the outer loop can stall at the shortcut. |
 | colorings.rs:429 | `+=` to `*=` | No counter: prime starts at 2 and remains 2, so an odd remaining composite can repeat forever. |
 | colorings.rs:429 | `+=` to `-=` | No counter: prime can decrease to zero and division can fail; no finite iteration budget exists. |
