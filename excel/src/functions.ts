@@ -5,8 +5,20 @@ import { call, engine } from "./engine.ts";
 type Cell = number | string;
 
 function diagram(pd: number[][]): DiagramInput {
-  if (pd.length > 20 || pd.some((row): boolean => row.length !== 4 || row.some((label): boolean => !Number.isInteger(label) || label < 1 || label > 128))) {
-    throw new KnotsError(STATUS.INVALID_INPUT, "invalid_input", "pd", "expected 0..20 rows of four integer labels in 1..128");
+  if (
+    pd.length > 20 ||
+    pd.some(
+      (row): boolean =>
+        row.length !== 4 ||
+        row.some((label): boolean => !Number.isInteger(label) || label < 1 || label > 128),
+    )
+  ) {
+    throw new KnotsError(
+      STATUS.INVALID_INPUT,
+      "invalid_input",
+      "pd",
+      "expected 0..20 rows of four integer labels in 1..128",
+    );
   }
   return pd;
 }
