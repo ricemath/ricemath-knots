@@ -9,3 +9,4 @@ The gate passed no_std host tests, rustdoc, the microcontroller build, and C lib
 The gate stopped because staticcheck attempted to write a read-only home cache. Rerun with XDG_CACHE_HOME under /tmp to preserve the gate and respect the sandbox.
 The gate rerun includes the new regression and passes prerequisites and standard Rust tests. A writable temporary cache is configured for the remaining tools.
 The temporary cache resolved the sandbox failure: staticcheck and golangci-lint passed with zero issues. The gate is running Go race tests and the remaining bindings.
+Go race tests and benchmarks passed. Waiting for the remaining cross-build and binding checks without changing their requirements.
