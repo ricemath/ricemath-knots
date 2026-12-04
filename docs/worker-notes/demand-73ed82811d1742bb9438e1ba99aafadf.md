@@ -13,3 +13,4 @@ Second gate run uses temporary tool caches only; no gate command or lint configu
 Second gate passed Rust std/no_std tests, documentation, microcontroller build, and C smoke tests; Go lint now uses the writable cache.
 Go lint reported zero issues; Go race tests and benchmarks passed. Gate is checking cross builds before Perl lint and tests.
 Go cross builds passed; all Perl files passed syntax and POD checks. Full gate has reached Perl lint.
+Gate found one more retained formatting failure in perl/t/14-alexander.t; applied perltidy only, as the row permits for pre-existing lint failures.
