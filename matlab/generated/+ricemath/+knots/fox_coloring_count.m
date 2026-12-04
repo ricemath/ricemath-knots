@@ -3,15 +3,15 @@ function [out_lo, out_hi] = fox_coloring_count(pd, p)
 %   [out_lo, out_hi] = ricemath.knots.fox_coloring_count(pd, p)
 %
 %   Inputs:
-%     pd  PD code: real n-by-4 matrix, one crossing per row (no unit), n <= 64.
-%     p  unsigned integer (no unit); an array broadcasts.
+%     pd  PD code, real n-by-4 matrix (no unit).
+%     p  unsigned integer (no unit); arrays broadcast.
 %
 %   Outputs:
-%     out_lo  unsigned integer, as double (exact below 2^53).
-%     out_hi  unsigned integer, as double (exact below 2^53).
+%     out_lo  unsigned integer, as double.
+%     out_hi  unsigned integer, as double.
 %
 %   Errors:
-%     ricemath:knots:<kind> with the detail text of the C status.
+%     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 [out_lo, out_hi] = ricemath_knots_call('fox_coloring_count', pd, p);

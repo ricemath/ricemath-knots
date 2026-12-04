@@ -3,13 +3,13 @@ function [out] = kauffman_bracket(pd)
 %   [out] = ricemath.knots.kauffman_bracket(pd)
 %
 %   Inputs:
-%     pd  PD code: real n-by-4 matrix, one crossing per row (no unit), n <= 64.
+%     pd  PD code, real n-by-4 matrix (no unit).
 %
 %   Outputs:
 %     out  struct low, len, coeffs.
 %
 %   Errors:
-%     ricemath:knots:<kind> with the detail text of the C status.
+%     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 [out] = ricemath_knots_call('kauffman_bracket', pd);
