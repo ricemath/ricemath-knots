@@ -13,6 +13,7 @@ typedef struct { rm_knots_pd pd; rm_knots_braid br[2]; uint32_t u; size_t z[2]; 
 typedef struct {
     rm_knots_laurent lau; rm_knots_poly2 p2; rm_knots_pd pd; rm_knots_braid br;
     int32_t i; uint64_t u[2]; size_t z[2];
+    uint64_t *workspace; rm_knots_laurent *matrix; size_t capacity; size_t written;
 } rmx_res;
 typedef int32_t (*rmx_fn)(const rmx_args *a, rmx_res *r, rm_knots_error_detail *d);
 typedef struct { const char *name; rmx_fn fn; const char *in; const char *out; } rmx_entry;
@@ -33,7 +34,7 @@ static void rmx_fail(const char *kind, const char *msg)
 }
 
 static int rmx_int(double x, double lo, double hi) { return x >= lo && x <= hi && x == floor(x); }
-static int rmx_real(const mxArray *m) { return mxIsDouble(m) && !mxIsComplex(m); }
+static int rmx_real(const mxArray *m) { return mxIsDouble(m) && !mxIsComplex(m) && !mxIsSparse(m); }
 
 static const char *rmx_read_pd(const mxArray *m, rm_knots_pd *pd)
 {
@@ -55,6 +56,9 @@ static const char *rmx_read_braid(const mxArray *m, rm_knots_braid *b)
     const mxArray *l = mxIsStruct(m) ? mxGetField(m, 0, "letters") : NULL;
     if (s == NULL || l == NULL || !rmx_real(s) || !rmx_real(l)) { return "braid needs real fields strands, letters"; }
     const size_t n = mxGetNumberOfElements(l);
+    if (mxGetNumberOfDimensions(l) != 2 || (n != 0 && mxGetM(l) != 1 && mxGetN(l) != 1)) {
+        return "letters must be a real vector";
+    }
     if (mxGetNumberOfElements(s) != 1 || !rmx_int(mxGetScalar(s), 0.0, 255.0)) { return "strands must be an integer"; }
     if (n > (size_t)RM_KNOTS_MAX_LETTERS) { return "letters has more than 64 entries"; }
     for (size_t k = 0; k < n; k++) {
@@ -132,8 +136,25 @@ static mxArray *rmx_pd(const rmx_res *r)
     return rmx_struct(3, names, rows, cols, data);
 }
 
+/* The C buffer is row-major; expose its entries as a column of Laurent structs. */
+static mxArray *rmx_matrix(const rmx_res *r)
+{
+    const char *names[3] = {"low", "len", "coeffs"};
+    mxArray *out = mxCreateStructMatrix((mwSize)r->written, 1, 3, names);
+    for (size_t k = 0; k < r->written; k++) {
+        const rm_knots_laurent *p = &r->matrix[k];
+        mxArray *coeffs = mxCreateDoubleMatrix((mwSize)p->len, 1, mxREAL);
+        RMX_COPY(mxGetPr(coeffs), p->coeffs, p->len)
+        mxSetField(out, (mwIndex)k, "low", mxCreateDoubleScalar((double)p->low));
+        mxSetField(out, (mwIndex)k, "len", mxCreateDoubleScalar((double)p->len));
+        mxSetField(out, (mwIndex)k, "coeffs", coeffs);
+    }
+    return out;
+}
+
 static mxArray *rmx_convert(char code, const rmx_res *r)
 {
+    if (code == 'M') { return rmx_matrix(r); }
     if (code == 'H') { return rmx_poly2(r); }
     if (code == 'P') { return rmx_pd(r); }
     const int laurent = code == 'L';
@@ -161,6 +182,17 @@ static rmx_args rmx_element(const rmx_args *a0, const rmx_scalars *s, size_t idx
     return a;
 }
 
+/* Allocate caller buffers from the C API length rule, bounded for invalid braids. */
+static void rmx_prepare(const rmx_entry *e, const rmx_args *a, rmx_res *r)
+{
+    if (strchr(e->out, 'M') == NULL) { return; }
+    const size_t n = a->br[0].strands;
+    r->capacity = n >= 2 && n <= (size_t)RM_KNOTS_MAX_STRANDS ? n * n : 1;
+    r->matrix = mxCalloc(r->capacity, sizeof *r->matrix);
+    /* docs/c-api.md: 33280 uint64_t words, distinct from all arguments. */
+    r->workspace = mxCalloc(33280, sizeof *r->workspace);
+}
+
 /* Numeric outputs get the shape of the first array argument; struct outputs need one element. */
 static void rmx_run(const rmx_entry *e, const rmx_args *a0, const rmx_scalars *s, int nlhs, mxArray *plhs[])
 {
@@ -181,10 +213,13 @@ static void rmx_run(const rmx_entry *e, const rmx_args *a0, const rmx_scalars *s
         rm_knots_error_detail d;
         (void)memset(&r, 0, sizeof r);
         (void)memset(&d, 0, sizeof d);
+        rmx_prepare(e, &a, &r);
         const int32_t st = e->fn(&a, &r, &d);
+        mxFree(r.workspace);
         if (st != 0) {
             char msg[320];
             (void)snprintf(msg, sizeof msg, "argument %d: %s", (int)(st / 256), d.reason);
+            mxFree(r.matrix);
             rmx_fail(rm_knots_error_kind_name(st), msg);
             return;
         }
@@ -198,6 +233,7 @@ static void rmx_run(const rmx_entry *e, const rmx_args *a0, const rmx_scalars *s
             default: outs[k] = rmx_convert(e->out[k], &r); break;
             }
         }
+        mxFree(r.matrix);
     }
     for (size_t k = 0; k < strlen(e->out) && (int)k < (nlhs > 1 ? nlhs : 1); k++) { plhs[k] = outs[k]; }
 }
