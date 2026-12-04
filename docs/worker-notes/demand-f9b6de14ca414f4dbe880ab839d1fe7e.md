@@ -11,3 +11,4 @@ All 53 prerequisite regressions pass, including Windows target provisioning; the
 The first full run passed Rust checks but staticcheck could not write its default cache under the sandbox; rerun with writable tool caches in target/.
 The rerun uses only local cache overrides and continues through all original checks; no fixture, lint rule, workflow deletion, or gate requirement has been changed.
 Writable cache overrides resolved the sandbox failure; staticcheck and golangci-lint report zero issues, and the gate is proceeding through Go race tests.
+Go race tests, benchmarks, and all cross builds passed; Perl syntax, documentation, and critic checks also passed, with formatting checks running next.
