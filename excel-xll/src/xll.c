@@ -165,7 +165,7 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
-#define UDF(name, id, shape, help) ok = register_udf(&module, "xll_" #name, "KNOTS." #id, #shape, help) && ok;
+#define UDF(name, id, shape, help) ok &= register_udf(&module, "xll_" #name, "KNOTS." #id, #shape, help);
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *args[] = {&module}; (void)excel12v(xlFree, NULL, 1, args);
