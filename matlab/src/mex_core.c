@@ -101,33 +101,59 @@ static mxArray *rmx_struct(int nf, const char *const names[], const size_t rows[
     return st;
 }
 
-/* Result converter: the code letter L, B, P or H of the table output picks the struct. */
+/* Convert the fixed polynomial window with z as the MATLAB column index. */
+static mxArray *rmx_poly2(const rmx_res *r)
+{
+    const char *const names[1] = {"coeffs"};
+    const size_t rows[1] = {64}, cols[1] = {32};
+    double v[64 * 32];
+    const double *const data[1] = {v};
+    for (size_t col = 0; col < 32; col++) {
+        for (size_t row = 0; row < 64; row++) { v[row + col * 64] = (double)r->p2.coeffs[row][col]; }
+    }
+    return rmx_struct(1, names, rows, cols, data);
+}
+
+static mxArray *rmx_pd(const rmx_res *r)
+{
+    const char *const names[3] = {"count", "crossings", "signs"};
+    const size_t n = r->pd.count, rows[3] = {1, n, n}, cols[3] = {1, 4, 1};
+    const double count = (double)n;
+    double v[RM_KNOTS_MAX_CROSSINGS * 4], signs[RM_KNOTS_MAX_CROSSINGS];
+    const double *const data[3] = {&count, v, signs};
+    for (size_t col = 0; col < 4; col++) {
+        for (size_t row = 0; row < n; row++) { v[row + col * n] = (double)r->pd.crossings[row][col]; }
+    }
+    RMX_COPY(signs, r->pd.signs, n)
+    return rmx_struct(3, names, rows, cols, data);
+}
+
 static mxArray *rmx_convert(char code, const rmx_res *r)
 {
-    const char *const names[4][3] = {{"low", "len", "coeffs"}, {"strands", "len", "letters"},
-                                     {"count", "crossings", "signs"}, {"coeffs", "", ""}};
-    const size_t n = code == 'L' ? r->lau.len : code == 'B' ? r->br.len : r->pd.count;
-    const int ispd = code == 'P';
-    double head[2] = {code == 'L' ? (double)r->lau.low : (double)r->br.strands, (double)n};
-    double v[64 * 32];
-    double g[RM_KNOTS_MAX_CROSSINGS];
-    if (code == 'H') {
-        const size_t pr[1] = {64};
-        const size_t pc[1] = {32};
-        const double *const pdata[1] = {v};
-        for (size_t k = 0; k < 64 * 32; k++) { v[k] = (double)r->p2.coeffs[k % 64][k / 64]; }
-        return rmx_struct(1, names[3], pr, pc, pdata);
+    if (code == 'H') { return rmx_poly2(r); }
+    if (code == 'P') { return rmx_pd(r); }
+    const int laurent = code == 'L';
+    const char *const names[3] = {laurent ? "low" : "strands", "len", laurent ? "coeffs" : "letters"};
+    const size_t n = laurent ? r->lau.len : r->br.len;
+    const double head[2] = {laurent ? (double)r->lau.low : (double)r->br.strands, (double)n};
+    double v[RM_KNOTS_LAURENT_TERMS];
+    const size_t rows[3] = {1, 1, n}, cols[3] = {1, 1, 1};
+    const double *const data[3] = {&head[0], &head[1], v};
+    if (laurent) { RMX_COPY(v, r->lau.coeffs, n) }
+    else { RMX_COPY(v, r->br.letters, n) }
+    return rmx_struct(3, names, rows, cols, data);
+}
+
+/* Broadcast scalar inputs for one element. */
+static rmx_args rmx_element(const rmx_args *a0, const rmx_scalars *s, size_t idx)
+{
+    rmx_args a = *a0;
+    size_t zi = 0;
+    for (size_t k = 0; k < s->ns; k++) {
+        const double x = s->v[k][s->len[k] == 1 ? 0 : idx];
+        if (s->code[k] == 'u') { a.u = (uint32_t)x; } else { a.z[zi++] = (size_t)x; }
     }
-    if (code == 'L') { RMX_COPY(v, r->lau.coeffs, n) }
-    else if (code == 'B') { RMX_COPY(v, r->br.letters, n) }
-    else {
-        for (size_t k = 0; k < n * 4; k++) { v[k] = (double)r->pd.crossings[k % n][k / n]; }
-        RMX_COPY(g, r->pd.signs, n)
-    }
-    const size_t rows[3] = {1, ispd ? n : 1, n};
-    const size_t cols[3] = {1, ispd ? 4 : 1, 1};
-    const double *const data[3] = {ispd ? &head[1] : &head[0], ispd ? v : &head[1], ispd ? g : v};
-    return rmx_struct(3, names[code == 'L' ? 0 : code == 'B' ? 1 : 2], rows, cols, data);
+    return a;
 }
 
 /* Numeric outputs get the shape of the first array argument; struct outputs need one element. */
@@ -145,16 +171,11 @@ static void rmx_run(const rmx_entry *e, const rmx_args *a0, const rmx_scalars *s
         }
     }
     for (size_t idx = 0; idx < s->count; idx++) {
-        rmx_args a = *a0;
+        const rmx_args a = rmx_element(a0, s, idx);
         rmx_res r;
         rm_knots_error_detail d;
-        size_t zi = 0;
         (void)memset(&r, 0, sizeof r);
         (void)memset(&d, 0, sizeof d);
-        for (size_t k = 0; k < s->ns; k++) {
-            const double x = s->v[k][s->len[k] == 1 ? 0 : idx];
-            if (s->code[k] == 'u') { a.u = (uint32_t)x; } else { a.z[zi++] = (size_t)x; }
-        }
         const int32_t st = e->fn(&a, &r, &d);
         if (st != 0) {
             char msg[320];
