@@ -35,12 +35,16 @@ end
 %!   end
 %! end
 
-%!error id=ricemath:knots:invalid_input ricemath.knots.burau_matrix(struct('strands', 2, 'letters', ones(1, 65)))
-%!error id=ricemath:knots:invalid_input ricemath.knots.burau_matrix(struct('strands', 3, 'letters', ones(2)))
-%!error id=ricemath:knots:invalid_input ricemath.knots.burau_matrix(struct('strands', 3, 'letters', sparse([1 -2])))
-%!error id=ricemath:knots:invalid_input ricemath.knots.burau_matrix(struct('strands', 3, 'letters', [1 2i]))
-%!error id=ricemath:knots:invalid_input ricemath.knots.burau_matrix(struct('strands', 1, 'letters', []))
-%!error id=ricemath:knots:invalid_input ricemath.knots.burau_matrix(struct('strands', 2, 'letters', 2))
+%!function bad_burau(strands, letters)
+%!  ricemath.knots.burau_matrix(struct('strands', strands, 'letters', letters));
+%!endfunction
+
+%!error id=ricemath:knots:invalid_input bad_burau(2, ones(1, 65))
+%!error id=ricemath:knots:invalid_input bad_burau(3, ones(2))
+%!error id=ricemath:knots:invalid_input bad_burau(3, sparse([1 -2]))
+%!error id=ricemath:knots:invalid_input bad_burau(3, [1 2i])
+%!error id=ricemath:knots:invalid_input bad_burau(1, [])
+%!error id=ricemath:knots:invalid_input bad_burau(2, 2)
 
 %!test
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
