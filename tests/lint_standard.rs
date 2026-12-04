@@ -1,4 +1,4 @@
-//! Lint standard v1 reports skipped JavaScript checks and preserves failures.
+//! Lint standard v1 requires JavaScript tools and preserves file guards and failures.
 
 #[cfg(test)]
 mod common;
@@ -14,8 +14,18 @@ fn javascript_check(setup: &str) -> Output {
         .split("step \"Python lint v1\"")
         .next()
         .unwrap();
+    let prerequisites = gate
+        .split("fail()")
+        .nth(1)
+        .unwrap()
+        .split("for tool in")
+        .next()
+        .unwrap();
     Command::new("bash")
-        .args(["-c", &format!("set -euo pipefail\n{setup}\n{javascript}")])
+        .args([
+            "-c",
+            &format!("set -euo pipefail\nfail(){prerequisites}\n{setup}\n{javascript}"),
+        ])
         .output()
         .unwrap()
 }
@@ -28,13 +38,14 @@ fn javascript_without_files_reports_the_skip() {
 }
 
 #[test]
-fn javascript_without_node_reports_the_skip_and_continues() {
-    let output = javascript_check(
-        "find() { echo tools/check.mjs; }\n\
-         have() { echo \"SKIPPED: $1 is not installed\"; return 1; }",
+fn javascript_without_node_fails_the_prerequisite() {
+    let output = javascript_check("command() { return 1; }\nrequire_tool node");
+    assert_eq!(output.status.code(), Some(1));
+    assert!(
+        String::from_utf8_lossy(&output.stderr)
+            .contains("gate: ERROR: required tool node is not installed")
     );
-    assert!(output.status.success());
-    assert!(String::from_utf8_lossy(&output.stdout).contains("SKIPPED: node is not installed"));
+    assert!(!String::from_utf8_lossy(&output.stdout).contains("SKIPPED"));
 }
 
 #[test]
