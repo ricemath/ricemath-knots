@@ -2,22 +2,22 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp qw(croak);
-use Config ();
-use File::Copy qw(copy);
-use File::Path qw(make_path);
-use File::Spec ();
-use File::Temp qw(tempdir);
-use FindBin ();
+use Carp         qw(croak);
+use Config       ();
+use File::Copy   qw(copy);
+use File::Path   qw(make_path);
+use File::Spec   ();
+use File::Temp   qw(tempdir);
+use FindBin      ();
 use Archive::Tar ();
 
-my $make = $Config::Config{make} || 'make';
-my @path = File::Spec->path;
+my $make      = $Config::Config{make} || 'make';
+my @path      = File::Spec->path;
 my $available = -x $make || grep { -x File::Spec->catfile( $_, $make ) } @path;
 plan skip_all => 'make is not installed; distribution checks require make' if !$available;
 
 my $source = File::Spec->catdir( $FindBin::Bin, '..' );
-my $temp = tempdir( CLEANUP => 1 );
+my $temp   = tempdir( CLEANUP => 1 );
 open my $mf, '<', File::Spec->catfile( $source, 'MANIFEST' ) or croak "MANIFEST: $!";
 my @manifest = map {s/\s+\z//xmsr} <$mf>;
 close $mf or croak "MANIFEST: $!";
@@ -33,14 +33,14 @@ for my $file (@manifest) {
 
 sub run_in_copy {
     my (@command) = @_;
-    my $pid = open my $child, '-|';
+    my $pid       = open my $child, '-|';
     croak "pipe: $!" if !defined $pid;
     if ( !$pid ) {
         chdir $temp or croak "temporary copy: $!";
         open STDERR, '>&', \*STDOUT or croak "redirect stderr: $!";
         exec @command or croak "exec $command[0]: $!";
     }
-    my $output = do { local $/; <$child> };
+    my $output  = do { local $/; <$child> };
     my $success = close $child;
     ok( $success, join q{ }, @command ) or diag($output);
     return $output;
@@ -49,7 +49,11 @@ sub run_in_copy {
 # Given a temporary distribution copy, when MakeMaker runs, then checks and packing succeed.
 run_in_copy( $^X, 'Makefile.PL' );
 my $check = run_in_copy( $make, 'distcheck' );
-unlike( $check, qr{(?:Not\s+in\s+MANIFEST|No\s+such\s+file)}xms, 'distcheck reports no missing files' );
+unlike(
+    $check,
+    qr{(?:Not\s+in\s+MANIFEST|No\s+such\s+file)}xms,
+    'distcheck reports no missing files'
+);
 run_in_copy( $make, 'dist' );
 my @archives = glob File::Spec->catfile( $temp, '*.tar.gz' );
 is( scalar @archives, 1, 'one distribution tarball' );
@@ -59,7 +63,7 @@ if (@archives) {
     if ($tar) {
         my @files = $tar->list_files;
         for my $file (@manifest) {
-            ok( scalar( grep { m{\A[^/]+/\Q$file\E\z}xms } @files ), "tarball contains $file" );
+            ok( scalar( grep {m{\A[^/]+/\Q$file\E\z}xms} @files ), "tarball contains $file" );
         }
     }
 }
