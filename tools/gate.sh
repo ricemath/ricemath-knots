@@ -260,21 +260,16 @@ step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
-BAD_IGNORE=$(grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- [^ ]' || true)
-BAD_PRAGMA=$(grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\([^,]+, *"[^"]+", *"[^"]+"\)' || true)
-if [ -n "$BAD_IGNORE$BAD_PRAGMA" ]; then echo "lint exception without a reason:"; echo "$BAD_IGNORE$BAD_PRAGMA"; exit 1; fi
-if have mh_style; then mh_style matlab; fi
-if have mh_lint; then mh_lint matlab; fi
-if have mh_metric; then mh_metric --ci matlab; fi
+BAD=$( { grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- [^ ]'; grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\([^,]+, *"[^"]+", *"[^"]+"\)'; } || true)
+if [ -n "$BAD" ]; then echo "lint exception without a reason:"; echo "$BAD"; exit 1; fi
+for T in mh_style mh_lint "mh_metric --ci"; do if have "${T%% *}"; then $T matlab; fi; done
 
 step "MATLAB: MEX gateway C lint"
 if have mkoctfile; then
   M_INC="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $(mkoctfile -p OCTINCLUDEDIR)"
   # shellcheck disable=SC2086
   gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla $M_INC -c matlab/src/mex_core.c -o /dev/null
-  # shellcheck disable=SC2086
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC; fi
-  # shellcheck disable=SC2086
   if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC matlab/src/mex_core.c; fi
 fi
 
