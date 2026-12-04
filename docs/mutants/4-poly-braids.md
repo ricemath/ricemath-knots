@@ -44,3 +44,12 @@ were missed again, with no timeouts. All mutation artifacts stay under `target/`
 The focused test command is
 `nice -n 10 cargo test --offline --locked -j 2 --test mutants_4_poly_braids`;
 all four tests (including the shared helper) pass in 0.07 seconds total.
+
+The project gate passes the Rust checks (including host no_std tests and the
+microcontroller build), C tests, Go checks, Perl tests, WebAssembly replay,
+Python tests, MATLAB tests and Excel tests, then exits 1 at the existing XLL
+`clang-tidy` include-cleaner errors: missing direct `size_t` headers in
+`excel-xll/src/xll.c:75` and `excel-xll/tests/harness.c:40`, and an unused
+`<inttypes.h>` include in `excel-xll/tests/harness.c:102`.
+Those files are outside this test-only task's scope and were not changed;
+the gate does not reach `GATE GREEN`. No checks were disabled.
