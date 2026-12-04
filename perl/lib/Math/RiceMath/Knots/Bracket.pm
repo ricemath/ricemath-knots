@@ -108,14 +108,14 @@ sub jones_polynomial {
 __END__
 =head1 NAME
 
-Math::RiceMath::Knots::Bracket - smoothing state invariants
+Math::RiceMath::Knots::Bracket - exact bracket functions
+
 =head1 FUNCTIONS
 
 C<kauffman_bracket(pd)> returns the bracket in A; C<jones_polynomial(pd)>
-returns the normalized polynomial in sqrt(t). Both accept at most 24 crossings;
-they throw C<InvalidInput:pd> above the limit, C<NoValue> on arithmetic overflow.
-C<all_a_state_circles(pd)> and C<all_b_state_circles(pd)> count smoothed circles.
-C<is_plus_adequate(pd)> and C<is_minus_adequate(pd)> test distinct smoothing
-circles at every crossing. These four accept all valid diagrams.
+normalizes it in sqrt(t). Both throw C<InvalidInput:pd> above 24 crossings and
+C<NoValue> on overflow. C<all_a_state_circles(pd)>, C<all_b_state_circles(pd)>
+count circles; C<is_plus_adequate(pd)>, C<is_minus_adequate(pd)> test distinct
+smoothing circles. These four accept all valid diagrams.
 
 =cut
