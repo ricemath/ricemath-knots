@@ -8,11 +8,7 @@ use Math::RiceMath::Knots::Diagram;
 our $VERSION = '0.1.0';
 my $P = 'Math::RiceMath::Knots::Poly::LaurentPoly';
 
-sub root {
-    my ( $p, $x ) = @_;
-    $x = $p->[$x] while $p->[$x] != $x;
-    return $x;
-}
+sub root { my ($p, $x) = @_; $x = $p->[$x] while $p->[$x] != $x; return $x }
 
 sub smoothing_state {
     my ( $pd, $bits ) = @_;
