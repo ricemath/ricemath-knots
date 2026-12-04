@@ -10,8 +10,7 @@ function [out, out_circles, err] = remove_kinks(pd)
 %     out_circles  count, as double.
 %
 %   Errors:
-%     Optional last output err: empty on success; C status and detail on failure.
-%     Omitting err raises ricemath:knots:<kind> on failure.
+%     Optional err returns C status and detail; otherwise raises ricemath:knots:<kind>.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 [out, out_circles, err] = ricemath_knots_result(3, nargout, 'remove_kinks', pd);

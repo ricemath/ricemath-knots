@@ -11,8 +11,7 @@ function [out_lo, out_hi, err] = fox_coloring_count(pd, p)
 %     out_hi  unsigned integer, as double.
 %
 %   Errors:
-%     Optional last output err: empty on success; C status and detail on failure.
-%     Omitting err raises ricemath:knots:<kind> on failure.
+%     Optional err returns C status and detail; otherwise raises ricemath:knots:<kind>.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 [out_lo, out_hi, err] = ricemath_knots_result(3, nargout, 'fox_coloring_count', pd, p);

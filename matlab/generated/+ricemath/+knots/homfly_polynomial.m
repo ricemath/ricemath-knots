@@ -9,8 +9,7 @@ function [out, err] = homfly_polynomial(pd)
 %     out  struct coeffs, 64-by-32.
 %
 %   Errors:
-%     Optional last output err: empty on success; C status and detail on failure.
-%     Omitting err raises ricemath:knots:<kind> on failure.
+%     Optional err returns C status and detail; otherwise raises ricemath:knots:<kind>.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 [out, err] = ricemath_knots_result(2, nargout, 'homfly_polynomial', pd);
