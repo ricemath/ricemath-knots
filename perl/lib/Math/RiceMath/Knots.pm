@@ -11,11 +11,18 @@ use Math::RiceMath::Knots::Pd;
 use Math::RiceMath::Knots::Poly;
 use Math::RiceMath::Knots::Alexander;
 use Math::RiceMath::Knots::Braids;
+use Math::RiceMath::Knots::Colorings;
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(BraidWord PdCode Roles LaurentPoly Poly2
     alexander_polynomial conway_polynomial knot_determinant arf_invariant
-    braid_closure exponent_sum);
+    braid_closure exponent_sum
+    fox_coloring_count is_tricolorable fox_coloring_count_mod is_fox_colorable);
+
+sub fox_coloring_count     { return Math::RiceMath::Knots::Colorings::fox_coloring_count(@_) }
+sub is_tricolorable        { return Math::RiceMath::Knots::Colorings::is_tricolorable(@_) }
+sub fox_coloring_count_mod { return Math::RiceMath::Knots::Colorings::fox_coloring_count_mod(@_) }
+sub is_fox_colorable       { return Math::RiceMath::Knots::Colorings::is_fox_colorable(@_) }
 
 sub alexander_polynomial { return Math::RiceMath::Knots::Alexander::alexander_polynomial(@_) }
 sub conway_polynomial    { return Math::RiceMath::Knots::Alexander::conway_polynomial(@_) }
@@ -80,6 +87,12 @@ The knot invariants of a knot diagram. See L<Math::RiceMath::Knots::Alexander>.
 
 The closure of a braid word as a PD code, and its exponent sum.
 See L<Math::RiceMath::Knots::Braids>.
+
+=head2 fox_coloring_count, is_tricolorable, fox_coloring_count_mod, is_fox_colorable
+
+The Fox colorings of a PD code: the count modulo a prime, tricolorability, the count
+modulo any C<n> below 2^16, and whether a nonconstant coloring modulo C<n> exists.
+See L<Math::RiceMath::Knots::Colorings>.
 
 =head1 LICENSE
 
