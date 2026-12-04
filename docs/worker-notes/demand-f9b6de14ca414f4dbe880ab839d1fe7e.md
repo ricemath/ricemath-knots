@@ -22,3 +22,6 @@ Final rerun again passed Rust and Go checks and is progressing through Perl chec
 Perl syntax, POD, critic, and formatting passed again; fixture tests continue without failures while awaiting final Wine verification.
 The final full run remains active in Perl fixture replay, with no regression; continue unchanged to obtain the gate result.
 Handle-reduction replay passed again; the full gate continues through HOMFLY replay and subsequent binding checks without a code change.
+The final rerun passed all Perl, WebAssembly, Python, and Octave tests; Excel and final XLL verification are next.
+Excel tests and build, Windows cross-build, clang-tidy, and cppcheck passed; the Wine harness started successfully with the writable runtime directory.
+Correction: Wine still uses /run/user/1000 despite XDG_RUNTIME_DIR and failed before the harness. All repository checks before Wine passed; investigate installed executable selection without reading external source.
