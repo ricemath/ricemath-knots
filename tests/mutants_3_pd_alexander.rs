@@ -17,6 +17,21 @@ fn two_edge_component_and_invalid_multiplicities() {
     assert_eq!(pd.next_edge(3), None);
     assert_eq!(seifert_circle_count(&pd), 2);
     assert!(is_alternating(&pd));
+    // The reason identifies the first failed validation rule, not merely rejection.
+    assert_eq!(
+        PdCode::new(&[[0, 1, 1, 2]]),
+        Err(Error::InvalidInput {
+            name: "crossings",
+            reason: "a label is outside 1..=2n",
+        })
+    );
+    assert_eq!(
+        PdCode::new(&[[1, 1, 1, 2]]),
+        Err(Error::InvalidInput {
+            name: "crossings",
+            reason: "a label appears more than twice",
+        })
+    );
     for cr in [[[0, 1, 1, 2]], [[1, 1, 1, 2]], [[1, 2, 3, 3]]] {
         assert!(matches!(
             PdCode::new(&cr),
