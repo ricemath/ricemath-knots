@@ -196,14 +196,14 @@ static void rmx_put(mxArray *st, const char *name, mxArray *value)
     mxSetField(st, 0, name, value);
 }
 
-static mxArray *rmx_struct(const char *const *names, int n)
+static mxArray *rmx_struct(const char **names, int n)
 {
     return mxCreateStructMatrix(1, 1, n, names);
 }
 
 static mxArray *rmx_laurent(const rm_knots_laurent *p)
 {
-    static const char *const names[] = {"low", "len", "coeffs"};
+    const char *names[] = {"low", "len", "coeffs"};
     mxArray *st = rmx_struct(names, 3);
     mxArray *c = rmx_matrix(p->len, 1);
     for (size_t k = 0; k < p->len; k++) {
@@ -217,7 +217,7 @@ static mxArray *rmx_laurent(const rm_knots_laurent *p)
 
 static mxArray *rmx_poly2(const rm_knots_poly2 *p)
 {
-    static const char *const names[] = {"coeffs"};
+    const char *names[] = {"coeffs"};
     mxArray *st = rmx_struct(names, 1);
     mxArray *c = rmx_matrix(64, 32);
     for (size_t a = 0; a < 64; a++) {
@@ -231,7 +231,7 @@ static mxArray *rmx_poly2(const rm_knots_poly2 *p)
 
 static mxArray *rmx_pd(const rm_knots_pd *p)
 {
-    static const char *const names[] = {"count", "crossings", "signs"};
+    const char *names[] = {"count", "crossings", "signs"};
     const size_t n = p->count;
     mxArray *st = rmx_struct(names, 3);
     mxArray *c = rmx_matrix(n, 4);
@@ -250,7 +250,7 @@ static mxArray *rmx_pd(const rm_knots_pd *p)
 
 static mxArray *rmx_braid(const rm_knots_braid *b)
 {
-    static const char *const names[] = {"strands", "len", "letters"};
+    const char *names[] = {"strands", "len", "letters"};
     mxArray *st = rmx_struct(names, 3);
     mxArray *c = rmx_matrix(b->len, 1);
     for (size_t k = 0; k < b->len; k++) {
