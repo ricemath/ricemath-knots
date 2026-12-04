@@ -80,11 +80,13 @@ function xmlTree(text) {
   let document;
   const tokens = text.match(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<[^>]*>|[^<]+/g) ?? [];
   if (tokens.join("") !== text) fail("Malformed XML");
-  for (const token of tokens) {
-    if (token.startsWith("<!--") || /^<\?xml\s[^?]*\?>$/.test(token)) continue;
+  for (const [index, token] of tokens.entries()) {
+    if (token.startsWith("<!--") && !token.slice(4, -3).includes("--")) continue;
+    if (index === 0 && /^<\?xml\s[^?]*\?>$/.test(token)) continue;
     if (!token.startsWith("<")) {
       if (
         (!stack.length && token.trim()) ||
+        token.includes("]]>") ||
         /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-f]+);)/i.test(token)
       )
         fail("Malformed XML text");
