@@ -8,7 +8,7 @@ static const char *const fixture_names[] = {
     "jones_polynomial", "all_a_state_circles", "all_b_state_circles", "is_plus_adequate", "is_minus_adequate", "homfly_polynomial",
     "braid_index_lower_bound", "mirror", "seifert_circle_count", "is_alternating", "kink_count", "remove_kinks"
 };
-static size_t decode_values(char *field, double *values, size_t capacity) {
+static size_t decode_values(const char *field, double *values, size_t capacity) {
     if (strcmp(field, "-") == 0) { return 0; }
     size_t count = 0; char *end = NULL;
     while (*field != '\0' && count < capacity) {
@@ -51,17 +51,17 @@ static XLOPER12 range_of(XLOPER12 *cells, const double *values, size_t count, in
 static XLOPER12 *fixture_call(HMODULE module, unsigned id, const double *args, size_t count) {
     char name[96]; (void)snprintf(name, sizeof(name), "xll_%s", fixture_names[id]);
     FARPROC proc = GetProcAddress(module, name); if (proc == NULL) { return NULL; }
-    XLOPER12 cells[512] = {0}; XLOPER12 other[512] = {0};
+    static XLOPER12 cells[512];
     size_t offset = (id == 6 || id == 8 || id == 9) ? 1 : (id == 17 ? 2 : 0);
     int braid = id == 4 || id == 5 || (id >= 10 && id <= 14);
     if (count < offset) { return NULL; }
     if (id == 12 || id == 13) {
         if (count < 3 || !(args[0] >= 0 && args[0] <= 64) || args[0] != (double)(size_t)args[0] || (size_t)args[0] + 3 > count) { return NULL; }
-        size_t length = (size_t)args[0] + 1;
-        XLOPER12 a = range_of(cells, args + 1, length, 1), b = range_of(other, args + length + 1, count - length - 1, 1);
+        static XLOPER12 other[512], a, b; size_t length = (size_t)args[0] + 1;
+        a = range_of(cells, args + 1, length, 1); b = range_of(other, args + length + 1, count - length - 1, 1);
         pair_fn call = NULL; memcpy(&call, &proc, sizeof(call)); return call(&a, &b);
     }
-    XLOPER12 input = range_of(cells, args + offset, count - offset, braid != 0 ? 1 : 4);
+    static XLOPER12 input; input = range_of(cells, args + offset, count - offset, braid != 0 ? 1 : 4);
     if (offset == 1) { scalar_fn call = NULL; memcpy(&call, &proc, sizeof(call)); return call(&input, args[0]); }
     if (offset == 2) { indices_fn call = NULL; memcpy(&call, &proc, sizeof(call)); return call(&input, args[0], args[1]); }
     udf_fn call = NULL; memcpy(&call, &proc, sizeof(call)); return call(&input);
