@@ -24,6 +24,16 @@ static const char *const procedures[] = {
 #include "udf_list.h"
 #undef UDF
 };
+static const char *const shapes[] = {
+#define UDF(name, id, shape, help) #shape,
+#include "udf_list.h"
+#undef UDF
+};
+static const char *expected_type(const char *shape) {
+    if (strcmp(shape, "PAIR") == 0) { return "QQQ$"; }
+    if (strcmp(shape, "COUNT") == 0 || strcmp(shape, "MODBOOL") == 0) { return "QQB$"; }
+    return strcmp(shape, "LINK") == 0 ? "QQBB$" : "QQ$";
+}
 static unsigned seen[sizeof(names) / sizeof(*names)];
 static void check(int ok) { if (!ok) { ++failures; } }
 static int text_equal(const XLOPER12 *value, const char *text) {
@@ -41,10 +51,10 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     if (fn == xlfRegister && count == 10 && args != NULL && result != NULL) {
         unsigned matches = 0;
         for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i) {
-            if (text_equal(args[3], names[i])) { ++seen[i]; ++matches; check(text_equal(args[1], procedures[i])); }
+            if (text_equal(args[3], names[i])) { ++seen[i]; ++matches; check(text_equal(args[1], procedures[i])); check(text_equal(args[2], expected_type(shapes[i]))); }
         }
-        check(matches == 1 && text_equal(args[2], "QQ$") && text_equal(args[6], "ricemath knots"));
-        check(text_equal(args[4], "pd") && args[9]->xltype == xltypeStr);
+        check(matches == 1 && text_equal(args[6], "ricemath knots"));
+        check(args[4]->xltype == xltypeStr && args[9]->xltype == xltypeStr);
         ++registered; result->xltype = xltypeNum; result->val.num = (double)registered; return xlretSuccess;
     }
     return 1;
@@ -62,13 +72,29 @@ static void compare_poly(const XLOPER12 *actual, const rm_knots_laurent *expecte
 #define VERIFY_POLY(name, result, pd) do { rm_knots_laurent expected = {0}; check(rm_knots_##name(pd, &expected, NULL) == 0); compare_poly(result, &expected); } while (0)
 #define VERIFY_U64(name, result, pd) do { uint64_t expected = 0; check(rm_knots_##name(pd, &expected, NULL) == 0); check((result)->xltype == xltypeNum && (result)->val.num == (double)expected); } while (0)
 #define VERIFY_I32(name, result, pd) do { int32_t expected = 0; check(rm_knots_##name(pd, &expected, NULL) == 0); check((result)->xltype == xltypeNum && (result)->val.num == (double)expected); } while (0)
-#define UDF(name, id, shape, help) \
+#define TEST(name, shape) \
 static void test_##name(HMODULE module, XLOPER12 *input, const rm_knots_pd *pd) { \
     FARPROC proc = symbol(module, "xll_" #name); udf_fn call = NULL; memcpy((void *)&call, (const void *)&proc, sizeof(call)); \
     if (call != NULL) { const XLOPER12 *result = call(input); VERIFY_##shape(name, result, pd); \
         XLOPER12 *cells = input->val.array.lparray; double saved = cells[0].val.num; cells[0].val.num = 0; result = call(input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); \
         cells[0].val.num = cells[1].val.num; result = call(input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); cells[0].val.num = saved; \
         unsigned before = frees; input->val.array.columns = 3; result = call(input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); check(frees == before + 1); input->val.array.columns = 4; } }
+#define TEST_POLY(n) TEST(n, POLY)
+#define TEST_U64(n) TEST(n, U64)
+#define TEST_I32(n) TEST(n, I32)
+#define TEST_SIZE(n)
+#define TEST_PD(n)
+#define TEST_POLY2(n)
+#define TEST_B_PD(n)
+#define TEST_B_I32(n)
+#define TEST_B_WORD(n)
+#define TEST_B_MATRIX(n)
+#define TEST_PAIR(n)
+#define TEST_COUNT(n)
+#define TEST_MODBOOL(n)
+#define TEST_LINK(n)
+#define TEST_REMOVED(n)
+#define UDF(name, id, shape, help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
 #include "replay.c"
@@ -88,7 +114,22 @@ int main(int argc, char **argv) {
     XLOPER12 cells[RM_KNOTS_MAX_CROSSINGS * 4] = {0};
     for (uint32_t i = 0; i < pd.count; ++i) { for (uint32_t j = 0; j < 4; ++j) { cells[i * 4 + j].xltype = xltypeNum; cells[i * 4 + j].val.num = pd.crossings[i][j]; } }
     XLOPER12 input = {0}; input.xltype = xltypeMulti; input.val.array.lparray = cells; input.val.array.rows = (int32_t)pd.count; input.val.array.columns = 4;
-#define UDF(name, id, shape, help) test_##name(module, &input, &pd);
+#define RUN_POLY(n) test_##n(module, &input, &pd);
+#define RUN_U64(n) RUN_POLY(n)
+#define RUN_I32(n) RUN_POLY(n)
+#define RUN_SIZE(n)
+#define RUN_PD(n)
+#define RUN_POLY2(n)
+#define RUN_B_PD(n)
+#define RUN_B_I32(n)
+#define RUN_B_WORD(n)
+#define RUN_B_MATRIX(n)
+#define RUN_PAIR(n)
+#define RUN_COUNT(n)
+#define RUN_MODBOOL(n)
+#define RUN_LINK(n)
+#define RUN_REMOVED(n)
+#define UDF(name, id, shape, help) RUN_##shape(name)
 #include "udf_list.h"
 #undef UDF
     proc = symbol(module, "xlAutoClose"); auto_fn close_fn = NULL;
