@@ -11,3 +11,4 @@ All five Perl test files passed: 1714 top-level tests in 33 seconds. Named-file 
 Full gate stopped at staticcheck because its default cache is read-only; rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp.
 Second gate run uses temporary tool caches only; no gate command or lint configuration was changed.
 Second gate passed Rust std/no_std tests, documentation, microcontroller build, and C smoke tests; Go lint now uses the writable cache.
+Go lint reported zero issues; Go race tests and benchmarks passed. Gate is checking cross builds before Perl lint and tests.
