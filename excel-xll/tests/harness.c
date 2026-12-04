@@ -90,6 +90,9 @@ int main(int argc, char **argv) {
 #define UDF(name, id, shape, help) test_##name(module, &input, &pd);
 #include "udf_list.h"
 #undef UDF
+    proc = symbol(module, "xlAutoClose"); auto_fn close_fn = NULL;
+    memcpy((void *)&close_fn, (const void *)&proc, sizeof(close_fn));
+    if (close_fn != NULL) { check(close_fn() == 1); }
     check(FreeLibrary(module) != 0);
     (void)printf("XLL: %u registrations, %u failures\n", registered, failures);
     return failures == 0 ? 0 : 1;
