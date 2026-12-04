@@ -1,5 +1,4 @@
 /* Native Excel adapter over the C library. */
-#include <corecrt.h> // NOLINT(misc-include-cleaner): mingw defines size_t in this header.
 #include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_knots.h"
