@@ -17,3 +17,4 @@ Perl tests through handle reduction passed; HOMFLY fixture replay is still runni
 All 2827 Perl tests, 2410 WebAssembly replay rows, and 80 Python tests passed; MATLAB lint passed and Octave tests now run at the previously reported timeout stage.
 Octave completed with zero failures in 20 seconds, and all ten Excel tests passed; Windows XLL cross-build passed and the final lint/harness stages remain.
 Every stage before Wine passed; wineserver cannot write /run/user/1000 in this sandbox. Rerun with a private writable XDG_RUNTIME_DIR under target/, preserving every gate check.
+The final verification rerun includes writable cache and Wine runtime directories; the repository changes still consist only of this required work record.
