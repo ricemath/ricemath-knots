@@ -15,3 +15,6 @@ Go cross-platform builds passed. The gate progressed to Perl syntax, documentati
 Perl lint and formatting passed, and its tests are running without failures so far. Continue waiting for the full gate rather than weakening any checks.
 Perl Alexander and coloring tests passed. The remaining Perl tests are still running; the gate has reported no further failures.
 Perl Dehornoy tests passed. Waiting for HOMFLY and documentation tests before the gate advances to the other language bindings.
+All 2827 Perl tests, WebAssembly fixture replay, 80 Python tests, and MATLAB/Octave checks passed. The gate advanced to Excel and Windows XLL validation.
+Excel checks passed, and the Windows Rust library and XLL cross-build succeeded with the declared target. Awaiting the final XLL lint/runtime checks.
+Windows build and XLL lint passed, but Wine could not create its server directory under read-only /run/user/1000. Rerun with a private writable XDG_RUNTIME_DIR in /tmp in addition to the cache override.
