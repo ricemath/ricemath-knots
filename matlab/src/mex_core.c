@@ -90,7 +90,9 @@ static const char *rmx_read_scalar(const mxArray *m, char code, rmx_scalars *s)
 static mxArray *rmx_struct(int nf, const char *const names[], const size_t rows[], const size_t cols[],
                            const double *const data[])
 {
-    mxArray *st = mxCreateStructMatrix(1, 1, nf, names);
+    const char *keys[3];
+    for (int f = 0; f < nf; f++) { keys[f] = names[f]; }
+    mxArray *st = mxCreateStructMatrix(1, 1, nf, keys);
     for (int f = 0; f < nf; f++) {
         mxArray *c = mxCreateDoubleMatrix((mwSize)rows[f], (mwSize)cols[f], mxREAL);
         (void)memcpy(mxGetPr(c), data[f], rows[f] * cols[f] * sizeof(double));
