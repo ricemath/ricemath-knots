@@ -1,0 +1,75 @@
+/* XLL registration and UDF contract checks; no Excel installation required. */
+#include "xll_abi.h"
+#include "ricemath_knots.h"
+#include <stdio.h>
+#include <string.h>
+static unsigned registered;
+static unsigned failures;
+static const char *const names[] = {
+#define UDF(name, id, shape, help) "KNOTS." #id,
+#include "udf_list.h"
+#undef UDF
+};
+static unsigned seen[sizeof(names) / sizeof(*names)];
+static void check(int ok) { if (!ok) { ++failures; } }
+static int text_equal(const XLOPER12 *value, const char *text) {
+    size_t len = strlen(text);
+    if (value == NULL || value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != len) { return 0; }
+    for (size_t i = 0; i < len; ++i) { if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; } }
+    return 1;
+}
+__declspec(dllexport) int WINAPI MdCallBack12(int fn, XLOPER12 *result, int count, XLOPER12 **args);
+int WINAPI MdCallBack12(int fn, XLOPER12 *result, int count, XLOPER12 **args) {
+    static XCHAR path[] = {4, 't', 'e', 's', 't'};
+    if (fn == xlGetName && result != NULL) { result->xltype = xltypeStr; result->val.str = path; return xlretSuccess; }
+    if (fn == xlFree) { return xlretSuccess; }
+    if (fn == xlCoerce && count == 2 && result != NULL && args != NULL && args[0] != NULL) { *result = *args[0]; return xlretSuccess; }
+    if (fn == xlfRegister && count == 10 && args != NULL && result != NULL) {
+        unsigned matches = 0;
+        for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i) {
+            if (text_equal(args[3], names[i])) { ++seen[i]; ++matches; }
+        }
+        check(matches == 1 && text_equal(args[2], "QQ$") && text_equal(args[6], "ricemath knots"));
+        check(text_equal(args[4], "pd") && args[9]->xltype == xltypeStr);
+        ++registered; result->xltype = xltypeNum; result->val.num = (double)registered; return xlretSuccess;
+    }
+    return 1;
+}
+typedef XLOPER12 * (WINAPI *udf_fn)(XLOPER12 *);
+typedef int (WINAPI *auto_fn)(void);
+static FARPROC symbol(HMODULE module, const char *name) { FARPROC out = GetProcAddress(module, name); check(out != NULL); return out; }
+static void compare_poly(const XLOPER12 *actual, const rm_knots_laurent *expected) {
+    check(actual->xltype == xltypeMulti && actual->val.array.rows == 1 && actual->val.array.columns == (int32_t)expected->len + 2);
+    if (actual->xltype != xltypeMulti || actual->val.array.lparray == NULL) { return; }
+    const XLOPER12 *cells = actual->val.array.lparray;
+    check(cells[0].val.num == (double)expected->low && cells[1].val.num == (double)expected->len);
+    for (uint32_t i = 0; i < expected->len && i < RM_KNOTS_LAURENT_TERMS; ++i) { check(cells[i + 2].xltype == xltypeNum && cells[i + 2].val.num == (double)expected->coeffs[i]); }
+}
+#define VERIFY_POLY(name, result, pd) do { rm_knots_laurent expected = {0}; check(rm_knots_##name(pd, &expected, NULL) == 0); compare_poly(result, &expected); } while (0)
+#define VERIFY_U64(name, result, pd) do { uint64_t expected = 0; check(rm_knots_##name(pd, &expected, NULL) == 0); check((result)->xltype == xltypeNum && (result)->val.num == (double)expected); } while (0)
+#define VERIFY_I32(name, result, pd) do { int32_t expected = 0; check(rm_knots_##name(pd, &expected, NULL) == 0); check((result)->xltype == xltypeNum && (result)->val.num == (double)expected); } while (0)
+int main(int argc, char **argv) {
+    if (argc < 2) { return 2; }
+    HMODULE module = LoadLibraryA(argv[1]);
+    if (module == NULL) { (void)fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError()); return 1; }
+    FARPROC proc = symbol(module, "xlAutoOpen"); auto_fn open_fn = NULL; memcpy(&open_fn, &proc, sizeof(open_fn));
+    if (open_fn == NULL) { return 1; }
+    check(open_fn() == 1); check(registered == sizeof(names) / sizeof(*names));
+    for (size_t i = 0; i < sizeof(seen) / sizeof(*seen); ++i) { check(seen[i] == 1); }
+    rm_knots_braid braid = {0}; braid.strands = 2; braid.len = 3;
+    for (uint32_t i = 0; i < braid.len; ++i) { braid.letters[i] = 1; }
+    rm_knots_pd pd = {0}; check(rm_knots_braid_closure(&braid, &pd, NULL) == 0);
+    XLOPER12 cells[RM_KNOTS_MAX_CROSSINGS * 4] = {0};
+    for (uint32_t i = 0; i < pd.count; ++i) { for (uint32_t j = 0; j < 4; ++j) { cells[i * 4 + j].xltype = xltypeNum; cells[i * 4 + j].val.num = pd.crossings[i][j]; } }
+    XLOPER12 input = {0}; input.xltype = xltypeMulti; input.val.array.lparray = cells; input.val.array.rows = (int32_t)pd.count; input.val.array.columns = 4;
+#define UDF(name, id, shape, help) { \
+    proc = symbol(module, "xll_" #name); udf_fn call = NULL; memcpy(&call, &proc, sizeof(call)); \
+    if (call != NULL) { XLOPER12 *result = call(&input); VERIFY_##shape(name, result, &pd); \
+        double saved = cells[0].val.num; cells[0].val.num = 0; result = call(&input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); cells[0].val.num = saved; \
+        input.val.array.columns = 3; result = call(&input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); input.val.array.columns = 4; } }
+#include "udf_list.h"
+#undef UDF
+    check(FreeLibrary(module) != 0);
+    (void)printf("XLL: %u registrations, %u failures\n", registered, failures);
+    return failures == 0 ? 0 : 1;
+}
