@@ -1,9 +1,14 @@
-function v = version()
-%VERSION The version of the ricemath knots core library.
-%   v = ricemath.knots.version()
+function [v] = version()
+%VERSION The version of the core library.
+%   [v] = ricemath.knots.version()
+%
+%   Inputs:
 %
 %   Outputs:
-%     v  character row vector, the version of the core library.
+%     v  text.
+%
+%   Errors:
+%     ricemath:knots:<kind> with the detail text of the C status.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-v = ricemath_knots_mex('version');
+[v] = ricemath_knots_call('version');
