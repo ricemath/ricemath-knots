@@ -97,7 +97,7 @@ def wrapper(f: tuple) -> str:
     lines += [
         "%",
         "%   Errors:",
-        "%     Optional err returns C status and detail; otherwise raises ricemath:knots:<kind>.",
+        "%     ricemath:knots:<kind> with the detail text.",
         "%",
         "%   Copyright (c) 2026 Kevin J. Rice",
     ]

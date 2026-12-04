@@ -8,7 +8,7 @@ function [v, err] = version()
 %     v  text.
 %
 %   Errors:
-%     Optional err returns C status and detail; otherwise raises ricemath:knots:<kind>.
+%     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 [v, err] = ricemath_knots_result(2, nargout, 'version');
