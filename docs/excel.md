@@ -169,7 +169,7 @@ export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
 Run `nice -n 10 tools/gate.sh` from the checkout. Its Excel steps check:
 
 - Generated `functions.json` against JSDoc.
-- `tsc --strict --noEmit` for the wrappers and Node tests (which import the example).
+- `tsc --strict --noEmit` for the wrappers and Node tests.
 - TypeScript ESLint strict and stylistic rules, lint exception syntax, and
   `prettier --check excel`.
 - Local manifest structure, namespace, version and build resource paths.
