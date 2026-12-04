@@ -90,13 +90,13 @@ sub _write_rows {
 
 sub _inverse_mod {
     my ( $value, $q ) = @_;
-    my ( $a, $b, $x, $y ) = ( $value, $q, 1, 0 );
-    while ( $b != 0 ) {
-        my $quotient = int( $a / $b );
-        ( $a, $b ) = ( $b, $a % $b );
-        ( $x, $y ) = ( $y, $x - $quotient * $y );
+    my ( $r0, $r1, $x0, $x1 ) = ( $value, $q, 1, 0 );
+    while ( $r1 != 0 ) {
+        my $quotient = int( $r0 / $r1 );
+        ( $r0, $r1 ) = ( $r1, $r0 % $r1 );
+        ( $x0, $x1 ) = ( $x1, $x0 - $quotient * $x1 );
     }
-    return $x % $q;
+    return $x0 % $q;
 }
 
 # Gauss-Jordan rank over GF(p).
@@ -182,7 +182,8 @@ sub _pivot {
 }
 
 sub _eliminate {
-    my ( $m, $rank, $height, $width, $q, $divisor ) = @_;
+    my ( $m, $rank, $q, $divisor ) = @_;
+    my ( $height, $width ) = ( scalar @{$m}, scalar @{ $m->[0] } );
     my $pivot_row = $m->[$rank];
     for my $line ( @{$m}[ $rank + 1 .. $height - 1 ] ) {
         my $factor = int( $line->[$rank] / $divisor );
@@ -208,7 +209,7 @@ sub _kernel_exponent {
         my $divisor = $prime**$v;
         my $inverse = _inverse_mod( int( $m->[$rank][$rank] / $divisor ), $q );
         $m->[$rank][$_] = ( $m->[$rank][$_] * $inverse ) % $q for $rank .. $width - 1;
-        _eliminate( $m, $rank, $height, $width, $q, $divisor );
+        _eliminate( $m, $rank, $q, $divisor );
         $total += $v;
         $rank++;
     }
