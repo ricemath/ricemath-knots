@@ -46,6 +46,9 @@ await test("manifest accepts the build resources and rejects invalid declaration
     ["/excel/src/register.js", "/missing.js"],
     ["<Version>0.1.0.0</Version>", "<Version>0.2.0.0</Version>"],
     ["</Hosts>", "</Broken>"],
+    ['<?xml version="1.0" encoding="UTF-8"?>', '<?xml version="1.0"?><?xml version="1.0"?>'],
+    ["<!-- Local HTTPS URLs are sideload placeholders. -->", "<!-- invalid -- comment -->"],
+    ["<ProviderName>ricemath</ProviderName>", "<ProviderName>ricemath]]></ProviderName>"],
   ]) {
     assert.ok(before && after);
     const root = sandbox();
