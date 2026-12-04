@@ -8,3 +8,4 @@ The first gate stopped at staticcheck because its default cache is read-only. I 
 The repeated gate again passed Rust, fixture, and C tests. The diff has no whitespace errors; the current evidence does not justify changing mathematical code or weakening tests.
 The cache override resolved staticcheck; Go lint reports zero issues. The full gate is running Go race tests, with no reproduced code failure and no source changes needed so far.
 Go race tests and benchmarks passed; the unchanged gate is cross-building Go targets. I am waiting for the later MATLAB and Wine checks to establish the actual remaining failure.
+Go cross-builds completed successfully. Perl syntax, POD checks, and perlcritic passed; the gate continues through formatting and port tests.
