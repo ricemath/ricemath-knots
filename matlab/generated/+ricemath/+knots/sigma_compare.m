@@ -1,6 +1,6 @@
 function [out, err] = sigma_compare(a, b)
 %SIGMA_COMPARE Dehornoy order as -1, 0, 1; at most `MAX_WORK_LETTERS` work letters.
-%   [out, err] = ricemath.knots.sigma_compare(a, b)
+%   [out] = ricemath.knots.sigma_compare(a, b)
 %
 %   Inputs:
 %     a  braid, struct strands, letters.
@@ -8,11 +8,10 @@ function [out, err] = sigma_compare(a, b)
 %
 %   Outputs:
 %     out  integer, as double.
-%     err  Empty on success; C status and detail on failure.
-%   Omitting err raises ricemath:knots:<kind> on failure.
+%
+%   Errors:
+%     Optional last output err: empty on success; C status and detail on failure.
+%     Omitting err raises ricemath:knots:<kind> on failure.
+%
 %   Copyright (c) 2026 Kevin J. Rice
-[out, err] = ricemath_knots_call('sigma_compare', a, b);
-if nargout < 2 && ~isempty(err)
-    error(['ricemath:knots:' err.kind_name], '%s', err.reason);
-end
-end
+[out, err] = ricemath_knots_result(2, nargout, 'sigma_compare', a, b);
