@@ -19,11 +19,11 @@ function archive = build_pkg(out_dir, mex_file)
     assert(exist(mex_file, 'file') ~= 0, 'MEX file does not exist');
     description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
     version = regexp(description, 'Version: ([^\n]+)', 'tokens', 'once');
-    name = ['ricemath-knots-' version{1}];
+    package_name = ['ricemath-knots-' version{1}];
     stage = tempname(out_dir);
     mkdir(stage);
     cleanup = onCleanup(@() rmdir(stage, 's'));
-    package = fullfile(stage, name);
+    package = fullfile(stage, package_name);
     mkdir(package);
     inst = fullfile(package, 'inst');
     copyfile(fullfile(root, 'matlab', 'src'), inst);
@@ -46,6 +46,6 @@ function archive = build_pkg(out_dir, mex_file)
     end
     fprintf(fid, ' ricemath.knots.version\n');
     clear close_index;
-    archive = fullfile(out_dir, ['ricemath-knots-' version{1} '.tar.gz']);
-    tar(archive, {['ricemath-knots-' version{1}]}, stage);
+    archive = fullfile(out_dir, [package_name '.tar.gz']);
+    tar(archive, {package_name}, stage);
 end
