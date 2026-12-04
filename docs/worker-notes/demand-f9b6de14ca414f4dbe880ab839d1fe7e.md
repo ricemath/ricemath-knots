@@ -23,3 +23,4 @@ The final rerun passed Rust, C, and Go checks again and reached Perl validation.
 Perl lint and formatting passed again; its test suite is running. Wine runtime validation remains the only check not yet verified in a prior run.
 The final gate remains active in Perl tests with no failures. Continue to the full gate result; no changes to fixtures, lint rules, or optional checks.
 All 2827 Perl tests passed again. The gate advanced to WebAssembly and the remaining binding checks with both sandbox environment overrides in place.
+WebAssembly replay, all 80 Python tests, and MATLAB/Octave passed again. The final gate is completing Excel and Windows XLL validation.
