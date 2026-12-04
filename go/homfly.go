@@ -11,7 +11,7 @@ type homflyWeight struct {
 // HomflyPolynomial returns unitless P: v^-1 P(L+) - v P(L-) = z P(L0), P(unknot)=1.
 // InvalidInputError names pd above 20 crossings; NoValueError reports overflow or window limits.
 func HomflyPolynomial(pd *PdCode) (p Poly2, err error) {
-	defer alexRecover(&err)
+	defer alexRecover(func(e error) { err = e })
 	if pd.CrossingCount() > MaxHomflyCrossings {
 		return Poly2{}, &InvalidInputError{"pd", "more than MAX_HOMFLY_CROSSINGS crossings"}
 	}
