@@ -13,7 +13,10 @@ use Math::RiceMath::Knots ();
 my $Pd = 'Math::RiceMath::Knots::Pd::PdCode';
 my $Co = 'Math::RiceMath::Knots::Colorings';
 
-sub pd_of { return $Pd->new( Fixture::crossings( $_[0]{pd} ) ) }
+sub pd_of {
+    my ($row) = @_;
+    return $Pd->new( Fixture::crossings( $row->{pd} ) );
+}
 
 my %RUN = (
     fox_coloring_count     => sub { $Co->can('fox_coloring_count')->( pd_of( $_[0] ), $_[0]{ints} ) },
