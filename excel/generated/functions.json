@@ -1,0 +1,573 @@
+{
+  "functions": [
+    {
+      "id": "ALEXANDER_POLYNOMIAL",
+      "name": "ALEXANDER_POLYNOMIAL",
+      "description": "The symmetric Alexander polynomial in t, normalized at t = 1.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; a knot with 0..20 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONWAY_POLYNOMIAL",
+      "name": "CONWAY_POLYNOMIAL",
+      "description": "The Conway polynomial in z.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; a knot with 0..20 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KNOT_DETERMINANT",
+      "name": "KNOT_DETERMINANT",
+      "description": "The knot determinant, the absolute Alexander value at -1.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; a knot with 0..20 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ARF_INVARIANT",
+      "name": "ARF_INVARIANT",
+      "description": "The Arf invariant, the Conway coefficient of z^2 modulo 2.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; a knot with 0..20 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BRAID_CLOSURE",
+      "name": "BRAID_CLOSURE",
+      "description": "The oriented closure; every strand must participate.",
+      "parameters": [
+        {
+          "name": "b",
+          "description": "Dimensionless range read row by row: strands 2..16, then 0..64 signed nonzero letters with absolute value below strands.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXPONENT_SUM",
+      "name": "EXPONENT_SUM",
+      "description": "The signed letter count.",
+      "parameters": [
+        {
+          "name": "b",
+          "description": "Dimensionless range read row by row: strands 2..16, then 0..64 signed nonzero letters with absolute value below strands.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FOX_COLORING_COUNT",
+      "name": "FOX_COLORING_COUNT",
+      "description": "The exact number of Fox colourings, including constant ones.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..64 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Dimensionless prime in 2..65535.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_TRICOLORABLE",
+      "name": "IS_TRICOLORABLE",
+      "description": "Tests for a nonconstant 3-colouring.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..64 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FOX_COLORING_COUNT_MOD",
+      "name": "FOX_COLORING_COUNT_MOD",
+      "description": "The exact number of colourings modulo n.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..64 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless modulus in 2..65535.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_FOX_COLORABLE",
+      "name": "IS_FOX_COLORABLE",
+      "description": "Tests for a nonconstant colouring modulo n.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..64 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless modulus in 2..65535.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HANDLE_REDUCE",
+      "name": "HANDLE_REDUCE",
+      "description": "Handle reduction with a 4096-letter work limit.",
+      "parameters": [
+        {
+          "name": "b",
+          "description": "Dimensionless range read row by row: strands 2..16, then 0..64 signed nonzero letters with absolute value below strands.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IS_TRIVIAL_BRAID",
+      "name": "IS_TRIVIAL_BRAID",
+      "description": "Tests whether the braid is the identity.",
+      "parameters": [
+        {
+          "name": "b",
+          "description": "Dimensionless range read row by row: strands 2..16, then 0..64 signed nonzero letters with absolute value below strands.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BRAIDS_EQUAL",
+      "name": "BRAIDS_EQUAL",
+      "description": "Tests equality of braids with the same strand count.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless range read row by row: strands 2..16, then 0..64 signed nonzero letters with absolute value below strands.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless range read row by row: strands 2..16, then 0..64 signed nonzero letters with absolute value below strands.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIGMA_COMPARE",
+      "name": "SIGMA_COMPARE",
+      "description": "Compares braids of the same strand count in Dehornoy order.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless range read row by row: strands 2..16, then 0..64 signed nonzero letters with absolute value below strands.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless range read row by row: strands 2..16, then 0..64 signed nonzero letters with absolute value below strands.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BURAU_MATRIX",
+      "name": "BURAU_MATRIX",
+      "description": "The unreduced Burau matrix over Laurent polynomials in t.",
+      "parameters": [
+        {
+          "name": "b",
+          "description": "Dimensionless range read row by row: strands 2..16, then 0..64 signed nonzero letters with absolute value below strands.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMPONENT_COUNT",
+      "name": "COMPONENT_COUNT",
+      "description": "The number of link components, one for the empty code.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..64 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WRITHE",
+      "name": "WRITHE",
+      "description": "The signed crossing sum.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..64 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LINKING_NUMBER",
+      "name": "LINKING_NUMBER",
+      "description": "Half the signed crossing sum between distinct components.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..64 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "i",
+          "description": "Dimensionless zero-based component index, below component count.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Dimensionless zero-based component index, below component count and different from i.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KAUFFMAN_BRACKET",
+      "name": "KAUFFMAN_BRACKET",
+      "description": "The Kauffman bracket, with unknot value one.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..24 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JONES_POLYNOMIAL",
+      "name": "JONES_POLYNOMIAL",
+      "description": "The writhe-normalized Jones polynomial.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..24 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ALL_A_STATE_CIRCLES",
+      "name": "ALL_A_STATE_CIRCLES",
+      "description": "Counts circles after all A-smoothings.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..64 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ALL_B_STATE_CIRCLES",
+      "name": "ALL_B_STATE_CIRCLES",
+      "description": "Counts circles after all B-smoothings.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..64 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_PLUS_ADEQUATE",
+      "name": "IS_PLUS_ADEQUATE",
+      "description": "Tests whether each A-smoothing joins distinct state circles.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..64 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_MINUS_ADEQUATE",
+      "name": "IS_MINUS_ADEQUATE",
+      "description": "Tests whether each B-smoothing joins distinct state circles.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..64 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HOMFLY_POLYNOMIAL",
+      "name": "HOMFLY_POLYNOMIAL",
+      "description": "The HOMFLY-PT polynomial in v and z.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..20 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BRAID_INDEX_LOWER_BOUND",
+      "name": "BRAID_INDEX_LOWER_BOUND",
+      "description": "The Morton-Franks-Williams braid index lower bound.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..20 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MIRROR",
+      "name": "MIRROR",
+      "description": "The mirror diagram with labels preserved.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..64 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SEIFERT_CIRCLE_COUNT",
+      "name": "SEIFERT_CIRCLE_COUNT",
+      "description": "Counts circles after oriented smoothing.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..64 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_ALTERNATING",
+      "name": "IS_ALTERNATING",
+      "description": "Tests alternating over and under passes on every component.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..64 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KINK_COUNT",
+      "name": "KINK_COUNT",
+      "description": "Counts Reidemeister I kinks.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..64 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REMOVE_KINKS",
+      "name": "REMOVE_KINKS",
+      "description": "Removes Reidemeister I kinks one at a time.",
+      "parameters": [
+        {
+          "name": "pd",
+          "description": "Dimensionless crossing labels, four per row; 0..64 crossings, labels 1..128.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
