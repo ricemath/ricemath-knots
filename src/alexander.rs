@@ -391,12 +391,13 @@ mod mutant_tests {
         // Given a triangular minor, elimination returns its diagonal product
         // without overflowing on an unused square of the first pivot.
         let pivot = 1_i128 << 64;
-        let mut matrix = [[0_i128; MINOR]; MINOR];
-        for row in matrix.iter_mut().take(2) {
-            *row.first_mut().unwrap() = pivot;
+        for (row, column) in [(0, 1), (1, 0)] {
+            let mut matrix = [[0_i128; MINOR]; MINOR];
+            *matrix.first_mut().unwrap().first_mut().unwrap() = pivot;
+            *matrix.get_mut(1).unwrap().get_mut(1).unwrap() = 1;
+            *matrix.get_mut(row).unwrap().get_mut(column).unwrap() = pivot;
+            assert_eq!(determinant(matrix, 2), Ok(pivot));
         }
-        *matrix.get_mut(1).unwrap().get_mut(1).unwrap() = 1;
-        assert_eq!(determinant(matrix, 2), Ok(pivot));
     }
 
     #[test]
