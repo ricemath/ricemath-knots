@@ -97,8 +97,7 @@ static void test_##name(HMODULE module, XLOPER12 *input, const rm_knots_pd *pd) 
 #define UDF(name, id, shape, help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
-#define XLL_REPLAY_SOURCE "replay.c"
-#include XLL_REPLAY_SOURCE
+#include <../tests/replay.c>
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     WCHAR path[32768];
