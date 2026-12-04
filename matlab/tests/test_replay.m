@@ -1,8 +1,5 @@
-function test_replay()
-    % TEST_REPLAY Compare every native producer row with the MATLAB wrappers.
-    % Copyright (c) 2026 Kevin J. Rice
-end
-
+% TEST_REPLAY Compare every native producer row with the MATLAB wrappers.
+% Copyright (c) 2026 Kevin J. Rice
 %!function values = decode(words, raw)
 %! if strcmp(words, '-')
 %!   values = [];

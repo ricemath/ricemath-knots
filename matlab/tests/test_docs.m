@@ -1,8 +1,5 @@
-function test_docs()
-    % TEST_DOCS Keep the documented example equal to the executable file.
-    % Copyright (c) 2026 Kevin J. Rice
-end
-
+% TEST_DOCS Keep the documented example equal to the executable file.
+% Copyright (c) 2026 Kevin J. Rice
 %!test
 %! doc = fileread('docs/matlab.md');
 %! script = fileread('matlab/examples/example.m');

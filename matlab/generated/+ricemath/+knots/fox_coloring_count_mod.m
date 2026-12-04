@@ -11,7 +11,7 @@ function [out_lo, out_hi, err] = fox_coloring_count_mod(pd, n)
 %     out_hi  unsigned integer, as double.
 %
 %   Errors:
-%     Optional err returns C status and detail; otherwise raises ricemath:knots:<kind>.
+%     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 [out_lo, out_hi, err] = ricemath_knots_result(3, nargout, 'fox_coloring_count_mod', pd, n);

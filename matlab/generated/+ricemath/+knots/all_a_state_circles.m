@@ -9,7 +9,7 @@ function [out, err] = all_a_state_circles(pd)
 %     out  count, as double.
 %
 %   Errors:
-%     Optional err returns C status and detail; otherwise raises ricemath:knots:<kind>.
+%     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 [out, err] = ricemath_knots_result(2, nargout, 'all_a_state_circles', pd);

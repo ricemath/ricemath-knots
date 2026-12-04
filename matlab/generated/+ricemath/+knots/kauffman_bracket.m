@@ -9,7 +9,7 @@ function [out, err] = kauffman_bracket(pd)
 %     out  struct low, len, coeffs.
 %
 %   Errors:
-%     Optional err returns C status and detail; otherwise raises ricemath:knots:<kind>.
+%     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 [out, err] = ricemath_knots_result(2, nargout, 'kauffman_bracket', pd);
