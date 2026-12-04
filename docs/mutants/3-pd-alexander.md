@@ -1,4 +1,4 @@
-36 originally missed; killed by this row: pending verification; equivalent: pending verification.
+36 originally missed; 9 kill witnesses added (verification in progress); 25 equivalent; 2 unresolved.
 
 The locations below use the original packet coordinates; added tests are confined to
 `#[cfg(test)]` modules and `tests/mutants_3_pd_alexander.rs`.
@@ -19,9 +19,9 @@ small matrices, crossing constraints or single-kink smoothing, rather than knot 
 | bracket.rs:57:49 | `+` to `*` | Witness: highest_supported_label_can_be_joined checks storage for label 48. |
 | bracket.rs:57:49 | `+` to `-` | Witness: highest_supported_label_can_be_joined checks storage for label 48. |
 | bracket.rs:105:45 | `*` to `/` | Witness: two_strand_shortcut_is_used_for_a_kink checks the exponent of the one-crossing bracket. |
-| bracket.rs:157:53 | `+` to `*` | Unresolved: the counts table loses column 24, requiring a noncanonical 24-crossing state sum to expose it. |
-| bracket.rs:157:53 | `+` to `-` | Unresolved: the counts table loses columns 23 and 24, requiring a large noncanonical state sum to expose it. |
-| bracket.rs:164:45 | `==` to `!=` | Equivalent: globally swapping A and B pairs reflects a_count around n, and the final exponent convention is swapped consistently. |
+| bracket.rs:157:53 | `+` to `*` | Unresolved: the counts table loses column 24, requiring a noncanonical 24-crossing state sum to expose it; no witness meeting the five-second test limit is established. |
+| bracket.rs:157:53 | `+` to `-` | Unresolved: the counts table loses columns 23 and 24, requiring a large noncanonical state sum to expose it; no witness meeting the five-second test limit is established. |
+| bracket.rs:164:45 | `==` to `!=` | Equivalent: swapping every state bit exchanges the two smoothing cases while preserving their assigned A counts, so the same states are summed. |
 | colorings.rs:307:16 | `>` to `>=` | Equivalent: the extra modular square after exp reaches zero is unused and the reduced base square fits u32. |
 | colorings.rs:317:15 | `>` to `>=` | Equivalent: exp=0 executes one empty iteration and the existing post-shift break returns the same accumulator. |
 | colorings.rs:410:18 | `*` to `+` | Equivalent: p+p <= p*p delays the shortcut, and all smaller divisors have already been removed when it eventually fires. |
