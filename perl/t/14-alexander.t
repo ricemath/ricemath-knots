@@ -30,7 +30,8 @@ sub closure {
 
 my %RUN = (
     alexander_polynomial => sub {
-        laurent( $Al->can('alexander_polynomial')->( $Pd->new( Fixture::crossings( $_[0]{pd} ) ) ) );
+        laurent(
+            $Al->can('alexander_polynomial')->( $Pd->new( Fixture::crossings( $_[0]{pd} ) ) ) );
     },
     conway_polynomial => sub {
         laurent( $Al->can('conway_polynomial')->( $Pd->new( Fixture::crossings( $_[0]{pd} ) ) ) );
