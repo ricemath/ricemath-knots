@@ -7,8 +7,14 @@
 #include <stddef.h>
 static unsigned registered;
 static unsigned failures;
+static unsigned frees;
 static const char *const names[] = {
 #define UDF(name, id, shape, help) "KNOTS." #id,
+#include "udf_list.h"
+#undef UDF
+};
+static const char *const procedures[] = {
+#define UDF(name, id, shape, help) "xll_" #name,
 #include "udf_list.h"
 #undef UDF
 };
@@ -24,12 +30,12 @@ __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args
 int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR path[] = {4, 't', 'e', 's', 't'};
     if (fn == xlGetName && result != NULL) { result->xltype = xltypeStr; result->val.str = path; return xlretSuccess; }
-    if (fn == xlFree) { return xlretSuccess; }
-    if (fn == xlCoerce && count == 2 && result != NULL && args != NULL && args[0] != NULL) { *result = *args[0]; return xlretSuccess; }
+    if (fn == xlFree) { ++frees; return xlretSuccess; }
+    if (fn == xlCoerce && count == 2 && result != NULL && args != NULL && args[0] != NULL) { *result = *args[0]; result->xltype |= xlbitXLFree; return xlretSuccess; }
     if (fn == xlfRegister && count == 10 && args != NULL && result != NULL) {
         unsigned matches = 0;
         for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i) {
-            if (text_equal(args[3], names[i])) { ++seen[i]; ++matches; }
+            if (text_equal(args[3], names[i])) { ++seen[i]; ++matches; check(text_equal(args[1], procedures[i])); }
         }
         check(matches == 1 && text_equal(args[2], "QQ$") && text_equal(args[6], "ricemath knots"));
         check(text_equal(args[4], "pd") && args[9]->xltype == xltypeStr);
@@ -42,7 +48,7 @@ typedef int (WINAPI *auto_fn)(void);
 static FARPROC symbol(HMODULE module, const char *name) { FARPROC out = GetProcAddress(module, name); check(out != NULL); return out; }
 static void compare_poly(const XLOPER12 *actual, const rm_knots_laurent *expected) {
     check(actual->xltype == xltypeMulti && actual->val.array.rows == 1 && actual->val.array.columns == (int32_t)expected->len + 2);
-    if (actual->xltype != xltypeMulti || actual->val.array.lparray == NULL) { return; }
+    if (actual->xltype != xltypeMulti || actual->val.array.lparray == NULL || actual->val.array.columns != (int32_t)expected->len + 2) { return; }
     const XLOPER12 *cells = actual->val.array.lparray;
     check(cells[0].val.num == (double)expected->low && cells[1].val.num == (double)expected->len);
     for (uint32_t i = 0; i < expected->len && i < RM_KNOTS_LAURENT_TERMS; ++i) { check(cells[i + 2].xltype == xltypeNum && cells[i + 2].val.num == (double)expected->coeffs[i]); }
@@ -55,7 +61,8 @@ static void test_##name(HMODULE module, XLOPER12 *input, const rm_knots_pd *pd) 
     FARPROC proc = symbol(module, "xll_" #name); udf_fn call = NULL; memcpy((void *)&call, (const void *)&proc, sizeof(call)); \
     if (call != NULL) { const XLOPER12 *result = call(input); VERIFY_##shape(name, result, pd); \
         XLOPER12 *cells = input->val.array.lparray; double saved = cells[0].val.num; cells[0].val.num = 0; result = call(input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); cells[0].val.num = saved; \
-        input->val.array.columns = 3; result = call(input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); input->val.array.columns = 4; } }
+        cells[0].val.num = cells[1].val.num; result = call(input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); cells[0].val.num = saved; \
+        unsigned before = frees; input->val.array.columns = 3; result = call(input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); check(frees == before + 1); input->val.array.columns = 4; } }
 #include "udf_list.h"
 #undef UDF
 int main(int argc, char **argv) {
