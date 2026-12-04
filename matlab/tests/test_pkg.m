@@ -1,33 +1,26 @@
-function test_pkg()
-    % TEST_PKG Install and load only from a temporary local package prefix.
+function test_pkg(folder, mex_file)
+    % TEST_PKG Install and load in an isolated Octave process.
     % Copyright (c) 2026 Kevin J. Rice
+    addpath(fullfile(pwd(), 'matlab', 'pkg'));
+    archive = build_pkg(fullfile(folder, 'build'), mex_file);
+    pkg('prefix', fullfile(folder, 'prefix'), fullfile(folder, 'arch'));
+    pkg('local_list', fullfile(folder, 'packages'));
+    pkg('install', '-local', archive);
+    pkg('load', 'ricemath-knots');
+    assert(strncmp(which('ricemath_knots_mex'), folder, length(folder)));
+    assert(strncmp(which('ricemath.knots.writhe'), folder, length(folder)));
+    assert(ricemath.knots.writhe(zeros(0, 4)), 0);
+    cleanup = onCleanup(@() pkg('uninstall', 'ricemath-knots'));
+    pkg('unload', 'ricemath-knots');
 end
 
-%!function restore_pkg(prefix, arch, list, old_path, folder)
-%! pkg('prefix', prefix, arch);
-%! pkg('local_list', list);
-%! path(old_path);
-%! if exist(folder, 'dir')
-%!   rmdir(folder, 's');
-%! end
-%!endfunction
-
 %!test
-%! addpath('matlab/pkg');
 %! folder = tempname();
 %! mkdir(folder);
-%! [prefix, arch] = pkg('prefix');
-%! list = pkg('local_list');
-%! old_path = path();
-%! cleanup = onCleanup(@() restore_pkg(prefix, arch, list, old_path, folder));
-%! archive = build_pkg(fullfile(folder, 'build'), which('ricemath_knots_mex'));
-%! pkg('prefix', fullfile(folder, 'prefix'), fullfile(folder, 'arch'));
-%! pkg('local_list', fullfile(folder, 'packages'));
-%! pkg('install', '-local', archive);
-%! rmpath('matlab/src', 'matlab/generated', 'target/matlab');
-%! pkg('load', 'ricemath-knots');
-%! assert(strncmp(which('ricemath_knots_mex'), folder, length(folder)));
-%! assert(strncmp(which('ricemath.knots.writhe'), folder, length(folder)));
-%! assert(ricemath.knots.writhe(zeros(0, 4)), 0);
-%! pkg('unload', 'ricemath-knots');
-%! pkg('uninstall', 'ricemath-knots');
+%! cleanup = onCleanup(@() rmdir(folder, 's'));
+%! mex_file = which('ricemath_knots_mex');
+%! command = sprintf(['XDG_CONFIG_HOME="%s" octave --no-gui --no-window-system ' ...
+%!   '--norc --quiet --eval "addpath(''matlab/tests''); test_pkg(''%s'', ''%s'')"'], ...
+%!   folder, folder, mex_file);
+%! [status, output] = system(command);
+%! assert(status == 0, output);

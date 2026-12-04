@@ -12,6 +12,8 @@ end
 %!   '<!-- expected output of matlab/examples/example.m -->\s*```text\n([\s\S]*?)```', ...
 %!   'tokens', 'once');
 %! assert(~isempty(expected), 'Missing expected output');
+%! addpath(fullfile(pwd(), 'matlab/src'), fullfile(pwd(), 'matlab/generated'), ...
+%!         fullfile(pwd(), 'target/matlab'));
 %! actual = evalc("run('matlab/examples/example.m')");
 %! want = strsplit(expected{1}, '\n');
 %! got = strsplit(actual, '\n');
