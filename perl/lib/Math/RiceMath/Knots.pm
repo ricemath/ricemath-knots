@@ -19,17 +19,43 @@ our @EXPORT_OK = qw(BraidWord PdCode Roles LaurentPoly Poly2
     braid_closure exponent_sum
     fox_coloring_count is_tricolorable fox_coloring_count_mod is_fox_colorable);
 
-sub fox_coloring_count     { my @args = @_; return Math::RiceMath::Knots::Colorings::fox_coloring_count(@args) }
-sub is_tricolorable        { my @args = @_; return Math::RiceMath::Knots::Colorings::is_tricolorable(@args) }
-sub fox_coloring_count_mod { my @args = @_; return Math::RiceMath::Knots::Colorings::fox_coloring_count_mod(@args) }
-sub is_fox_colorable       { my @args = @_; return Math::RiceMath::Knots::Colorings::is_fox_colorable(@args) }
+sub fox_coloring_count {
+    my @args = @_;
+    return Math::RiceMath::Knots::Colorings::fox_coloring_count(@args);
+}
 
-sub alexander_polynomial { my @args = @_; return Math::RiceMath::Knots::Alexander::alexander_polynomial(@args) }
-sub conway_polynomial    { my @args = @_; return Math::RiceMath::Knots::Alexander::conway_polynomial(@args) }
-sub knot_determinant     { my @args = @_; return Math::RiceMath::Knots::Alexander::knot_determinant(@args) }
-sub arf_invariant        { my @args = @_; return Math::RiceMath::Knots::Alexander::arf_invariant(@args) }
-sub braid_closure        { my @args = @_; return Math::RiceMath::Knots::Braids::braid_closure(@args) }
-sub exponent_sum         { my @args = @_; return Math::RiceMath::Knots::Braids::exponent_sum(@args) }
+sub is_tricolorable {
+    my @args = @_;
+    return Math::RiceMath::Knots::Colorings::is_tricolorable(@args);
+}
+
+sub fox_coloring_count_mod {
+    my @args = @_;
+    return Math::RiceMath::Knots::Colorings::fox_coloring_count_mod(@args);
+}
+
+sub is_fox_colorable {
+    my @args = @_;
+    return Math::RiceMath::Knots::Colorings::is_fox_colorable(@args);
+}
+
+sub alexander_polynomial {
+    my @args = @_;
+    return Math::RiceMath::Knots::Alexander::alexander_polynomial(@args);
+}
+
+sub conway_polynomial {
+    my @args = @_;
+    return Math::RiceMath::Knots::Alexander::conway_polynomial(@args);
+}
+
+sub knot_determinant {
+    my @args = @_;
+    return Math::RiceMath::Knots::Alexander::knot_determinant(@args);
+}
+sub arf_invariant { my @args = @_; return Math::RiceMath::Knots::Alexander::arf_invariant(@args) }
+sub braid_closure { my @args = @_; return Math::RiceMath::Knots::Braids::braid_closure(@args) }
+sub exponent_sum  { my @args = @_; return Math::RiceMath::Knots::Braids::exponent_sum(@args) }
 
 sub BraidWord   { return 'Math::RiceMath::Knots::Braid' }
 sub PdCode      { return 'Math::RiceMath::Knots::Pd::PdCode' }
