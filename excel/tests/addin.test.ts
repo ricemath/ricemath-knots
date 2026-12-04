@@ -29,7 +29,6 @@ await test("metadata is current and rejects changed or missing documentation", (
   const stale = run(root, "functions-json", "--check");
   assert.notEqual(stale.status, 0);
   assert.match(String(stale.stderr), /ALEXANDER_POLYNOMIAL.*line/);
-  change(root, "src/functions.ts", /unused/.source, "unused");
   const path = join(root, "excel/src/functions.ts");
   writeFileSync(path, readFileSync(path, "utf8").replace(/@param pd [^\n]+/, "@param pd"));
   assert.match(String(run(root, "functions-json").stderr), /ALEXANDER_POLYNOMIAL.*param/);
