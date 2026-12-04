@@ -19,3 +19,4 @@ Octave completed with zero failures in 20 seconds, and all ten Excel tests passe
 Every stage before Wine passed; wineserver cannot write /run/user/1000 in this sandbox. Rerun with a private writable XDG_RUNTIME_DIR under target/, preserving every gate check.
 The final verification rerun includes writable cache and Wine runtime directories; the repository changes still consist only of this required work record.
 Final rerun again passed Rust and Go checks and is progressing through Perl checks; no source fix is indicated by the reproduced behavior.
+Perl syntax, POD, critic, and formatting passed again; fixture tests continue without failures while awaiting final Wine verification.
