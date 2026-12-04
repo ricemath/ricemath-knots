@@ -1,4 +1,4 @@
-function [out] = is_alternating(pd)
+function [out, err] = is_alternating(pd)
 %IS_ALTERNATING Test whether the diagram is alternating.
 %   [out] = ricemath.knots.is_alternating(pd)
 %
@@ -12,4 +12,4 @@ function [out] = is_alternating(pd)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out] = ricemath_knots_call('is_alternating', pd);
+[out, err] = ricemath_knots_result(2, nargout, 'is_alternating', pd);

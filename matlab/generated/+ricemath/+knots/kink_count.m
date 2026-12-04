@@ -1,4 +1,4 @@
-function [out] = kink_count(pd)
+function [out, err] = kink_count(pd)
 %KINK_COUNT Count the Reidemeister I kinks.
 %   [out] = ricemath.knots.kink_count(pd)
 %
@@ -12,4 +12,4 @@ function [out] = kink_count(pd)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out] = ricemath_knots_call('kink_count', pd);
+[out, err] = ricemath_knots_result(2, nargout, 'kink_count', pd);

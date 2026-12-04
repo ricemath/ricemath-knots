@@ -1,4 +1,4 @@
-function [out] = burau_matrix(b)
+function [out, err] = burau_matrix(b)
 %BURAU_MATRIX Unreduced Burau matrix in t, in row-major order.
 %   [out] = ricemath.knots.burau_matrix(b)
 %
@@ -12,4 +12,4 @@ function [out] = burau_matrix(b)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out] = ricemath_knots_call('burau_matrix', b);
+[out, err] = ricemath_knots_result(2, nargout, 'burau_matrix', b);

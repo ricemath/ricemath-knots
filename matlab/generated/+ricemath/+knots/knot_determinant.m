@@ -1,4 +1,4 @@
-function [out] = knot_determinant(pd)
+function [out, err] = knot_determinant(pd)
 %KNOT_DETERMINANT Knot determinant; knots up to `MAX_ALEXANDER_CROSSINGS` crossings.
 %   [out] = ricemath.knots.knot_determinant(pd)
 %
@@ -12,4 +12,4 @@ function [out] = knot_determinant(pd)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out] = ricemath_knots_call('knot_determinant', pd);
+[out, err] = ricemath_knots_result(2, nargout, 'knot_determinant', pd);

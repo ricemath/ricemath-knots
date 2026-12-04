@@ -1,4 +1,4 @@
-function [out] = is_tricolorable(pd)
+function [out, err] = is_tricolorable(pd)
 %IS_TRICOLORABLE Test nonconstant 3-colourability; up to `MAX_CROSSINGS` crossings.
 %   [out] = ricemath.knots.is_tricolorable(pd)
 %
@@ -12,4 +12,4 @@ function [out] = is_tricolorable(pd)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out] = ricemath_knots_call('is_tricolorable', pd);
+[out, err] = ricemath_knots_result(2, nargout, 'is_tricolorable', pd);

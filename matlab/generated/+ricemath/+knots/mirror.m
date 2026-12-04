@@ -1,4 +1,4 @@
-function [out] = mirror(pd)
+function [out, err] = mirror(pd)
 %MIRROR Mirror the diagram.
 %   [out] = ricemath.knots.mirror(pd)
 %
@@ -12,4 +12,4 @@ function [out] = mirror(pd)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out] = ricemath_knots_call('mirror', pd);
+[out, err] = ricemath_knots_result(2, nargout, 'mirror', pd);

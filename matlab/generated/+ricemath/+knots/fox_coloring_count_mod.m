@@ -1,4 +1,4 @@
-function [out_lo, out_hi] = fox_coloring_count_mod(pd, n)
+function [out_lo, out_hi, err] = fox_coloring_count_mod(pd, n)
 %FOX_COLORING_COUNT_MOD Call fox_coloring_count_mod of the ricemath knots C library.
 %   [out_lo, out_hi] = ricemath.knots.fox_coloring_count_mod(pd, n)
 %
@@ -14,4 +14,4 @@ function [out_lo, out_hi] = fox_coloring_count_mod(pd, n)
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[out_lo, out_hi] = ricemath_knots_call('fox_coloring_count_mod', pd, n);
+[out_lo, out_hi, err] = ricemath_knots_result(3, nargout, 'fox_coloring_count_mod', pd, n);

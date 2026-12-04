@@ -1,4 +1,4 @@
-function [v] = version()
+function [v, err] = version()
 %VERSION The version of the core library.
 %   [v] = ricemath.knots.version()
 %
@@ -11,4 +11,4 @@ function [v] = version()
 %     ricemath:knots:<kind> with the detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-[v] = ricemath_knots_call('version');
+[v, err] = ricemath_knots_result(2, nargout, 'version');
