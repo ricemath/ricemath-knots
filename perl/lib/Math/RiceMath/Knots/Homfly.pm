@@ -37,7 +37,8 @@ sub binomial {
 }
 
 sub add_unlink {
-    my ( $pd, $coeff, $v, $z, $extra, $acc ) = @_;
+    my ( $pd, $term, $extra, $acc ) = @_;
+    my ( $coeff, $v, $z ) = @{$term};
     my $degree = $pd->component_count + $extra - 1;
     for my $j ( 0 .. $degree ) {
         my $c = Math::RiceMath::Knots::Poly::mul( $coeff, binomial( $degree, $j ) );
@@ -48,14 +49,18 @@ sub add_unlink {
 }
 
 sub descend {
-    my ( $pd, $coeff, $v, $z, $extra, $acc ) = @_;
+    my ( $pd, $term, $extra, $acc ) = @_;
+    my ( $coeff, $v, $z ) = @{$term};
     my $x = first_bad($pd);
-    return add_unlink(@_) if !defined $x;
+    return add_unlink( $pd, $term, $extra, $acc ) if !defined $x;
     my $s = $pd->sign($x);
-    descend( $pd->switched($x), $coeff, $v + 2 * $s, $z, $extra, $acc );
+    descend( $pd->switched($x), [ $coeff, $v + 2 * $s, $z ], $extra, $acc );
     my ( $smooth, $circles ) = $pd->smoothed($x);
-    descend( $smooth, Math::RiceMath::Knots::Poly::mul( $coeff, $s ),
-        $v + $s, $z + 1, $extra + $circles, $acc );
+    descend(
+        $smooth,
+        [ Math::RiceMath::Knots::Poly::mul( $coeff, $s ), $v + $s, $z + 1 ],
+        $extra + $circles, $acc
+    );
     return;
 }
 
@@ -64,7 +69,7 @@ sub homfly_polynomial {
     Math::RiceMath::Knots::Error::InvalidInput->throw( 'pd', 'too many HOMFLY crossings' )
         if $pd->crossing_count > 20;
     my $out = Math::RiceMath::Knots::Poly::Poly2->zero;
-    descend( $pd, 1, 0, 0, 0, $out );
+    descend( $pd, [ 1, 0, 0 ], 0, $out );
     return $out;
 }
 

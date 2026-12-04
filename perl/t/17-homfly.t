@@ -30,15 +30,11 @@ sub polynomial {
     return [] if $p->is_zero;
     my ( $vl, $vh ) = @{ $p->v_range };
     my ( $zl, $zh ) = @{ $p->z_range };
-    return [
-        $vl, $zl,
-        $vh - $vl + 1,
-        $zh - $zl + 1,
-        map {
-            my $v = $_;
-            map { $p->coefficient( $v, $_ ) } $zl .. $zh
-        } $vl .. $vh
-    ];
+    my @coefficients;
+    for my $v ( $vl .. $vh ) {
+        push @coefficients, map { $p->coefficient( $v, $_ ) } $zl .. $zh;
+    }
+    return [ $vl, $zl, $vh - $vl + 1, $zh - $zl + 1, @coefficients ];
 }
 
 sub run_row {
