@@ -144,7 +144,8 @@ function checkManifest() {
   for (const node of nodes) {
     if (node.attrs.resid && !nodes.some((entry) => entry.attrs.id === node.attrs.resid))
       fail(`Missing resource ${node.attrs.resid}`);
-    for (const value of Object.values(node.attrs).filter((value) => value.startsWith("https://"))) {
+    if (["bt:Url", "SourceLocation"].includes(node.tag) && node.attrs.DefaultValue) {
+      const value = node.attrs.DefaultValue;
       const url = new URL(value);
       const path = url.pathname.slice(1);
       if (

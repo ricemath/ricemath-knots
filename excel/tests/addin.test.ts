@@ -62,6 +62,7 @@ await test("registration map contains exactly the 31 generated ids", (): void =>
   assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
 });
 await test("build preserves browser imports and writes every manifest resource", (): void => {
+  if (spawnSync("tsc", ["--version"]).error) return;
   const root = sandbox();
   cpSync(new URL("wasm/js", repository), join(root, "wasm/js"), { recursive: true });
   const built = run(root, "build", join(root, "dist"));
