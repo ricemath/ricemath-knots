@@ -3,3 +3,4 @@ Write fixture replay and edge tests first, then preserve Rust operation order an
 Limit product edits to the six named Perl paths; run focused tests and the project gate.
 Replay test fails on the base as required; implementing handle reduction, Burau column updates and signed diagram invariants.
 All fourteen functions and root exports are written; focused replay is running before lint and full gate checks.
+Focused replay passes all 1016 assertions in 53 seconds; fixing Perl lint names and test structure before the full gate.
