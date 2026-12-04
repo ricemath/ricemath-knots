@@ -36,16 +36,13 @@ static void rmx_fail(const char *kind, const char *msg)
 /* Copy all caller-owned status fields before its stack storage expires. */
 static mxArray *rmx_error(int32_t status, const rm_knots_error_detail *d)
 {
-    const char *names[] = {"code", "kind", "kind_name", "position", "set", "expected", "found",
-                          "index", "expected_value", "found_value", "field", "reason"};
+    const char *names[] = {"code", "kind", "position", "set", "expected", "found", "index",
+                          "expected_value", "found_value", "kind_name", "field", "reason"};
     mxArray *out = mxCreateStructMatrix(1, 1, 12, names);
-    const int32_t position = status / 256 - 1;
     const double values[] = {(double)status, (double)rm_knots_error_kind(status),
-        (double)position, (double)d->set, (double)d->expected, (double)d->found,
+        (double)(status / 256 - 1), (double)d->set, (double)d->expected, (double)d->found,
         (double)d->index, d->expected_value, d->found_value};
-    const char *keys[] = {"code", "kind", "position", "set", "expected", "found", "index",
-                         "expected_value", "found_value"};
-    for (size_t k = 0; k < 9; k++) { mxSetField(out, 0, keys[k], mxCreateDoubleScalar(values[k])); }
+    for (size_t k = 0; k < 9; k++) { mxSetField(out, 0, names[k], mxCreateDoubleScalar(values[k])); }
     mxSetField(out, 0, "kind_name", mxCreateString(rm_knots_error_kind_name(status)));
     mxSetField(out, 0, "field", mxCreateString(d->field));
     mxSetField(out, 0, "reason", mxCreateString(d->reason));
@@ -219,13 +216,6 @@ static void rmx_prepare(const rmx_entry *e, const rmx_args *a, rmx_res *r)
     r->workspace = mxCalloc(33280, sizeof *r->workspace);
 }
 
-static void rmx_discard(size_t count, mxArray *outs[])
-{
-    for (size_t k = 0; k < count; k++) {
-        if (outs[k] != NULL) { mxDestroyArray(outs[k]); }
-    }
-}
-
 static void rmx_conversion_error(const rmx_entry *e, size_t k, const char *reason, mxArray *plhs[])
 {
     rm_knots_error_detail d;
@@ -264,7 +254,9 @@ static void rmx_run(const rmx_entry *e, const rmx_args *a0, const rmx_scalars *s
         mxFree(r.workspace);
         if (st != 0) {
             mxFree(r.matrix);
-            rmx_discard(strlen(e->out), outs);
+            for (size_t k = 0; k < strlen(e->out); k++) {
+                if (outs[k] != NULL) { mxDestroyArray(outs[k]); }
+            }
             rmx_failure(strlen(e->out), plhs, st, &d);
             return;
         }

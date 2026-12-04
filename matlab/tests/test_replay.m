@@ -6,10 +6,9 @@
 %!   return;
 %! end
 %! values = hex2num(char(strsplit(words, ','))).';
-%! if raw == 1
-%!   values = double(typecast(values, 'int64'));
-%! elseif raw == 2
-%!   values = double(typecast(values, 'uint64'));
+%! types = {'int64', 'uint64'};
+%! if raw ~= 0
+%!   values = double(typecast(values, types{raw}));
 %! end
 %!endfunction
 
@@ -36,11 +35,9 @@
 %!function [got, want] = result_values(name, out, words)
 %! want = decode(words, 0);
 %! value = out{1};
-%! if any(strcmp(name, {'fox_coloring_count', 'fox_coloring_count_mod'}))
-%!   got = [out{1}, out{2}];
-%!   want = decode(words, 2);
-%! elseif strcmp(name, 'knot_determinant')
-%!   got = value;
+%! got = value;
+%! if any(strcmp(name, {'fox_coloring_count', 'fox_coloring_count_mod', 'knot_determinant'}))
+%!   got = [out{1:end-1}];
 %!   want = decode(words, 2);
 %! elseif isstruct(value) && isfield(value, 'low')
 %!   got = [];
@@ -66,8 +63,6 @@
 %!     got = [got, v(k)-33, z(k)-13, value.coeffs(v(k), z(k))];
 %!     want(1+3*k) = raw(1+3*k);
 %!   end
-%! else
-%!   got = value;
 %! end
 %!endfunction
 
@@ -102,11 +97,7 @@
 %!   if str2double(fields{7}) ~= 0
 %!     assert(~isempty(err), context);
 %!     assert(err.code == str2double(fields{7}), context);
-%!     field = err.field;
-%!     if isempty(field)
-%!       field = '-';
-%!     end
-%!     assert(strcmp(field, fields{8}), context);
+%!     assert(strcmp(err.field, strrep(fields{8}, '-', '')), context);
 %!     assert(err.set == 0 && err.expected == 0 && err.found == 0 && err.index == 0, context);
 %!     assert(err.expected_value == 0 && err.found_value == 0, context);
 %!   else
