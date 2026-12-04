@@ -16,9 +16,12 @@ use Math::RiceMath::Knots::Colorings;
 use Math::RiceMath::Knots::Dehornoy;
 use Math::RiceMath::Knots::Diagram;
 use Math::RiceMath::Knots::Bracket;
+use Math::RiceMath::Knots::Homfly;
+use Math::RiceMath::Knots::Moves;
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(BraidWord PdCode Roles LaurentPoly Poly2
+    homfly_polynomial braid_index_lower_bound mirror seifert_circle_count is_alternating kink_count remove_kinks
     alexander_polynomial conway_polynomial knot_determinant arf_invariant
     braid_closure exponent_sum
     fox_coloring_count is_tricolorable fox_coloring_count_mod is_fox_colorable
@@ -80,6 +83,16 @@ use subs
 *all_b_state_circles = \&Math::RiceMath::Knots::Bracket::all_b_state_circles;
 *is_plus_adequate    = \&Math::RiceMath::Knots::Bracket::is_plus_adequate;
 *is_minus_adequate   = \&Math::RiceMath::Knots::Bracket::is_minus_adequate;
+
+use subs
+    qw(homfly_polynomial braid_index_lower_bound mirror seifert_circle_count is_alternating kink_count remove_kinks);
+*homfly_polynomial       = \&Math::RiceMath::Knots::Homfly::homfly_polynomial;
+*braid_index_lower_bound = \&Math::RiceMath::Knots::Homfly::braid_index_lower_bound;
+*mirror                  = \&Math::RiceMath::Knots::Moves::mirror;
+*seifert_circle_count    = \&Math::RiceMath::Knots::Moves::seifert_circle_count;
+*is_alternating          = \&Math::RiceMath::Knots::Moves::is_alternating;
+*kink_count              = \&Math::RiceMath::Knots::Moves::kink_count;
+*remove_kinks            = \&Math::RiceMath::Knots::Moves::remove_kinks;
 
 sub BraidWord   { return 'Math::RiceMath::Knots::Braid' }
 sub PdCode      { return 'Math::RiceMath::Knots::Pd::PdCode' }
@@ -155,6 +168,14 @@ See L<Math::RiceMath::Knots::Diagram>.
 =head2 kauffman_bracket, jones_polynomial, all_a_state_circles, all_b_state_circles, is_plus_adequate, is_minus_adequate
 
 See L<Math::RiceMath::Knots::Bracket>.
+
+=head2 homfly_polynomial, braid_index_lower_bound
+
+See L<Math::RiceMath::Knots::Homfly> for exact HOMFLY-PT values and braid index bounds.
+
+=head2 mirror, seifert_circle_count, is_alternating, kink_count, remove_kinks
+
+See L<Math::RiceMath::Knots::Moves> for diagram operations and circle conventions.
 
 =head1 LICENSE
 
