@@ -99,8 +99,8 @@ def wrapper(f: tuple) -> str:
         "%   Errors:",
         "%     ricemath:knots:<kind> with the detail text.",
         "%",
-        "%   Copyright (c) 2026 Kevin J. Rice",
     ]
+    lines += ["%   Copyright (c) 2026 Kevin J. Rice"]
     args = "".join(f", {x[1]}" for x in ins)
     return "\n".join([*lines,
         f"[{outputs}] = ricemath_knots_result({len(outs) + 1}, nargout, '{name}'{args});", ""])

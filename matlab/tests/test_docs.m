@@ -89,12 +89,9 @@
 %! elseif isstruct(value) && isfield(value, 'letters')
 %!   got = [value.strands, value.len, value.letters(:).'];
 %! elseif isstruct(value)
-%!   [z, v] = find(value.coeffs.' ~= 0);
-%!   got = numel(v);
+%!   [z, v, coefficients] = find(value.coeffs.');
+%!   got = [numel(v), reshape([v.'-33; z.'-13; coefficients.'], 1, [])];
 %!   raw = decode(words, 1);
-%!   for k = 1:numel(v)
-%!     got = [got, v(k)-33, z(k)-13, value.coeffs(v(k), z(k))];
-%!   end
 %!   want(4:3:end) = raw(4:3:end);
 %! end
 %!endfunction
@@ -118,9 +115,8 @@
 %!   index = str2double(fields{3}) + 1;
 %!   seen(index) = true;
 %!   name = names{index};
-%!   count = 1 + any(strcmp(name, ...
-%!     {'fox_coloring_count', 'fox_coloring_count_mod', 'remove_kinks'}));
-%!   out = cell(1, count+1);
+%!   out = cell(1, 2 + any(strcmp(name, ...
+%!     {'fox_coloring_count', 'fox_coloring_count_mod', 'remove_kinks'})));
 %!   args = arguments_for(name, decode(fields{5}, 0));
 %!   [out{:}] = feval(['ricemath.knots.' name], args{:});
 %!   err = out{end};
