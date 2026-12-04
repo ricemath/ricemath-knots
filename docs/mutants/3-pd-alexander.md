@@ -1,4 +1,4 @@
-36 originally missed; 6 killed by this row; 30 equivalent.
+36 originally missed; 8 killed by this row; 28 equivalent.
 
 The locations below use the original packet coordinates; added tests are confined to
 `#[cfg(test)]` modules and `tests/mutants_3_pd_alexander.rs`.
@@ -12,8 +12,8 @@ small matrices, crossing constraints or single-kink smoothing, rather than knot 
 | alexander.rs:64:46 | `-` to `+` | Equivalent: MINOR grows from 19 to 21, but accepted minors still have size at most 19. |
 | alexander.rs:64:46 | `-` to `/` | Equivalent: MINOR grows to 20, while every matrix operation is restricted to the accepted minor size. |
 | alexander.rs:83:22 | `-` to `/` | Equivalent: the added final pivot iteration has no rows below it and its updated previous pivot is unused. |
-| alexander.rs:98:56 | `+` to `*` | Equivalent: only k=0 includes its already captured pivot row, which no later pivot uses. |
-| alexander.rs:100:75 | `+` to `*` | Equivalent: only k=0 includes the pivot column, computing zero there before the unconditional zero assignment. |
+| alexander.rs:98:56 | `+` to `*` | Witness: triangular_minor_does_not_square_discarded_pivots requires the exact determinant 2^64, while the extra pivot row overflows by squaring that pivot. |
+| alexander.rs:100:75 | `+` to `*` | Witness: the same triangular minor catches overflow when the extra pivot column unnecessarily multiplies two entries equal to 2^64. |
 | alexander.rs:252:40 | `-` to `+` | Equivalent: last+first and last-first have the same parity. |
 | alexander.rs:258:56 | `-` to `+` | Equivalent: the longer slice adds only zeros after the last nonzero coefficient. |
 | bracket.rs:57:49 | `+` to `*` | Witness: highest_supported_label_can_be_joined checks storage for label 48. |
@@ -27,8 +27,8 @@ small matrices, crossing constraints or single-kink smoothing, rather than knot 
 | colorings.rs:410:18 | `*` to `+` | Equivalent: p+p <= p*p delays the shortcut, and all smaller divisors have already been removed when it eventually fires. |
 | colorings.rs:410:18 | `*` to `/` | Equivalent: p/p=1 disables the shortcut, but trial division still reaches every remaining prime factor. |
 | colorings.rs:445:16 | `<` to `<=` | Equivalent: the extra pivot search has an empty row or column range and breaks immediately. |
-| colorings.rs:464:75 | `+` to `*` | Equivalent: only rank=0 includes its pivot row, and subtraction uses the captured pivot row before discarding that processed row. |
-| colorings.rs:476:64 | `+` to `*` | Equivalent: only rank=0 additionally clears its processed pivot entry, which subsequent searches exclude. |
+| colorings.rs:464:75 | `+` to `*` | Equivalent: the extra pivot row is processed using its captured copy and then discarded, with modular products bounded below 2^32. |
+| colorings.rs:476:64 | `+` to `*` | Equivalent: clearing the processed pivot entry at every rank cannot affect subsequent searches, which exclude that row and column. |
 | dehornoy.rs:275:36 | `>` to `>=` | Equivalent: validated braid letters and handle replacements are nonzero. |
 | dehornoy.rs:326:51 | `>` to `>=` | Equivalent: BraidWord rejects zero letters. |
 | moves.rs:90:39 | `+` to `*` | Equivalent: find returns the omitted label 128 as a fixed root, which preserves connectivity in its directed smoothing cycle. |
