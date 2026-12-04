@@ -101,5 +101,28 @@ subtest 'edge inputs' => sub {
     ( $out, $extra ) = Math::RiceMath::Knots::remove_kinks($k);
     is( [ @{ diagram($out) }, $extra ], [ 0, 0 ], 'kink removed' );
 };
+
+# Given a 21-crossing diagram, when either invariant runs, then its pd limit is enforced.
+subtest 'crossing limit and identities' => sub {
+    my $b     = Math::RiceMath::Knots::BraidWord()->new( 2, [ (1) x 21 ] );
+    my $large = Math::RiceMath::Knots::braid_closure($b);
+    for my $f (qw(homfly_polynomial braid_index_lower_bound)) {
+        my $ok  = eval { Math::RiceMath::Knots->can($f)->($large); 1 };
+        my $err = $@;
+        ok( !$ok && Fixture::error_ok( 'InvalidInput:pd', $err ), "$f limit" );
+    }
+    for my $letters ( [1], [ 1, 1 ], [ 1, 1, 1 ], [ -1, -1, -1 ] ) {
+        my $pd = Math::RiceMath::Knots::braid_closure(
+            Math::RiceMath::Knots::BraidWord()->new( 2, $letters ) );
+        my $image = Math::RiceMath::Knots::mirror($pd);
+        is( diagram( Math::RiceMath::Knots::mirror($image) ), diagram($pd), 'mirror twice' );
+        is( Math::RiceMath::Knots::seifert_circle_count($pd), 2, 'closed braid circles' );
+        my ( $out, $extra ) = Math::RiceMath::Knots::remove_kinks($pd);
+        is( Math::RiceMath::Knots::kink_count($out), 0, 'removal leaves no kink' );
+        my ( $again, $circles ) = Math::RiceMath::Knots::remove_kinks($out);
+        is( [ @{ diagram($again) }, $circles ], [ @{ diagram($out) }, 0 ], 'removal idempotent' );
+    }
+};
+
 done_testing;
 1;
