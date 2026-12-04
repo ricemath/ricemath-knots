@@ -33,7 +33,6 @@ await test("every native R line replays with equal bits or the mapped Excel erro
   const rows = await fixtures();
   let replayed = 0,
     unbound = 0;
-  const seen = new Set<string>();
   const content = await readFile(path, "utf8");
   for (const line of content.trim().split("\n")) {
     const [tag, file = "", id = "", caseName = "", , result = "-", status = ""] = line.split("\t");
@@ -45,10 +44,8 @@ await test("every native R line replays with equal bits or the mapped Excel erro
       continue;
     }
     const key = `${file}:${name}:${caseName}`;
-    const row = rows.get(key);
+    const row = rows.get(key)?.shift();
     assert.ok(row, key);
-    assert.ok(!seen.has(key), `duplicate ${key}`);
-    seen.add(key);
     const input = argumentsOf(row);
     if (Number(status) !== 0) {
       const kind = Number(status) % 256;
@@ -65,7 +62,10 @@ await test("every native R line replays with equal bits or the mapped Excel erro
   assert.equal(unbound, 0, "every wrapper function must be bound");
   assert.ok(replayed > 0);
   assert.equal(replayed, Number(/END\s+(\d+)$/.exec(content.trim())?.[1]));
-  for (const [key, row] of rows) {
-    if (row[5] !== "InvalidInput:out") assert.ok(seen.has(key), `missing R line ${key}`);
+  for (const [key, remaining] of rows) {
+    assert.ok(
+      remaining.every((row): boolean => row[5] === "InvalidInput:out"),
+      `missing R line ${key}`,
+    );
   }
 });

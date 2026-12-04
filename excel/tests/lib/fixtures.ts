@@ -6,15 +6,16 @@ const files = ["exact", "adequacy", "arf", "braid_index", "burau", "coloring_mod
 export function numbers(field = "-"): number[] {
   return field === "-" ? [] : field.split(/[,;]/).map(Number);
 }
-export async function fixtures(): Promise<Map<string, string[]>> {
-  const rows = new Map<string, string[]>();
+export async function fixtures(): Promise<Map<string, string[][]>> {
+  const rows = new Map<string, string[][]>();
   for (const file of files) {
     const path = file === "exact" ? "fixtures/exact" : `data/${file}`;
     const text = await readFile(new URL(`../../../tests/${path}.tsv`, import.meta.url), "utf8");
     for (const line of text.split("\n")) {
       if (!line || line.startsWith("#") || line.startsWith("function\t")) continue;
       const fields = line.split("\t");
-      rows.set(`${file}:${String(fields[0])}:${String(fields[1])}`, fields);
+      const key = `${file}:${String(fields[0])}:${String(fields[1])}`;
+      rows.set(key, [...(rows.get(key) ?? []), fields]);
     }
   }
   return rows;
