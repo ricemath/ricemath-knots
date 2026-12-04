@@ -2,14 +2,11 @@
 
 ## Status
 
-The `ricemath.knots` functions are not published. No File Exchange upload or
-Octave registry release has been made. One MEX gateway calls the C library;
-the Rust core computes the invariants. Octave 8 or newer is required.
-The binary package is specific to the platform and Octave ABI of its MEX file.
+The `ricemath.knots` functions are not published; no File Exchange upload or registry release exists. Octave 8 or newer is required. One MEX gateway calls the Rust C library. Binary packages require the same platform and Octave ABI as their MEX file.
 
 ## Build with Octave
 
-From the repository root, use the gate commands:
+From the repository root, build with the gate commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-knots-capi
@@ -17,12 +14,10 @@ mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_knots_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_knots_mex.mex
 ```
 
-In Octave, use absolute paths so scripts and package installation can change
-the working directory without losing the functions:
+In Octave, use absolute paths; choose package output outside the checkout. The builder stages there, generates INDEX from `--list`, includes both licences (MIT also as COPYING), and removes staging on return or error.
 
 ```octave
-addpath(fullfile(pwd(), 'matlab/src'), fullfile(pwd(), 'matlab/generated'), ...
-        fullfile(pwd(), 'target/matlab'), fullfile(pwd(), 'matlab/pkg'));
+addpath(fullfile(pwd(), 'matlab/src'), fullfile(pwd(), 'matlab/generated'), fullfile(pwd(), 'target/matlab'), fullfile(pwd(), 'matlab/pkg'));
 run('matlab/examples/example.m');
 archive = build_pkg(tempname(), fullfile(pwd(), 'target/matlab/ricemath_knots_mex.mex'));
 pkg('install', '-local', archive);
@@ -30,42 +25,20 @@ pkg('load', 'ricemath-knots');
 ricemath.knots.version()
 ```
 
-Choose a package output directory outside the checkout. `build_pkg` stages
-only under that directory, includes both licence files and a generated INDEX,
-and removes staging on return or error. `COPYING` contains the MIT text;
-the package offers MIT OR Apache-2.0. `pkg unload ricemath-knots` removes
-functions from the path; `pkg uninstall ricemath-knots` removes installation.
-The package test uses a separate Octave process with a temporary prefix,
-package list and configuration directory, then uninstalls and removes it.
+Use `pkg unload ricemath-knots` and `pkg uninstall ricemath-knots` to unload and remove the package. Tests install in a separate process with temporary prefix, package list and configuration directory, then uninstall and clean up.
 
 ## Build with MATLAB
 
-Build the C static library first, then run this Linux command from MATLAB:
+Build the static library above, create `target/matlab`, then run this Linux command in MATLAB (adapt link flags on other platforms). No MATLAB licence is available: the gate does not run MATLAB; `checkcode` remains an owner step (D54). The package builder uses Octave.
 
 ```matlab
-mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
-    'CFLAGS=$CFLAGS -std=c99', 'matlab/src/mex_core.c', ...
-    'target/release/libricemath_knots_capi.a', '-ldl', '-lpthread', '-lm', ...
-    '-outdir', 'target/matlab', '-output', 'ricemath_knots_mex');
+mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', 'CFLAGS=$CFLAGS -std=c99', 'matlab/src/mex_core.c', 'target/release/libricemath_knots_capi.a', '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', '-output', 'ricemath_knots_mex');
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
-MATLAB is not run by the gate: no MATLAB licence is available. `checkcode`
-is an owner step (D54). Adapt system link flags for other platforms.
-The package builder and package manager are Octave tools.
-
 ## API
 
-Prefix every call with `ricemath.knots.`. Numeric inputs are converted to
-`double`; all numeric results and fields are double, including booleans 0/1.
-All quantities are dimensionless. `pd` is a real n-by-4 matrix, at most 64
-crossings. `zeros(0, 4)` is one unknot. Labels determine orientation; see
-[c-api.md](c-api.md). Pass `.crossings` from a returned diagram into calls.
-Braids are structs with `strands` (2 through 16) and a real vector `letters`
-(at most 64 generators; `1 <= abs(letter) < strands`; empty allowed).
-Indices `i` and `j` are zero-based. Integer parameters broadcast against
-arrays with equal element counts; the last nonscalar argument gives the
-output shape. Struct outputs require scalar parameters.
+Prefix calls with `ricemath.knots.`. Numeric inputs are converted to double; numeric results and fields are double, including booleans 0/1. All quantities are dimensionless. `pd` is real n-by-4, at most 64 crossings; `zeros(0, 4)` is one unknot. Labels determine orientation ([C API](c-api.md)); pass returned `.crossings` to diagram calls. Braids have `strands` (2..16), real vector `letters` (at most 64, nonzero, absolute value below strands; empty allowed). Indices are zero-based. Integer arrays broadcast by equal element counts; the last nonscalar determines shape. Struct results need scalar parameters.
 
 | C export | MATLAB call (prefix omitted) | Arguments | Results |
 |---|---|---|---|
@@ -102,54 +75,15 @@ output shape. Struct outputs require scalar parameters.
 | `rm_knots_sigma_compare` | `sigma_compare(a, b)` | a: braid, struct strands, letters.; b: braid, struct strands, letters. | out: integer, as double. |
 | `rm_knots_writhe` | `writhe(pd)` | pd: PD code, real n-by-4 matrix (no unit). | out: integer, as double. |
 
-Laurent `coeffs` is a column; coefficient k (one-based) has exponent
-`low + k - 1`. Variables: A for bracket, s = t^(1/2) for Jones, t for
-Alexander and Burau, z for Conway. HOMFLY-PT `coeffs(v+33,z+13)` uses
-v in -32..31 and z in -12..19. Burau is a column of Laurent structs in
-row-major matrix order. Diagram `crossings` is n-by-4, `signs` is n-by-1;
-braid `letters` is a column. Fox counts have two outputs, `lo + 2^64 * hi`.
-Bracket/Jones accept at most 24 crossings; Alexander, Conway, determinant
-and HOMFLY-PT at most 20. Knot-only functions reject links. Arithmetic and
-capacity overflow report `no_value`. Bracket and HOMFLY-PT are exponential;
-input limits do not guarantee execution time.
+Laurent `coeffs` is a column: entry k has exponent `low+k-1`; variables are A (bracket), s=t^(1/2) (Jones), t (Alexander/Burau), z (Conway). HOMFLY-PT `coeffs(v+33,z+13)` covers v=-32..31, z=-12..19. Burau entries form a row-major column. Diagram `crossings` is n-by-4 and `signs` n-by-1; braid `letters` is a column. Fox counts are `lo+2^64*hi`. Bracket/Jones allow 24 crossings; Alexander, Conway, determinant and HOMFLY-PT allow 20; knot-only calls reject links. Capacity and arithmetic overflow give `no_value`. Exponential algorithms have no execution-time guarantee.
 
-### Two output forms and identifiers
+`result = ricemath.knots.writhe(pd)` raises on failure; `[result, err] = ricemath.knots.writhe(pd)` returns empty `err` on success, empty results and copied error detail on failure. Existing two-result calls append `err`: `[lo, hi, err] = ricemath.knots.fox_coloring_count(pd, p)` and `[diagram, circles, err] = ricemath.knots.remove_kinks(pd)`. Omitting `err` preserves exceptions; `version` supports optional empty `err`. Identifiers are `ricemath:knots:` plus `invalid_input`, `no_value`, `null_pointer`, `panic`, `unknown_error` or `unknown`. Gateway name/arity errors raise. The first failed array element empties all results; no error state persists.
 
-`result = ricemath.knots.writhe(pd)` raises on error.
-`[result, err] = ricemath.knots.writhe(pd)` returns an empty error on success;
-on failure results are empty and `err` contains copied C status and detail.
-Existing two-result calls keep both results and append the error output:
-`[lo, hi, err] = ricemath.knots.fox_coloring_count(pd, p)` and
-`[diagram, circles, err] = ricemath.knots.remove_kinks(pd)`.
-Omitting the last error output preserves exception behavior.
-`version` also accepts an optional empty error output.
-
-Identifiers have prefix `ricemath:knots:` and suffix `invalid_input`,
-`no_value`, `null_pointer`, `panic`, `unknown_error` or `unknown`.
-The gateway returns details; wrappers raise when the error output is omitted.
-Invalid gateway command names or arity remain programming errors.
-For array calls the first failed element empties all result outputs.
-
-The error struct has `code` (full C status), `kind` (low byte), `kind_name`,
-`position` (zero-based C argument index, -1 if absent), `field`, `reason`,
-`set`, `expected`, `found`, `index`, `expected_value` and `found_value`.
-Status is `kind + 256 * (position + 1)` when an argument is identified.
-Presence bits 1, 2, 4, 8, 16 select those five numeric detail fields.
-Current errors set no presence bits and numeric details are zero.
-Conversion failures return an error struct too. No error state persists.
+Error fields: `code`, `kind`, `kind_name`, `position` (zero-based C argument, -1 if absent), `field`, `reason`, `set`, `expected`, `found`, `index`, `expected_value`, `found_value`. Full status is `kind+256*(position+1)` when an argument is identified. Presence bits 1,2,4,8,16 select the five numeric detail fields; current errors have zero bits and numeric payloads. Conversion failures also return detail.
 
 ## Bits
 
-The core computes exact integers. The MEX boundary converts them to binary64
-doubles: integers above 2^53 can lose precision, including coefficients,
-determinants and each Fox word. Combining Fox words can lose more precision.
-There is no arbitrary-precision integer output form.
-`test_replay.m` replays every native producer row and compares double bits
-with `num2hex`, without tolerance. It decodes raw integer coefficient/count
-words and converts expected integers to double as the gateway does.
-It checks full status, detail field and current zero numeric payloads.
-The producer does not supply reason text. A named coverage assertion detects
-functions without rows or bindings; both lists are currently empty.
+The core uses exact integers; binary64 boundary conversions can lose precision above 2^53, including coefficients, determinants and either Fox word. Combining words can lose further precision; arbitrary-precision output is unavailable. Fixture replay in `test_docs.m` compares `num2hex` bits after decoding native integer words and converting to double, with no tolerance. It checks full status and detail fields; the producer supplies no reason text. Named coverage assertions detect functions without rows or bindings (currently neither).
 
 ## Lint and tests
 
@@ -163,20 +97,11 @@ RICEMATH_KNOTS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui 
 tools/gate.sh
 ```
 
-The gate checks generation, installed miss_hit tools, strict GCC gateway
-lint and installed clang-tidy/cppcheck, builds the MEX and runs every
-`matlab/tests/test_*.m` file through `run_tests.m`. Tests cover error forms,
-shapes, fixture replay, example equality and isolated package installation.
-Octave tests must finish in under one minute. An exception uses
-`% mh:ignore_style -- <reason>` or
-`%| pragma Justify(mh_metric, "<metric>", "<reason>");` on the smallest item.
-Generated wrappers are changed only through `tools/matlab/gen_mex.py`.
+The gate checks generation, installed miss_hit tools, strict GCC gateway lint and installed clang-tidy/cppcheck, builds the MEX, and runs every `matlab/tests/test_*.m` through `run_tests.m`. Tests cover shapes, errors, replay, example equality and package installation; Octave tests must finish within one minute. Exceptions use `% mh:ignore_style -- <reason>` or `%| pragma Justify(mh_metric, "<metric>", "<reason>");` on the smallest item. Change generated wrappers only through `tools/matlab/gen_mex.py`.
 
 ## Example
 
-[example.m](../matlab/examples/example.m) closes a braid, calls three other
-modules and checks an error. `test_docs.m` compares the script and every
-output line with these blocks.
+[example.m](../matlab/examples/example.m) closes a braid and calls other modules; `test_docs.m` compares its code and each output line with these blocks.
 
 ```matlab
 % EXAMPLE Compute invariants and inspect a caller-owned error.
