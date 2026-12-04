@@ -21,3 +21,4 @@ Windows build and XLL lint passed, but Wine could not create its server director
 The final gate rerun uses private temporary cache and runtime directories. No repository gate checks were changed; waiting for all checks to complete together.
 The final rerun passed Rust, C, and Go checks again and reached Perl validation. Source scope remains the toolchain target declarations and their Node regression.
 Perl lint and formatting passed again; its test suite is running. Wine runtime validation remains the only check not yet verified in a prior run.
+The final gate remains active in Perl tests with no failures. Continue to the full gate result; no changes to fixtures, lint rules, or optional checks.
