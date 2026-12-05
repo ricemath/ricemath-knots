@@ -19,3 +19,4 @@ Gate stopped in Go staticcheck because its default cache is read-only in this sa
 Gate rerun is using writable temporary lint caches. The fix remains confined to the example and baseline; no environment workaround was written into repository configuration.
 The gate rerun has again passed workspace tests and byte-identical report comparison, and is progressing through cached no_std checks toward the Go cache retry.
 Writable cache retry succeeded: Go staticcheck and golangci-lint report zero issues. Gate is continuing through language binding tests after all repeated Rust/report/no_std checks passed.
+Go core and cgo race-detector tests passed. Waiting for the remainder of the declared full gate; no failures reported.
