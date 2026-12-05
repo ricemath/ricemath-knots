@@ -21,3 +21,4 @@ The gate rerun has again passed workspace tests and byte-identical report compar
 Writable cache retry succeeded: Go staticcheck and golangci-lint report zero issues. Gate is continuing through language binding tests after all repeated Rust/report/no_std checks passed.
 Go core and cgo race-detector tests passed. Waiting for the remainder of the declared full gate; no failures reported.
 Go tests and benchmark checks passed; gate cross-builds for supported Go targets are running. No further source edits.
+Still waiting on Go cross-builds; the gate has reported no failure. Required example changes, edge tests, baseline reduction and report equality are complete.
