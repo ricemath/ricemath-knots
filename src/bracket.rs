@@ -105,32 +105,6 @@ fn count_state(pd: &PdCode, state: u32, counts: &mut StateCounts) -> Result<usiz
     Ok(loops)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{LABELS, MAX_BRACKET_CROSSINGS, StateCounts, count_state};
-    use crate::PdCode;
-
-    #[test]
-    fn maximum_state_sum_accumulates_boundary_states() {
-        // Given the maximum-size fallback diagram, when individual states are
-        // accumulated, then both boundary columns and the largest loop row fit.
-        let crossings = core::array::from_fn::<_, MAX_BRACKET_CROSSINGS, _>(|i| {
-            let a = u8::try_from(2 * i + 1).unwrap();
-            [a, a, a + 1, a + 1]
-        });
-        let pd = PdCode::new(&crossings).unwrap();
-        let mut counts: StateCounts = [[0; MAX_BRACKET_CROSSINGS + 1]; LABELS];
-        assert_eq!(count_state(&pd, 0, &mut counts), Ok(48));
-        assert_eq!(counts.get(48).and_then(|row| row.get(24)), Some(&1));
-        assert_eq!(count_state(&pd, 0, &mut counts), Ok(48));
-        assert_eq!(counts.get(48).and_then(|row| row.get(24)), Some(&2));
-        assert_eq!(count_state(&pd, 1, &mut counts), Ok(47));
-        assert_eq!(counts.get(47).and_then(|row| row.get(23)), Some(&1));
-        assert_eq!(count_state(&pd, (1 << 24) - 1, &mut counts), Ok(24));
-        assert_eq!(counts.get(24).and_then(|row| row.first()), Some(&1));
-    }
-}
-
 // Recognize canonical two-strand closures before using their two smoothing connectivities.
 // Exact diagram equality keeps the general state sum as the fallback for other diagrams.
 fn two_strand_bracket(pd: &PdCode) -> Result<Option<LaurentPoly>, Error> {
@@ -386,5 +360,31 @@ mod mutant_tests {
         assert_eq!(join(&mut parent, 48, 47), Ok(1));
         assert_eq!(root(&parent, 48), Ok(47));
         assert_eq!(join(&mut parent, 47, 48), Ok(0));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{LABELS, MAX_BRACKET_CROSSINGS, StateCounts, count_state};
+    use crate::PdCode;
+
+    #[test]
+    fn maximum_state_sum_accumulates_boundary_states() {
+        // Given the maximum-size fallback diagram, when individual states are
+        // accumulated, then both boundary columns and the largest loop row fit.
+        let crossings = core::array::from_fn::<_, MAX_BRACKET_CROSSINGS, _>(|i| {
+            let a = u8::try_from(2 * i + 1).unwrap();
+            [a, a, a + 1, a + 1]
+        });
+        let pd = PdCode::new(&crossings).unwrap();
+        let mut counts: StateCounts = [[0; MAX_BRACKET_CROSSINGS + 1]; LABELS];
+        assert_eq!(count_state(&pd, 0, &mut counts), Ok(48));
+        assert_eq!(counts.get(48).and_then(|row| row.get(24)), Some(&1));
+        assert_eq!(count_state(&pd, 0, &mut counts), Ok(48));
+        assert_eq!(counts.get(48).and_then(|row| row.get(24)), Some(&2));
+        assert_eq!(count_state(&pd, 1, &mut counts), Ok(47));
+        assert_eq!(counts.get(47).and_then(|row| row.get(23)), Some(&1));
+        assert_eq!(count_state(&pd, (1 << 24) - 1, &mut counts), Ok(24));
+        assert_eq!(counts.get(24).and_then(|row| row.first()), Some(&1));
     }
 }
