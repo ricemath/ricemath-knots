@@ -33,3 +33,4 @@ XLL lint passed, but Wine could not create its server directory under read-only 
 Final gate rerun uses only process-local cache/runtime redirects. All implementation work remains complete; repeating the gate to reach its final runtime checks in this sandbox.
 Final rerun again passes Rust/C/report equality and lint checks. Waiting for repeated binding tests before the Wine runtime retry.
 Go checks and cross-builds passed again. Perl lint/formatting passed; waiting for the repeated Perl suite before final platform checks.
+Repeated Perl tests continue without failures. No source changes during verification; runtime-directory redirect is process-local only.
