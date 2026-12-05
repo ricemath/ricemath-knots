@@ -55,6 +55,7 @@ use crate::{Error, LaurentPoly, PdCode};
 /// The largest supported crossing count for the exponential bracket state sum.
 pub const MAX_BRACKET_CROSSINGS: usize = 24;
 const LABELS: usize = 2 * MAX_BRACKET_CROSSINGS + 1;
+type StateCounts = [[u64; MAX_BRACKET_CROSSINGS + 1]; LABELS];
 
 fn internal() -> Error {
     no_value("the bracket state or polynomial exceeds its storage")
@@ -79,6 +80,29 @@ fn join(parent: &mut [usize], a: u8, b: u8) -> Result<usize, Error> {
     // Always attach the larger root to the smaller root, keeping the forest acyclic.
     *parent.get_mut(a.max(b)).ok_or_else(internal)? = a.min(b);
     Ok(1)
+}
+
+fn count_state(pd: &PdCode, state: u32, counts: &mut StateCounts) -> Result<usize, Error> {
+    let mut parent: [usize; LABELS] = core::array::from_fn(|i| i);
+    let mut loops = 2 * pd.crossing_count();
+    let mut a_count = 0;
+    for (x, &[a, b, c, d]) in pd.crossings().iter().enumerate() {
+        let pairs = if state & (1 << x) == 0 {
+            a_count += 1;
+            [(a, b), (c, d)]
+        } else {
+            [(a, d), (b, c)]
+        };
+        for (u, v) in pairs {
+            loops -= join(&mut parent, u, v)?;
+        }
+    }
+    let count = counts
+        .get_mut(loops)
+        .and_then(|r| r.get_mut(a_count))
+        .ok_or_else(internal)?;
+    *count = count.checked_add(1).ok_or_else(overflow)?;
+    Ok(loops)
 }
 
 // Recognize canonical two-strand closures before using their two smoothing connectivities.
@@ -154,28 +178,10 @@ pub fn kauffman_bracket(pd: &PdCode) -> Result<LaurentPoly, Error> {
     if let Some(bracket) = two_strand_bracket(pd)? {
         return Ok(bracket);
     }
-    let mut counts = [[0_u64; MAX_BRACKET_CROSSINGS + 1]; LABELS];
+    let mut counts: StateCounts = [[0; MAX_BRACKET_CROSSINGS + 1]; LABELS];
     let mut most_loops = 0;
     for state in 0..(1_u32 << n) {
-        let mut parent: [usize; LABELS] = core::array::from_fn(|i| i);
-        let mut loops = 2 * n;
-        let mut a_count = 0;
-        for (x, &[a, b, c, d]) in pd.crossings().iter().enumerate() {
-            let pairs = if state & (1 << x) == 0 {
-                a_count += 1;
-                [(a, b), (c, d)]
-            } else {
-                [(a, d), (b, c)]
-            };
-            for (u, v) in pairs {
-                loops -= join(&mut parent, u, v)?;
-            }
-        }
-        let count = counts
-            .get_mut(loops)
-            .and_then(|r| r.get_mut(a_count))
-            .ok_or_else(internal)?;
-        *count = count.checked_add(1).ok_or_else(overflow)?;
+        let loops = count_state(pd, state, &mut counts)?;
         most_loops = most_loops.max(loops);
     }
     let delta = LaurentPoly::from_coefficients(-2, &[-1, 0, 0, 0, -1])?;
@@ -354,5 +360,31 @@ mod mutant_tests {
         assert_eq!(join(&mut parent, 48, 47), Ok(1));
         assert_eq!(root(&parent, 48), Ok(47));
         assert_eq!(join(&mut parent, 47, 48), Ok(0));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{LABELS, MAX_BRACKET_CROSSINGS, StateCounts, count_state};
+    use crate::PdCode;
+
+    #[test]
+    fn maximum_state_sum_accumulates_boundary_states() {
+        // Given the maximum-size fallback diagram, when individual states are
+        // accumulated, then both boundary columns and the largest loop row fit.
+        let crossings = core::array::from_fn::<_, MAX_BRACKET_CROSSINGS, _>(|i| {
+            let a = u8::try_from(2 * i + 1).unwrap();
+            [a, a, a + 1, a + 1]
+        });
+        let pd = PdCode::new(&crossings).unwrap();
+        let mut counts: StateCounts = [[0; MAX_BRACKET_CROSSINGS + 1]; LABELS];
+        assert_eq!(count_state(&pd, 0, &mut counts), Ok(48));
+        assert_eq!(counts.get(48).and_then(|row| row.get(24)), Some(&1));
+        assert_eq!(count_state(&pd, 0, &mut counts), Ok(48));
+        assert_eq!(counts.get(48).and_then(|row| row.get(24)), Some(&2));
+        assert_eq!(count_state(&pd, 1, &mut counts), Ok(47));
+        assert_eq!(counts.get(47).and_then(|row| row.get(23)), Some(&1));
+        assert_eq!(count_state(&pd, (1 << 24) - 1, &mut counts), Ok(24));
+        assert_eq!(counts.get(24).and_then(|row| row.first()), Some(&1));
     }
 }
