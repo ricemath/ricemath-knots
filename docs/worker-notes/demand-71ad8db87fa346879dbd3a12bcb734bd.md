@@ -35,3 +35,4 @@ Final rerun again passes Rust/C/report equality and lint checks. Waiting for rep
 Go checks and cross-builds passed again. Perl lint/formatting passed; waiting for the repeated Perl suite before final platform checks.
 Repeated Perl tests continue without failures. No source changes during verification; runtime-directory redirect is process-local only.
 Perl Alexander and coloring tests passed again; remaining cases are running. Still waiting to verify Wine with the writable runtime directory.
+Repeated Perl suite, WebAssembly replay and Python tests passed. Gate reached MATLAB/Excel checks before retrying the final XLL harness.
