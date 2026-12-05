@@ -28,3 +28,5 @@ Perl Alexander and coloring replay tests passed; remaining Perl checks are still
 Waiting for remaining Perl tests in the unchanged gate. Direct task checks remain green; preserving the full-gate run rather than changing unrelated bindings.
 All 2,827 Perl tests passed; WebAssembly replay passed 2,410 rows with equal bits. Python formatting/lint passed and binding tests are running next.
 All 80 Python binding tests passed; MATLAB generation/lint and Octave tests passed with zero failures. Gate reached Excel checks.
+Excel add-in tests passed, including 2,410 native replay lines; XLL Windows cross-build passed. Waiting for final XLL lint/runtime checks and gate conclusion.
+XLL lint passed, but Wine could not create its server directory under read-only /run/user/1000. Rerun unchanged gate with XDG_RUNTIME_DIR in a private writable temporary directory, alongside the already verified cache redirects.
