@@ -36,3 +36,5 @@ Go checks and cross-builds passed again. Perl lint/formatting passed; waiting fo
 Repeated Perl tests continue without failures. No source changes during verification; runtime-directory redirect is process-local only.
 Perl Alexander and coloring tests passed again; remaining cases are running. Still waiting to verify Wine with the writable runtime directory.
 Repeated Perl suite, WebAssembly replay and Python tests passed. Gate reached MATLAB/Excel checks before retrying the final XLL harness.
+MATLAB/Octave and Excel tests passed again, including fixture replay. Gate is at final XLL lint/runtime checks with writable runtime/cache paths.
+Final result: implementation complete; all five example exceptions removed and its baseline count removed. Three focused tests and strict workspace Clippy pass; report JSON remains byte-identical and fixtures/public API unchanged. Full gate passed every stage before the final XLL Wine harness; Wine still requires read-only /run/user/1000/wine despite temporary runtime/cache redirects, so GATE GREEN could not be obtained in this sandbox. No unrelated code or gate configuration changed.
