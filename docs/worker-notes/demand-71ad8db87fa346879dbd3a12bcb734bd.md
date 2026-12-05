@@ -3,3 +3,4 @@ Read PLAN.md and repository rules before changing the example.
 Inspect the example and baseline, then replace the five listed exceptions where still present.
 Run focused checks and the declared project gate; preserve fixtures and public APIs.
 Initial workspace Clippy passed with five suppressed sites; removing the import exceptions exposes test-only helper code in the executable. Replace that import locally with fallible parsing and only the helpers used by the report; keep tests/common and fixtures unchanged.
+Confirmed removing the exceptions fails Clippy at shared helper panic, unwrap, indexing, stderr and unused items. New malformed-input tests failed against the old helper; implemented local fallible helpers and removed the five-count baseline entry. Running focused tests and strict Clippy next.
