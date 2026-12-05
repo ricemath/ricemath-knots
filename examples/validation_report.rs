@@ -235,3 +235,31 @@ fn a_changed_o_value_gives_exit_code_1() {
     assert!(out.is_empty());
     assert!(String::from_utf8(err).unwrap().contains(&changed));
 }
+
+/// Given a malformed fixture table, reading it reports an error instead of panicking.
+#[test]
+fn malformed_tables_are_rejected() {
+    assert!(Table::parse("exact.tsv", "").is_err());
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/exact.tsv"
+    ))
+    .unwrap();
+    assert!(Table::parse("exact.tsv", &text.replacen("function", "unknown", 1)).is_err());
+    assert!(Table::parse("exact.tsv", &format!("{text}\nbad row")).is_err());
+}
+
+/// Given malformed input fields, parsing returns an error instead of panicking.
+#[test]
+fn malformed_fields_are_rejected() {
+    let row = Row {
+        pd: "1,2,3",
+        braid: "2:bad",
+        ints: "bad",
+    };
+    assert!(row.pd().is_err());
+    assert!(row.braid(0).is_err());
+    assert!(row.braid(1).is_err());
+    assert!(arg::<u8>(&row, 0).is_err());
+    assert!(common::exact("bad").is_err());
+}
