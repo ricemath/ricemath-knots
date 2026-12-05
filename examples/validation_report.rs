@@ -21,7 +21,7 @@ type Call = fn(&Row<'_>) -> Result<Vec<i128>, Error>;
 
 /// An integer argument of the row; a missing or wrong one is refused as `ints`.
 fn arg<T: TryFrom<i128>>(row: &Row<'_>, k: usize) -> Result<T, Error> {
-    row.ints()
+    row.ints()?
         .get(k)
         .and_then(|v| T::try_from(*v).ok())
         .ok_or(Error::InvalidInput {
@@ -36,25 +36,25 @@ const FUNCTIONS: [(&str, Call); 20] = [
         knots::alexander_polynomial(&r.pd()?).map(|p| common::laurent(&p))
     }),
     ("braid_closure", |r| {
-        knots::braid_closure(&r.braid(0)?).map(|p| common::pd(&p))
+        knots::braid_closure(&r.braid(0)?).and_then(|p| common::pd(&p))
     }),
     ("braids_equal", |r| {
         knots::braids_equal(&r.braid(0)?, &r.braid(1)?).map(common::flag)
     }),
     ("component_count", |r| {
-        Ok(common::one(knots::component_count(&r.pd()?)))
+        common::one(knots::component_count(&r.pd()?))
     }),
     ("conway_polynomial", |r| {
         knots::conway_polynomial(&r.pd()?).map(|p| common::laurent(&p))
     }),
     ("exponent_sum", |r| {
-        Ok(common::one(knots::exponent_sum(&r.braid(0)?)))
+        common::one(knots::exponent_sum(&r.braid(0)?))
     }),
     ("fox_coloring_count", |r| {
-        knots::fox_coloring_count(&r.pd()?, arg(r, 0)?).map(common::one)
+        knots::fox_coloring_count(&r.pd()?, arg(r, 0)?).and_then(common::one)
     }),
     ("handle_reduce", |r| {
-        knots::handle_reduce(&r.braid(0)?).map(|w| common::braid(&w))
+        knots::handle_reduce(&r.braid(0)?).and_then(|w| common::braid(&w))
     }),
     ("homfly_polynomial", |r| {
         knots::homfly_polynomial(&r.pd()?).map(|p| common::poly2(&p))
@@ -75,19 +75,19 @@ const FUNCTIONS: [(&str, Call); 20] = [
         knots::kauffman_bracket(&r.pd()?).map(|p| common::laurent(&p))
     }),
     ("knot_determinant", |r| {
-        knots::knot_determinant(&r.pd()?).map(common::one)
+        knots::knot_determinant(&r.pd()?).and_then(common::one)
     }),
     ("linking_number", |r| {
-        knots::linking_number(&r.pd()?, arg(r, 0)?, arg(r, 1)?).map(common::one)
+        knots::linking_number(&r.pd()?, arg(r, 0)?, arg(r, 1)?).and_then(common::one)
     }),
-    ("mirror", |r| Ok(common::pd(&knots::mirror(&r.pd()?)))),
+    ("mirror", |r| common::pd(&knots::mirror(&r.pd()?))),
     ("seifert_circle_count", |r| {
-        Ok(common::one(knots::seifert_circle_count(&r.pd()?)))
+        common::one(knots::seifert_circle_count(&r.pd()?))
     }),
     ("sigma_compare", |r| {
         knots::sigma_compare(&r.braid(0)?, &r.braid(1)?).map(common::order)
     }),
-    ("writhe", |r| Ok(common::one(knots::writhe(&r.pd()?)))),
+    ("writhe", |r| common::one(knots::writhe(&r.pd()?))),
 ];
 
 /// The counts of one function.
@@ -109,7 +109,10 @@ fn error_matches(want: &str, got: &Result<Vec<i128>, Error>) -> bool {
 
 /// The field of a row in the column `column`.
 fn field<'a>(table: &Table, row: &'a [String], column: &str) -> &'a str {
-    row.get(table.col(column)).map_or("", String::as_str)
+    table
+        .col(column)
+        .and_then(|k| row.get(k))
+        .map_or("", String::as_str)
 }
 
 /// Runs one function over its rows and adds a line to `failures` for each failed row.
@@ -133,8 +136,8 @@ fn run(table: &Table, name: &str, call: Call, failures: &mut Vec<String>) -> Cou
             counts.error_rows += usize::from(ok);
             ok
         } else if let Ok(value) = &got {
-            let equal_o = *value == common::exact(o);
-            let equal_x = x != "-" && *value == common::exact(x);
+            let equal_o = common::exact(o).as_ref() == Ok(value);
+            let equal_x = x != "-" && common::exact(x).as_ref() == Ok(value);
             counts.equal_o += usize::from(equal_o);
             counts.x_rows += usize::from(equal_x);
             equal_o && (x == "-" || equal_x)
@@ -205,7 +208,13 @@ fn emit(table: &Table, out: &mut impl Write, err: &mut impl Write) -> u8 {
 }
 
 fn main() -> ExitCode {
-    let table = Table::read_file("exact.tsv");
+    let table = match Table::read_file("exact.tsv") {
+        Ok(table) => table,
+        Err(error) => {
+            let _ = writeln!(std::io::stderr().lock(), "{error}");
+            return ExitCode::FAILURE;
+        }
+    };
     ExitCode::from(emit(
         &table,
         &mut std::io::stdout().lock(),
@@ -217,10 +226,10 @@ fn main() -> ExitCode {
 /// changed value in the column `o` gives exit code 1 and prints the row.
 #[test]
 fn a_changed_o_value_gives_exit_code_1() {
-    let mut table = Table::read_file("exact.tsv");
+    let mut table = Table::read_file("exact.tsv").unwrap();
     let (mut out, mut err) = (Vec::new(), Vec::new());
     assert_eq!(emit(&table, &mut out, &mut err), 0);
-    let (error, o) = (table.col("error"), table.col("o"));
+    let (error, o) = (table.col("error").unwrap(), table.col("o").unwrap());
     let row = table
         .rows
         .iter_mut()
