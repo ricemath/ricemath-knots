@@ -11,3 +11,4 @@ Gate rerun has passed the current report comparison, std/no_std fixture replay, 
 - 2026-12-05T19:35:27Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: docs/worker-notes/demand-71ad8db87fa346879dbd3a12bcb734bd.md, examples/validation_report.rs, tools/lint/baseline.txt.
 Go lint, race tests, benchmarks and cross builds pass. Perl syntax and lint checks pass; the full gate is running Perl replay tests. The final diff removes two helper definitions and changes no public API or arithmetic.
 - 2026-12-05T19:36:57Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: docs/worker-notes/demand-71ad8db87fa346879dbd3a12bcb734bd.md, examples/validation_report.rs, tools/lint/baseline.txt.
+The gate remains active with no failures; Perl replay tests through dehornoy have passed. Focused tests and report equality are complete; waiting for the remaining gate stages.
