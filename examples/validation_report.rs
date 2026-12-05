@@ -7,14 +7,6 @@
 //! equals). A failed row is printed on standard error and the exit code is 1.
 
 #[path = "../tests/common/mod.rs"]
-#[expect(
-    dead_code,
-    clippy::indexing_slicing,
-    clippy::panic,
-    clippy::print_stderr,
-    clippy::unwrap_used,
-    reason = "shared test helper reused by the validation report example"
-)]
 mod common;
 
 use std::io::Write;
