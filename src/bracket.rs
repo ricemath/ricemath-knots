@@ -127,7 +127,7 @@ mod tests {
         assert_eq!(count_state(&pd, 1, &mut counts), Ok(47));
         assert_eq!(counts.get(47).and_then(|row| row.get(23)), Some(&1));
         assert_eq!(count_state(&pd, (1 << 24) - 1, &mut counts), Ok(24));
-        assert_eq!(counts.get(24).and_then(|row| row.get(0)), Some(&1));
+        assert_eq!(counts.get(24).and_then(|row| row.first()), Some(&1));
     }
 }
 
