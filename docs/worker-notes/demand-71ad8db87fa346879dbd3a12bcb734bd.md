@@ -34,3 +34,4 @@ Final gate rerun uses only process-local cache/runtime redirects. All implementa
 Final rerun again passes Rust/C/report equality and lint checks. Waiting for repeated binding tests before the Wine runtime retry.
 Go checks and cross-builds passed again. Perl lint/formatting passed; waiting for the repeated Perl suite before final platform checks.
 Repeated Perl tests continue without failures. No source changes during verification; runtime-directory redirect is process-local only.
+Perl Alexander and coloring tests passed again; remaining cases are running. Still waiting to verify Wine with the writable runtime directory.
