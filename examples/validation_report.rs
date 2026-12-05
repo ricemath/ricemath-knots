@@ -6,8 +6,184 @@
 //! (rows whose value equals the column `o`) and `x_rows` (rows with a column `x` that the value
 //! equals). A failed row is printed on standard error and the exit code is 1.
 
-#[path = "../tests/common/mod.rs"]
-mod common;
+/// Fallible fixture parsing and result encoding for this executable.
+mod common {
+    use core::cmp::Ordering;
+    use ricemath_knots::{BraidWord, Error, LaurentPoly, PdCode, Poly2};
+
+    fn invalid(name: &'static str) -> Error {
+        Error::InvalidInput {
+            name,
+            reason: "malformed fixture field",
+        }
+    }
+
+    pub(super) struct Table {
+        columns: Vec<String>,
+        pub(super) rows: Vec<Vec<String>>,
+    }
+
+    impl Table {
+        pub(super) fn read_file(name: &str) -> Result<Self, String> {
+            let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("tests/fixtures")
+                .join(name);
+            let text =
+                std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+            Self::parse(name, &text)
+        }
+
+        pub(super) fn parse(name: &str, text: &str) -> Result<Self, String> {
+            let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+            let columns: Vec<String> = lines
+                .next()
+                .ok_or_else(|| format!("{name}: no column line"))?
+                .split('\t')
+                .map(str::to_string)
+                .collect();
+            let rows = lines
+                .map(|l| {
+                    let fields: Vec<String> = l.split('\t').map(str::to_string).collect();
+                    if fields.len() == columns.len() {
+                        Ok(fields)
+                    } else {
+                        Err(format!("{name}: bad row {l:?}"))
+                    }
+                })
+                .collect::<Result<_, _>>()?;
+            let table = Self { columns, rows };
+            for column in ["function", "pd", "braid", "ints", "error", "o", "x"] {
+                if table.col(column).is_none() {
+                    return Err(format!("{name}: no column {column}"));
+                }
+            }
+            Ok(table)
+        }
+
+        pub(super) fn col(&self, column: &str) -> Option<usize> {
+            self.columns.iter().position(|c| c == column)
+        }
+    }
+
+    pub(super) struct Row<'a> {
+        pub(super) pd: &'a str,
+        pub(super) braid: &'a str,
+        pub(super) ints: &'a str,
+    }
+
+    impl Row<'_> {
+        pub(super) fn pd(&self) -> Result<PdCode, Error> {
+            let crossings = if self.pd == "-" {
+                Vec::new()
+            } else {
+                self.pd
+                    .split(';')
+                    .map(|c| {
+                        let values = c
+                            .split(',')
+                            .map(|x| x.parse::<u8>().map_err(|_| invalid("pd")))
+                            .collect::<Result<Vec<_>, _>>()?;
+                        <[u8; 4]>::try_from(values).map_err(|_| invalid("pd"))
+                    })
+                    .collect::<Result<Vec<_>, _>>()?
+            };
+            PdCode::new(&crossings)
+        }
+
+        pub(super) fn braid(&self, k: usize) -> Result<BraidWord, Error> {
+            let text = self
+                .braid
+                .split('|')
+                .nth(k)
+                .ok_or_else(|| invalid("braid"))?;
+            let (n, letters) = text.split_once(':').ok_or_else(|| invalid("braid"))?;
+            let letters = letters
+                .split(',')
+                .filter(|l| !l.is_empty())
+                .map(|l| l.parse::<i8>().map_err(|_| invalid("braid")))
+                .collect::<Result<Vec<_>, _>>()?;
+            BraidWord::new(n.parse().map_err(|_| invalid("braid"))?, &letters)
+        }
+
+        pub(super) fn ints(&self) -> Result<Vec<i128>, Error> {
+            exact(self.ints)
+        }
+    }
+
+    pub(super) fn exact(field: &str) -> Result<Vec<i128>, Error> {
+        if field == "-" {
+            return Ok(Vec::new());
+        }
+        field
+            .split(';')
+            .map(|v| v.parse().map_err(|_| invalid("ints")))
+            .collect()
+    }
+    /// A Laurent polynomial as its lowest exponent and its coefficients (empty for zero).
+    pub(super) fn laurent(p: &LaurentPoly) -> Vec<i128> {
+        let Some(low) = p.low_exponent() else {
+            return Vec::new();
+        };
+        let mut v = vec![i128::from(low)];
+        v.extend(p.coefficients().iter().map(|c| i128::from(*c)));
+        v
+    }
+
+    /// A `Poly2` as `vlo; zlo; vn; zn;` and the coefficients row-major (`v` outer).
+    pub(super) fn poly2(p: &Poly2) -> Vec<i128> {
+        let (Some((vlo, vhi)), Some((zlo, zhi))) = (p.v_range(), p.z_range()) else {
+            return Vec::new();
+        };
+        let mut v = vec![
+            i128::from(vlo),
+            i128::from(zlo),
+            i128::from(vhi - vlo + 1),
+            i128::from(zhi - zlo + 1),
+        ];
+        for a in vlo..=vhi {
+            for b in zlo..=zhi {
+                v.push(i128::from(p.coefficient(a, b)));
+            }
+        }
+        v
+    }
+
+    /// A PD code as `n`, then `a; b; c; d; sign` per crossing.
+    pub(super) fn pd(p: &PdCode) -> Result<Vec<i128>, Error> {
+        let mut v = one(p.crossing_count())?;
+        for (x, c) in p.crossings().iter().enumerate() {
+            v.extend(c.iter().map(|e| i128::from(*e)));
+            v.push(i128::from(p.sign(x).ok_or_else(|| invalid("crossing"))?));
+        }
+        Ok(v)
+    }
+
+    /// A braid word as its strand count, then its letters.
+    pub(super) fn braid(b: &BraidWord) -> Result<Vec<i128>, Error> {
+        let mut v = one(b.strands())?;
+        v.extend(b.letters().iter().map(|l| i128::from(*l)));
+        Ok(v)
+    }
+
+    /// One count as a vector.
+    pub(super) fn one<V: TryInto<i128>>(v: V) -> Result<Vec<i128>, Error> {
+        v.try_into().map(|v| vec![v]).map_err(|_| invalid("count"))
+    }
+
+    /// A bool as 0 or 1.
+    pub(super) fn flag(b: bool) -> Vec<i128> {
+        vec![i128::from(b)]
+    }
+
+    /// An ordering as -1, 0 or 1.
+    pub(super) fn order(o: Ordering) -> Vec<i128> {
+        vec![match o {
+            Ordering::Less => -1,
+            Ordering::Equal => 0,
+            Ordering::Greater => 1,
+        }]
+    }
+}
 
 use std::io::Write;
 use std::process::ExitCode;
@@ -254,7 +430,7 @@ fn malformed_tables_are_rejected() {
         "/tests/fixtures/exact.tsv"
     ))
     .unwrap();
-    assert!(Table::parse("exact.tsv", &text.replacen("function", "unknown", 1)).is_err());
+    assert!(Table::parse("exact.tsv", "unknown\tpd\tbraid\tints\terror\to\tx").is_err());
     assert!(Table::parse("exact.tsv", &format!("{text}\nbad row")).is_err());
 }
 
