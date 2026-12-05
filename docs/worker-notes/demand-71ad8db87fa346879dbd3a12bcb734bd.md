@@ -22,3 +22,4 @@ Writable cache retry succeeded: Go staticcheck and golangci-lint report zero iss
 Go core and cgo race-detector tests passed. Waiting for the remainder of the declared full gate; no failures reported.
 Go tests and benchmark checks passed; gate cross-builds for supported Go targets are running. No further source edits.
 Still waiting on Go cross-builds; the gate has reported no failure. Required example changes, edge tests, baseline reduction and report equality are complete.
+Go cross-builds passed; Perl syntax and documentation checks passed, with Perl lint/tests next. Full gate continues without source changes.
