@@ -82,7 +82,10 @@ fn maximum_state_sum_accepts_its_first_state() {
         [a, a, a + 1, a + 1]
     });
     let pd = PdCode::new(&crossings).unwrap();
-    assert_eq!(pd.crossing_count(), ricemath_knots::bracket::MAX_BRACKET_CROSSINGS);
+    assert_eq!(
+        pd.crossing_count(),
+        ricemath_knots::bracket::MAX_BRACKET_CROSSINGS
+    );
     assert_eq!(ricemath_knots::bracket::all_a_state_circles(&pd), 48);
     assert_eq!(ricemath_knots::bracket::all_b_state_circles(&pd), 24);
 }
