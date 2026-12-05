@@ -8,3 +8,4 @@ The first scripted replacement missed the helper import, producing compile error
 Focused example tests pass (3 tests, 5.59 seconds); strict workspace Clippy passes and the lint checker reports only the unrelated existing baseline exception. Starting the full declared gate, including report equality and cross-language fixture replay.
 Gate has passed prerequisite checks, fixture integrity, formatting and Rust/C/JavaScript/Python/shell lint checks; Rust workspace tests are running. Reviewed the local encodings: polynomial arithmetic and coefficient order match the original helpers.
 Confirmed only the assigned example, its lint baseline entry, and the required worker notes differ from the starting checkout; no public API or fixture source changed. Full gate remains in progress.
+Waiting for workspace test compilation in the full gate; no reported failures and no additional code changes needed. Focused report tests and strict Clippy have already passed.
