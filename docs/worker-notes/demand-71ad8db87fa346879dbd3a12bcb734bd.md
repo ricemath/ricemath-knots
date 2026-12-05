@@ -32,3 +32,4 @@ Excel add-in tests passed, including 2,410 native replay lines; XLL Windows cros
 XLL lint passed, but Wine could not create its server directory under read-only /run/user/1000. Rerun unchanged gate with XDG_RUNTIME_DIR in a private writable temporary directory, alongside the already verified cache redirects.
 Final gate rerun uses only process-local cache/runtime redirects. All implementation work remains complete; repeating the gate to reach its final runtime checks in this sandbox.
 Final rerun again passes Rust/C/report equality and lint checks. Waiting for repeated binding tests before the Wine runtime retry.
+Go checks and cross-builds passed again. Perl lint/formatting passed; waiting for the repeated Perl suite before final platform checks.
