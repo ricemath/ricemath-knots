@@ -166,11 +166,6 @@ mod common {
         v.try_into().map(|v| vec![v]).map_err(|_| invalid("count"))
     }
 
-    /// A bool as 0 or 1.
-    pub(super) fn flag(b: bool) -> Vec<i128> {
-        vec![i128::from(b)]
-    }
-
     /// An ordering as -1, 0 or 1.
     pub(super) fn order(o: Ordering) -> Vec<i128> {
         vec![match o {
@@ -211,7 +206,7 @@ const FUNCTIONS: [(&str, Call); 20] = [
         knots::braid_closure(&r.braid(0)?).and_then(|p| common::pd(&p))
     }),
     ("braids_equal", |r| {
-        knots::braids_equal(&r.braid(0)?, &r.braid(1)?).map(common::flag)
+        knots::braids_equal(&r.braid(0)?, &r.braid(1)?).and_then(common::one)
     }),
     ("component_count", |r| {
         common::one(knots::component_count(&r.pd()?))
@@ -232,13 +227,13 @@ const FUNCTIONS: [(&str, Call); 20] = [
         knots::homfly_polynomial(&r.pd()?).map(|p| common::poly2(&p))
     }),
     ("is_alternating", |r| {
-        Ok(common::flag(knots::is_alternating(&r.pd()?)))
+        common::one(knots::is_alternating(&r.pd()?))
     }),
     ("is_tricolorable", |r| {
-        Ok(common::flag(knots::is_tricolorable(&r.pd()?)))
+        common::one(knots::is_tricolorable(&r.pd()?))
     }),
     ("is_trivial_braid", |r| {
-        knots::is_trivial_braid(&r.braid(0)?).map(common::flag)
+        knots::is_trivial_braid(&r.braid(0)?).and_then(common::one)
     }),
     ("jones_polynomial", |r| {
         knots::jones_polynomial(&r.pd()?).map(|p| common::laurent(&p))
@@ -271,6 +266,14 @@ struct Counts {
     x_rows: usize,
 }
 
+/// Whether the result is the error that the column `error` names.
+fn error_matches(want: &str, got: &Result<Vec<i128>, Error>) -> bool {
+    match want.strip_prefix("InvalidInput:") {
+        Some(name) => matches!(got, Err(Error::InvalidInput { name: n, .. }) if *n == name),
+        None => want == "NoValue" && matches!(got, Err(Error::NoValue { .. })),
+    }
+}
+
 /// The field of a row in the column `column`.
 fn field<'a>(table: &Table, row: &'a [String], column: &str) -> &'a str {
     table
@@ -296,12 +299,7 @@ fn run(table: &Table, name: &str, call: Call, failures: &mut Vec<String>) -> Cou
         let o = field(table, fields, "o");
         let x = field(table, fields, "x");
         let ok = if error != "-" {
-            let ok = match error.strip_prefix("InvalidInput:") {
-                Some(name) => {
-                    matches!(&got, Err(Error::InvalidInput { name: n, .. }) if *n == name)
-                }
-                None => error == "NoValue" && matches!(&got, Err(Error::NoValue { .. })),
-            };
+            let ok = error_matches(error, &got);
             counts.error_rows += usize::from(ok);
             ok
         } else if let Ok(value) = &got {
