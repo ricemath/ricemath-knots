@@ -104,10 +104,6 @@ mod common {
                 .collect::<Result<Vec<_>, _>>()?;
             BraidWord::new(n.parse().map_err(|_| invalid("braid"))?, &letters)
         }
-
-        pub(super) fn ints(&self) -> Result<Vec<i128>, Error> {
-            exact(self.ints)
-        }
     }
 
     pub(super) fn exact(field: &str) -> Result<Vec<i128>, Error> {
@@ -197,7 +193,7 @@ type Call = fn(&Row<'_>) -> Result<Vec<i128>, Error>;
 
 /// An integer argument of the row; a missing or wrong one is refused as `ints`.
 fn arg<T: TryFrom<i128>>(row: &Row<'_>, k: usize) -> Result<T, Error> {
-    row.ints()?
+    common::exact(row.ints)?
         .get(k)
         .and_then(|v| T::try_from(*v).ok())
         .ok_or(Error::InvalidInput {
@@ -275,14 +271,6 @@ struct Counts {
     x_rows: usize,
 }
 
-/// Whether the result is the error that the column `error` names.
-fn error_matches(want: &str, got: &Result<Vec<i128>, Error>) -> bool {
-    match want.strip_prefix("InvalidInput:") {
-        Some(name) => matches!(got, Err(Error::InvalidInput { name: n, .. }) if *n == name),
-        None => want == "NoValue" && matches!(got, Err(Error::NoValue { .. })),
-    }
-}
-
 /// The field of a row in the column `column`.
 fn field<'a>(table: &Table, row: &'a [String], column: &str) -> &'a str {
     table
@@ -308,7 +296,12 @@ fn run(table: &Table, name: &str, call: Call, failures: &mut Vec<String>) -> Cou
         let o = field(table, fields, "o");
         let x = field(table, fields, "x");
         let ok = if error != "-" {
-            let ok = error_matches(error, &got);
+            let ok = match error.strip_prefix("InvalidInput:") {
+                Some(name) => {
+                    matches!(&got, Err(Error::InvalidInput { name: n, .. }) if *n == name)
+                }
+                None => error == "NoValue" && matches!(&got, Err(Error::NoValue { .. })),
+            };
             counts.error_rows += usize::from(ok);
             ok
         } else if let Ok(value) = &got {
