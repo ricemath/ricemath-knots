@@ -13,3 +13,6 @@ Workspace Rust test binaries finished compiling and reported passing invariant, 
 Workspace tests, C API replay/concurrency and doctests passed. The gate confirmed validation-report JSON is byte-identical to the checked-in report; no_std host tests are compiling next.
 The no_std host test build is still in progress with no reported failures. No code changes since the focused tests and strict lint checks passed.
 no_std host tests and all 77 doctests passed; gate advanced to documentation and platform builds. All report output and fixture checks remain unchanged and passing.
+Documentation and microcontroller no_std build passed; C99 smoke test passed 235 checks. Gate continues with platform bindings; Cargo cache last-use warnings did not fail any check.
+C static/shared example checks passed and the gate reached Go build and lint checks. No new failures or code changes.
+Gate stopped in Go staticcheck because its default cache is read-only in this sandbox. Rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE redirected to writable temporary build caches.
