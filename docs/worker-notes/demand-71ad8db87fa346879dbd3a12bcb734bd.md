@@ -20,3 +20,4 @@ Gate rerun is using writable temporary lint caches. The fix remains confined to 
 The gate rerun has again passed workspace tests and byte-identical report comparison, and is progressing through cached no_std checks toward the Go cache retry.
 Writable cache retry succeeded: Go staticcheck and golangci-lint report zero issues. Gate is continuing through language binding tests after all repeated Rust/report/no_std checks passed.
 Go core and cgo race-detector tests passed. Waiting for the remainder of the declared full gate; no failures reported.
+Go tests and benchmark checks passed; gate cross-builds for supported Go targets are running. No further source edits.
