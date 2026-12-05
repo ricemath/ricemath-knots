@@ -18,3 +18,4 @@ C static/shared example checks passed and the gate reached Go build and lint che
 Gate stopped in Go staticcheck because its default cache is read-only in this sandbox. Rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE redirected to writable temporary build caches.
 Gate rerun is using writable temporary lint caches. The fix remains confined to the example and baseline; no environment workaround was written into repository configuration.
 The gate rerun has again passed workspace tests and byte-identical report comparison, and is progressing through cached no_std checks toward the Go cache retry.
+Writable cache retry succeeded: Go staticcheck and golangci-lint report zero issues. Gate is continuing through language binding tests after all repeated Rust/report/no_std checks passed.
