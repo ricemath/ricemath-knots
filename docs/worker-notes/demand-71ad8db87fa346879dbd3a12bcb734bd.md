@@ -25,3 +25,4 @@ Still waiting on Go cross-builds; the gate has reported no failure. Required exa
 Go cross-builds passed; Perl syntax and documentation checks passed, with Perl lint/tests next. Full gate continues without source changes.
 Perl lint and formatting checks passed; Perl replay tests are running with no reported failures.
 Perl Alexander and coloring replay tests passed; remaining Perl checks are still running. No new failure to investigate.
+Waiting for remaining Perl tests in the unchanged gate. Direct task checks remain green; preserving the full-gate run rather than changing unrelated bindings.
