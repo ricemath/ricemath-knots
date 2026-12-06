@@ -25,17 +25,14 @@ Functions covered: writhe, component_count, exponent_sum, kauffman_bracket, jone
 | D4.1 to D4.18 | SKIPPED | F2 |
 | D5.2 (C part) | yes for 9 functions | rm_knots_arf_invariant, all_a_state_circles, is_plus_adequate, fox_coloring_count_mod, is_fox_colorable, burau_matrix, kink_count, remove_kinks, braid_index_lower_bound appear in the C header and in capi/tests/replay.rs or smoke.c |
 | D5.1, D5.2 (rest), D5.3 to D5.15 | SKIPPED | Go, wasm, Python replay coverage was not audited; gate replay runs do not prove full D5 coverage (F2) |
-| D6.1 to D6.9 | SKIPPED | `check_fn_docs.py` and the doc read were not run (F2) |
+| D6.1 to D6.9 | SKIPPED | `check_fn_docs.py` passes; the per-item doc content audit remains unchecked (F2) |
 | D7.1 to D7.10 | SKIPPED | except that the tests of this row are under 1 s; the gate run is in "Tools" (F2) |
 
 ## Findings
 
 - **F1 (grade C), D3.6, range end.** `alexander_polynomial`, `conway_polynomial` and `knot_determinant` return
-  `NoValue` ("the result or an intermediate value does not fit the integer type") for the closure of sigma1^19
-  (T(2,19), 19 crossings) and for the closure of (sigma1 sigma2)^10 (T(3,10), 20 crossings). The range note of
-  spec/alexander.yaml says "knots of at most 20 crossings". Expected: determinant 19 and 21 Alexander terms with
-  coefficients +1 and -1 (the pattern the crate gives for T(2,3) to T(2,17), where the determinant is the
-  crossing count). Actual: NoValue at k=19, correct at k=3,5,...,17. Ignored tests: `alexander_range_end_t2_19`,
+  `NoValue` ("the result or an intermediate value does not fit the integer type") for sigma1^19 (T(2,19), 19 crossings) and (sigma1 sigma2)^10 (T(3,10), 20 crossings). The range note of
+  spec/alexander.yaml says "knots of at most 20 crossings". Expected: determinant 19 and 21 Alexander terms with coefficients +1 and -1 (the pattern the crate gives for T(2,3) to T(2,17), where the determinant is the crossing count). Actual: NoValue at k=19, correct at k=3,5,...,17. Ignored tests: `alexander_range_end_t2_19`,
   `alexander_range_end_t3_10`. Output of `cargo test --offline --test sverif -- --ignored`:
   `alexander_range_end_t2_19 ... FAILED` (`called Result::unwrap() on an Err value: NoValue { reason: "the result or an intermediate value does not fit the integer type" }`),
   `alexander_range_end_t3_10 ... FAILED` (assertion failed: `alexander_polynomial(&pd).is_ok()`); `test result: FAILED. 0 passed; 2 failed`.
