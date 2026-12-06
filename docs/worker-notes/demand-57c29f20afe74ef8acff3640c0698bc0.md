@@ -13,3 +13,4 @@ Updated the report with the verified lint and test evidence; retained grade C an
 Go cross builds completed; the gate is now checking Perl syntax and lint. No additional failures have appeared.
 The regenerated TSV is byte-for-byte reproducible on a second run. Perl formatting passed and the gate is running Perl tests; retaining the documented findings and production code.
 Perl tests through the Dehornoy module passed; the full gate remains running without a new error.
+All 2,827 Perl tests passed, wasm replay matched 2,410 fixtures, Python passed 80 tests, and MATLAB reported 0 failures. The gate has reached Excel checks.
