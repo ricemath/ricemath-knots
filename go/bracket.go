@@ -14,8 +14,7 @@ func stateRoot(parent []int, edge int) int {
 	return edge
 }
 
-func smoothingState(pd *PdCode, state uint64) ([129]int, int, int) {
-	var parent [129]int
+func smoothingState(pd *PdCode, state uint64) (parent [129]int, circles, aCount int) {
 	for i := range parent {
 		parent[i] = i
 	}
@@ -37,7 +36,8 @@ func smoothingState(pd *PdCode, state uint64) ([129]int, int, int) {
 			loops++
 		}
 	}
-	return parent, max(1, loops), as
+	circles, aCount = max(1, loops), as
+	return parent, circles, aCount
 }
 
 // KauffmanBracket returns unitless sum A^(#A-#B)*(-A^2-A^-2)^(loops-1), one circle normalized to 1; InvalidInputError names pd above 24 crossings, NoValueError reports overflow or capacity.
