@@ -3,3 +3,4 @@ Read the repository plan and rules before changing the authorized test file.
 Preserve the existing verification criteria and production code; run focused tests and the full gate.
 Record the evidence and any remaining limitations here.
 Reproduced cargo fmt --check failure in tests/sverif.rs; applied rustfmt only to that test file. Focused tests and the declared gate are running with run-local temporary and cache folders.
+The gate passed rustfmt and Clippy, then exposed 19 generator lint errors. Added annotations, UTC dating and deterministic SHA-256 sampling without lint exceptions; regenerating fresh points and rerunning validation.
