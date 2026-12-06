@@ -108,4 +108,24 @@ needed to impose iteration budgets, which this test-only row does not authorize.
 
 ## Validation
 
-Validation is in progress; final results will replace this paragraph.
+The exact location-and-operator filter selected all 28 packet mutations with
+cargo-mutants 27.1.0: **28 tested, 28 missed, no caught mutants or timeouts**,
+in eight minutes. Every MISSED entry has its own equivalence row above,
+including both Seifert array mutations. Tests ran with `--lib` and the five
+`mutants_1_colorings_pd`, `mutants_2_poly_moves`, `mutants_3_pd_alexander`,
+`mutants_4_poly_braids`, and `mutants_5_pd_colorings` integration targets.
+The run used two workers, a 15-second test timeout, and test/dev debug
+information disabled through environment variables; production code was unchanged.
+
+The unfiltered command selected 789 mutations. Its baseline passed (34 seconds
+build, 10 seconds tests), but the sweep was interrupted; no complete unfiltered
+result is claimed. A first attempt with a five-second timeout had timed out on
+the unmutated baseline and therefore tested no mutants. The complete packet
+run above is the evidence for the 28 classifications, rather than that attempt.
+
+The focused six-test target passes in 0.06 seconds total (0.11 seconds under
+gate load). The gate passed workspace tests and doctests, host no_std tests,
+Rust lint checks, documentation, embedded builds and C smoke checks. Its first
+run stopped because staticcheck's default cache is read-only. A rerun of the
+unchanged gate uses `XDG_CACHE_HOME` under `target/`.
+Final gate result: pending.
