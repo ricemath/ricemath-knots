@@ -1,0 +1,33 @@
+# Draft only; not an implementation spec registered in spec/.
+name: braid_power
+module: braids
+status: proposed
+row: proposed-C4
+functions: [braid_power]
+signatures: |
+  pub fn braid_power(b: &BraidWord, exponent: i32) -> Result<BraidWord, Error>
+summary: "bounded raw signed powers without handle reduction or cancellation"
+fixture: "proposed: exact.tsv braid_power; generator-only addition in a separate authorized row"
+formula: "exponent zero yields empty word with b.strands(); positive powers concatenate b, negative powers concatenate inverse(b); preserve raw letter order and strand count"
+range_note: "every validated 2..=16-strand word; output length abs(exponent)*b.len() <= 64 or NoValue; exponent includes i32::MIN; empty input always yields empty without exponent-sized loops; no allocation"
+citations:
+  - source: "Artin (1925, 1947), as published; citation only, source text not read"
+    locator: missing
+    read: none
+  - source: "Birman, Braids, Links, and Mapping Class Groups, as published; citation only"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated words and signed exponents, when replay_braid_power runs, then raw words/errors equal Python signed concatenation with arbitrary-precision length checks, independent of Rust inverse or power"
+    test: tests/braid_power.rs
+  - route: X
+    what: "none; S substitutes: independent faithful Artin free-group action on small words checks the group power, including mixed signs, without using the O concatenator"
+    test: tests/braid_power.rs
+  - route: P
+    what: "Given powers within capacity, when braid_power_laws runs, then inverse and additive power laws hold as group elements and exponent sums multiply; exact raw fixture checks also prevent spurious cancellation"
+    test: tests/braid_power.rs
+  - route: P
+    what: "Given empty words, zero, negative, i32::MIN/MAX exponents and output lengths 64/65, when braid_power_limits runs, then empty words terminate promptly, boundaries match generated errors and over-capacity algebraically trivial words still fail; each test under one minute"
+    test: tests/braid_power.rs
+types: [BraidWord, i32]
