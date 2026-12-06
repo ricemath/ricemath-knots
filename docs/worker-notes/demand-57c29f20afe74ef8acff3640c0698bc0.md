@@ -15,3 +15,4 @@ The regenerated TSV is byte-for-byte reproducible on a second run. Perl formatti
 Perl tests through the Dehornoy module passed; the full gate remains running without a new error.
 All 2,827 Perl tests passed, wasm replay matched 2,410 fixtures, Python passed 80 tests, and MATLAB reported 0 failures. The gate has reached Excel checks.
 The gate passed Excel and XLL build/lint, then Wine failed to create its server directory on read-only /run/user. Retrying the unchanged gate with XDG_RUNTIME_DIR inside target/ as well as local TMPDIR/cache.
+The gate retry passed Rust/no_std/C/Go again with local runtime, temporary and cache directories; Perl checks are running. Oracle package versions are sympy 1.14.0 and mpmath 1.3.0.
