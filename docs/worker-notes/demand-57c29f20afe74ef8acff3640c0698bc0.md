@@ -8,3 +8,4 @@ Generator lint now passes with no added exceptions; the second gate passed forma
 Both ignored F1 tests failed as documented (0 passed, 2 failed). Full workspace tests and doctests passed; the gate is now checking no_std and bindings. No production source or lint baseline has changed.
 Located cached local copies of sympy and mpmath; creating the task-local oracle venv and regenerating points with the lint-clean deterministic sampler. No download or fixture hand-edit is needed.
 Regenerated 149 fresh exact oracle rows from local sympy/mpmath; all 7 active SVERIF tests pass in 0.40 seconds. The two ignored tests still fail as required. The gate has passed Go static analysis and is running its remaining binding checks.
+Updated the report with the verified lint and test evidence; retained grade C and both follow-up rows. Go tests passed; the gate is checking cross builds next.

@@ -1,12 +1,8 @@
-"""Fresh oracle points for the SVERIF check (a fixture generator, like tools/oracle/).
+"""Generate fresh exact-integer oracle points for SVERIF.
 
-The crate has no float, so every value is an exact integer list (the fixture format of
-tests/fixtures/exact.tsv). The script loads tools/oracle/formulas.py (read only), draws braid
-words that are NOT in tests/fixtures/exact.tsv (by braid text and by the PD text of the closure),
-and writes tests/sverif/generated/fresh_points.tsv.
-
-Option --upstream-src PATH names a local copy of upstream code (route X). No upstream code is
-installed on this machine, so the column is `-` and the header says `upstream none`.
+Load tools/oracle/formulas.py read only; exclude fixture braid and PD inputs.
+Write tests/sverif/generated/fresh_points.tsv using deterministic SHA-256 sampling.
+Option --upstream-src names a local upstream copy; absent comparisons use '-'.
 """
 
 import argparse
