@@ -86,7 +86,8 @@ function encode(names, args) {
  */
 export async function load(source) {
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
-    source instanceof ArrayBuffer ? source : new Uint8Array(source.buffer, source.byteOffset, source.byteLength));
+    // compile validates the buffer, including rejecting shared backing memory.
+    /** @type {BufferSource} */ (source instanceof ArrayBuffer ? source : new Uint8Array(source.buffer, source.byteOffset, source.byteLength)));
   const instance = await WebAssembly.instantiate(module, {});
   // Only the documented function exports are called through this record.
   const abi = /** @type {Record<string, (...args: number[]) => number>} */ (/** @type {unknown} */ (instance.exports));
@@ -160,6 +161,8 @@ export async function load(source) {
   };
   /** @type {Record<string, unknown> & {call: typeof call}} */
   const f64 = {call};
-  for (const [member, name, names] of members) f64[member] = (...args) => call(name, encode(names, args));
+  for (const [member, name, names] of members) {
+    f64[member] = /** @param {...Argument} args */ (...args) => call(name, encode(names, args));
+  }
   return Object.freeze({version, exports: instance.exports, functionNames, f64: Object.freeze(f64)});
 }

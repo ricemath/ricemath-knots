@@ -387,6 +387,20 @@ mod mutant_tests {
     }
 
     #[test]
+    fn triangular_minor_does_not_square_discarded_pivots() {
+        // Given a triangular minor, elimination returns its diagonal product
+        // without overflowing on an unused square of the first pivot.
+        let pivot = 1_i128 << 64;
+        for (row, column) in [(0, 1), (1, 0)] {
+            let mut matrix = [[0_i128; MINOR]; MINOR];
+            *matrix.first_mut().unwrap().first_mut().unwrap() = pivot;
+            *matrix.get_mut(1).unwrap().get_mut(1).unwrap() = 1;
+            *matrix.get_mut(row).unwrap().get_mut(column).unwrap() = pivot;
+            assert_eq!(determinant(matrix, 2), Ok(pivot));
+        }
+    }
+
+    #[test]
     fn normalization_discards_monomial_factors() {
         let expected = LaurentPoly::from_coefficients(-1, &[1, -1, 1]).unwrap();
         assert_eq!(normalize(&[0, 0, -1, 1, -1, 0]).unwrap(), expected);

@@ -204,24 +204,27 @@ func PdCodeFromOriented(roles []Roles) (PdCode, error) {
 }
 
 // Crossings returns an independent copy of the n unitless [a,b,c,d] tuples; no errors.
-func (pd PdCode) Crossings() [][4]uint8 { return pd.crossings[:pd.count] }
+func (pd *PdCode) Crossings() [][4]uint8 {
+	crossings := pd.crossings
+	return crossings[:pd.count]
+}
 
 // CrossingCount returns n, a unitless count; no errors.
-func (pd PdCode) CrossingCount() int { return pd.count }
+func (pd *PdCode) CrossingCount() int { return pd.count }
 
 // EdgeCount returns 2n, the largest unitless label; no errors.
-func (pd PdCode) EdgeCount() int { return 2 * pd.count }
+func (pd *PdCode) EdgeCount() int { return 2 * pd.count }
 
 // ComponentCount counts component starts, or one for the unknot; no units or errors.
-func (pd PdCode) ComponentCount() int { return max(1, int(pd.components[pd.EdgeCount()])) }
+func (pd *PdCode) ComponentCount() int { return max(1, int(pd.components[pd.EdgeCount()])) }
 
 // ComponentOf returns the zero-based component of an edge label; false outside 1..2n.
-func (pd PdCode) ComponentOf(edge uint8) (int, bool) {
+func (pd *PdCode) ComponentOf(edge uint8) (int, bool) {
 	return int(pd.components[edge]) - 1, pd.components[edge] != 0
 }
 
 // NextEdge returns edge+1 or the component's first label at its end; false outside 1..2n. Labels have no units.
-func (pd PdCode) NextEdge(edge uint8) (uint8, bool) {
+func (pd *PdCode) NextEdge(edge uint8) (uint8, bool) {
 	c := pd.components[edge]
 	if c == 0 {
 		return 0, false
@@ -236,7 +239,7 @@ func (pd PdCode) NextEdge(edge uint8) (uint8, bool) {
 }
 
 // Roles returns the oriented crossing at a zero-based index; false outside 0..n-1. Edge ids have no units.
-func (pd PdCode) Roles(crossing int) (Roles, bool) {
+func (pd *PdCode) Roles(crossing int) (Roles, bool) {
 	if crossing < 0 || crossing >= pd.count {
 		return Roles{}, false
 	}
@@ -249,7 +252,7 @@ func (pd PdCode) Roles(crossing int) (Roles, bool) {
 }
 
 // Sign returns the unitless crossing sign +1 or -1; false outside 0..n-1.
-func (pd PdCode) Sign(crossing int) (int, bool) {
+func (pd *PdCode) Sign(crossing int) (int, bool) {
 	if crossing < 0 || crossing >= pd.count {
 		return 0, false
 	}
@@ -257,18 +260,19 @@ func (pd PdCode) Sign(crossing int) (int, bool) {
 }
 
 // Switched swaps over/under and negates one sign, preserving labels; InvalidInputError identifies crossing outside 0..n-1. No physical units.
-func (pd PdCode) Switched(crossing int) (PdCode, error) {
+func (pd *PdCode) Switched(crossing int) (PdCode, error) {
 	r, ok := pd.Roles(crossing)
 	if !ok {
 		return PdCode{}, pdBad("crossing", "must be below the crossing count")
 	}
-	pd.crossings[crossing] = r.Switched().Tuple()
-	pd.positive ^= 1 << crossing
-	return pd, nil
+	out := *pd
+	out.crossings[crossing] = r.Switched().Tuple()
+	out.positive ^= 1 << crossing
+	return out, nil
 }
 
 // Smoothed joins incoming under to outgoing over and incoming over to outgoing under; returns relabelled diagram and extra circles (unitless). InvalidInputError identifies crossing outside 0..n-1.
-func (pd PdCode) Smoothed(crossing int) (PdCode, int, error) {
+func (pd *PdCode) Smoothed(crossing int) (PdCode, int, error) {
 	r, ok := pd.Roles(crossing)
 	if !ok {
 		return PdCode{}, 0, pdBad("crossing", "must be below the crossing count")
