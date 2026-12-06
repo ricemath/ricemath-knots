@@ -28,6 +28,6 @@ validation:
     what: "Given representable braid conjugates and stabilizations within caps, when braid_jones_identities runs, then normalized Jones agrees and mirror inverts s; bounded cases, each test under one minute"
     test: tests/jones_from_braid.rs
   - route: P
-    what: "Given empty/untouched-strand words, 24/25-crossing closures and 16-strand/64-letter inputs, when braid_jones_limits runs, then errors match closure-first and Jones contracts; compare generated error fixtures, not wrapper calls as expected values"
+    what: "Given empty/untouched-strand words, canonical two-strand 24/25-crossing closures and 16-strand/64-letter inputs, when braid_jones_limits runs, then errors match closure-first and Jones contracts; compare generated error fixtures, not wrapper calls as expected values"
     test: tests/jones_from_braid.rs
 types: [BraidWord, LaurentPoly]
