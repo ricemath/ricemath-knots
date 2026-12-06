@@ -13,3 +13,4 @@ Workspace Rust tests pass, including the six new checks in 0.11 s under gate loa
 Workspace tests and doctests all pass; gate is checking no_std. The first eight packet mutants survive as predicted and have report entries.
 Twelve packet mutations now confirmed equivalent by the focused mutation run; no_std gate build continues without a reported failure.
 - 2026-12-06T20:54:50Z launcher: no commit for 60 s; 578 s elapsed. Files changed so far: docs/mutants/5-pd-colorings.md, docs/worker-notes/demand-45ae7bca83ac4bd98afbe62c44b80bcf.md, excel-xll/tests/replay.c, tests/mutants_5_pd_colorings.rs.
+Seventeen packet mutations confirmed; Rust std/no_std, docs, embedded builds and C smoke checks pass. Gate reached Go checks.
