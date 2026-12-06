@@ -112,7 +112,12 @@ fn oriented_zero_and_duplicate_ids_are_rejected() {
 fn alexander_ignores_cancelled_pairs_and_stabilizations() {
     use ricemath_knots::{LaurentPoly, alexander_polynomial, knot_determinant};
 
-    for letters in [vec![1], vec![1, -1, 1], vec![1, 2], vec![1, 2, -2, -1, 1, 2]] {
+    for letters in [
+        vec![1],
+        vec![1, -1, 1],
+        vec![1, 2],
+        vec![1, 2, -2, -1, 1, 2],
+    ] {
         let strands = if letters.iter().any(|l: &i8| l.unsigned_abs() == 2) {
             3
         } else {
@@ -155,18 +160,31 @@ fn smoothing_and_alternation_cover_the_last_labels() {
 #[test]
 fn order_and_burau_sign_boundary() {
     use core::cmp::Ordering;
-    use ricemath_knots::{LaurentPoly, burau_matrix, sigma_compare};
+    use ricemath_knots::dehornoy::burau_matrix;
+    use ricemath_knots::{LaurentPoly, sigma_compare};
 
     let identity = BraidWord::new(2, &[]).unwrap();
     for sign in [-1, 1] {
         let word = BraidWord::new(2, &[sign]).unwrap();
         assert_eq!(
             sigma_compare(&identity, &word),
-            Ok(if sign == 1 { Ordering::Less } else { Ordering::Greater })
+            Ok(if sign == 1 {
+                Ordering::Less
+            } else {
+                Ordering::Greater
+            })
         );
         let inverse_pair = BraidWord::new(2, &[sign, -sign]).unwrap();
         let mut out = [LaurentPoly::zero(); 4];
         assert_eq!(burau_matrix(&inverse_pair, &mut out), Ok(4));
-        assert_eq!(out, [LaurentPoly::one(), LaurentPoly::zero(), LaurentPoly::zero(), LaurentPoly::one()]);
+        assert_eq!(
+            out,
+            [
+                LaurentPoly::one(),
+                LaurentPoly::zero(),
+                LaurentPoly::zero(),
+                LaurentPoly::one()
+            ]
+        );
     }
 }
