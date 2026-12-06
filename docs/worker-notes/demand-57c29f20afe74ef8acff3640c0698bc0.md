@@ -12,3 +12,4 @@ Updated the report with the verified lint and test evidence; retained grade C an
 - 2026-12-06T22:07:38Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-57c29f20afe74ef8acff3640c0698bc0.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 Go cross builds completed; the gate is now checking Perl syntax and lint. No additional failures have appeared.
 The regenerated TSV is byte-for-byte reproducible on a second run. Perl formatting passed and the gate is running Perl tests; retaining the documented findings and production code.
+Perl tests through the Dehornoy module passed; the full gate remains running without a new error.
