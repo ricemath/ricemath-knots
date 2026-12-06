@@ -80,6 +80,12 @@ session-level exception under docs/worker-notes/. Given the configured gate, whe
 with run-local temporary/cache directories, then success requires exit 0 and GATE GREEN.
 These are document checks; no project code or test list is changed.
 
+Validation on this row: document counts, YAML parsing, field parity, ranking and diff
+whitespace checks passed. The configured gate passed through the Excel checks and XLL
+build/lints, then exited 1 because Wine could not create its server in a read-only
+runtime directory. A run-local runtime override failed identically. GATE GREEN was
+not reached; the XLL Wine harness and a successful full-gate run remain unverified.
+
 ## Ranked candidates and decisions before work starts
 
 1. C1 — jones_from_braid ([draft](proposed/jones_from_braid.yaml)): accept closure-first errors, including untouched strands, and keep the existing 24-crossing limit; 1–2 M +B.
