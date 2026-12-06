@@ -3,7 +3,9 @@
 mod common;
 
 use ricemath_knots::colorings::{fox_coloring_count_mod, is_fox_colorable};
-use ricemath_knots::{BraidWord, Error, LaurentPoly, PdCode, Roles, braid_closure, seifert_circle_count};
+use ricemath_knots::{
+    BraidWord, Error, LaurentPoly, PdCode, Roles, braid_closure, seifert_circle_count,
+};
 
 #[test]
 fn smoothing_uses_the_largest_edge_label() {
@@ -44,11 +46,25 @@ fn oriented_ids_reject_zero_and_repeated_incoming_edges() {
         positive: true,
     };
     for roles in [
-        Roles { under_in: 0, over_out: 0, ..valid },
-        Roles { under_out: 0, over_in: 0, ..valid },
-        Roles { over_in: 1, ..valid },
+        Roles {
+            under_in: 0,
+            over_out: 0,
+            ..valid
+        },
+        Roles {
+            under_out: 0,
+            over_in: 0,
+            ..valid
+        },
+        Roles {
+            over_in: 1,
+            ..valid
+        },
     ] {
-        assert!(matches!(PdCode::from_oriented(&[roles]), Err(Error::InvalidInput { name: "roles", .. })));
+        assert!(matches!(
+            PdCode::from_oriented(&[roles]),
+            Err(Error::InvalidInput { name: "roles", .. })
+        ));
     }
     assert!(PdCode::from_oriented(&[valid]).is_ok());
 }
