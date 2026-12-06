@@ -16,3 +16,4 @@ Twelve packet mutations now confirmed equivalent by the focused mutation run; no
 Seventeen packet mutations confirmed; Rust std/no_std, docs, embedded builds and C smoke checks pass. Gate reached Go checks.
 Gate stopped at a read-only staticcheck cache, not an assertion; rerunning unchanged gate with XDG_CACHE_HOME under target/. Twenty-three packet mutations confirmed equivalent.
 Exact packet sweep finished: all 28 tested and all 28 equivalent survivors, no timeouts; both Seifert mutations confirmed. Updating validation report while the cache-adjusted gate runs.
+Restored all pre-existing merged tests after detecting the accidental replacement; retained two new polynomial contracts and reran the full focused file.
