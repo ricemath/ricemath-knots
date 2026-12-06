@@ -92,7 +92,7 @@ func must[T any](v T, err error) T {
 }
 
 func poly(p *C.rm_knots_laurent) (k.LaurentPoly, error) {
-	return k.LaurentPolyFromCoefficients(int32(p.low), view[int64](&p.coeffs[0], int(p.len)))
+	return k.LaurentPolyFromCoefficients(int32(p.low), widen[int64](p.coeffs[:p.len]))
 }
 
 func diagram(p *C.rm_knots_pd) (k.PdCode, error) {
@@ -110,7 +110,7 @@ func diagram(p *C.rm_knots_pd) (k.PdCode, error) {
 }
 
 func word(b *C.rm_knots_braid) (k.BraidWord, error) {
-	return k.NewBraidWord(int(b.strands), view[int8](&b.letters[0], int(b.len)))
+	return k.NewBraidWord(int(b.strands), widen[int8](b.letters[:b.len]))
 }
 
 // ComponentCount returns the Rust component_count result using the pure Go API types.
@@ -197,3 +197,12 @@ func BraidsEqual(a, b *k.BraidWord) (bool, error) { return call(braid(a, b), C.b
 // SigmaCompare returns the Rust Dehornoy order for two braids.
 func SigmaCompare(a, b *k.BraidWord) (int, error) { return call(braid(a, b), C.co(), ordering) }
 func ordering(v *C.int32_t) (int, error)          { return int(*v), nil }
+
+// widen copies C integers into Go integers of the same value.
+func widen[T int64 | int8, S ~int64 | ~int8](src []S) []T {
+	out := make([]T, len(src))
+	for i, v := range src {
+		out[i] = T(v)
+	}
+	return out
+}
