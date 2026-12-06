@@ -101,7 +101,7 @@ func BurauMatrix(b *BraidWord, out []LaurentPoly) (result int, err error) {
 	return count, nil
 }
 
-func burauColumns(left, right *LaurentPoly, positive bool) (LaurentPoly, LaurentPoly) {
+func burauColumns(left, right *LaurentPoly, positive bool) (first, second LaurentPoly) {
 	if positive {
 		shift := alexValue(left.Shifted(1))
 		diff := alexValue(left.CheckedSub(&shift))
