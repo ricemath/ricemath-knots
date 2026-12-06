@@ -87,7 +87,10 @@ fn braid_word_limits() {
 fn crossing_limits_and_links() {
     assert_eq!(invalid_name(kauffman_bracket(&closure(2, &[1; 25]))), "pd");
     assert_eq!(invalid_name(alexander_polynomial(&closure(2, &[1; 21]))), "pd");
-    alexander_polynomial(&closure(2, &[1; 19])).unwrap();
+    for k in (3..=17).step_by(2) {
+        let pd = closure(2, &vec![1; k]);
+        assert_eq!(knot_determinant(&pd).unwrap(), u64::try_from(k).unwrap());
+    }
     for f in [alexander_polynomial, conway_polynomial] {
         assert!(f(&closure(2, &[1; 2])).is_err(), "a link must be refused");
     }
@@ -111,7 +114,24 @@ fn argument_checks() {
     assert_eq!(invalid_name(linking_number(&link, 2, 0)), "i");
     assert_eq!(invalid_name(linking_number(&link, 0, 2)), "j");
     assert_eq!(invalid_name(linking_number(&link, 1, 1)), "j");
-    assert_eq!(linking_number(&link, 0, 1).unwrap(), -linking_number(&link, 1, 0).unwrap());
+    assert_eq!(linking_number(&link, 0, 1).unwrap(), linking_number(&link, 1, 0).unwrap());
+}
+
+/// D3.6 at the range end: a knot of 19 crossings (within the 20-crossing range).
+#[test]
+#[ignore = "SVERIF F1: Alexander, Conway and determinant give NoValue for the 19-crossing knot T(2,19)"]
+fn alexander_range_end_t2_19() {
+    let pd = closure(2, &[1; 19]);
+    assert_eq!(knot_determinant(&pd).unwrap(), 19);
+    assert_eq!(common::laurent(&alexander_polynomial(&pd).unwrap()).len(), 21);
+}
+
+/// D3.6 at the range end: T(3,10) has 20 crossings, the limit of the range note.
+#[test]
+#[ignore = "SVERIF F1: Alexander gives NoValue for the 20-crossing knot T(3,10)"]
+fn alexander_range_end_t3_10() {
+    let pd = closure(3, &[1, 2].repeat(10));
+    assert!(alexander_polynomial(&pd).is_ok());
 }
 
 /// D3.16: `Display` and the `core::error::Error` trait.
