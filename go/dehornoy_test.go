@@ -51,7 +51,7 @@ func TestBurauMatrixReplay(t *testing.T) {
 			got := vectors(n)
 			for _, p := range out[:count] {
 				got = append(got, vectors(p.length)...)
-				got = append(got, laurent(p)...)
+				got = append(got, laurent(&p)...)
 			}
 			return got, e
 		}}

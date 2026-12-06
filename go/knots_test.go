@@ -77,7 +77,7 @@ func TestFixtureRead(t *testing.T) {
 		t.Fatal("absent column found")
 	}
 	path := filepath.Join(t.TempDir(), "valid.tsv")
-	if err := os.WriteFile(path, []byte("# comment\r\na\tb\r\n# between rows\r\nx\t"), 0o600); err != nil {
+	if err = os.WriteFile(path, []byte("# comment\r\na\tb\r\n# between rows\r\nx\t"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	valid, err := fixture.Read(path)

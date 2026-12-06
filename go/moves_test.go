@@ -17,7 +17,7 @@ func TestMirrorSeifertCircleCountIsAlternatingKinkCountRemoveKinksReplay(t *test
 	replayPort(t, "../tests/data/kinks.tsv", func([]string) map[string]any {
 		return map[string]any{"kink_count": KinkCount, "remove_kinks": func(p *PdCode) ([]string, error) {
 			v, n, e := RemoveKinks(p)
-			return append(pd(v), vectors(n)...), e
+			return append(pd(&v), vectors(n)...), e
 		}}
 	}, 46)
 }
