@@ -17,3 +17,4 @@ Seventeen packet mutations confirmed; Rust std/no_std, docs, embedded builds and
 Gate stopped at a read-only staticcheck cache, not an assertion; rerunning unchanged gate with XDG_CACHE_HOME under target/. Twenty-three packet mutations confirmed equivalent.
 Exact packet sweep finished: all 28 tested and all 28 equivalent survivors, no timeouts; both Seifert mutations confirmed. Updating validation report while the cache-adjusted gate runs.
 Restored all pre-existing merged tests after detecting the accidental replacement; retained two new polynomial contracts and reran the full focused file.
+- 2026-12-06T20:58:25Z launcher: no commit for 62 s; 794 s elapsed. Files changed so far: docs/mutants/5-pd-colorings.md, docs/worker-notes/demand-45ae7bca83ac4bd98afbe62c44b80bcf.md, excel-xll/tests/replay.c, tests/mutants_5_pd_colorings.rs.
