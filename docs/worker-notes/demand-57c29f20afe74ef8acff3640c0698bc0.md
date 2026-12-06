@@ -17,3 +17,4 @@ All 2,827 Perl tests passed, wasm replay matched 2,410 fixtures, Python passed 8
 The gate passed Excel and XLL build/lint, then Wine failed to create its server directory on read-only /run/user. Retrying the unchanged gate with XDG_RUNTIME_DIR inside target/ as well as local TMPDIR/cache.
 The gate retry passed Rust/no_std/C/Go again with local runtime, temporary and cache directories; Perl checks are running. Oracle package versions are sympy 1.14.0 and mpmath 1.3.0.
 Retry Perl syntax, lint and formatting passed; Perl tests are progressing without failures. The report now distinguishes the passing doc-section checker from the still-unchecked documentation content audit.
+The retry passed all 2,827 Perl tests in 94 seconds and has reached wasm/Python/MATLAB/Excel again; no repository check has failed.
