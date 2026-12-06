@@ -1,0 +1,30 @@
+# Draft only; not an implementation spec registered in spec/.
+name: linking_matrix
+module: diagram
+status: proposed
+row: proposed-C2
+functions: [linking_matrix]
+signatures: |
+  pub fn linking_matrix(pd: &PdCode, out: &mut [i32]) -> Result<usize, Error>
+summary: "all pairwise oriented linking numbers in a caller-owned row-major square matrix; returns its dimension"
+fixture: "proposed: exact.tsv linking_matrix; generator-only addition in a separate authorized row"
+formula: "m=component_count(pd); diagonal zero; entry i*m+j for i!=j is half the signed intercomponent crossing sum; component indices follow PdCode order"
+range_note: "every valid PdCode, up to 64 crossings; out.len() >= m*m or InvalidInput:out before writes; fill first m*m entries, leave tail unchanged; empty PdCode is one unknot, dimension one; no new array above 16384 bytes"
+citations:
+  - source: "Rolfsen, Knots and Links, as published; citation only, source text not read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated PDs with one, two, three and multiple split components, when replay_linking_matrix runs, then each entry equals Python crossing-sign sums from independently reconstructed oriented components"
+    test: tests/linking_matrix.rs
+  - route: X
+    what: "none; S substitutes: follow strand identities and signed crossings in generated braid words, without calling O component/sign routines; compare before fixture writing"
+    test: tests/linking_matrix.rs
+  - route: P
+    what: "Given diagrams and mirrors, when linking_matrix_properties runs, then matrices are symmetric with zero diagonal and mirror negates off-diagonals; relabeling follows declared component order"
+    test: tests/linking_matrix.rs
+  - route: P
+    what: "Given unknot, 64-crossing cases and short/exact/oversized buffers, when linking_matrix_buffers runs, then dimensions, generated values, unchanged short buffers and untouched tails satisfy the contract; every test under one minute"
+    test: tests/linking_matrix.rs
+types: [PdCode, i32, usize]
