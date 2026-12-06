@@ -1,4 +1,13 @@
 /* Fixture replay is included by the harness so the existing gate links it. */
+#include <stddef.h>
+#include "xll_abi.h"
+#include "ricemath_knots.h"
+#include <stdio.h>
+#include <string.h>
+#include <stdint.h>
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
 #include <stdlib.h>
 #include <inttypes.h>
 static const char *const fixture_names[] = {
