@@ -27,3 +27,5 @@ Second audit has rechecked PD and polynomial cases with preserved coverage; no p
 Final packet audit completed in five minutes: 28 tested, 28 equivalent misses, no timeouts. Gate passed Go cross-builds and reached Perl tests.
 - 2026-12-06T21:04:32Z launcher: no commit for 60 s; 1160 s elapsed. Files changed so far: docs/mutants/5-pd-colorings.md, docs/worker-notes/demand-45ae7bca83ac4bd98afbe62c44b80bcf.md, excel-xll/tests/replay.c, tests/mutants_5_pd_colorings.rs.
 Final test file passes clippy. Gate passes 2,827 Perl tests, WebAssembly replay, 80 Python tests and MATLAB/Octave; desktop wrapper checks remain.
+Gate passes through Excel and XLL static analysis, then Wine fails to create its server directory on a read-only filesystem; no GATE GREEN is claimed.
+Finished: preserved existing tests, appended two polynomial contracts, confirmed all 28 packet mutants equivalent twice, documented 18 timeout risks. Full 789-mutant audit remains incomplete; no production source changed.

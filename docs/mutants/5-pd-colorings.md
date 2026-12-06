@@ -125,4 +125,14 @@ The gate passed workspace tests and doctests, host no_std tests,
 Rust lint checks, documentation, embedded builds and C smoke checks. Its first
 run stopped because staticcheck's default cache is read-only. A rerun of the
 unchanged gate uses `XDG_CACHE_HOME` under `target/`.
-Final gate result: pending.
+The cache-adjusted gate passed Go race tests and cross-builds, all 2,827
+Perl tests, WebAssembly replay (2,410 rows), 80 Python tests, MATLAB/Octave
+(`run_tests: 0 failed`), all 13 Excel tests, and XLL compilation/static analysis.
+It then exited 1 at the XLL Wine harness: Wine could not create its server
+directory on the read-only filesystem. No `GATE GREEN` result is claimed and
+no gate check was weakened. That runtime check remains unverified here.
+
+The requested complete unfiltered 789-mutation audit remains unfinished;
+its build/test cost did not fit this session. Consequently the packet audit
+is complete, but this report does not claim the full task's validation is complete.
+No production defect was demonstrated, and no production fix is proposed.
