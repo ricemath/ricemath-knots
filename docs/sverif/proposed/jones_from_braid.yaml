@@ -1,0 +1,33 @@
+# Draft only; not an implementation spec registered in spec/.
+name: jones_from_braid
+module: bracket
+status: proposed
+row: proposed-C1
+functions: [jones_from_braid]
+signatures: |
+  pub fn jones_from_braid(b: &BraidWord) -> Result<LaurentPoly, Error>
+summary: "Jones polynomial in s=t^(1/2) directly from a validated braid word"
+fixture: "proposed: exact.tsv jones_from_braid; generator-only addition in a separate authorized row"
+formula: "jones_polynomial(&braid_closure(b)?); same writhe normalization and s variable as spec/bracket.yaml"
+range_note: "2..=16 strands, at most 64 stored letters; closure must touch every strand position; closure checked first, then Jones cap 24 crossings; inherits coefficient/window NoValue; no allocations"
+citations:
+  - source: "Jones (1985, 1987), as published; citation only, source text not read"
+    locator: missing
+    read: none
+  - source: "Birman, Braids, Links, and Mapping Class Groups, as published; citation only"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given oracle-generated braid closures including positive, mixed-sign and multicomponent cases, when replay_jones_from_braid runs, then results equal independent Python closure/state-sum fixtures; no Rust oracle calls"
+    test: tests/jones_from_braid.rs
+  - route: X
+    what: "none; S substitutes: independent Temperley-Lieb word evaluation and writhe normalization, compared with O before fixture writing"
+    test: tests/jones_from_braid.rs
+  - route: P
+    what: "Given representable braid conjugates and stabilizations within caps, when braid_jones_identities runs, then normalized Jones agrees and mirror inverts s; bounded cases, each test under one minute"
+    test: tests/jones_from_braid.rs
+  - route: P
+    what: "Given empty/untouched-strand words, canonical two-strand 24/25-crossing closures and 16-strand/64-letter inputs, when braid_jones_limits runs, then errors match closure-first and Jones contracts; compare generated error fixtures, not wrapper calls as expected values"
+    test: tests/jones_from_braid.rs
+types: [BraidWord, LaurentPoly]

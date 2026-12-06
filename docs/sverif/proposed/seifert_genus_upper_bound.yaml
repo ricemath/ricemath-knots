@@ -1,0 +1,30 @@
+# Draft only; not an implementation spec registered in spec/.
+name: seifert_genus_upper_bound
+module: moves
+status: proposed
+row: proposed-C3
+functions: [seifert_genus_upper_bound]
+signatures: |
+  pub fn seifert_genus_upper_bound(pd: &PdCode) -> Result<usize, Error>
+summary: "genus of the diagram's canonical Seifert surface, an upper bound on minimal knot genus"
+fixture: "proposed: exact.tsv seifert_genus_upper_bound; generator-only addition in a separate authorized row"
+formula: "for a knot, g=(crossings-seifert_circle_count(pd)+1)/2; compute crossings+1 before checked subtraction, verify nonnegative and even; empty knot gives zero"
+range_note: "one component, 0..=64 crossings; links give InvalidInput:pd; unexpected parity or checked arithmetic failure gives NoValue; a diagram-dependent bound, not a knot invariant or minimal genus; fixed storage"
+citations:
+  - source: "Seifert (1935), as published; citation only, source text not read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated knots, when replay_seifert_genus_upper_bound runs, then independent Python oriented-smoothing cycle enumeration and Euler characteristic give the exact fixture bound"
+    test: tests/seifert_genus_upper_bound.rs
+  - route: X
+    what: "none; S substitutes: for knot braid closures use strand count as circle count, independent of smoothing routines; compare before fixture writing"
+    test: tests/seifert_genus_upper_bound.rs
+  - route: P
+    what: "Given mirrors and Reidemeister-I variants, when seifert_bound_properties runs, then the surface bound is preserved; make no Reidemeister-II invariance claim; never use another Rust function as an oracle"
+    test: tests/seifert_genus_upper_bound.rs
+  - route: P
+    what: "Given empty unknot, kinked knots, multicomponent links and valid knots through 64 crossings, when seifert_bound_limits runs, then generated bounds/errors match with no 20/24-crossing restriction; each test under one minute"
+    test: tests/seifert_genus_upper_bound.rs
+types: [PdCode, usize]
