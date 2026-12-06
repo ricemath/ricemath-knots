@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func encodeHomfly(p Poly2) []string {
+func encodeHomfly(p *Poly2) []string {
 	vl, vh, ok := p.VRange()
 	if !ok {
 		return nil
@@ -26,7 +26,7 @@ func TestHomflyPolynomialBraidIndexLowerBoundReplay(t *testing.T) {
 	replayPort(t, "../tests/fixtures/exact.tsv", func([]string) map[string]any {
 		return map[string]any{"homfly_polynomial": func(p *PdCode) ([]string, error) {
 			v, e := HomflyPolynomial(p)
-			return encodeHomfly(v), e
+			return encodeHomfly(&v), e
 		}}
 	}, 72)
 	replayPort(t, "../tests/data/braid_index.tsv", func([]string) map[string]any {
