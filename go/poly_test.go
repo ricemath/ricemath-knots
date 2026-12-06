@@ -21,9 +21,9 @@ func TestLaurentPolyArithmetic(t *testing.T) {
 		run  func() (LaurentPoly, error)
 		want LaurentPoly
 	}{
-		{func() (LaurentPoly, error) { return a.CheckedAdd(b) }, lp(t, -1, []int64{1, -1, 3})},
-		{func() (LaurentPoly, error) { return a.CheckedSub(a) }, LaurentPolyZero()},
-		{func() (LaurentPoly, error) { return a.CheckedMul(b) }, lp(t, 0, []int64{2, -2, 2})},
+		{func() (LaurentPoly, error) { return a.CheckedAdd(&b) }, lp(t, -1, []int64{1, -1, 3})},
+		{func() (LaurentPoly, error) { return a.CheckedSub(&a) }, LaurentPolyZero()},
+		{func() (LaurentPoly, error) { return a.CheckedMul(&b) }, lp(t, 0, []int64{2, -2, 2})},
 		{func() (LaurentPoly, error) { return a.CheckedScale(-3) }, lp(t, -1, []int64{-3, 3, -3})},
 		{func() (LaurentPoly, error) { return a.Shifted(2) }, lp(t, 1, []int64{1, -1, 1})},
 	} {
@@ -43,8 +43,10 @@ func TestLaurentPolyArithmetic(t *testing.T) {
 	_, err := a.Evaluate(2)
 	checkInput(t, err, "t")
 	require(t, lp(t, 3, []int64{0, 0, 5, 0}) == LaurentPolyMonomial(5, 5), "trim")
-	require(t, LaurentPolyMonomial(0, 9).IsZero() && (LaurentPoly{}) == LaurentPolyZero(), "zero/default")
-	require(t, slices.Equal(LaurentPolyOne().Coefficients(), []int64{1}), "one")
+	zeroMono := LaurentPolyMonomial(0, 9)
+	one := LaurentPolyOne()
+	require(t, zeroMono.IsZero() && (LaurentPoly{}) == LaurentPolyZero(), "zero/default")
+	require(t, slices.Equal(one.Coefficients(), []int64{1}), "one")
 }
 
 // Given storage or arithmetic limits, when exceeded, then named errors replace wrapped values.
@@ -52,10 +54,16 @@ func TestLaurentPolyLimits(t *testing.T) {
 	bigPoly := LaurentPolyMonomial(math.MaxInt64, 0)
 	half := lp(t, 0, slices.Repeat([]int64{1}, 100))
 	for _, run := range []func() (LaurentPoly, error){
-		func() (LaurentPoly, error) { return bigPoly.CheckedAdd(bigPoly) },
-		func() (LaurentPoly, error) { return half.CheckedMul(half) },
-		func() (LaurentPoly, error) { return LaurentPolyOne().CheckedAdd(LaurentPolyMonomial(1, 200)) },
-		func() (LaurentPoly, error) { return LaurentPolyMonomial(1, math.MaxInt32).Shifted(1) },
+		func() (LaurentPoly, error) { return bigPoly.CheckedAdd(&bigPoly) },
+		func() (LaurentPoly, error) { return half.CheckedMul(&half) },
+		func() (LaurentPoly, error) {
+			one, extra := LaurentPolyOne(), LaurentPolyMonomial(1, 200)
+			return one.CheckedAdd(&extra)
+		},
+		func() (LaurentPoly, error) {
+			high := LaurentPolyMonomial(1, math.MaxInt32)
+			return high.Shifted(1)
+		},
 	} {
 		_, err := run()
 		require(t, errors.Is(err, ErrNoValue), err)
@@ -78,7 +86,8 @@ func TestPoly2(t *testing.T) {
 	require(t, ok && lo == -2 && hi == 3, "v range")
 	lo, hi, ok = p.ZRange()
 	require(t, ok && lo == -1 && hi == 4, "z range")
-	q, err := p.CheckedAdd(Poly2One())
+	one := Poly2One()
+	q, err := p.CheckedAdd(&one)
 	require(t, err == nil && q.Coefficient(0, 0) == 1 && p.Coefficient(0, 0) == 0, err)
 	for _, exps := range [][2]int32{{32, 0}, {-33, 0}, {0, -13}, {0, 20}, {math.MinInt32, math.MaxInt32}} {
 		require(t, errors.Is(p.AddTerm(1, exps[0], exps[1]), ErrNoValue), exps)

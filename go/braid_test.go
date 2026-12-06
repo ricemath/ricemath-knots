@@ -42,7 +42,9 @@ func replay(t *testing.T, run func([]string)) {
 
 func TestBraidWordWords(t *testing.T) {
 	w, err := NewBraidWord(3, []int8{1, -2, 2})
-	require(t, err == nil && w.Strands() == 3 && w.Len() == 3 && !w.IsEmpty() && slices.Equal(w.Inverse().Letters(), []int8{-2, 2, -1}) && w.Inverse().Inverse() == w, err)
+	inv := w.Inverse()
+	back := inv.Inverse()
+	require(t, err == nil && w.Strands() == 3 && w.Len() == 3 && !w.IsEmpty() && slices.Equal(inv.Letters(), []int8{-2, 2, -1}) && back == w, err)
 	empty, err := NewBraidWord(4, nil)
 	require(t, err == nil && empty.IsEmpty(), err)
 	for _, c := range []struct {
@@ -68,7 +70,8 @@ func TestBraidWordReplay(t *testing.T) {
 			if r[5] == "InvalidInput:strands" || r[5] == "InvalidInput:letters" {
 				checkInput(t, err, strings.TrimPrefix(r[5], "InvalidInput:"))
 			} else {
-				require(t, err == nil && w.Strands() == n && w.Len() == len(letters) && w.IsEmpty() == (len(letters) == 0) && slices.Equal(w.Letters(), letters) && w.Inverse().Inverse() == w, r[1])
+				inv := w.Inverse()
+				require(t, err == nil && w.Strands() == n && w.Len() == len(letters) && w.IsEmpty() == (len(letters) == 0) && slices.Equal(w.Letters(), letters) && inv.Inverse() == w, r[1])
 			}
 		}
 	})
