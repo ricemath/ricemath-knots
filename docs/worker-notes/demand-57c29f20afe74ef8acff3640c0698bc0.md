@@ -9,3 +9,4 @@ Both ignored F1 tests failed as documented (0 passed, 2 failed). Full workspace 
 Located cached local copies of sympy and mpmath; creating the task-local oracle venv and regenerating points with the lint-clean deterministic sampler. No download or fixture hand-edit is needed.
 Regenerated 149 fresh exact oracle rows from local sympy/mpmath; all 7 active SVERIF tests pass in 0.40 seconds. The two ignored tests still fail as required. The gate has passed Go static analysis and is running its remaining binding checks.
 Updated the report with the verified lint and test evidence; retained grade C and both follow-up rows. Go tests passed; the gate is checking cross builds next.
+- 2026-12-06T22:07:38Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-57c29f20afe74ef8acff3640c0698bc0.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
