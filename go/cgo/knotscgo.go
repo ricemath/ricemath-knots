@@ -18,29 +18,28 @@ import "C"
 import (
 	"fmt"
 	"math/big"
-	"unsafe"
 
 	k "github.com/ricemath/ricemath-knots-rust/go"
 )
 
 type input struct {
-	a, b  unsafe.Pointer
+	a, b  ptr
 	i, j  C.size_t
 	names []string
 }
 
 func pd(d *k.PdCode) input {
 	out := &C.rm_knots_pd{count: C.uint32_t(d.CrossingCount())}
-	copy((*[64][4]uint8)(unsafe.Pointer(&out.crossings))[:], d.Crossings())
-	return input{a: unsafe.Pointer(out), names: []string{"pd", "i", "j"}}
+	copy(reinterpret[[64][4]uint8](&out.crossings)[:], d.Crossings())
+	return input{a: addr(out), names: []string{"pd", "i", "j"}}
 }
 
 func (in input) indices(i, j int) input { in.i, in.j = C.size_t(i), C.size_t(j); return in }
 
 func braid(a *k.BraidWord, second ...*k.BraidWord) input {
 	out := &C.rm_knots_braid{strands: C.uint32_t(a.Strands()), len: C.uint32_t(a.Len())}
-	copy((*[64]int8)(unsafe.Pointer(&out.letters))[:], a.Letters())
-	in := input{a: unsafe.Pointer(out), names: []string{"b"}}
+	copy(reinterpret[[64]int8](&out.letters)[:], a.Letters())
+	in := input{a: addr(out), names: []string{"b"}}
 	if len(second) > 0 {
 		in.b, in.names = braid(second[0]).a, []string{"a", "b"}
 	}
@@ -70,7 +69,7 @@ func statusError(code C.int32_t, d *C.rm_knots_error_detail, names ...string) er
 func call[O, G any](in input, fn C.call_fn, convert func(*O) (G, error)) (G, error) {
 	var out O
 	var d C.rm_knots_error_detail
-	dst := unsafe.Pointer(&out)
+	dst := addr(&out)
 	code := C.invoke(fn, in.a, in.b, in.i, in.j, dst, &d)
 	err := statusError(code, &d, in.names...)
 	if err != nil {
@@ -93,7 +92,7 @@ func must[T any](v T, err error) T {
 }
 
 func poly(p *C.rm_knots_laurent) (k.LaurentPoly, error) {
-	return k.LaurentPolyFromCoefficients(int32(p.low), unsafe.Slice((*int64)(unsafe.Pointer(&p.coeffs[0])), int(p.len)))
+	return k.LaurentPolyFromCoefficients(int32(p.low), widen[int64](p.coeffs[:p.len]))
 }
 
 func diagram(p *C.rm_knots_pd) (k.PdCode, error) {
@@ -111,7 +110,7 @@ func diagram(p *C.rm_knots_pd) (k.PdCode, error) {
 }
 
 func word(b *C.rm_knots_braid) (k.BraidWord, error) {
-	return k.NewBraidWord(int(b.strands), unsafe.Slice((*int8)(unsafe.Pointer(&b.letters[0])), int(b.len)))
+	return k.NewBraidWord(int(b.strands), widen[int8](b.letters[:b.len]))
 }
 
 // ComponentCount returns the Rust component_count result using the pure Go API types.
@@ -198,3 +197,12 @@ func BraidsEqual(a, b *k.BraidWord) (bool, error) { return call(braid(a, b), C.b
 // SigmaCompare returns the Rust Dehornoy order for two braids.
 func SigmaCompare(a, b *k.BraidWord) (int, error) { return call(braid(a, b), C.co(), ordering) }
 func ordering(v *C.int32_t) (int, error)          { return int(*v), nil }
+
+// widen copies C integers into Go integers of the same value.
+func widen[T int64 | int8, S ~int64 | ~int8](src []S) []T {
+	out := make([]T, len(src))
+	for i, v := range src {
+		out[i] = T(v)
+	}
+	return out
+}

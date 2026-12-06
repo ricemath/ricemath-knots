@@ -4,7 +4,7 @@ package knots
 const MaxWorkLetters = 4096
 
 func braidAbs(l int8) int8 { return max(l, -l) }
-func findHandle(w []int8) (int, int, bool) {
+func findHandle(w []int8) (first, second int, found bool) {
 	for k, l := range w {
 		i := braidAbs(l)
 		for j := k - 1; j >= 0; j-- {
@@ -95,17 +95,17 @@ func BurauMatrix(b *BraidWord, out []LaurentPoly) (result int, err error) {
 	for _, l := range b.Letters() {
 		i := int(braidAbs(l)) - 1
 		for r := 0; r < count; r += n {
-			out[r+i], out[r+i+1] = burauColumns(out[r+i], out[r+i+1], l > 0)
+			out[r+i], out[r+i+1] = burauColumns(&out[r+i], &out[r+i+1], l > 0)
 		}
 	}
 	return count, nil
 }
 
-func burauColumns(left, right LaurentPoly, positive bool) (LaurentPoly, LaurentPoly) {
+func burauColumns(left, right *LaurentPoly, positive bool) (first, second LaurentPoly) {
 	if positive {
 		shift := alexValue(left.Shifted(1))
 		diff := alexValue(left.CheckedSub(&shift))
-		sum := alexValue(diff.CheckedAdd(&right))
+		sum := alexValue(diff.CheckedAdd(right))
 		return sum, shift
 	}
 	shift := alexValue(right.Shifted(-1))

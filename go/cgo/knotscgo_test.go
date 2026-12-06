@@ -5,6 +5,7 @@ package knotscgo
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"reflect"
 	"strings"
 	"sync"
@@ -80,7 +81,10 @@ func callRow(t testing.TB, row []string, f any) (any, error) {
 	}
 	out := fn.Call(args)
 	if len(out) > 1 && !out[1].IsNil() {
-		return nil, out[1].Interface().(error)
+		if err, ok := out[1].Interface().(error); ok {
+			return nil, err
+		}
+		return nil, fmt.Errorf("second result is %T, not error", out[1].Interface())
 	}
 	return out[0].Interface(), nil
 }

@@ -12,14 +12,14 @@ func vectors(v ...any) []string {
 	return strings.Fields(strings.NewReplacer("[", " ", "]", " ").Replace(fmt.Sprint(v...)))
 }
 
-func laurent(p LaurentPoly) []string {
+func laurent(p *LaurentPoly) []string {
 	if p.IsZero() {
 		return nil
 	}
 	return vectors(p.low, " ", p.Coefficients())
 }
 
-func pd(p PdCode) []string {
+func pd(p *PdCode) []string {
 	v := vectors(p.CrossingCount())
 	for x, c := range p.Crossings() {
 		sign, _ := p.Sign(x)
@@ -31,9 +31,9 @@ func pd(p PdCode) []string {
 func replayEncode(v any) []string {
 	switch p := v.(type) {
 	case LaurentPoly:
-		return laurent(p)
+		return laurent(&p)
 	case PdCode:
-		return pd(p)
+		return pd(&p)
 	default:
 		return vectors(p)
 	}
@@ -60,7 +60,10 @@ func replayCall(t *testing.T, row []string, f any) ([]string, error) {
 	}
 	out := fn.Call([]reflect.Value{reflect.ValueOf(input)})
 	if len(out) > 1 && !out[1].IsNil() {
-		return nil, out[1].Interface().(error)
+		if err, ok := out[1].Interface().(error); ok {
+			return nil, err
+		}
+		return nil, fmt.Errorf("second result is %T, not error", out[1].Interface())
 	}
 	return replayEncode(out[0].Interface()), nil
 }
