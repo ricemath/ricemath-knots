@@ -1,11 +1,8 @@
 # SVERIF-2 report: the code checked against docs/sverif/dod.md
 
-Base commit 3fbb488. The crate has no float: the fresh points are exact integers (the fixture format), so the
-"17 significant digits" and the f32/f64 tolerance of the task text do not apply. Fresh points:
-`python3 -I tools/sverif/fresh_points.py` writes tests/sverif/generated/fresh_points.tsv (149 rows, 30 braid
+Base commit 3fbb488. The crate has exact integers only; float precision and tolerance checks do not apply. Fresh points: `python3 -I tools/sverif/fresh_points.py` writes tests/sverif/generated/fresh_points.tsv (149 rows, 30 braid
 closures of 2 to 5 strands and 3 to 10 crossings, none in tests/fixtures/exact.tsv by braid text or PD text).
-Functions covered by the fresh points: writhe, component_count, exponent_sum, kauffman_bracket, jones_polynomial,
-alexander_polynomial, conway_polynomial, knot_determinant. The sampler uses deterministic SHA-256 inputs. All 149 rows equal the crate (test `fresh_points_match_oracle`).
+Functions covered: writhe, component_count, exponent_sum, kauffman_bracket, jones_polynomial, alexander_polynomial, conway_polynomial, knot_determinant. The sampler uses deterministic SHA-256 inputs. All 149 rows equal the crate (test `fresh_points_match_oracle`).
 
 ## Statement table (yes / no / SKIPPED)
 
@@ -42,10 +39,9 @@ alexander_polynomial, conway_polynomial, knot_determinant. The sampler uses dete
   `alexander_range_end_t3_10`. Output of `cargo test --offline --test sverif -- --ignored`:
   `alexander_range_end_t2_19 ... FAILED` (`called Result::unwrap() on an Err value: NoValue { reason: "the result or an intermediate value does not fit the integer type" }`),
   `alexander_range_end_t3_10 ... FAILED` (assertion failed: `alexander_polynomial(&pd).is_ok()`); `test result: FAILED. 0 passed; 2 failed`.
-  Source of the expected value: the fresh oracle path of tools/oracle/formulas.py (Bareiss over Z[t], Python
-  integers) has no overflow; the closed form of the torus knot (route P, `alexander_torus`) gives the same.
+  Source of the expected value: tools/oracle/formulas.py (Bareiss over Z[t], Python integers) and route P `alexander_torus`.
 - **F2 (grade B), SKIPPED statements.** Every statement marked SKIPPED above was not checked: this run had a
-  40-minute and 30-turn budget. D1 (except D1.16), most of D2 to D4, D5 (except the C functions), D6 and D7 remain.
+  original session budget. D1 (except D1.16), most of D2 to D4, D5 coverage, D6 doc reads and D7 remain.
 
 ## Tools that were missing or not run
 
