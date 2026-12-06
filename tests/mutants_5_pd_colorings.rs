@@ -106,3 +106,67 @@ fn oriented_zero_and_duplicate_ids_are_rejected() {
         ));
     }
 }
+
+// Given stabilized unknot diagrams, when normalized, then monomial factors leave polynomial one.
+#[test]
+fn alexander_ignores_cancelled_pairs_and_stabilizations() {
+    use ricemath_knots::{LaurentPoly, alexander_polynomial, knot_determinant};
+
+    for letters in [vec![1], vec![1, -1, 1], vec![1, 2], vec![1, 2, -2, -1, 1, 2]] {
+        let strands = if letters.iter().any(|l: &i8| l.unsigned_abs() == 2) {
+            3
+        } else {
+            2
+        };
+        let pd = closure(strands, &letters);
+        assert_eq!(alexander_polynomial(&pd), Ok(LaurentPoly::one()));
+        assert_eq!(knot_determinant(&pd), Ok(1));
+    }
+}
+
+// Given planar braid diagrams, when smoothed, then each original braid strand is one circle.
+#[test]
+fn smoothing_and_alternation_cover_the_last_labels() {
+    use ricemath_knots::{is_alternating, seifert_circle_count};
+
+    for strands in 2..=16 {
+        let letters: Vec<i8> = (1..strands)
+            .map(|i| i8::try_from(i).unwrap())
+            .cycle()
+            .take(64)
+            .collect();
+        let pd = closure(strands, &letters);
+        assert_eq!(pd.edge_count(), 128);
+        assert_eq!(seifert_circle_count(&pd), strands);
+        // Each edge has exactly two ends, so one under end also means one over end.
+        let expected = (1..=pd.edge_count()).all(|edge| {
+            pd.crossings()
+                .iter()
+                .flat_map(|tuple| [tuple[0], tuple[2]])
+                .filter(|label| usize::from(*label) == edge)
+                .count()
+                == 1
+        });
+        assert_eq!(is_alternating(&pd), expected);
+    }
+}
+
+// Given validated signed generators, when compared or represented, then inverse signs cancel.
+#[test]
+fn order_and_burau_sign_boundary() {
+    use core::cmp::Ordering;
+    use ricemath_knots::{LaurentPoly, burau_matrix, sigma_compare};
+
+    let identity = BraidWord::new(2, &[]).unwrap();
+    for sign in [-1, 1] {
+        let word = BraidWord::new(2, &[sign]).unwrap();
+        assert_eq!(
+            sigma_compare(&identity, &word),
+            Ok(if sign == 1 { Ordering::Less } else { Ordering::Greater })
+        );
+        let inverse_pair = BraidWord::new(2, &[sign, -sign]).unwrap();
+        let mut out = [LaurentPoly::zero(); 4];
+        assert_eq!(burau_matrix(&inverse_pair, &mut out), Ok(4));
+        assert_eq!(out, [LaurentPoly::one(), LaurentPoly::zero(), LaurentPoly::zero(), LaurentPoly::one()]);
+    }
+}
