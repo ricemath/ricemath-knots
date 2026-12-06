@@ -9,3 +9,4 @@ Draft report records all 28 equivalence arguments and all 18 timeout assessments
 Packet sweep baseline passed (2 s tests); report currently totals 203 lines with tests and notes. Gate has passed lint checks and is running workspace tests.
 The packet sweep confirms the first equivalent modulo mutation; each build currently takes about 20 s, making a full 789-case sweep exceed the session budget.
 - 2026-12-06T20:51:15Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: docs/mutants/5-pd-colorings.md, docs/worker-notes/demand-45ae7bca83ac4bd98afbe62c44b80bcf.md, excel-xll/tests/replay.c, tests/mutants_5_pd_colorings.rs.
+Workspace Rust tests pass, including the six new checks in 0.11 s under gate load; mutation results so far agree with equivalence arguments.
