@@ -30,23 +30,16 @@ Functions covered: writhe, component_count, exponent_sum, kauffman_bracket, jone
 
 ## Findings
 
-- **F1 (grade C), D3.6, range end.** `alexander_polynomial`, `conway_polynomial` and `knot_determinant` return
-  `NoValue` ("the result or an intermediate value does not fit the integer type") for sigma1^19 (T(2,19), 19 crossings) and (sigma1 sigma2)^10 (T(3,10), 20 crossings). The range note of
-  spec/alexander.yaml says "knots of at most 20 crossings". Expected: determinant 19 and 21 Alexander terms with coefficients +1 and -1 (the pattern the crate gives for T(2,3) to T(2,17), where the determinant is the crossing count). Actual: NoValue at k=19, correct at k=3,5,...,17. Ignored tests: `alexander_range_end_t2_19`,
-  `alexander_range_end_t3_10`. Output of `cargo test --offline --test sverif -- --ignored`:
-  `alexander_range_end_t2_19 ... FAILED` (`called Result::unwrap() on an Err value: NoValue { reason: "the result or an intermediate value does not fit the integer type" }`),
-  `alexander_range_end_t3_10 ... FAILED` (assertion failed: `alexander_polynomial(&pd).is_ok()`); `test result: FAILED. 0 passed; 2 failed`.
-  Source of the expected value: tools/oracle/formulas.py (Bareiss over Z[t], Python integers) and route P `alexander_torus`.
-- **F2 (grade B), SKIPPED statements.** Every statement marked SKIPPED above was not checked: this run had a
-  original session budget. D1 (except D1.16), most of D2 to D4, D5 coverage, D6 doc reads and D7 remain.
+- **F1 (grade C), D3.6, range end.** `alexander_polynomial`, `conway_polynomial` and `knot_determinant` return `NoValue` ("the result or an intermediate value does not fit the integer type") for sigma1^19 (T(2,19), 19 crossings) and (sigma1 sigma2)^10 (T(3,10), 20 crossings). The range note of spec/alexander.yaml says "knots of at most 20 crossings". Expected: determinant 19 and 21 Alexander terms with coefficients +1 and -1 (the pattern the crate gives for T(2,3) to T(2,17), where the determinant is the crossing count). Actual: NoValue at k=19, correct at k=3,5,...,17. Ignored tests: `alexander_range_end_t2_19`, `alexander_range_end_t3_10`. Output of `cargo test --offline --test sverif -- --ignored`: `alexander_range_end_t2_19 ... FAILED` (`called Result::unwrap() on an Err value: NoValue { reason: "the result or an intermediate value does not fit the integer type" }`), `alexander_range_end_t3_10 ... FAILED` (assertion failed: `alexander_polynomial(&pd).is_ok()`); `test result: FAILED. 0 passed; 2 failed`. Source of the expected value: tools/oracle/formulas.py (Bareiss over Z[t], Python integers) and route P `alexander_torus`.
+- **F2 (grade B), SKIPPED statements.** Every statement marked SKIPPED above was not checked: this run had a original session budget. D1 (except D1.16), most of D2 to D4, D5 coverage, D6 doc reads and D7 remain.
 
 ## Tools that were missing or not run
 
 - Upstream code (route X, `--upstream-src`): not installed, SKIPPED; the file header says `upstream none`.
 - `cargo public-api`, `cargo llvm-cov`: not checked, SKIPPED.
-- Review continuation: corrected rustfmt and generator lint failures without lint exceptions.
-  `cargo fmt --all -- --check`, workspace Clippy, and `check_fn_docs.py` pass (75 public functions).
-  Active SVERIF tests: 7 passed, 2 ignored (0.40 s); ignored-only run: both F1 tests fail (0.01 s).
-- sympy 1.14.0 and mpmath 1.3.0 were installed locally; no download was tried.
+- Review continuation: corrected rustfmt and generator lint failures without lint exceptions. `cargo fmt --all -- --check`, workspace Clippy, and `check_fn_docs.py` pass (75 public functions). Active SVERIF tests: 7 passed, 2 ignored (0.40 s); ignored-only run: both F1 tests fail (0.01 s).
+- sympy 1.14.0 and mpmath 1.3.0 were copied from local caches into target/sverif-venv; no download was tried. Regeneration twice produced identical TSV bytes.
+
+- Full gate: all stages through XLL cross-build and lint pass. XLL runtime is SKIPPED (F2): Wine exits 1 with `wineserver: mkdir /run/user/1000/wine/server-802-1461821: Read-only file system`. Both runs used local TMPDIR/cache; the retry also used a local XDG_RUNTIME_DIR. The gate did not reach GATE GREEN.
 
 SVERIF: C 2026-12-06 3fbb488
