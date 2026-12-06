@@ -14,3 +14,4 @@ Workspace tests and doctests all pass; gate is checking no_std. The first eight 
 Twelve packet mutations now confirmed equivalent by the focused mutation run; no_std gate build continues without a reported failure.
 - 2026-12-06T20:54:50Z launcher: no commit for 60 s; 578 s elapsed. Files changed so far: docs/mutants/5-pd-colorings.md, docs/worker-notes/demand-45ae7bca83ac4bd98afbe62c44b80bcf.md, excel-xll/tests/replay.c, tests/mutants_5_pd_colorings.rs.
 Seventeen packet mutations confirmed; Rust std/no_std, docs, embedded builds and C smoke checks pass. Gate reached Go checks.
+Gate stopped at a read-only staticcheck cache, not an assertion; rerunning unchanged gate with XDG_CACHE_HOME under target/. Twenty-three packet mutations confirmed equivalent.
