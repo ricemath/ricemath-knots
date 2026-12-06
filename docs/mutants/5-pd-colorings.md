@@ -84,23 +84,18 @@ No production change is made in response to a timeout.
 
 ## Regression contracts
 
-All scenarios below are in `tests/mutants_5_pd_colorings.rs` and use exact
-algebra or caller-generated diagrams, with no copied fixture or knot-table values.
+The merged tests in `tests/mutants_5_pd_colorings.rs` are preserved. Their
+scenarios independently enumerate composite colourings, walk component boundaries,
+reject malformed oriented ids, normalize stabilized unknots, count Seifert
+circles at capacity and check order/Burau sign boundaries. Two additional
+scenarios use exact polynomial algebra:
 
-- Given a full 64-crossing closure, when smoothed, then its two strands give
-  two Seifert circles (`smoothing_uses_the_largest_edge_label`).
 - Given a zero polynomial and extreme exponents, when multiplied in either
   order, then the product is canonical zero
   (`zero_product_ignores_unrepresentable_exponent_sum`).
 - Given `(1+x)` and `(1-x)` with opposite exponent shifts, when multiplied,
   then the product is `1-x^2`, including its interior zero coefficient
   (`multiplication_preserves_the_full_convolution_span`).
-- Given zero or repeated incoming ids, when oriented roles are constructed,
-  then the public error names `roles`, while valid kink roles are accepted
-  (`oriented_ids_reject_zero_and_repeated_incoming_edges`).
-- Given two split kinks, when edges are followed and colourings counted,
-  then each component wraps independently and there are `n^2` colourings
-  (`split_kinks_wrap_each_component_at_the_boundary`).
 
 These tests characterize observable boundaries; equivalent mutants cannot
 provide the requested failing-before witness. Production changes would be
@@ -123,8 +118,9 @@ result is claimed. A first attempt with a five-second timeout had timed out on
 the unmutated baseline and therefore tested no mutants. The complete packet
 run above is the evidence for the 28 classifications, rather than that attempt.
 
-The focused six-test target passes in 0.06 seconds total (0.11 seconds under
-gate load). The gate passed workspace tests and doctests, host no_std tests,
+The initial focused six-test target passed in 0.06 seconds total (0.11 seconds
+under gate load); after preserving the merged coverage, the expanded target
+is rerun below. The gate passed workspace tests and doctests, host no_std tests,
 Rust lint checks, documentation, embedded builds and C smoke checks. Its first
 run stopped because staticcheck's default cache is read-only. A rerun of the
 unchanged gate uses `XDG_CACHE_HOME` under `target/`.
