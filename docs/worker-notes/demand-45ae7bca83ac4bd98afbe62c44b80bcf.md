@@ -23,3 +23,4 @@ All nine preserved-plus-added regression tests pass in 1.68 s; base comparison c
 Second packet audit baseline passed with preserved tests; Go race tests and benchmarks pass, and cross-build checks continue.
 No new assertion failures: the preserved-test mutation rerun agrees with the report; gate continues Go cross-builds.
 - 2026-12-06T21:02:31Z launcher: no commit for 60 s; 1039 s elapsed. Files changed so far: docs/mutants/5-pd-colorings.md, docs/worker-notes/demand-45ae7bca83ac4bd98afbe62c44b80bcf.md, excel-xll/tests/replay.c, tests/mutants_5_pd_colorings.rs.
+Second audit has rechecked PD and polynomial cases with preserved coverage; no production defect found. Gate cross-builds remain in progress.
