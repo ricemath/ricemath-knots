@@ -19,11 +19,15 @@ import sys
 import mpmath
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+PLANS = [(2, 3), (2, 5), (3, 4), (3, 6), (4, 6), (4, 8), (3, 9), (2, 9), (5, 8), (4, 10)]
 
 
 def load(name: str):
     """Load a module of tools/oracle by file name."""
-    spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / "oracle" / f"{name}.py")
+    path = ROOT / "tools" / "oracle" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(str(path))
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
@@ -39,12 +43,67 @@ def fixture_inputs() -> tuple:
     """Return the braid texts and PD texts that the fixture already holds."""
     braids, pds = set(), set()
     for line in (ROOT / "tests" / "fixtures" / "exact.tsv").read_text().splitlines():
-        if line.startswith("#") or line.startswith("function"):
+        if line.startswith(("#", "function")):
             continue
         cols = line.split("\t")
         pds.add(cols[2])
         braids.update(cols[3].split("|"))
     return braids, pds
+
+
+def draw(rng: random.Random, n: int, length: int, mode: str) -> list:
+    """Draw one braid word of the given sign regime."""
+    letters = [rng.randint(1, n - 1) for _ in range(length)]
+    if mode == "neg":
+        return [-x for x in letters]
+    if mode == "mixed":
+        return [x if rng.random() < 0.5 else -x for x in letters]
+    return letters
+
+
+def try_closure(f, n: int, letters: list):
+    """Return the closure crossings, or None when the oracle rejects the word."""
+    try:
+        return f.closure(n, letters)
+    except f.InvalidError:
+        return None
+
+
+def rows_for(f, n: int, letters: list, crs: list) -> list:
+    """Return (function, values) rows of one word."""
+    comps = f.closure_component_count(n, letters)
+    rows = [
+        ("writhe", f.writhe(crs)),
+        ("component_count", comps),
+        ("exponent_sum", f.exponent_sum(letters)),
+    ]
+    if len(crs) > 10:
+        return rows
+    br = f.bracket_state_sum(crs)
+    jones = f.jones_from_bracket(br, f.writhe(crs))
+    rows += [("kauffman_bracket", f.laurent_list(br)), ("jones_polynomial", f.laurent_list(jones))]
+    if comps == 1:
+        a = f.alexander_bareiss(crs)
+        rows += [
+            ("alexander_polynomial", f.laurent_list(a)),
+            ("conway_polynomial", f.laurent_list(f.conway_from_alexander(a))),
+            ("knot_determinant", f.determinant(a)),
+        ]
+    return rows
+
+
+def find_word(f, rng, n, length, mode, taken):
+    """Find one fresh word; return (text, letters, crs) or None."""
+    fx_braids, fx_pds, seen = taken
+    for _ in range(60):
+        letters = draw(rng, n, length, mode)
+        text = f"{n}:" + ",".join(map(str, letters))
+        crs = try_closure(f, n, letters)
+        if crs is None or text in fx_braids or text in seen or pd_text(crs) in fx_pds:
+            continue
+        seen.add(text)
+        return text, letters, crs
+    return None
 
 
 def main() -> int:
@@ -55,46 +114,18 @@ def main() -> int:
     args = ap.parse_args()
     f = load("formulas")
     fx_braids, fx_pds = fixture_inputs()
+    taken = (fx_braids, fx_pds, set())
     rng = random.Random(20261206)
-    # Strand counts 2 to 4, lengths 3 to 9 (inside the range), plus 10 (near the 12-crossing
-    # bracket cost) and a sign change regime: all-positive, mixed, all-negative.
-    plans = [(2, 3), (2, 5), (3, 4), (3, 6), (4, 6), (4, 8), (3, 9), (2, 9), (5, 8), (4, 10)]
-    out, seen = [], set()
-    for n, length in plans:
-        for sign_mode in ("pos", "mixed", "neg"):
-            for _ in range(60):
-                letters = [rng.randint(1, n - 1) for _ in range(length)]
-                if sign_mode == "neg":
-                    letters = [-x for x in letters]
-                elif sign_mode == "mixed":
-                    letters = [x if rng.random() < 0.5 else -x for x in letters]
-                text = f.braid_text(n, letters) if hasattr(f, "braid_text") else f"{n}:" + ",".join(map(str, letters))
-                try:
-                    crs = f.closure(n, letters)
-                except Exception:
-                    continue
-                if text in fx_braids or pd_text(crs) in fx_pds or text in seen:
-                    continue
-                seen.add(text)
-                comps = f.closure_component_count(n, letters)
-                rows = [
-                    ("writhe", f.writhe(crs)),
-                    ("component_count", comps),
-                    ("exponent_sum", f.exponent_sum(letters)),
-                ]
-                if len(crs) <= 10:
-                    br = f.bracket_state_sum(crs)
-                    rows.append(("kauffman_bracket", f.laurent_list(br)))
-                    rows.append(("jones_polynomial", f.laurent_list(f.jones_from_bracket(br, f.writhe(crs)))))
-                if comps == 1 and len(crs) <= 10:
-                    a = f.alexander_bareiss(crs)
-                    rows.append(("alexander_polynomial", f.laurent_list(a)))
-                    rows.append(("conway_polynomial", f.laurent_list(f.conway_from_alexander(a))))
-                    rows.append(("knot_determinant", f.determinant(a)))
-                for fn, val in rows:
-                    vals = val if isinstance(val, list) else [val]
-                    out.append((fn, text, ";".join(str(v) for v in vals)))
-                break
+    out = []
+    for n, length in PLANS:
+        for mode in ("pos", "mixed", "neg"):
+            word = find_word(f, rng, n, length, mode, taken)
+            if word is None:
+                continue
+            text, letters, crs = word
+            for fn, val in rows_for(f, n, letters, crs):
+                vals = val if isinstance(val, list) else [val]
+                out.append((fn, text, ";".join(str(v) for v in vals)))
     date = datetime.date.today().isoformat()
     upstream = "none" if not args.upstream_src else "local"
     lines = [
