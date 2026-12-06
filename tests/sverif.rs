@@ -26,12 +26,16 @@ fn invalid_name<V: core::fmt::Debug>(r: Result<V, Error>) -> &'static str {
 /// D2 and D3.14: the crate equals the fresh oracle points (route O, exact equality).
 #[test]
 fn fresh_points_match_oracle() {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/sverif/generated/fresh_points.tsv");
+    let path =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/sverif/generated/fresh_points.tsv");
     let text = fs::read_to_string(path).unwrap();
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     let mut failures = Vec::new();
     let mut rows = 0;
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let c: Vec<&str> = line.split('\t').collect();
         let (n, letters) = c[1].split_once(':').unwrap();
         let letters: Vec<i8> = letters.split(',').map(|l| l.parse().unwrap()).collect();
@@ -40,7 +44,9 @@ fn fresh_points_match_oracle() {
         let got: Result<Vec<i128>, Error> = match c[0] {
             "writhe" => Ok(common::one(writhe(&pd))),
             "component_count" => Ok(common::one(component_count(&pd))),
-            "exponent_sum" => Ok(common::one(exponent_sum(&BraidWord::new(n.parse().unwrap(), &letters).unwrap()))),
+            "exponent_sum" => Ok(common::one(exponent_sum(
+                &BraidWord::new(n.parse().unwrap(), &letters).unwrap(),
+            ))),
             "kauffman_bracket" => kauffman_bracket(&pd).map(|p| common::laurent(&p)),
             "jones_polynomial" => jones_polynomial(&pd).map(|p| common::laurent(&p)),
             "alexander_polynomial" => alexander_polynomial(&pd).map(|p| common::laurent(&p)),
@@ -64,7 +70,10 @@ fn unknot_values() {
     assert_eq!(component_count(&pd), 1);
     assert_eq!(writhe(&pd), 0);
     assert_eq!(knot_determinant(&pd).unwrap(), 1);
-    assert_eq!(common::laurent(&alexander_polynomial(&pd).unwrap()), vec![0, 1]);
+    assert_eq!(
+        common::laurent(&alexander_polynomial(&pd).unwrap()),
+        vec![0, 1]
+    );
     assert_eq!(common::laurent(&jones_polynomial(&pd).unwrap()), vec![0, 1]);
     assert_eq!(common::laurent(&kauffman_bracket(&pd).unwrap()), vec![0, 1]);
 }
@@ -86,7 +95,10 @@ fn braid_word_limits() {
 #[test]
 fn crossing_limits_and_links() {
     assert_eq!(invalid_name(kauffman_bracket(&closure(2, &[1; 25]))), "pd");
-    assert_eq!(invalid_name(alexander_polynomial(&closure(2, &[1; 21]))), "pd");
+    assert_eq!(
+        invalid_name(alexander_polynomial(&closure(2, &[1; 21]))),
+        "pd"
+    );
     for k in (3..=17).step_by(2) {
         let pd = closure(2, &vec![1; k]);
         assert_eq!(knot_determinant(&pd).unwrap(), u64::try_from(k).unwrap());
@@ -114,7 +126,10 @@ fn argument_checks() {
     assert_eq!(invalid_name(linking_number(&link, 2, 0)), "i");
     assert_eq!(invalid_name(linking_number(&link, 0, 2)), "j");
     assert_eq!(invalid_name(linking_number(&link, 1, 1)), "j");
-    assert_eq!(linking_number(&link, 0, 1).unwrap(), linking_number(&link, 1, 0).unwrap());
+    assert_eq!(
+        linking_number(&link, 0, 1).unwrap(),
+        linking_number(&link, 1, 0).unwrap()
+    );
 }
 
 /// D3.6 at the range end: a knot of 19 crossings (within the 20-crossing range).
@@ -123,7 +138,10 @@ fn argument_checks() {
 fn alexander_range_end_t2_19() {
     let pd = closure(2, &[1; 19]);
     assert_eq!(knot_determinant(&pd).unwrap(), 19);
-    assert_eq!(common::laurent(&alexander_polynomial(&pd).unwrap()).len(), 21);
+    assert_eq!(
+        common::laurent(&alexander_polynomial(&pd).unwrap()).len(),
+        21
+    );
 }
 
 /// D3.6 at the range end: T(3,10) has 20 crossings, the limit of the range note.
