@@ -4,3 +4,4 @@ Preserve the existing verification criteria and production code; run focused tes
 Record the evidence and any remaining limitations here.
 Reproduced cargo fmt --check failure in tests/sverif.rs; applied rustfmt only to that test file. Focused tests and the declared gate are running with run-local temporary and cache folders.
 The gate passed rustfmt and Clippy, then exposed 19 generator lint errors. Added annotations, UTC dating and deterministic SHA-256 sampling without lint exceptions; regenerating fresh points and rerunning validation.
+Generator lint now passes with no added exceptions; the second gate passed formatting, Clippy, lint self-tests and C checks. Regeneration needs local mpmath/sympy; locating an installed copy without network access. The normal focused suite passed 7 tests in 0.14 seconds.
