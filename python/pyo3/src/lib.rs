@@ -30,7 +30,13 @@ enum Fault {
 
 /// One exception class: name, base class names, C status (0 for the base class), C kind name
 /// (as `rm_knots_error_kind_name` gives it) and doc.
-type ClassSpec = (&'static str, &'static [&'static str], i32, &'static str, &'static str);
+type ClassSpec = (
+    &'static str,
+    &'static [&'static str],
+    i32,
+    &'static str,
+    &'static str,
+);
 
 /// The exception classes of `python/pyrmknots/_errors.py`, base class first.
 #[rustfmt::skip]
@@ -82,7 +88,10 @@ fn to_py_err(py: Python<'_>, fault: &Fault) -> PyErr {
 /// A sample Rust error for a C status kind; the tests raise it through [`to_py_err`].
 fn sample_fault(kind: i32) -> Fault {
     match kind {
-        1 => Fault::Core(Error::InvalidInput { name: "pd", reason: "sample" }),
+        1 => Fault::Core(Error::InvalidInput {
+            name: "pd",
+            reason: "sample",
+        }),
         2 => Fault::Core(Error::NoValue { reason: "sample" }),
         3 => Fault::NullPointer { name: "pd" },
         4 => Fault::Panic,
@@ -115,7 +124,10 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
             namespace.set_item("STATUS", status)?;
         }
         let bases = PyTuple::new(py, base_classes)?;
-        module.add(name, builtins.getattr("type")?.call1((name, bases, namespace))?)?;
+        module.add(
+            name,
+            builtins.getattr("type")?.call1((name, bases, namespace))?,
+        )?;
     }
     module.add("ABI3_MINIMUM", (3, 11))?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)
@@ -127,7 +139,12 @@ mod tests {
 
     #[test]
     fn each_rust_error_maps_to_the_class_of_its_c_status() {
-        let names = ["InvalidInputError", "NoValueError", "NullPointerError", "PanicError"];
+        let names = [
+            "InvalidInputError",
+            "NoValueError",
+            "NullPointerError",
+            "PanicError",
+        ];
         for (kind, name) in (1..=4).zip(names) {
             assert_eq!(spec_of(status_of(&sample_fault(kind)).0).0, name);
         }
