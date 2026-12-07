@@ -26,7 +26,7 @@ use ricemath_knots::{
 };
 
 /// The functions of the spec lists that have no fresh row (reported in docs/sverif/report.md).
-/// Every spec function has a route O oracle in tools/sverif/fresh_points.py today.
+/// Every spec function has a route O oracle in `tools/sverif/fresh_points.py` today.
 const NOT_COVERED: [&str; 0] = [];
 
 /// The unreduced Burau matrix as `n`, then per entry (row-major) the coefficient count and the

@@ -96,8 +96,11 @@ def state_roots(tuples: list, pairs: tuple) -> tuple:
 
 
 def adequacy_rows(f: ModuleType, crs: list) -> list:
-    """Spec adequacy: A joins (a,b),(c,d); B joins (a,d),(b,c); plus: a, c apart in A;
-    minus: a, b apart in B, at every crossing."""
+    """Return the adequacy rows of one diagram from the spec formula.
+
+    A joins (a,b),(c,d); B joins (a,d),(b,c); plus: a, c apart in A; minus: a, b apart in B,
+    at every crossing.
+    """
     tuples = [f.tuple_of(c) for c in crs]
     root_a, n_a = state_roots(tuples, ((0, 1), (2, 3)))
     root_b, n_b = state_roots(tuples, ((0, 3), (1, 2)))
@@ -181,8 +184,11 @@ def fox_rows(f: ModuleType, crs: list) -> list:
 
 
 def burau(n: int, letters: list) -> list:
-    """Spec burau: B = I, right multiply the +i block [[1-t,t],[1,0]] or the -i block
-    [[0,1],[t^-1,1-t^-1]]; entries are {exponent: coefficient}; row-major encoding."""
+    """Return the encoded unreduced Burau matrix of a braid word from the spec formula.
+
+    B = I, right multiply the +i block [[1-t,t],[1,0]] or the -i block [[0,1],[t^-1,1-t^-1]];
+    entries are {exponent: coefficient}; row-major encoding.
+    """
     b = [[{0: 1} if r == c else {} for c in range(n)] for r in range(n)]
     for x in letters:
         i = abs(x) - 1
