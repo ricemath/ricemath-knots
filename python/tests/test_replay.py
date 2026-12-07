@@ -192,7 +192,7 @@ def test_every_function_covered() -> None:
 
 
 FRESH = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
-FRESH_FUNCTIONS = 22
+FRESH_FUNCTIONS = 31
 
 
 def fresh_value(value: object) -> list[int]:
@@ -219,7 +219,23 @@ def fresh_value(value: object) -> list[int]:
             result.coeffs[v + 32][z + 12] for v in range(vl, vh + 1) for z in range(zl, zh + 1)
         ]
         return [vl, zl, vh - vl + 1, zh - zl + 1, *coeffs]
+    if isinstance(value, tuple):
+        # remove_kinks: the kink-free diagram, then the count of split circles.
+        return [*fresh_value(result[0]), int(result[1])]
     return [int(result)]
+
+
+def fresh_call(name: str, args: list[Any]) -> list[int]:
+    """Run one fresh row; the Burau matrix is strands, then coefficient count and words per entry."""
+    if name != "burau_matrix":
+        return fresh_value(getattr(k, name)(*args))
+    strands = args[0].strands
+    out = [k.LaurentPoly(0, ())] * strands**2
+    size = k.burau_matrix(args[0], out)
+    got = [strands]
+    for entry in out[:size]:
+        got += [len(entry.coeffs), *fresh_value(entry)]
+    return got
 
 
 def fresh_word(text: str) -> k.BraidWord:
@@ -243,7 +259,7 @@ def test_fresh_points_replay() -> None:
             args: list[Any] = [k.braid_closure(words[0]), *ints]
         else:
             args = list(words)
-        got = fresh_value(getattr(k, name)(*args))
+        got = fresh_call(name, args)
         want = [] if row["o"] == "-" else [int(x) for x in row["o"].split(";")]
         seen[name] = seen.get(name, 0) + 1
         if got != want:
