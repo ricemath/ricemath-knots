@@ -114,7 +114,7 @@ PROP = a property over generated diagrams; READ = reading a line.
 | D4.7 | Braid relations hold: `s_i s_j = s_j s_i` for |i-j|>1, `s_i s_(i+1) s_i = s_(i+1) s_i s_(i+1)`, `s_i s_i^-1` is trivial | PLAN.md route P | PROP via `braids_equal` |
 | D4.8 | `handle_reduce` is idempotent and `is_trivial_braid(w)` iff `handle_reduce(w)` is empty | spec/dehornoy.yaml | PROP |
 | D4.9 | The Burau matrix of a word is a product of the matrices of its letters and at t=1 is a permutation matrix | spec/burau.yaml | PROP |
-| D4.10 | Fox count is a power of p and at least p (constant colourings); component count and count agree on split unions: count(D1 ⊔ D2) = count(D1)·count(D2)/p | spec/colorings.yaml | PROP |
+| D4.10 | Fox count is a power of p and at least p (constant colourings); component count and count agree on split unions: count(D1 ⊔ D2) = count(D1)·count(D2) (the colourings of the two parts are independent); for a connected sum, count(D1 # D2) = count(D1)·count(D2)/p | spec/colorings.yaml | PROP |
 | D4.11 | `fox_coloring_count_mod(pd, p)` equals `fox_coloring_count(pd, p)` for primes p | spec files | PROP |
 | D4.12 | `writhe(mirror(D)) = -writhe(D)`; `linking_number(mirror)` negates | PLAN.md route P | PROP |
 | D4.13 | `seifert_circle_count` and crossings give Euler characteristic: `s - n` parity matches components | field identity | PROP |
