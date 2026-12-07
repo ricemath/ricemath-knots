@@ -6,6 +6,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/ricemath/ricemath-knots-rust/go/internal/fixture"
 )
 
 func vectors(v ...any) []string {
@@ -124,4 +126,87 @@ func TestReplayGuard(t *testing.T) {
 	require(t, len(r.failures) > 0, r)
 	require(t, len(collectExact(t, "absent", nil).failures) > 0, "missing rows")
 	require(t, !compareExact([]string{"1.000001"}, "1"), "fractional perturbation")
+}
+
+// freshEncode writes a result in the layout of tests/sverif/generated/fresh_points.tsv.
+func freshEncode(v any) []string {
+	switch p := v.(type) {
+	case bool:
+		if p {
+			return []string{"1"}
+		}
+		return []string{"0"}
+	case Poly2:
+		return encodeHomfly(&p)
+	case BraidWord:
+		return vectors(p.Strands(), " ", p.Letters())
+	default:
+		return replayEncode(v)
+	}
+}
+
+// freshCall runs one fresh row through the Go function of its name, on the braid closure for
+// diagram functions and on the braid words for braid functions.
+func freshCall(t *testing.T, function, braid, ints string) (any, error) {
+	words := strings.Split(braid, "|")
+	a := rowWord(t, words[0])
+	var lead []int
+	if ints != "-" {
+		lead = parse[[]int](t, "["+strings.ReplaceAll(ints, ";", ",")+"]")
+	}
+	closure := func() *PdCode { p, e := BraidClosure(&a); require(t, e == nil, e); return &p }
+	switch function {
+	case "braid_closure":
+		return BraidClosure(&a)
+	case "exponent_sum":
+		return ExponentSum(&a), nil
+	case "handle_reduce":
+		return HandleReduce(&a)
+	case "is_trivial_braid":
+		return IsTrivialBraid(&a)
+	case "braids_equal":
+		b := rowWord(t, words[1])
+		return BraidsEqual(&a, &b)
+	case "sigma_compare":
+		b := rowWord(t, words[1])
+		return SigmaCompare(&a, &b)
+	case "linking_number":
+		return LinkingNumber(closure(), lead[0], lead[1])
+	case "fox_coloring_count":
+		return FoxColoringCount(closure(), uint32(lead[0]))
+	case "fox_coloring_count_mod":
+		return FoxColoringCountMod(closure(), uint32(lead[0]))
+	}
+	f, ok := map[string]any{
+		"component_count": ComponentCount, "writhe": Writhe, "mirror": Mirror,
+		"seifert_circle_count": SeifertCircleCount, "is_alternating": IsAlternating,
+		"kauffman_bracket": KauffmanBracket, "jones_polynomial": JonesPolynomial,
+		"alexander_polynomial": AlexanderPolynomial, "conway_polynomial": ConwayPolynomial,
+		"knot_determinant": KnotDeterminant, "arf_invariant": ArfInvariant,
+		"is_tricolorable": IsTricolorable, "homfly_polynomial": HomflyPolynomial,
+	}[function]
+	require(t, ok, "no Go function for "+function)
+	out := reflect.ValueOf(f).Call([]reflect.Value{reflect.ValueOf(closure())})
+	if len(out) > 1 && !out[1].IsNil() {
+		err, _ := out[1].Interface().(error)
+		return nil, err
+	}
+	return out[0].Interface(), nil
+}
+
+// Given the generated fresh points, when every row is replayed through the Go functions,
+// then each result equals the generator value and all 22 functions of the file are covered.
+func TestReplayFreshPoints(t *testing.T) {
+	table, err := fixture.Read("../tests/sverif/generated/fresh_points.tsv")
+	require(t, err == nil, err)
+	counts := make(map[string]int)
+	for _, row := range table.Rows {
+		got, e := freshCall(t, row[0], row[1], row[2])
+		counts[row[0]]++
+		if e != nil || !compareExact(freshEncode(got), row[3]) {
+			t.Errorf("%s %s: got %v (%v), want %s", row[0], row[1], freshEncode(got), e, row[3])
+		}
+	}
+	require(t, len(counts) == 22, counts)
+	t.Logf("fresh replay: %d rows, %d functions", len(table.Rows), len(counts))
 }
