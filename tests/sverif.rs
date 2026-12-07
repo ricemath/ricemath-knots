@@ -900,7 +900,7 @@ mod via_root {
         is_fox_colorable, is_minus_adequate, is_plus_adequate, kink_count, remove_kinks,
     };
 
-    pub fn calls(b: &BraidWord) -> Vec<String> {
+    pub(super) fn calls(b: &BraidWord) -> Vec<String> {
         d1_14_calls!(b)
     }
 }
