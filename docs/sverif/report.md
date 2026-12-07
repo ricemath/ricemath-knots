@@ -24,17 +24,22 @@ Fresh points: `python3 -I tools/sverif/fresh_points.py` writes tests/sverif/gene
 | D3.1 | yes | test `unknot_values` |
 | D3.2 | yes | recheck 1, test `crossing_count_limits`: `PdCode::new` accepts the 64 tuples of a 64-crossing closure and refuses 65 with `InvalidInput` name `crossings` |
 | D3.4 | yes | test `braid_word_limits` |
-| D3.5 | yes (refusal at 25) | test `crossing_limits_and_links`; the accepted 24-crossing call was not run (F2) |
+| D3.5 | yes | refusal at 25: test `crossing_limits_and_links`; fix row R2-1, test `bracket_accepts_24_crossings`: `kauffman_bracket` of the 24-crossing closure 2:1^24 returns Ok in 0.3 ms (debug build); `kauffman_bracket` and `jones_polynomial` refuse 25 with name `pd` |
 | D3.6 | yes | recheck 1: tests `alexander_range_end_t2_19` and `alexander_range_end_t3_10` run (not ignored) and pass; 21 crossings refused (test `crossing_limits_and_links`). F1 closed |
 | D3.7 | yes | test `crossing_limits_and_links` (alexander, conway, determinant on a link) |
-| D3.11, D3.12 | yes (refusals and accepted primes) | test `argument_checks`; the u128 overflow case and the mod overflow case were not run (F2) |
+| D3.11, D3.12 | yes | refusals and accepted primes: test `argument_checks`; fix row R2-1, test `coloring_count_overflow`: nine split Hopf links (18 components) give `NoValue` for `fox_coloring_count` at p = 65521 and for `fox_coloring_count_mod` at n = 65535 |
 | D3.13 | yes | test `argument_checks` (names i, j, symmetric value) |
 | D3.14 | yes | fresh points of 31 functions, test `fresh_points_match_oracle` |
 | D3.16 | yes | test `error_display` (Display text, `core::error::Error`); NoValue reachable, see F1 history |
 | D3.18 | yes | recheck 1: `grep -rn 'f32\|f64' src/` prints nothing |
 | D3.19 | yes | recheck 1, test `crossing_count_limits`: mirror, seifert_circle_count, is_alternating and kink_count of a 64-crossing closure return without error |
-| D3.20 | yes (16 strands, 64 letters) | recheck 1, test `crossing_count_limits`; the word that does not touch every strand position was not checked (F2) |
-| D3.3, D3.8 to D3.10, D3.15, D3.17 | SKIPPED | reason: edge statements with no test yet; out of the turn budget of recheck 1 (F2) |
+| D3.20 | yes | 16 strands, 64 letters: recheck 1, test `crossing_count_limits`; fix row R2-1, test `closure_needs_every_strand`: 4:1,1 and 4:2 are refused with `InvalidInput` name `b`; 4:1,3 and 4:1,2,3 are accepted |
+| D3.3 | yes | fix row R2-1, test `pd_code_malformed`: label 0, label above 2n, label three times, labels not consecutive (trefoil closure with labels 1 and 3 exchanged; reason: orientation not defined), and two non-planar codes all give `InvalidInput` name `crossings` |
+| D3.8 | yes | fix row R2-1, test `homfly_limits`: `homfly_polynomial` and `braid_index_lower_bound` refuse 21 crossings with name `pd`; ten split Hopf links (20 crossings, z exponent below -12) give `NoValue` for both |
+| D3.9 | yes (reduced word above 64) | fix row R2-1, test `handle_reduce_long_result`: the fresh 64-letter word 5:2,(3,4)x31,-2 gives `NoValue`. The 4096 work-letter limit has no separate test (no word of at most 64 letters that passes it was built) |
+| D3.10 | yes (refusals) | fix row R2-1, test `burau_limits`: 1 and 17 strands refused at `BraidWord::new`; an `out` of 8 entries for 3 strands gives name `out`; 3:(1,-2)x32 and 2:1^64 return Ok. No 64-letter word reaches the term capacity or an i64 overflow, so that `NoValue` path has no test |
+| D3.15 | yes (overflow is NoValue) | fix row R2-1, test `coloring_count_overflow`: a count above u128 gives `NoValue`, not a wrapped value; test `homfly_limits`: an exponent outside the `Poly2` window gives `NoValue`. No diagram in the ranges with an i64 coefficient overflow was found |
+| D3.17 | yes | fix row R2-1, test `error_names_listed`: 14 refusals from 12 functions give only names of the PLAN.md C3 list or argument names (`out`) |
 | D4.2, D4.3, D4.12 | yes | recheck 1, test `mirror_and_alexander_properties` on every distinct fresh braid word: Delta(1) = 1, symmetric exponents and coefficients, Alexander(mirror) = Alexander, writhe(mirror) = -writhe |
 | D4.7, D4.8 | yes | recheck 1, test `braid_relation_properties`: far commutation, the braid relation, s s^-1 trivial, a non-relation refused; handle_reduce idempotent, is_trivial_braid iff empty reduction, w w^-1 trivial on fresh words |
 | D4.11 | yes (p = 3, 5, 7) | recheck 1, test `coloring_and_kink_properties` |
@@ -62,7 +67,11 @@ Fresh points: `python3 -I tools/sverif/fresh_points.py` writes tests/sverif/gene
 | D6.9 | yes | docs/c-api.md, docs/go.md, docs/python.md, docs/wasm.md, docs/perl.md each name the added functions (arf, adequacy, burau, kink, coloring mod, braid index: 9, 9, 10, 17, 8 matching lines) and the errors; docs/c-api.md:93 says "All 24 functions", which was not reconciled with the 31 crate functions |
 | D7.2 | yes | recheck 1: tests/fixtures/exact.tsv has 20 functions and 1853 rows (`cut -f1`, comment and header lines left out) |
 | D7.3, D7.4 | yes | recheck 1: `grep -rnE 'epsilon\|approx' tests/` and `grep -rn '#\[ignore' tests/ capi/tests` print nothing |
+<<<<<<< HEAD
 | D7.8 | yes | recheck 1: `cargo test --offline --test sverif`: 14 passed, 0 ignored, 0.18 s (KNOTS-SVERIF-FIX-R2-2: 22 passed, 0 ignored, about 2 s) |
+=======
+| D7.8 | yes | recheck 1: `cargo test --offline --test sverif`: 14 passed, 0 ignored, 0.18 s |
+>>>>>>> origin/dev-001
 | D7.7 | yes | KNOTS-SVERIF-FIX-R2-5 at base d883ca0: `bash tools/gate.sh > target/gate-run/gate.log 2>&1` exited 0; the log has 1680 lines and its last line is `GATE GREEN` (the line before it: `XLL steps: 41 s`). Temporary folder: the run-local session folder `/tmp/skybuild-worker-demand-92545732b07d417493f14bf18148fc27` (TMPDIR); cargo build folder: `target/` of the run's work tree. `git diff --stat d883ca0 -- tools Cargo.toml .cargo` prints nothing, so the lint tables are not weakened. F2 gate part closed |
 | D7.1 | yes | tools/oracle/gen_fixtures.py:13-23 imports only argparse, hashlib, importlib.util, itertools, pathlib, platform, random, sys, types, dataclasses, typing; gen_fixtures.py:41-52 loads only tools/oracle/formulas.py, which imports itertools, collections.abc, fractions and sympy (formulas.py:20-26). The generator does not import the crate and does not call cargo. It was not regenerated and diffed (sympy run not part of this row) |
 | D7.5 | yes (sample) | tests/sverif.rs:137 parses the expected value from the TSV text (`c[3].split(';')`); the replay tests read tests/fixtures/exact.tsv. Only tests/sverif.rs was sampled, not 10 tests over all files |
@@ -73,11 +82,18 @@ Fresh points: `python3 -I tools/sverif/fresh_points.py` writes tests/sverif/gene
 ## Findings
 
 - **F1 (grade C), D3.6, range end: closed in recheck 1.** Evidence: KNOTS-SVERIF-FIX-1 (merged head f122eb1) removed the ignore attributes; `cargo test --offline --test sverif` at the head of recheck 1: `alexander_range_end_t2_19 ... ok`, `alexander_range_end_t3_10 ... ok`, `test result: ok. 14 passed; 0 failed; 0 ignored`. The test checks determinant 19 and 19 alternating terms +1, -1 from t^-9 to t^9 for T(2,19) (the first report said 21 terms; 19 is right for degree 18 = 2g); T(3,10) gives a symmetric Alexander value with Delta(1) = 1, and conway and determinant are Ok.
+<<<<<<< HEAD
 - **F2 (grade B), SKIPPED statements: still open.** Recheck 1 closed D3.2, D3.18, D3.19, D3.20 (part), D4.2, D4.3, D4.7, D4.8, D4.11, D4.12, D4.14, D4.18, D7.2, D7.3, D7.4 and D7.8; KNOTS-SVERIF-FIX-R2-2 closed D4.1, D4.4 to D4.6, D4.9, D4.10, D4.13 and D4.15 to D4.17 (8 new tests in tests/sverif.rs); Fix R2-3 closed the 9 functions of D2 (fresh rows). Still SKIPPED: D1 (except D1.16), D3.3, D3.5 (accept 24), D3.8 to D3.10, D3.11 and D3.12 (overflow), D3.15, D3.17, D6, D7.1, D7.5 to D7.7, D7.9, D7.10 (KNOTS-SVERIF-FIX-R2-5 then gave D1, D6 and D7 a yes or no; see the next line). No ignored test belongs to F2.
 - **F2, reading part (KNOTS-SVERIF-FIX-R2-5), base d883ca0.** Every D1 (except D1.16, already yes), D6 and D7.1, D7.5 to D7.7, D7.9, D7.10 row now has yes or no with evidence. Results that are `no`: D1.14 (11 functions not re-exported at the crate root, against C9 and src/lib.rs:13-15), D6.6 (PLAN.md Later list outdated: Burau and bindings), D7.6 (tests/kinks.rs and tests/adequacy.rs have no error-case test), D7.10 (425 route X rows, not 421). Doc findings only: D1.9 (PLAN.md Burau), D1.13 (31 functions, not 30), D6.9 (docs/c-api.md "All 24 functions"). Still SKIPPED in F2 (not in this row; the 9 functions of D2 were closed by Fix R2-3): D3.3, D3.5 (accept 24), D3.8 to D3.10, D3.11 and D3.12 (overflow), D3.15, D3.17 (D4.1, D4.4 to D4.6, D4.9, D4.10, D4.13, D4.15 to D4.17 were closed by KNOTS-SVERIF-FIX-R2-2).
 - **F3 (grade B), D5 binding replay coverage: open.** Recorded as `no` in the first check without a finding id; recheck 1 gives it an id. No binding replay covers the 11 functions named in the D5 row. No ignored test belongs to F3 (the replays are in the binding folders).
 - **F4 (grade C), dod.md D4.10 statement text.** The formula count(D1 ⊔ D2) = count(D1) count(D2) / p is the connected-sum formula; for a split union the count is the product. The crate gives the product (test `fox_count_power_and_split_union`). The fix is a text change of docs/sverif/dod.md (outside the file set of this row), not a code change.
 - No new code fault: every new recheck-1 test and every KNOTS-SVERIF-FIX-R2-2 test passes on the base code.
+=======
+- **F2 (grade B), SKIPPED statements: still open.** Recheck 1 closed D3.2, D3.18, D3.19, D3.20 (part), D4.2, D4.3, D4.7, D4.8, D4.11, D4.12, D4.14, D4.18, D7.2, D7.3, D7.4 and D7.8. Fix R2-3 closed the 9 functions of D2 (fresh rows). Fix row R2-1 closed the D3 part: D3.3, D3.5, D3.8 to D3.12, D3.15, D3.17 and D3.20 (each row names the limits that were not reached). Fix R2-5 closed the reading part (D1, D6, D7.1, D7.5 to D7.7, D7.9, D7.10; see the next item). Still SKIPPED: D4.1, D4.4 to D4.6, D4.9, D4.10, D4.13, D4.15 to D4.17. No ignored test belongs to F2.
+- **F2, reading part (KNOTS-SVERIF-FIX-R2-5), base d883ca0.** Every D1 (except D1.16, already yes), D6 and D7.1, D7.5 to D7.7, D7.9, D7.10 row now has yes or no with evidence. Results that are `no`: D1.14 (11 functions not re-exported at the crate root, against C9 and src/lib.rs:13-15), D6.6 (PLAN.md Later list outdated: Burau and bindings), D7.6 (tests/kinks.rs and tests/adequacy.rs have no error-case test), D7.10 (425 route X rows, not 421). Doc findings only: D1.9 (PLAN.md Burau), D1.13 (31 functions, not 30), D6.9 (docs/c-api.md "All 24 functions"). Still SKIPPED in F2 after this row and Fix row R2-1 (the 9 functions of D2 were closed by Fix R2-3; the D3 part by Fix R2-1): D4.1, D4.4 to D4.6, D4.9, D4.10, D4.13, D4.15 to D4.17.
+- **F3 (grade B), D5 binding replay coverage: open.** Recorded as `no` in the first check without a finding id; recheck 1 gives it an id. No binding replay covers the 11 functions named in the D5 row. No ignored test belongs to F3 (the replays are in the binding folders).
+- No new code fault: every new recheck-1 test passes on the base code. Fix row R2-1: the 8 new D3 tests pass on the base code (`cargo test --offline --test sverif`: 22 passed, 0 ignored, 0.22 s); no new finding. `tools/gate.sh` was not run in this row: the permission mode of the session asked for approval and it was not given.
+>>>>>>> origin/dev-001
 
 ## Tools that were missing or not run
 
