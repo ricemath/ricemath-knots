@@ -41,7 +41,8 @@ PYTHONPATH=python python3 python/examples/example.py
 ```
 
 `PYTHONPATH=python` makes the package importable from the checkout. By default,
-it loads the release library under this checkout: `target/release/` followed
+it loads `_lib/` next to `_native.py` when an installed wheel holds it, else
+the release library under this checkout: `target/release/` followed
 by `libricemath_knots_capi.so` on Linux, `libricemath_knots_capi.dylib` on macOS,
 or `ricemath_knots_capi.dll` on Windows. To use another built library, set
 `RICEMATH_KNOTS_LIB` to its full path as well as setting `PYTHONPATH`:
@@ -52,7 +53,7 @@ PYTHONPATH=python RICEMATH_KNOTS_LIB="$PWD/target/release/libricemath_knots_capi
 
 An explicit override is authoritative; a load failure raises
 `LibraryNotFoundError` with the attempted paths. The package version
-`ricemath_knots.__version__` comes from `rm_knots_version()`.
+`pyrmknots.__version__` comes from `rm_knots_version()`.
 
 ## API
 
