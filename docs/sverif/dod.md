@@ -7,7 +7,7 @@ spec/ (header fields only: module, status, row, functions, range_note), the `pub
 `#define` lines of capi/include/ricemath_knots.h, and the exported `func` names of go/. The names of the wasm
 exports and Python functions are taken from the spec function lists (their sources were not listed).
 Not available: the upstream sources (SnapPy, KnotTheory, Regina, pyknotid) are not installed and are on the
-denylist, so route X exists only for sympy (421 rows, Alexander minor and rank mod p). Wherever "upstream
+denylist, so route X exists only for sympy (425 rows, Alexander minor and rank mod p). Wherever "upstream
 function" would be checked, the statement uses routes O, S and P instead. No download was tried (SKIPPED: network
 fetch of upstream sources, not allowed by AGENTS.md section 1). The crate has no float: PLAN.md adjustment 1
 removes f32/f64, so float edge cases (NaN, infinity, subnormal) and the f32 rule are "not applicable"; the
@@ -171,4 +171,4 @@ PROP = a property over generated diagrams; READ = reading a line.
 | D7.7 | `tools/gate.sh` ends with `GATE GREEN` and the lint tables (`tools/lint/`) are not weakened relative to the base | AGENTS.md; CLAUDE.md | CMD: gate run with run-local temporary and cache folders |
 | D7.8 | Each test runs under 1 minute | owner standing rule 4 | CMD: `cargo test` timing |
 | D7.9 | Route S checks (1117) and route P checks (245) of the generator ran and stop on any difference: the generator exits non-zero on a mismatch | PLAN.md routes | READ: the generator's exit path |
-| D7.10 | The sympy route X claim (421 rows) matches the `x` column count | PLAN.md route X | CMD: count non-`-` x cells |
+| D7.10 | The sympy route X claim (425 rows) matches the `x` column count | PLAN.md route X | CMD: count non-`-` x cells |
