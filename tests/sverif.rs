@@ -864,35 +864,61 @@ fn closure_needs_every_strand() {
     assert!(braid_closure(&BraidWord::new(4, &[1, 2, 3]).unwrap()).is_ok());
 }
 
+/// The 11 calls of D1.14 on one braid and its closure, as Debug text. The names resolve where the
+/// macro is invoked, so one body serves the module path scope and the crate root scope.
+macro_rules! d1_14_calls {
+    ($b:expr) => {{
+        let b: &BraidWord = $b;
+        let pd = braid_closure(b).unwrap();
+        let n = b.strands();
+        let mut m = vec![LaurentPoly::zero(); n * n];
+        let size = burau_matrix(b, &mut m);
+        let mut v = vec![
+            format!("{:?}", arf_invariant(&pd)),
+            format!("{:?}", all_a_state_circles(&pd)),
+            format!("{:?}", all_b_state_circles(&pd)),
+            format!("{:?}", is_plus_adequate(&pd)),
+            format!("{:?}", is_minus_adequate(&pd)),
+            format!("{size:?} {m:?}"),
+            format!("{:?}", braid_index_lower_bound(&pd)),
+            format!("{:?}", kink_count(&pd)),
+            format!("{:?}", remove_kinks(&pd)),
+        ];
+        for k in 2..8 {
+            v.push(format!("{:?}", fox_coloring_count_mod(&pd, k)));
+            v.push(format!("{:?}", is_fox_colorable(&pd, k)));
+        }
+        v
+    }};
+}
+
+/// The calls through the crate root only: this module imports no function module.
+mod via_root {
+    use ricemath_knots::{
+        BraidWord, LaurentPoly, all_a_state_circles, all_b_state_circles, arf_invariant,
+        braid_closure, braid_index_lower_bound, burau_matrix, fox_coloring_count_mod,
+        is_fox_colorable, is_minus_adequate, is_plus_adequate, kink_count, remove_kinks,
+    };
+
+    pub fn calls(b: &BraidWord) -> Vec<String> {
+        d1_14_calls!(b)
+    }
+}
+
 /// D1.14 (F5, PLAN.md C9): the 11 functions that were reachable only by module path are also
 /// exported at the crate root, and the root call returns the value of the module path call.
 #[test]
 fn root_reexports_equal_module_paths() {
-    let words: [(usize, &[i32]); 4] = [(2, &[1, 1, 1]), (3, &[1, -2, 1, -2]), (2, &[1, 1]), (3, &[1, 1, 2])];
+    let words: [(usize, &[i8]); 4] = [
+        (2, &[1, 1, 1]),
+        (3, &[1, -2, 1, -2]),
+        (2, &[1, 1]),
+        (3, &[1, 1, 2]),
+    ];
     for (n, letters) in words {
         let b = BraidWord::new(n, letters).unwrap();
-        let pd = braid_closure(&b).unwrap();
-        assert_eq!(ricemath_knots::arf_invariant(&pd), arf_invariant(&pd));
-        assert_eq!(ricemath_knots::all_a_state_circles(&pd), all_a_state_circles(&pd));
-        assert_eq!(ricemath_knots::all_b_state_circles(&pd), all_b_state_circles(&pd));
-        assert_eq!(ricemath_knots::is_plus_adequate(&pd), is_plus_adequate(&pd));
-        assert_eq!(ricemath_knots::is_minus_adequate(&pd), is_minus_adequate(&pd));
-        for m in 2..8 {
-            assert_eq!(
-                ricemath_knots::fox_coloring_count_mod(&pd, m),
-                fox_coloring_count_mod(&pd, m)
-            );
-            assert_eq!(ricemath_knots::is_fox_colorable(&pd, m), is_fox_colorable(&pd, m));
-        }
-        let mut root = vec![LaurentPoly::zero(); n * n];
-        let mut module = vec![LaurentPoly::zero(); n * n];
-        assert_eq!(ricemath_knots::burau_matrix(&b, &mut root), burau_matrix(&b, &mut module));
-        assert_eq!(root, module);
-        assert_eq!(
-            ricemath_knots::braid_index_lower_bound(&pd),
-            braid_index_lower_bound(&pd)
-        );
-        assert_eq!(ricemath_knots::kink_count(&pd), kink_count(&pd));
-        assert_eq!(ricemath_knots::remove_kinks(&pd), remove_kinks(&pd));
+        let module_path = d1_14_calls!(&b);
+        assert_eq!(module_path.len(), 21);
+        assert_eq!(via_root::calls(&b), module_path);
     }
 }
