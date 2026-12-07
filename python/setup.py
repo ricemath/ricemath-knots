@@ -8,7 +8,6 @@ extension modules, so the wheel tag is `py3-none-<platform>` and never `py3-none
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -41,8 +40,9 @@ class BuildWithLibrary(build_py):
 
     def run(self) -> None:
         """Run cargo, run the normal step, then add the library."""
+        manifest = str(ROOT / "Cargo.toml")
         command = ["cargo", "build", "--release", "--locked", "-p", PACKAGE]
-        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603
+        self.spawn([*command, "--manifest-path", manifest])
         super().run()
         source = release_dir() / library_name()
         if not source.is_file():
