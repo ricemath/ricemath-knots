@@ -10,8 +10,20 @@ keywords = ["knot", "braid", "jones", "alexander", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-knots-rust"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
+include = [
+    "/src/**",
+    "/tests/**",
+    "/examples/**",
+    "/README.md",
+    "/LICENSE-MIT",
+    "/LICENSE-APACHE",
+    "/NOTICE",
+    "/PROVENANCE.md",
+    "/CHANGELOG.md",
+    "/CITATION.cff",
+    "/Cargo.toml",
+    "/Cargo.lock",
+]
 [lib]
 name = "ricemath_knots"
 
