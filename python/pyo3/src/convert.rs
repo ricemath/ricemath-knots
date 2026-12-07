@@ -61,24 +61,16 @@ pub(crate) fn pd_rows(value: &Bound<'_, PyAny>) -> PyResult<Vec<[u8; 4]>> {
 fn sequence_rows(source: &Bound<'_, PyAny>) -> PyResult<Vec<[u8; 4]>> {
     let rows: Vec<Bound<'_, PyAny>> = source.try_iter()?.collect::<PyResult<_>>()?;
     let mut out = Vec::with_capacity(rows.len());
-    let mut bad = false;
     for row in &rows {
         let mut labels = [0; 4];
-        if row.len()? == 4 {
-            for (dst, item) in labels.iter_mut().zip(row.try_iter()?) {
-                let label: i64 = item?.extract()?;
-                match u8::try_from(label) {
-                    Ok(label) => *dst = label,
-                    Err(_) => bad = true,
-                }
-            }
-        } else {
-            bad = true;
+        if row.len()? != 4 {
+            return Err(PyValueError::new_err(CROSSINGS_MESSAGE));
+        }
+        for (dst, item) in labels.iter_mut().zip(row.try_iter()?) {
+            let label: i64 = item?.extract()?;
+            *dst = u8::try_from(label).map_err(|_| PyValueError::new_err(CROSSINGS_MESSAGE))?;
         }
         out.push(labels);
-    }
-    if bad {
-        return Err(PyValueError::new_err(CROSSINGS_MESSAGE));
     }
     Ok(out)
 }
@@ -176,14 +168,21 @@ pub(crate) fn pd<'py>(py: Python<'py>, p: &PdCode) -> PyResult<Bound<'py, PyAny>
         .iter()
         .map(|row| PyTuple::new(py, row))
         .collect::<PyResult<Vec<_>>>()?;
-    let signs =
-        (0..p.crossing_count()).map(|i| if p.sign(i) == Some(1) { 1_i8 } else { -1_i8 });
-    make(py, "PdCode", (PyTuple::new(py, rows)?, PyTuple::new(py, signs)?))
+    let signs = (0..p.crossing_count()).map(|i| if p.sign(i) == Some(1) { 1_i8 } else { -1_i8 });
+    make(
+        py,
+        "PdCode",
+        (PyTuple::new(py, rows)?, PyTuple::new(py, signs)?),
+    )
 }
 
 /// A `BraidWord` result.
 pub(crate) fn braid<'py>(py: Python<'py>, b: &BraidWord) -> PyResult<Bound<'py, PyAny>> {
-    make(py, "BraidWord", (b.strands(), PyTuple::new(py, b.letters())?))
+    make(
+        py,
+        "BraidWord",
+        (b.strands(), PyTuple::new(py, b.letters())?),
+    )
 }
 
 /// An `Ordering` result.

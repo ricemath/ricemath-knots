@@ -129,11 +129,25 @@ pub(crate) fn to_py_err(py: Python<'_>, fault: &Fault) -> PyErr {
 /// A sample fault for a C status; the tests raise it through [`to_py_err`].
 fn sample_fault(code: i32) -> Fault {
     match code & 255 {
-        1 => Fault::of(&Error::InvalidInput { name: "pd", reason: "sample" }, &[]),
+        1 => Fault::of(
+            &Error::InvalidInput {
+                name: "pd",
+                reason: "sample",
+            },
+            &[],
+        ),
         2 => Fault::of(&Error::NoValue { reason: "sample" }, &[]),
-        3 => Fault { code, field: "pd", reason: "the pointer is null" },
+        3 => Fault {
+            code,
+            field: "pd",
+            reason: "the pointer is null",
+        },
         4 => Fault::PANIC,
-        _ => Fault { code, field: "", reason: "" },
+        _ => Fault {
+            code,
+            field: "",
+            reason: "",
+        },
     }
 }
 
@@ -187,7 +201,12 @@ mod tests {
 
     #[test]
     fn each_fault_maps_to_the_class_of_its_c_status() {
-        let names = ["InvalidInputError", "NoValueError", "NullPointerError", "PanicError"];
+        let names = [
+            "InvalidInputError",
+            "NoValueError",
+            "NullPointerError",
+            "PanicError",
+        ];
         for (kind, name) in (1..=4).zip(names) {
             assert_eq!(spec_of(sample_fault(kind).code & 255).0, name);
         }
@@ -197,7 +216,10 @@ mod tests {
 
     #[test]
     fn invalid_input_names_its_argument_position() {
-        let error = Error::InvalidInput { name: "j", reason: "r" };
+        let error = Error::InvalidInput {
+            name: "j",
+            reason: "r",
+        };
         assert_eq!(Fault::of(&error, &["pd", "i", "j"]).code, 1 + 256 * 3);
         assert_eq!(Fault::of(&error, &["pd"]).code, 1);
         assert_eq!(Fault::at(&error, 1).code, 1 + 256 * 2);
