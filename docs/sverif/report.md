@@ -31,22 +31,31 @@ Fresh points: `python3 -I tools/sverif/fresh_points.py` writes tests/sverif/gene
 | D4.11 | yes (p = 3, 5, 7) | recheck 1, test `coloring_and_kink_properties` |
 | D4.14 | yes (kink-free, crossings not increased) | recheck 1, test `coloring_and_kink_properties`; the second value of remove_kinks is the split-circle count (spec/kinks.yaml), so "the stated removed count" of dod.md has no value to compare |
 | D4.18 | yes (no_std build) | recheck 1: `cargo build --offline --no-default-features` finishes; allocation freedom is not checked separately |
-| D4.1, D4.4 to D4.6, D4.9, D4.10, D4.13, D4.15 to D4.17 | SKIPPED | reason: no property test yet; out of the turn budget of recheck 1 (F2) |
+| D4.1, D4.4 | yes | KNOTS-SVERIF-FIX-R2-2, test `jones_mirror_and_value_at_one` on every distinct fresh braid word (27): Jones(mirror) = Jones with s replaced by 1/s (crate exponents are powers of s = t^(1/2)); Jones(1) = (-2)^(c-1) |
+| D4.5 | yes (on braid closures) | test `bracket_reidemeister_properties`: bracket unchanged after `s1 s1^-1` is put in front (R2) and after `s1 s2 s1` is changed to `s2 s1 s2` (R3); a stabilization by `+n` or `-n` multiplies the bracket by `-A^(+-3)`, opposite signs for the two letters; Jones unchanged |
+| D4.6 | yes | test `sigma_compare_order_properties`: on the fresh words, each with `s1 s1^-1` put in front, and the empty word: reflexive, symmetric, transitive `braids_equal`; antisymmetric, transitive `sigma_compare`; `Equal` exactly when `braids_equal` is true |
+| D4.9 | yes | test `burau_product_and_permutation`: `burau_matrix` of each fresh word equals the product of its letter matrices; at t = 1 it is a permutation matrix |
+| D4.10 | yes (power of p, connected sum); no (statement text, split union) | test `fox_count_power_and_split_union`, p = 3, 5, 7: each count is a power of p and at least p; on a connected sum of two fresh closures the count is c1 c2 / p. On a split union the crate gives c1 c2 (for example 27, not 9), which is correct: the colourings of the two parts are independent. The `/ p` formula of dod.md D4.10 belongs to the connected sum, so the statement text is wrong; no code fault (F4) |
+| D4.13 | yes | test `seifert_parity`: s - n - c is even on every fresh closure |
+| D4.15 | yes (alternating, adequate, connected closures) | test `adequacy_and_alternating_span`: Jones span in s is 2n (span in t is n); "reduced" is taken as both adequate, every letter index present |
+| D4.16 | yes | test `adequacy_and_alternating_span`: plus-adequate gives high bracket degree n + 2 s_A - 2; minus-adequate gives low degree -n - 2 s_B + 2 |
+| D4.17 | yes | test `relabelled_pd_same_invariants`: edge ids e -> 255 - e and crossings reversed through `PdCode::from_oriented`, and crossings reversed through `PdCode::new`: same components, writhe, Seifert circles, alternation, bracket, Jones, HOMFLY-PT, Fox 3 count, Alexander (knots) |
 | D5.2 (C part) | yes for 9 functions | rm_knots_arf_invariant, all_a_state_circles, is_plus_adequate, fox_coloring_count_mod, is_fox_colorable, burau_matrix, kink_count, remove_kinks, braid_index_lower_bound appear in the C header and in capi/tests/replay.rs or smoke.c |
 | D5.1, D5.2 (rest), D5.3 to D5.15 | no (replay coverage): F3 | the replays of capi, go, python, wasm and perl read tests/fixtures/exact.tsv, which holds rows of 20 functions only. Functions no binding replay covers: arf_invariant, all_a_state_circles, all_b_state_circles, is_plus_adequate, is_minus_adequate, fox_coloring_count_mod, is_fox_colorable, burau_matrix, braid_index_lower_bound, kink_count, remove_kinks; no replay covers an error of these 11 functions. Recheck 1: no change on the base (binding folders are outside the file set of the fix rows) |
 | D6.1 to D6.9 | SKIPPED | `python3 -I tools/lint/check_fn_docs.py` passes; reason: the per-item doc content needs a reading audit, not a test (F2) |
 | D7.2 | yes | recheck 1: tests/fixtures/exact.tsv has 20 functions and 1853 rows (`cut -f1`, comment and header lines left out) |
 | D7.3, D7.4 | yes | recheck 1: `grep -rnE 'epsilon\|approx' tests/` and `grep -rn '#\[ignore' tests/ capi/tests` print nothing |
-| D7.8 | yes | recheck 1: `cargo test --offline --test sverif`: 14 passed, 0 ignored, 0.18 s |
+| D7.8 | yes | recheck 1: `cargo test --offline --test sverif`: 14 passed, 0 ignored, 0.18 s (KNOTS-SVERIF-FIX-R2-2: 22 passed, 0 ignored, about 2 s) |
 | D7.7 | SKIPPED | recheck 1: the gate run was not allowed in the permission mode of the session; see Tools (F2) |
 | D7.1, D7.5, D7.6, D7.9, D7.10 | SKIPPED | reason: generator, mutation-report and sample reads not done; out of the turn budget of recheck 1 (F2) |
 
 ## Findings
 
 - **F1 (grade C), D3.6, range end: closed in recheck 1.** Evidence: KNOTS-SVERIF-FIX-1 (merged head f122eb1) removed the ignore attributes; `cargo test --offline --test sverif` at the head of recheck 1: `alexander_range_end_t2_19 ... ok`, `alexander_range_end_t3_10 ... ok`, `test result: ok. 14 passed; 0 failed; 0 ignored`. The test checks determinant 19 and 19 alternating terms +1, -1 from t^-9 to t^9 for T(2,19) (the first report said 21 terms; 19 is right for degree 18 = 2g); T(3,10) gives a symmetric Alexander value with Delta(1) = 1, and conway and determinant are Ok.
-- **F2 (grade B), SKIPPED statements: still open.** Recheck 1 closed D3.2, D3.18, D3.19, D3.20 (part), D4.2, D4.3, D4.7, D4.8, D4.11, D4.12, D4.14, D4.18, D7.2, D7.3, D7.4 and D7.8. Still SKIPPED: D1 (except D1.16), 9 functions of D2, D3.3, D3.5 (accept 24), D3.8 to D3.10, D3.11 and D3.12 (overflow), D3.15, D3.17, D4.1, D4.4 to D4.6, D4.9, D4.10, D4.13, D4.15 to D4.17, D6, D7.1, D7.5 to D7.7, D7.9, D7.10. No ignored test belongs to F2.
+- **F2 (grade B), SKIPPED statements: still open.** Recheck 1 closed D3.2, D3.18, D3.19, D3.20 (part), D4.2, D4.3, D4.7, D4.8, D4.11, D4.12, D4.14, D4.18, D7.2, D7.3, D7.4 and D7.8; KNOTS-SVERIF-FIX-R2-2 closed D4.1, D4.4 to D4.6, D4.9, D4.10, D4.13 and D4.15 to D4.17 (8 new tests in tests/sverif.rs). Still SKIPPED: D1 (except D1.16), 9 functions of D2, D3.3, D3.5 (accept 24), D3.8 to D3.10, D3.11 and D3.12 (overflow), D3.15, D3.17, D6, D7.1, D7.5 to D7.7, D7.9, D7.10. No ignored test belongs to F2.
 - **F3 (grade B), D5 binding replay coverage: open.** Recorded as `no` in the first check without a finding id; recheck 1 gives it an id. No binding replay covers the 11 functions named in the D5 row. No ignored test belongs to F3 (the replays are in the binding folders).
-- No new code fault: every new recheck-1 test passes on the base code.
+- **F4 (grade C), dod.md D4.10 statement text.** The formula count(D1 ⊔ D2) = count(D1) count(D2) / p is the connected-sum formula; for a split union the count is the product. The crate gives the product (test `fox_count_power_and_split_union`). The fix is a text change of docs/sverif/dod.md (outside the file set of this row), not a code change.
+- No new code fault: every new recheck-1 test and every KNOTS-SVERIF-FIX-R2-2 test passes on the base code.
 
 ## Tools that were missing or not run
 
