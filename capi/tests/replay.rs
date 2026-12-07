@@ -132,6 +132,30 @@ mod replay {
             (u128::from(self.0) + (u128::from(self.1) << 64)).exact()
         }
     }
+    impl Exact for (RmKnotsPd, usize) {
+        fn exact(&self) -> Vec<i128> {
+            let mut v = self.0.exact();
+            v.extend(self.1.exact());
+            v
+        }
+    }
+    /// The C Burau output: strands, then entry length and Laurent words per written entry.
+    #[derive(Clone, PartialEq)]
+    struct Burau {
+        strands: usize,
+        entries: Vec<RmKnotsLaurent>,
+        written: usize,
+    }
+    impl Exact for Burau {
+        fn exact(&self) -> Vec<i128> {
+            let mut v = vec![i128::try_from(self.strands).unwrap()];
+            for p in self.entries.iter().take(self.written) {
+                v.push(i128::from(p.len));
+                v.extend(p.exact());
+            }
+            v
+        }
+    }
     fn integers(text: &str) -> Vec<i128> {
         if text == "-" {
             Vec::new()
@@ -314,6 +338,53 @@ mod replay {
                 check(row, core, (99_u64, 101_u64), |out, d| {
                     // SAFETY: both output words, input, and detail are valid and distinct.
                     unsafe { rm_knots_fox_coloring_count_mod(&raw const input, n, &raw mut out.0, &raw mut out.1, d) }
+                })
+            }
+            "all_a_state_circles" => one!(row.pd(), &["pd"], |p| Ok(ricemath_knots::bracket::all_a_state_circles(p)), rm_knots_all_a_state_circles, 99_usize),
+            "all_b_state_circles" => one!(row.pd(), &["pd"], |p| Ok(ricemath_knots::bracket::all_b_state_circles(p)), rm_knots_all_b_state_circles, 99_usize),
+            "is_plus_adequate" => one!(row.pd(), &["pd"], |p| Ok(ricemath_knots::bracket::is_plus_adequate(p)), rm_knots_is_plus_adequate, 99_i32),
+            "is_minus_adequate" => one!(row.pd(), &["pd"], |p| Ok(ricemath_knots::bracket::is_minus_adequate(p)), rm_knots_is_minus_adequate, 99_i32),
+            "braid_index_lower_bound" => one!(row.pd(), &["pd"], ricemath_knots::homfly::braid_index_lower_bound, rm_knots_braid_index_lower_bound, 99_usize),
+            "kink_count" => one!(row.pd(), &["pd"], |p| Ok(ricemath_knots::moves::kink_count(p)), rm_knots_kink_count, 99_usize),
+            "is_fox_colorable" => {
+                let (input, built) = row.pd();
+                let n = u32::try_from(row.ints[0]).unwrap();
+                let core = built.and_then(|pd| ricemath_knots::colorings::is_fox_colorable(&pd, n)
+                    .map(|v| v.exact()).map_err(|e| fault_of(&e, &["pd", "n"])));
+                check(row, core, 99_i32, |out, d| {
+                    // SAFETY: input, output, and detail are valid and distinct.
+                    unsafe { rm_knots_is_fox_colorable(&raw const input, n, &raw mut *out, d) }
+                })
+            }
+            "remove_kinks" => {
+                let (input, built) = row.pd();
+                let core = built.and_then(|p| ricemath_knots::moves::remove_kinks(&p)
+                    .map(|(r, circles)| { let mut v = r.exact(); v.extend(circles.exact()); v })
+                    .map_err(|e| fault_of(&e, &["pd"])));
+                check(row, core, (pd, 99_usize), |out, d| {
+                    // SAFETY: input, both outputs, and detail are valid and distinct.
+                    unsafe { rm_knots_remove_kinks(&raw const input, &raw mut out.0, &raw mut out.1, d) }
+                })
+            }
+            "burau_matrix" => {
+                let (input, built) = row.braid(0);
+                let core = built.and_then(|b| {
+                    let n = b.strands();
+                    let mut m = vec![LaurentPoly::zero(); n * n];
+                    let size = ricemath_knots::dehornoy::burau_matrix(&b, &mut m).map_err(|e| fault_of(&e, &["b", "out"]))?;
+                    let mut v = vec![i128::try_from(n).unwrap()];
+                    for p in m.iter().take(size) {
+                        v.push(i128::try_from(p.coefficients().len()).unwrap());
+                        v.extend(p.exact());
+                    }
+                    Ok(v)
+                });
+                let marker = Burau { strands: usize::try_from(input.strands).unwrap(), entries: vec![laurent; 256], written: 99 };
+                let mut workspace = vec![0_u64; 33280];
+                check(row, core, marker, |out, d| {
+                    // SAFETY: the workspace holds 33280 words, out holds 256 entries; all are distinct.
+                    unsafe { rm_knots_burau_matrix(&raw const input, workspace.as_mut_ptr(), out.entries.len(),
+                        out.entries.as_mut_ptr(), &raw mut out.written, d) }
                 })
             }
             name => panic!("unknown fixture function {name}"),
@@ -572,7 +643,7 @@ mod replay {
             start.elapsed().as_secs_f64());
         assert!(failures.is_empty(), "{} failed fresh rows:\n{}", failures.len(), failures[..failures.len().min(20)].join("\n"));
         // Every function of the fresh file has a C entry point, so all of them are replayed.
-        assert_eq!(counts.len(), 22);
+        assert_eq!(counts.len(), 31);
         assert!(counts.contains_key("arf_invariant") && counts.contains_key("fox_coloring_count_mod"));
     }
     /// Error rows of the 11 functions that `tests/fixtures/exact.tsv` does not hold: refused inputs
