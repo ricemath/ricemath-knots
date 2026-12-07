@@ -100,7 +100,7 @@ Fresh points: `python3 -I tools/sverif/fresh_points.py` writes tests/sverif/gene
 - First check: XLL runtime SKIPPED (Wine could not make its server folder on a read-only file system); the gate did not reach GATE GREEN in that run.
 - Recheck 1: `cargo fmt --all -- --check` passes. `tools/gate.sh` was not run: the permission mode of the session asked for approval of the gate command and it was not given. The gate must run in the launcher or the next row.
 - KNOTS-SVERIF-FIX-R2-5: `tools/gate.sh` ran and ended `GATE GREEN` (exit 0, see D7.7). The XLL steps ran (41 s). A gate call with explicit `TMPDIR=` and `XDG_CACHE_HOME=` overrides was refused by the permission mode, so the run used the run-local session TMPDIR shown in D7.7 and the default cargo home.
-- Recheck 2: the gate call with `TMPDIR=` and `XDG_CACHE_HOME=` overrides was refused again by the permission mode; `bash tools/gate.sh` ran with the session TMPDIR. GATE_RESULT_PLACEHOLDER
+- Recheck 2: the gate call with `TMPDIR=` and `XDG_CACHE_HOME=` overrides was refused again by the permission mode; `bash tools/gate.sh` ran with the session TMPDIR. It exited 0 and its last line is `GATE GREEN`. The run started before the last text edits of docs/sverif/report.md and docs/sverif/followups.md; those edits change no code or test.
 - Recheck 2: upstream code is still not installed (route X SKIPPED as before); no statement of the table is SKIPPED, so no mpmath retry was needed and the TSV was not regenerated.
 - Grade of recheck 1: B at af99186 (F4 was added after it by KNOTS-SVERIF-FIX-R2-2).
 
