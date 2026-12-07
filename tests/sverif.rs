@@ -58,9 +58,12 @@ fn crate_value(f: &str, braids: &str, ints: &str) -> Result<Vec<i128>, Error> {
         "is_tricolorable" => Ok(common::flag(is_tricolorable(&pd))),
         "fox_coloring_count" => fox_coloring_count(&pd, k[0]).map(common::one),
         "fox_coloring_count_mod" => fox_coloring_count_mod(&pd, k[0]).map(common::one),
-        "linking_number" => {
-            linking_number(&pd, k[0] as usize, k[1] as usize).map(common::one)
-        }
+        "linking_number" => linking_number(
+            &pd,
+            usize::try_from(k[0]).unwrap(),
+            usize::try_from(k[1]).unwrap(),
+        )
+        .map(common::one),
         "is_trivial_braid" => is_trivial_braid(&b).map(common::flag),
         "handle_reduce" => handle_reduce(&b).map(|r| common::braid(&r)),
         "sigma_compare" => sigma_compare(&b, &second()).map(common::order),
@@ -96,13 +99,15 @@ fn fresh_points_cover_spec_functions() {
     let mut missing = Vec::new();
     for entry in fs::read_dir(spec_dir).unwrap() {
         let text = fs::read_to_string(entry.unwrap().path()).unwrap();
-        let Some(list) = text
-            .lines()
-            .find_map(|l| l.strip_prefix("functions:"))
-        else {
+        let Some(list) = text.lines().find_map(|l| l.strip_prefix("functions:")) else {
             continue;
         };
-        for f in list.trim().trim_matches(['[', ']']).split(',').map(str::trim) {
+        for f in list
+            .trim()
+            .trim_matches(['[', ']'])
+            .split(',')
+            .map(str::trim)
+        {
             let count = rows.iter().filter(|r| r[0] == f).count();
             if count < 3 && !NOT_COVERED.contains(&f) {
                 missing.push(format!("{f}: {count} rows"));
@@ -132,7 +137,10 @@ fn fresh_points_match_oracle() {
         let want: Vec<i128> = c[3].split(';').map(|v| v.parse().unwrap()).collect();
         let got = crate_value(&c[0], &c[1], &c[2]);
         if got.as_ref().ok() != Some(&want) {
-            failures.push(format!("{} {} {}: want {want:?} got {got:?}", c[0], c[1], c[2]));
+            failures.push(format!(
+                "{} {} {}: want {want:?} got {got:?}",
+                c[0], c[1], c[2]
+            ));
         }
     }
     assert!(rows.len() > 500, "too few rows: {}", rows.len());
