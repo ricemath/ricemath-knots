@@ -350,3 +350,56 @@ fn coloring_and_kink_properties() {
         assert!(r.crossings().len() <= pd.crossings().len());
     }
 }
+
+#[test]
+fn zz_probe() {
+    let t = closure(2, &[1; 3]);
+    eprintln!("trefoil {:?}", t.crossings());
+    let h = closure(2, &[1; 2]);
+    eprintln!("hopf {:?}", h.crossings());
+    for c in [
+        vec![[0, 0, 1, 1]],
+        vec![[1, 1, 3, 3]],
+        vec![[1, 1, 1, 2]],
+        vec![[2, 1, 1, 2]],
+        vec![[1, 2, 1, 2]],
+        vec![[1, 2, 2, 1]],
+        vec![[1, 3, 2, 4], [3, 1, 4, 2]],
+        vec![[1, 4, 2, 3], [3, 1, 4, 2]],
+        vec![[1, 3, 2, 4], [4, 2, 3, 1]],
+        vec![[1, 2, 2, 3], [3, 4, 4, 1]],
+    ] {
+        eprintln!("{c:?} -> {:?}", PdCode::new(&c));
+    }
+    let hopf = h.crossings();
+    let mut nine = Vec::new();
+    for k in 0..10u8 {
+        nine.extend(hopf.iter().map(|x| x.map(|l| l + 4 * k)));
+    }
+    let split = PdCode::new(&nine);
+    eprintln!("split10 {:?}", split.map(|p| p.component_count()));
+    let s9 = PdCode::new(&nine[..18]).unwrap();
+    eprintln!("fox9 {:?}", fox_coloring_count(&s9, 65521));
+    eprintln!("mod9 {:?}", fox_coloring_count_mod(&s9, 65535));
+    let s10 = PdCode::new(&nine).unwrap();
+    eprintln!("homfly10 {:?}", homfly_polynomial(&s10).map(|_| ()));
+    let start = std::time::Instant::now();
+    eprintln!("bracket24 {:?}", kauffman_bracket(&closure(2, &[1; 24])).map(|_| ()));
+    eprintln!("jones24 {:?}", jones_polynomial(&closure(3, &[1, -2].repeat(12))).map(|_| ()));
+    eprintln!("time {:?}", start.elapsed());
+    let mut long = vec![2_i8];
+    long.extend([3_i8, 4].repeat(31));
+    long.push(-2);
+    eprintln!("hr {:?}", handle_reduce(&BraidWord::new(5, &long).unwrap()).map(|r| r.len()));
+    let b = BraidWord::new(2, &[1; 64]).unwrap();
+    let mut out = [ricemath_knots::LaurentPoly::zero(); 4];
+    eprintln!("burau {:?}", ricemath_knots::dehornoy::burau_matrix(&b, &mut out));
+    let b = BraidWord::new(3, &[1, -2].repeat(32)).unwrap();
+    let mut out = [ricemath_knots::LaurentPoly::zero(); 9];
+    eprintln!("burau3 {:?}", ricemath_knots::dehornoy::burau_matrix(&b, &mut out));
+    eprintln!("burau short {:?}", ricemath_knots::dehornoy::burau_matrix(&b, &mut out[..8]));
+    eprintln!("closure {:?}", braid_closure(&BraidWord::new(4, &[1, 1]).unwrap()));
+    let d = alexander_polynomial(&closure(2, &[1; 19])).unwrap();
+    eprintln!("eval {:?}", d.evaluate(i64::MAX));
+    eprintln!("bi21 {:?}", ricemath_knots::homfly::braid_index_lower_bound(&closure(2, &[1; 21])));
+}
