@@ -90,7 +90,7 @@ This struct occupies 16 KB: use static or heap storage on a small stack.
 
 ## Functions
 
-All 24 functions below return an `int32_t` status. Names have the prefix
+All 31 functions of this section (20 in the table and 11 appended exports) return an `int32_t` status. Names have the prefix
 `rm_knots_`. In this table `pd` is `const rm_knots_pd *`; `a` and `b` are
 `const rm_knots_braid *`. Every row ends with the additional argument
 `rm_knots_error_detail *detail`, which may be `NULL`. Output arguments are pointers.
