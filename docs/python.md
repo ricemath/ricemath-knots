@@ -2,11 +2,12 @@
 
 ## Status
 
-The repository package `python/pyrmknots` is built into platform wheels named
-`pyrmknots` (tag `py3-none-<platform>`), each holding the C shared library in
-`pyrmknots/_lib/`. Python 3.10 or newer is required. The package uses only the
-Python standard library at runtime; pytest and ruff are development tools used
-by the gate.
+The repository package `python/pyrmknots` is built with maturin into platform
+wheels named `pyrmknots` (tag `cp311-abi3-<platform>`). The wheel uses the compiled module `pyrmknots._native_pyo3`
+(the abi3 pyo3 module of `python/pyo3/`), and it also holds the ctypes layer
+(`_native.py`, `_functions.py`, `_errors.py`). Python 3.11 or newer is required. The
+package uses only the Python standard library at runtime; maturin, pytest and ruff
+are development tools used by the gate.
 
 ## Install
 
@@ -19,10 +20,16 @@ import pyrmknots
 ```
 
 The wheels come from `.github/workflows/wheels.yml` (Linux x86_64 and aarch64,
-macOS x86_64 and arm64, Windows AMD64). To build one from the checkout:
-`python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python`
-(this runs `cargo build --release --locked -p ricemath-knots-capi`; set
-`CARGO_BUILD_TARGET` to build for another target triple).
+macOS x86_64 and arm64, Windows AMD64; built with maturin-action, kept as workflow
+artifacts, never published). To build one from the checkout:
+`cd python && maturin build --release --locked --out ../target/wheels` (add
+`--target <triple>` to build for another target triple). The gate builds the wheel,
+installs it in a fresh virtual environment, checks that `import pyrmknots` uses
+`pyrmknots._native_pyo3` and replays the fixture results through it with equal bits.
+
+The ctypes layer in the wheel is the fallback when the compiled module cannot be
+imported; the wheel holds no C library, so the fallback needs `RICEMATH_KNOTS_LIB`
+or a repository build of the C library (see Setup).
 
 ## Why ctypes
 
@@ -206,3 +213,11 @@ one-dimensional, C-contiguous buffer of format `B` (bytes, bytearray, `array.arr
 four labels per crossing; another buffer raises `ValueError` in both layers. The knots crate has exact
 integer results only, so no function has f64 or f32 forms. The result types live in
 `pyrmknots._types`, which does not load the C library.
+
+## Call overhead: ctypes and pyo3
+
+A ctypes call converts each argument into a C struct, calls through libffi and copies
+the C result struct back into Python objects. A pyo3 call converts the arguments
+straight into the Rust types and calls the core with no C struct and no libffi step,
+so the per-call cost is lower for small diagrams; for large diagrams the core
+computation dominates and both layers take about the same time. MEASURED
