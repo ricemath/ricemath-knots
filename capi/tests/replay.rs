@@ -15,7 +15,7 @@ mod replay {
             fn exact(&self) -> Vec<i128> { vec![i128::try_from(*self).unwrap()] }
         })* };
     }
-    scalar!(usize, i32, u64, u128, bool);
+    scalar!(u8, usize, i32, u64, u128, bool);
     impl Exact for Ordering {
         fn exact(&self) -> Vec<i128> {
             vec![match self {
@@ -305,6 +305,17 @@ mod replay {
                     unsafe { rm_knots_fox_coloring_count(&raw const input, p, &raw mut out.0, &raw mut out.1, d) }
                 })
             }
+            "arf_invariant" => one!(row.pd(), &["pd"], ricemath_knots::alexander::arf_invariant, rm_knots_arf_invariant, 99_i32),
+            "fox_coloring_count_mod" => {
+                let (input, built) = row.pd();
+                let n = u32::try_from(row.ints[0]).unwrap();
+                let core = built.and_then(|pd| ricemath_knots::colorings::fox_coloring_count_mod(&pd, n)
+                    .map(|v| v.exact()).map_err(|e| fault_of(&e, &["pd", "n"])));
+                check(row, core, (99_u64, 101_u64), |out, d| {
+                    // SAFETY: both output words, input, and detail are valid and distinct.
+                    unsafe { rm_knots_fox_coloring_count_mod(&raw const input, n, &raw mut out.0, &raw mut out.1, d) }
+                })
+            }
             name => panic!("unknown fixture function {name}"),
         }
     }
@@ -523,4 +534,115 @@ mod replay {
         cases.len()
     }
 
+    /// Functions of fresh_points.tsv whose input is a diagram: the replay gives them the braid closure.
+    const BRAID_INPUT: [&str; 7] = ["braid_closure", "exponent_sum", "handle_reduce", "is_trivial_braid",
+        "braids_equal", "sigma_compare", "burau_matrix"];
+    #[test]
+    fn replay_fresh() {
+        let start = Instant::now();
+        let mut lines = include_str!("../../tests/sverif/generated/fresh_points.tsv")
+            .lines()
+            .filter(|l| !l.starts_with('#'));
+        let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+        let col = |name| columns.iter().position(|c| *c == name).unwrap();
+        let mut counts = BTreeMap::new();
+        let mut failures = Vec::new();
+        for line in lines {
+            let fields: Vec<_> = line.split('\t').collect();
+            assert_eq!(fields.len(), columns.len());
+            let function = fields[col("function")];
+            let braid = fields[col("braid")];
+            let pd = if BRAID_INPUT.contains(&function) { "-".to_string() } else {
+                let (n, letters) = braid.split_once(':').unwrap();
+                let letters: Vec<i8> = letters.split(',').filter(|s| !s.is_empty()).map(|s| s.parse().unwrap()).collect();
+                let b = BraidWord::new(n.parse().unwrap(), &letters).unwrap();
+                let closure = ricemath_knots::braids::braid_closure(&b).unwrap();
+                closure.crossings().iter().map(|c| c.iter().map(u8::to_string).collect::<Vec<_>>().join(","))
+                    .collect::<Vec<_>>().join(";")
+            };
+            let row = Row { function, pd: &pd, braid, ints: integers(fields[col("ints")]), error: "-",
+                oracle: integers(fields[col("o")]) };
+            let (code, differences) = replay(&row);
+            *counts.entry(function).or_insert(0) += 1;
+            if code != 0 || !differences.is_empty() {
+                failures.push(format!("{function} {braid}: code {code}, {}", differences.join(", ")));
+            }
+        }
+        println!("{} fresh rows, {} functions, {:.3} seconds", counts.values().sum::<usize>(), counts.len(),
+            start.elapsed().as_secs_f64());
+        assert!(failures.is_empty(), "{} failed fresh rows:\n{}", failures.len(), failures[..failures.len().min(20)].join("\n"));
+        // Every function of the fresh file has a C entry point, so all of them are replayed.
+        assert_eq!(counts.len(), 22);
+        assert!(counts.contains_key("arf_invariant") && counts.contains_key("fox_coloring_count_mod"));
+    }
+    /// Error rows of the 11 functions that tests/fixtures/exact.tsv does not hold: refused inputs
+    /// give the core error detail, and the output stays untouched.
+    #[test]
+    fn errors_of_functions_outside_exact() {
+        let t = [[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]];
+        let pd = pd_of(&PdCode::new(&t).unwrap());
+        let mut bad_pd = Vec::new();
+        let mut zero = t; zero[0][0] = 0;
+        let mut high = t; high[0][2] = 7;
+        for crossings in [vec![[1, 1, 2, 2]; 65], zero.to_vec(), high.to_vec()] {
+            let mut raw = pd; raw.count = crossings.len().try_into().unwrap();
+            for (dst, src) in raw.crossings.iter_mut().zip(&crossings) { *dst = *src; }
+            bad_pd.push((raw, fault_at(&PdCode::new(&crossings).unwrap_err(), 0).detail()));
+        }
+        let mut checks = BTreeMap::new();
+        macro_rules! bad {
+            ($name:literal, $marker:expr, |$input:ident, $out:ident, $d:ident| $call:expr) => {
+                for (raw, expected) in &bad_pd {
+                    probe($marker, *expected, |$out, $d| {
+                        let $input = &raw const *raw;
+                        // SAFETY: the input, output and detail are live, aligned and distinct.
+                        unsafe { $call }
+                    });
+                    *checks.entry($name).or_insert(0) += 1;
+                }
+            };
+        }
+        bad!("arf_invariant", 99_i32, |p, out, d| rm_knots_arf_invariant(p, out, d));
+        bad!("all_a_state_circles", 99_usize, |p, out, d| rm_knots_all_a_state_circles(p, out, d));
+        bad!("all_b_state_circles", 99_usize, |p, out, d| rm_knots_all_b_state_circles(p, out, d));
+        bad!("is_plus_adequate", 99_i32, |p, out, d| rm_knots_is_plus_adequate(p, out, d));
+        bad!("is_minus_adequate", 99_i32, |p, out, d| rm_knots_is_minus_adequate(p, out, d));
+        bad!("fox_coloring_count_mod", (99_u64, 101_u64), |p, out, d| rm_knots_fox_coloring_count_mod(p, 3, &raw mut out.0, &raw mut out.1, d));
+        bad!("is_fox_colorable", 99_i32, |p, out, d| rm_knots_is_fox_colorable(p, 3, out, d));
+        bad!("braid_index_lower_bound", 99_usize, |p, out, d| rm_knots_braid_index_lower_bound(p, out, d));
+        bad!("kink_count", 99_usize, |p, out, d| rm_knots_kink_count(p, out, d));
+        let marker_pd = RmKnotsPd { count: 99, crossings: [[99; 4]; 64], signs: [99; 64] };
+        bad!("remove_kinks", (marker_pd, 99_usize), |p, out, d| rm_knots_remove_kinks(p, &raw mut out.0, &raw mut out.1, d));
+        // Refused arguments of the two functions with a modulus: the core error, output untouched.
+        let trefoil = PdCode::new(&t).unwrap();
+        for n in [0, 1] {
+            let e = ricemath_knots::colorings::fox_coloring_count_mod(&trefoil, n).unwrap_err();
+            probe((99_u64, 101_u64), fault_of(&e, &["pd", "n"]).detail(), |out, d| {
+                // SAFETY: input, outputs, and detail are live, aligned and distinct.
+                unsafe { rm_knots_fox_coloring_count_mod(&raw const pd, n, &raw mut out.0, &raw mut out.1, d) }
+            });
+            let e = ricemath_knots::colorings::is_fox_colorable(&trefoil, n).unwrap_err();
+            probe(99_i32, fault_of(&e, &["pd", "n"]).detail(), |out, d| {
+                // SAFETY: input, output, and detail are live, aligned and distinct.
+                unsafe { rm_knots_is_fox_colorable(&raw const pd, n, out, d) }
+            });
+        }
+        // burau_matrix refuses a bad braid with the core error detail and writes no matrix.
+        let good = braid_of(&BraidWord::new(2, &[1, 1, 1]).unwrap());
+        for (n, letters) in [(2_usize, vec![0_i8]), (2, vec![2]), (2, vec![1; 65])] {
+            let mut raw = good; raw.strands = n.try_into().unwrap(); raw.len = letters.len().try_into().unwrap();
+            for (dst, src) in raw.letters.iter_mut().zip(&letters) { *dst = *src; }
+            let expected = fault_at(&BraidWord::new(n, &letters).unwrap_err(), 0).detail();
+            let mut workspace = vec![0_u64; 1 << 16];
+            let mut matrix = vec![RmKnotsLaurent { low: -99, len: 99, coeffs: [99; 128] }; 4];
+            probe(99_usize, expected, |written, d| {
+                // SAFETY: input, workspace, matrix, count, and detail are live, aligned and distinct.
+                unsafe { rm_knots_burau_matrix(&raw const raw, workspace.as_mut_ptr(), workspace.len(),
+                    matrix.as_mut_ptr(), written, d) }
+            });
+            assert!(matrix.iter().all(|m| m.low == -99 && m.len == 99));
+            *checks.entry("burau_matrix").or_insert(0) += 1;
+        }
+        assert_eq!(checks.len(), 11, "{checks:?}");
+    }
 }
