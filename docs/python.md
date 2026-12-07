@@ -220,7 +220,19 @@ A ctypes call converts each argument into a C struct, calls through libffi and c
 the C result struct back into Python objects. A pyo3 call converts the arguments
 straight into the Rust types and calls the core without a C struct or a libffi step.
 This makes the fixed cost of each call smaller with pyo3. For large diagrams the core
-computation takes most of the time in both layers. To compare the two layers on your
-machine, time one function through `pyrmknots._functions` (the ctypes layer, with
-`RICEMATH_KNOTS_LIB` set) and through `pyrmknots._native_pyo3`, for example with
-`timeit` and a small and a large diagram from `braid_closure`.
+computation takes most of the time in both layers.
+
+`python/examples/call_overhead.py` times one call through `pyrmknots._functions` (the
+ctypes layer, with `RICEMATH_KNOTS_LIB` set) and through `pyrmknots._native_pyo3`. The
+gate runs it and writes its output to `target/python/call_overhead.txt`. One run on a
+Linux x86_64 worker (Python 3.14, release build, best of 3 x 300 calls) gave:
+
+| function           | diagram     | ctypes (us) | pyo3 (us) | ctypes / pyo3 |
+|--------------------|-------------|------------:|----------:|--------------:|
+| `writhe`           | 3 crossings |       40.72 |      5.22 |          7.80 |
+| `jones_polynomial` | 3 crossings |       55.58 |     13.73 |          4.05 |
+| `writhe`           | 12 crossings|       86.36 |      9.40 |          9.18 |
+| `jones_polynomial` | 12 crossings|     1060.77 |    910.11 |          1.17 |
+
+The numbers change from machine to machine; the trend is what counts: a cheap call is
+4 to 9 times faster through pyo3, and an expensive call is about the same.
