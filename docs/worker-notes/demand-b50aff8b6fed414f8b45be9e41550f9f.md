@@ -3,3 +3,4 @@ Plan: add property tests over fresh_words in tests/sverif.rs for D4.1, D4.4-6, D
 (Jones mirror, Jones(1), sigma_compare antisymmetry, Burau at t=1, PD relabel invariance, others per dod.md),
 then mark each statement yes/no in docs/sverif/report.md. No code fixes. Run cargo test + tools/gate.sh.
 - tests added for D4.1/4/5/6/9/10/13/15/16/17; split-union /p of dod.md D4.10 is wrong (product holds, crate right); connected sum c*d/p checked; 22 passed. Next: report + gate.
+- 2026-12-07T08:55:15Z launcher: no commit for 61 s; 246 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-b50aff8b6fed414f8b45be9e41550f9f.md, tests/sverif.rs.
