@@ -21,3 +21,4 @@
 - 2026-12-07T23:11:28Z launcher: no commit for 60 s; 1026 s elapsed. Files changed so far: docs/worker-notes/demand-636d57cd258d4dc1af1d1b6d7797cdce.md, python/examples/call_overhead.py.
 - added test_call_overhead_runs_through_both_layers; rerunning gate to get numbers
 - 2026-12-07T23:12:58Z launcher: no commit for 60 s; 1117 s elapsed. Files changed so far: docs/worker-notes/demand-636d57cd258d4dc1af1d1b6d7797cdce.md, python/examples/call_overhead.py, python/tests/test_pyo3_wheel.py.
+- 2026-12-07T23:13:59Z launcher: no commit for 60 s; 1178 s elapsed. Files changed so far: docs/worker-notes/demand-636d57cd258d4dc1af1d1b6d7797cdce.md, python/examples/call_overhead.py, python/tests/test_pyo3_wheel.py.
