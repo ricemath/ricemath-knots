@@ -9,3 +9,4 @@
 - 2026-12-07T10:33:25Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-f6a175bc3c0c46fe88b9badb3642e40e.md, tests/sverif.rs.
 - 2026-12-07T10:34:25Z launcher: no commit for 60 s; 361 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-f6a175bc3c0c46fe88b9badb3642e40e.md, tests/sverif.rs.
 - 2026-12-07T10:35:25Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-f6a175bc3c0c46fe88b9badb3642e40e.md, tests/sverif.rs.
+- Full gate finished with exit 0 and GATE GREEN; the earlier red was a timeout of the runner, not a failed check. Done; no code change needed.
