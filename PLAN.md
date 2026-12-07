@@ -47,9 +47,10 @@ Adjustments to the plan row DISC-6 (2026-12-01):
 
 Later, not in 0.1: DT and Gauss codes as input (they need a planar realization step); link
 diagrams with crossing-free components; the multivariable Alexander polynomial; the Kauffman
-two-variable polynomial; Khovanov homology; faster bracket algorithms (tree width); the Burau and
-Lawrence-Krammer representations as functions; knot tables (owner licence decision); the Python
-package, calculator pages, other languages, the platform matrix.
+two-variable polynomial; Khovanov homology; faster bracket algorithms (tree width); the
+Lawrence-Krammer representation as a function; knot tables (owner licence decision); calculator
+pages, the platform matrix. (The Burau matrix is `dehornoy::burau_matrix`; the C library and the
+bindings are in `capi/`, `python/`, `go/`, `perl/`, `wasm/`, `matlab/`, `excel/` and `excel-xll/`.)
 
 ## Design points
 
@@ -88,7 +89,7 @@ program was read or copied; none is installed on the machine of the seed (checke
 |---|---|---|
 | O | Python integers: the definitions (state sum, Bareiss over `Z[t]`, descending skein recursion, elimination modulo p, handle reduction with the first-ending handle, the orientation and closure rules of the crate written again) | `tools/oracle/formulas.py`, the `o` column |
 | S | A second method sharing no code with O: the Temperley-Lieb algebra of the braid word (bracket); the unreduced Burau matrix and sympy (Alexander); the Hecke algebra with the Ocneanu trace (HOMFLY-PT); a count of every colouring; the colouring matrix determinant; the last-starting handle and the faithful Artin action on the free group (word problem); the closure of the mirror word; the strand count (Seifert circles); the signs found again from the bare PD tuples. 1117 checks; the generator stops on any difference | the generator only |
-| X | sympy 1.14.0: the determinant of the Alexander minor (berkowitz) and the rank over GF(p) (DomainMatrix); 421 rows. No knot library is installed, so the other functions have no route X; S and P take its place | the `x` column |
+| X | sympy 1.14.0: the determinant of the Alexander minor (berkowitz) and the rank over GF(p) (DomainMatrix); 425 rows. No knot library is installed, so the other functions have no route X; S and P take its place | the `x` column |
 | P | Closed forms and identities: Jones and Alexander polynomials of the torus knots; HOMFLY-PT to Jones and to Conway for every row (245 generator checks); mirror, writhe and linking identities; braid relations | the generator and the test files |
 
 Hard cases in the fixtures: the unknot code and four one-crossing kinks; split diagrams (two

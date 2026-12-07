@@ -7,7 +7,7 @@ spec/ (header fields only: module, status, row, functions, range_note), the `pub
 `#define` lines of capi/include/ricemath_knots.h, and the exported `func` names of go/. The names of the wasm
 exports and Python functions are taken from the spec function lists (their sources were not listed).
 Not available: the upstream sources (SnapPy, KnotTheory, Regina, pyknotid) are not installed and are on the
-denylist, so route X exists only for sympy (421 rows, Alexander minor and rank mod p). Wherever "upstream
+denylist, so route X exists only for sympy (425 rows, Alexander minor and rank mod p). Wherever "upstream
 function" would be checked, the statement uses routes O, S and P instead. No download was tried (SKIPPED: network
 fetch of upstream sources, not allowed by AGENTS.md section 1). The crate has no float: PLAN.md adjustment 1
 removes f32/f64, so float edge cases (NaN, infinity, subnormal) and the f32 rule are "not applicable"; the
@@ -35,7 +35,7 @@ PROP = a property over generated diagrams; READ = reading a line.
 | D1.10 | `colorings` has `fox_coloring_count`, `is_tricolorable`, `fox_coloring_count_mod`, `is_fox_colorable` | spec/colorings.yaml, spec/coloring_mod.yaml | CMD: grep |
 | D1.11 | `moves` has `mirror`, `seifert_circle_count`, `is_alternating`, `kink_count`, `remove_kinks` | spec/moves.yaml, spec/kinks.yaml | CMD: grep |
 | D1.12 | Types and constants exist: `PdCode`, `Roles`, `BraidWord`, `LaurentPoly`, `Poly2`, `Error`, `MAX_CROSSINGS`=64, `MAX_LETTERS`=64, `MAX_STRANDS`=16, `MAX_BRACKET_CROSSINGS`=24, `MAX_HOMFLY_CROSSINGS`=20 | PLAN.md C1-C9, lib.rs `pub use` | CMD: grep `pub use\|pub const` src/lib.rs |
-| D1.13 | Every function of D1.1 to D1.11 (30 in total) is callable through its module path | spec `functions` fields | CMD: a doc-test or `cargo doc` listing per module |
+| D1.13 | Every function of D1.1 to D1.11 (31 in total) is callable through its module path | spec `functions` fields | CMD: a doc-test or `cargo doc` listing per module |
 | D1.14 | Each function of the spec lists is either re-exported at the crate root or reachable by its module; the gap between lib.rs `pub use` (seed and some rows) and the rest is reported as a finding if C9 says the report row would add them and none did | PLAN.md C9 | READ: lib.rs vs spec lists |
 | D1.15 | Each item of the PLAN.md "Later, not in 0.1" list is absent or marked unavailable: DT/Gauss input, multivariable Alexander, Kauffman two-variable polynomial, Khovanov, tree-width bracket, Lawrence-Krammer, knot tables | PLAN.md Later | CMD: grep each name in src/, expect none (Burau: see D1.9) |
 | D1.16 | No `todo!`, `unimplemented!`, `unreachable!` standing for a missing feature, or "not implemented" error text in src/ | task D1 | CMD: `grep -rn 'todo!\|unimplemented!' src/` is empty |
@@ -114,7 +114,7 @@ PROP = a property over generated diagrams; READ = reading a line.
 | D4.7 | Braid relations hold: `s_i s_j = s_j s_i` for |i-j|>1, `s_i s_(i+1) s_i = s_(i+1) s_i s_(i+1)`, `s_i s_i^-1` is trivial | PLAN.md route P | PROP via `braids_equal` |
 | D4.8 | `handle_reduce` is idempotent and `is_trivial_braid(w)` iff `handle_reduce(w)` is empty | spec/dehornoy.yaml | PROP |
 | D4.9 | The Burau matrix of a word is a product of the matrices of its letters and at t=1 is a permutation matrix | spec/burau.yaml | PROP |
-| D4.10 | Fox count is a power of p and at least p (constant colourings); component count and count agree on split unions: count(D1 ⊔ D2) = count(D1)·count(D2)/p | spec/colorings.yaml | PROP |
+| D4.10 | Fox count is a power of p and at least p (constant colourings); component count and count agree on split unions: count(D1 ⊔ D2) = count(D1)·count(D2) (the colourings of the two parts are independent); for a connected sum, count(D1 # D2) = count(D1)·count(D2)/p | spec/colorings.yaml | PROP |
 | D4.11 | `fox_coloring_count_mod(pd, p)` equals `fox_coloring_count(pd, p)` for primes p | spec files | PROP |
 | D4.12 | `writhe(mirror(D)) = -writhe(D)`; `linking_number(mirror)` negates | PLAN.md route P | PROP |
 | D4.13 | `seifert_circle_count` and crossings give Euler characteristic: `s - n` parity matches components | field identity | PROP |
@@ -129,7 +129,7 @@ PROP = a property over generated diagrams; READ = reading a line.
 | id | statement | input | check |
 |---|---|---|---|
 | D5.1 | C header defines status codes OK 0, INVALID_INPUT 1, NO_VALUE 2, NULL_POINTER 3, PANIC 4, UNKNOWN_ERROR 5 and the limits (64, 64, 16, 128, Poly2 window -32..31, -12..19) equal to the Rust constants | capi/include/ricemath_knots.h `#define` | CMD: compare with Rust constants |
-| D5.2 | C exposes every function of D1.1 to D1.11 (30), as `ricemath_knots_<name>` or the header's naming | spec function lists | CMD: `grep -o 'ricemath_knots_[a-z_0-9]*(' capi/include/ricemath_knots.h` vs the list |
+| D5.2 | C exposes every function of D1.1 to D1.11 (31), as `ricemath_knots_<name>` or the header's naming | spec function lists | CMD: `grep -o 'ricemath_knots_[a-z_0-9]*(' capi/include/ricemath_knots.h` vs the list |
 | D5.3 | C maps Error::InvalidInput to 1, NoValue to 2, a null pointer argument to 3, a panic to 4 (no unwinding across FFI), a future variant to 5; the detail validity bits (1,2,4,8,16) are set only for filled fields | header `#define` | CMD: C program with a bad code, a null, an overflow |
 | D5.4 | C replays tests/fixtures/exact.tsv with exact equality | fixture format | CMD: the C replay (not run by this row) |
 | D5.5 | Go pure (go/) exports each function: AlexanderPolynomial, ConwayPolynomial, KnotDeterminant, ArfInvariant, KauffmanBracket, JonesPolynomial, AllAStateCircles, AllBStateCircles, IsPlusAdequate, IsMinusAdequate, NewBraidWord, BraidClosure, ExponentSum, FoxColoringCount, IsTricolorable, FoxColoringCountMod, IsFoxColorable, HandleReduce, IsTrivialBraid, BraidsEqual, SigmaCompare, BurauMatrix, ComponentCount, Writhe, LinkingNumber, HomflyPolynomial, BraidIndexLowerBound, Mirror, SeifertCircleCount, IsAlternating, KinkCount, RemoveKinks | go/*.go `^func [A-Z]` | CMD: `grep -n '^func [A-Z]' go/*.go` vs the list |
@@ -171,4 +171,4 @@ PROP = a property over generated diagrams; READ = reading a line.
 | D7.7 | `tools/gate.sh` ends with `GATE GREEN` and the lint tables (`tools/lint/`) are not weakened relative to the base | AGENTS.md; CLAUDE.md | CMD: gate run with run-local temporary and cache folders |
 | D7.8 | Each test runs under 1 minute | owner standing rule 4 | CMD: `cargo test` timing |
 | D7.9 | Route S checks (1117) and route P checks (245) of the generator ran and stop on any difference: the generator exits non-zero on a mismatch | PLAN.md routes | READ: the generator's exit path |
-| D7.10 | The sympy route X claim (421 rows) matches the `x` column count | PLAN.md route X | CMD: count non-`-` x cells |
+| D7.10 | The sympy route X claim (425 rows) matches the `x` column count | PLAN.md route X | CMD: count non-`-` x cells |
