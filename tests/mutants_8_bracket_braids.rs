@@ -10,15 +10,11 @@ use ricemath_knots::{BraidWord, Error, braid_closure, kauffman_bracket};
 /// is 0. Check the boundary on both sides of 0 and at the largest letter.
 #[test]
 fn braid_word_letters_are_never_zero() -> Result<(), Error> {
-    for strands in [2_usize, 3, 16] {
+    for (strands, top) in [(2_usize, 1_i8), (3, 2), (16, 15)] {
         assert!(matches!(
             BraidWord::new(strands, &[0]),
             Err(Error::InvalidInput { .. })
         ));
-        let top = i8::try_from(strands - 1).map_err(|_| Error::InvalidInput {
-            name: "strands",
-            reason: "too many",
-        })?;
         let b = BraidWord::new(strands, &[1, -1, top, -top])?;
         assert!(b.letters().iter().all(|l| *l != 0));
     }
@@ -30,7 +26,12 @@ fn braid_word_letters_are_never_zero() -> Result<(), Error> {
 /// follows the sign of its letter.
 #[test]
 fn two_strand_closure_signs_follow_letters() -> Result<(), Error> {
-    let words: [&[i8]; 4] = [&[1, 1], &[-1, -1, -1, -1], &[1, -1, -1, 1, 1], &[-1, 1, 1, 1]];
+    let words: [&[i8]; 4] = [
+        &[1, 1],
+        &[-1, -1, -1, -1],
+        &[1, -1, -1, 1, 1],
+        &[-1, 1, 1, 1],
+    ];
     for letters in words {
         let pd = braid_closure(&BraidWord::new(2, letters)?)?;
         let mut signs: Vec<i32> = (0..pd.crossing_count())
@@ -58,7 +59,11 @@ fn two_strand_bracket_mirror_reverses_exponents() -> Result<(), Error> {
         assert_eq!(q.low_exponent(), Some(-hi), "word {letters:?}");
         assert_eq!(q.high_exponent(), Some(-lo), "word {letters:?}");
         for k in lo..=hi {
-            assert_eq!(p.coefficient(k), q.coefficient(-k), "word {letters:?}, A^{k}");
+            assert_eq!(
+                p.coefficient(k),
+                q.coefficient(-k),
+                "word {letters:?}, A^{k}"
+            );
         }
     }
     Ok(())

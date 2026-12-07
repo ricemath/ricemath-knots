@@ -80,7 +80,7 @@ pub fn braid_closure(b: &BraidWord) -> Result<PdCode, Error> {
         if let Some(c) = cur.get_mut(i) {
             *c = b_out;
         }
-        *slot = if *l > 0 {
+        *slot = if *l >= 0 {
             Roles {
                 under_in: b_in,
                 under_out: b_out,
