@@ -1,0 +1,3 @@
+# Written by `maturin develop` of python/pyo3 (mixed layout); a build product, not source.
+pyrmknots/_native_pyo3*.so
+pyrmknots/_native_pyo3*.pyd

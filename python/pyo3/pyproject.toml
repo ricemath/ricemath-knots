@@ -9,3 +9,6 @@ requires-python = ">=3.11"
 
 [tool.maturin]
 module-name = "pyrmknots._native_pyo3"
+# Mixed layout: the module is a submodule of the ctypes package python/pyrmknots, so
+# `maturin develop` writes pyrmknots/_native_pyo3.abi3.so there and `import pyrmknots._native_pyo3` works.
+python-source = ".."
