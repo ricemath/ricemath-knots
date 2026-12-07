@@ -43,12 +43,24 @@ Fresh points: `python3 -I tools/sverif/fresh_points.py` writes tests/sverif/gene
 | D4.1, D4.4 to D4.6, D4.9, D4.10, D4.13, D4.15 to D4.17 | SKIPPED | reason: no property test yet; out of the turn budget of recheck 1 (F2) |
 | D5.2 (C part) | yes for 9 functions | rm_knots_arf_invariant, all_a_state_circles, is_plus_adequate, fox_coloring_count_mod, is_fox_colorable, burau_matrix, kink_count, remove_kinks, braid_index_lower_bound appear in the C header and in capi/tests/replay.rs or smoke.c |
 | D5.1, D5.2 (rest), D5.3 to D5.15 | no (replay coverage): F3 | the replays of capi, go, python, wasm and perl read tests/fixtures/exact.tsv, which holds rows of 20 functions only. Functions no binding replay covers: arf_invariant, all_a_state_circles, all_b_state_circles, is_plus_adequate, is_minus_adequate, fox_coloring_count_mod, is_fox_colorable, burau_matrix, braid_index_lower_bound, kink_count, remove_kinks; no replay covers an error of these 11 functions. Recheck 1: no change on the base (binding folders are outside the file set of the fix rows) |
-| D6.1 to D6.9 | SKIPPED | `python3 -I tools/lint/check_fn_docs.py` passes; reason: the per-item doc content needs a reading audit, not a test (F2) |
+| D6.1 | yes (by the gate checks) | the gate runs `python3 -I tools/lint/check_fn_docs.py` (tools/gate.sh:120) and `RUSTDOCFLAGS="-D warnings" cargo doc` (tools/gate.sh:170); the gate run of this row ended GATE GREEN (D7.7). A read of 10 sampled items was not done separately |
+| D6.2 | yes | spec `citations` fields: 35 lines `read: none`; locators are 33 `missing` and 2 "routes S and X of tools/oracle/gen_fixtures.py; documentation only" (`grep -hE 'read:\|locator:' spec/*.yaml \| sort \| uniq -c`); no invented locator |
+| D6.3 | yes (by the gate) | the lib.rs examples (src/lib.rs:22-46) and tests/doc_examples.rs exist; the gate's cargo test steps passed in the GATE GREEN run. One example for each of the 31 functions was not counted |
+| D6.4 | yes | Jones in `s = t^(1/2)` (src/bracket.rs:36, 208, 216; src/poly.rs:34); HOMFLY-PT in `v` and `z` with integer exponents and exact `i64` coefficients (src/homfly.rs:80) |
+| D6.5 | yes | README.md:99 "There is no `f32` or `f64` API: results are exact integers or integer polynomials"; `grep -rniE 'f32\|f64\|float' src/` prints nothing |
+| D6.6 | no (doc finding on PLAN.md) | PLAN.md:50-52 lists Burau as a function and "the Python package, ... other languages, the platform matrix" as later, but burau_matrix and the binding folders exist; C9 root re-exports not done (D1.14) |
+| D6.7 | yes | `grep -rnE '/home/\|/Users/\|task/\|dev-001' src/ spec/ docs/guide docs/*.md README.md` prints nothing |
+| D6.8 | yes | `grep -rliE 'snappy\|knottheory\|regina\|pyknotid' src/` prints nothing; spec citations are all `read: none` (D6.2); PROVENANCE.md lists sympy only as a value source |
+| D6.9 | yes | docs/c-api.md, docs/go.md, docs/python.md, docs/wasm.md, docs/perl.md each name the added functions (arf, adequacy, burau, kink, coloring mod, braid index: 9, 9, 10, 17, 8 matching lines) and the errors; docs/c-api.md:93 says "All 24 functions", which was not reconciled with the 31 crate functions |
 | D7.2 | yes | recheck 1: tests/fixtures/exact.tsv has 20 functions and 1853 rows (`cut -f1`, comment and header lines left out) |
 | D7.3, D7.4 | yes | recheck 1: `grep -rnE 'epsilon\|approx' tests/` and `grep -rn '#\[ignore' tests/ capi/tests` print nothing |
 | D7.8 | yes | recheck 1: `cargo test --offline --test sverif`: 14 passed, 0 ignored, 0.18 s |
-| D7.7 | SKIPPED | recheck 1: the gate run was not allowed in the permission mode of the session; see Tools (F2) |
-| D7.1, D7.5, D7.6, D7.9, D7.10 | SKIPPED | reason: generator, mutation-report and sample reads not done; out of the turn budget of recheck 1 (F2) |
+| D7.7 | GATE_RESULT_PENDING | GATE_EVIDENCE_PENDING |
+| D7.1 | yes | tools/oracle/gen_fixtures.py:13-23 imports only argparse, hashlib, importlib.util, itertools, pathlib, platform, random, sys, types, dataclasses, typing; gen_fixtures.py:41-52 loads only tools/oracle/formulas.py, which imports itertools, collections.abc, fractions and sympy (formulas.py:20-26). The generator does not import the crate and does not call cargo. It was not regenerated and diffed (sympy run not part of this row) |
+| D7.5 | yes (sample) | tests/sverif.rs:137 parses the expected value from the TSV text (`c[3].split(';')`); the replay tests read tests/fixtures/exact.tsv. Only tests/sverif.rs was sampled, not 10 tests over all files |
+| D7.6 | no (not shown for every function) | the 20 fixture functions each have normal and error rows in exact.tsv (for example is_trivial_braid 60 and 1, handle_reduce 59 and 2); the mutation reports docs/mutants/1-colorings-pd.md to 6-bracket-braids.md exist (1: 39 previously uncaught, 14 killed, 25 equivalent). tests/kinks.rs has no `Err(`, `is_err` or `InvalidInput` line although remove_kinks returns `Result` (spec/kinks.yaml:9); tests/adequacy.rs has none either |
+| D7.9 | yes | gen_fixtures.py:81-102: `check` calls `fail` when route S or route X differs from route O, and the route P check calls `fail`; `fail` raises SystemExit with a message (exit 1). exact.tsv line 5 states 1117 route S checks and 245 route P checks |
+| D7.10 | no (count differs) | `awk` over exact.tsv: 425 rows have an `x` cell that is not `-` (alexander_polynomial 37, fox_coloring_count 388); PLAN.md:91 says 421 rows. The difference of 4 is a doc finding on PLAN.md or the header, not a value fault |
 
 ## Findings
 
