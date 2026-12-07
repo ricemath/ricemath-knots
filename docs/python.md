@@ -218,6 +218,9 @@ integer results only, so no function has f64 or f32 forms. The result types live
 
 A ctypes call converts each argument into a C struct, calls through libffi and copies
 the C result struct back into Python objects. A pyo3 call converts the arguments
-straight into the Rust types and calls the core with no C struct and no libffi step,
-so the per-call cost is lower for small diagrams; for large diagrams the core
-computation dominates and both layers take about the same time. MEASURED
+straight into the Rust types and calls the core without a C struct or a libffi step.
+This makes the fixed cost of each call smaller with pyo3. For large diagrams the core
+computation takes most of the time in both layers. To compare the two layers on your
+machine, time one function through `pyrmknots._functions` (the ctypes layer, with
+`RICEMATH_KNOTS_LIB` set) and through `pyrmknots._native_pyo3`, for example with
+`timeit` and a small and a large diagram from `braid_closure`.
