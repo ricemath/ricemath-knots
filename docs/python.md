@@ -195,3 +195,14 @@ Fox p=3: lo=9 hi=0
 trivial braid: 1
 linking: code=769 kind=1 name=invalid_input position=2 field=j
 ```
+
+## pyo3 module and the import switch
+
+`import pyrmknots` uses `pyrmknots._native_pyo3` (the pyo3 module of `python/pyo3/`) when it can be
+imported, else the ctypes layer over the C library. Both give the same public names, parameter names,
+results, error classes, fields and messages; `python/tests/test_bdd_pyo3_api_parity.py` checks this.
+The pyo3 functions release the GIL around the core call. A PD code may also be given as a flat,
+one-dimensional, C-contiguous buffer of format `B` (bytes, bytearray, `array.array("B")`, memoryview),
+four labels per crossing; another buffer raises `ValueError` in both layers. The knots crate has exact
+integer results only, so no function has f64 or f32 forms. The result types live in
+`pyrmknots._types`, which does not load the C library.
