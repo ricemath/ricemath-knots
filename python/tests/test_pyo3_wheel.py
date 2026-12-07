@@ -42,16 +42,10 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
     env = {key: value for key, value in os.environ.items() if not key.startswith("PYTHON")}
     env.pop("RICEMATH_KNOTS_LIB", None)
     with tempfile.TemporaryDirectory() as folder:
-        run = subprocess.run(  # The venv interpreter of the gate, a fixed -c program.
-            [python, "-I", "-c", code],
-            cwd=folder,
-            env=env,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-    assert run.returncode == 0, run.stderr
-    name, origin = run.stdout.split()
+        run = subprocess.run  # The venv interpreter of the gate, a fixed -c program.
+        done = run([python, "-I", "-c", code], cwd=folder, env=env, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    name, origin = done.stdout.split()
     assert name == "pyrmknots._native_pyo3"
     assert Path(origin).name.startswith("_native_pyo3.")
     assert Path(origin).is_relative_to(Path(python).parent.parent)

@@ -182,9 +182,9 @@ def test_fixture_rows_replay() -> None:
 
 
 def test_replay_layer() -> None:
-    """Given RICEMATH_KNOTS_REPLAY_LAYER (set by the gate wheel step), the replay uses that layer."""
+    """Given RICEMATH_KNOTS_REPLAY_LAYER (set by the wheel step), the replay uses that layer."""
     want = os.environ.get("RICEMATH_KNOTS_REPLAY_LAYER")
-    impl = cast("Any", k)._impl
+    impl = vars(k)["_impl"]
     got = "pyrmknots._functions" if impl is None else impl.__name__
     assert want in (None, got), f"the replay runs through {got}, not {want}"
 
