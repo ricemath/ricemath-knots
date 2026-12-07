@@ -21,13 +21,19 @@ The pages follow the task groups and order in the [README](../../README.md). All
 | How many link components? Knot or link? | `component_count` | [Components](component-count-writhe-and-linking-number.md) |
 | Signed crossing sum, writhe, pairwise linking number? | `writhe`, `linking_number` | [Writhe and linking](component-count-writhe-and-linking-number.md) |
 | Jones invariant V(t), bracket polynomial, Kauffman state sum? | `jones_polynomial`, `kauffman_bracket` | [Jones and bracket](kauffman-bracket-and-jones-polynomial.md) |
+| All-A or all-B state circles, plus- or minus-adequate diagram? | `all_a_state_circles`, `all_b_state_circles`, `is_plus_adequate`, `is_minus_adequate` | [Jones and bracket](kauffman-bracket-and-jones-polynomial.md) |
 | Alexander Delta(t), Conway nabla(z), knot determinant? | `alexander_polynomial`, `conway_polynomial`, `knot_determinant` | [Alexander, Conway and determinant](alexander-conway-polynomials-and-knot-determinant.md) |
+| Arf invariant of a knot? | `arf_invariant` | [Alexander, Conway and determinant](alexander-conway-polynomials-and-knot-determinant.md) |
 | HOMFLY, HOMFLY-PT, two-variable P(v, z), skein polynomial? | `homfly_polynomial` | [HOMFLY-PT](homfly-pt-polynomial.md) |
+| Lower bound of the braid index from HOMFLY-PT? | `braid_index_lower_bound` | [HOMFLY-PT](homfly-pt-polynomial.md) |
 | Same braid group element, braid word problem, identity braid? | `braids_equal`, `is_trivial_braid` | [Braid equality](braid-word-problem-and-dehornoy-order.md) |
 | Handle reduction, reduced braid word, Dehornoy order? | `handle_reduce`, `sigma_compare` | [Reduce and order braids](braid-word-problem-and-dehornoy-order.md) |
 | Close an Artin braid, braid exponent sum? | `braid_closure`, `exponent_sum` | [Braid closures](braid-word-problem-and-dehornoy-order.md) |
+| Burau matrix, Burau representation of a braid? | `burau_matrix` | [Braid equality](braid-word-problem-and-dehornoy-order.md) |
 | Fox coloring count, p-colourings modulo a prime, tricolorability? | `fox_coloring_count`, `is_tricolorable` | [Fox colourings](fox-colourings-and-tricolourability.md) |
+| Fox colourings modulo any `n`, nonconstant `n`-colouring? | `fox_coloring_count_mod`, `is_fox_colorable` | [Fox colourings](fox-colourings-and-tricolourability.md) |
 | Mirror image, change every crossing? | `mirror` | [Mirror diagrams](mirror-seifert-circles-and-alternating-diagrams.md) |
+| Reidemeister I kinks, kink count, remove kinks? | `kink_count`, `remove_kinks` | [Mirror diagrams](mirror-seifert-circles-and-alternating-diagrams.md) |
 | Oriented smoothing, Seifert circle count? | `seifert_circle_count` | [Seifert circles](mirror-seifert-circles-and-alternating-diagrams.md) |
 | Alternating diagram, alternate under/over passes? | `is_alternating` | [Diagram alternation](mirror-seifert-circles-and-alternating-diagrams.md) |
 
