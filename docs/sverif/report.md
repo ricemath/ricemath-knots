@@ -55,7 +55,7 @@ Fresh points: `python3 -I tools/sverif/fresh_points.py` writes tests/sverif/gene
 | D7.2 | yes | recheck 1: tests/fixtures/exact.tsv has 20 functions and 1853 rows (`cut -f1`, comment and header lines left out) |
 | D7.3, D7.4 | yes | recheck 1: `grep -rnE 'epsilon\|approx' tests/` and `grep -rn '#\[ignore' tests/ capi/tests` print nothing |
 | D7.8 | yes | recheck 1: `cargo test --offline --test sverif`: 14 passed, 0 ignored, 0.18 s |
-| D7.7 | GATE_RESULT_PENDING | GATE_EVIDENCE_PENDING |
+| D7.7 | yes | KNOTS-SVERIF-FIX-R2-5 at base d883ca0: `bash tools/gate.sh > target/gate-run/gate.log 2>&1` exited 0; the log has 1680 lines and its last line is `GATE GREEN` (the line before it: `XLL steps: 41 s`). Temporary folder: the run-local session folder `/tmp/skybuild-worker-demand-92545732b07d417493f14bf18148fc27` (TMPDIR); cargo build folder: `target/` of the run's work tree. `git diff --stat d883ca0 -- tools Cargo.toml .cargo` prints nothing, so the lint tables are not weakened. F2 gate part closed |
 | D7.1 | yes | tools/oracle/gen_fixtures.py:13-23 imports only argparse, hashlib, importlib.util, itertools, pathlib, platform, random, sys, types, dataclasses, typing; gen_fixtures.py:41-52 loads only tools/oracle/formulas.py, which imports itertools, collections.abc, fractions and sympy (formulas.py:20-26). The generator does not import the crate and does not call cargo. It was not regenerated and diffed (sympy run not part of this row) |
 | D7.5 | yes (sample) | tests/sverif.rs:137 parses the expected value from the TSV text (`c[3].split(';')`); the replay tests read tests/fixtures/exact.tsv. Only tests/sverif.rs was sampled, not 10 tests over all files |
 | D7.6 | no (not shown for every function) | the 20 fixture functions each have normal and error rows in exact.tsv (for example is_trivial_braid 60 and 1, handle_reduce 59 and 2); the mutation reports docs/mutants/1-colorings-pd.md to 6-bracket-braids.md exist (1: 39 previously uncaught, 14 killed, 25 equivalent). tests/kinks.rs has no `Err(`, `is_err` or `InvalidInput` line although remove_kinks returns `Result` (spec/kinks.yaml:9); tests/adequacy.rs has none either |
@@ -76,5 +76,6 @@ Fresh points: `python3 -I tools/sverif/fresh_points.py` writes tests/sverif/gene
 - `cargo public-api`, `cargo llvm-cov`: not checked, SKIPPED.
 - First check: XLL runtime SKIPPED (Wine could not make its server folder on a read-only file system); the gate did not reach GATE GREEN in that run.
 - Recheck 1: `cargo fmt --all -- --check` passes. `tools/gate.sh` was not run: the permission mode of the session asked for approval of the gate command and it was not given. The gate must run in the launcher or the next row.
+- KNOTS-SVERIF-FIX-R2-5: `tools/gate.sh` ran and ended `GATE GREEN` (exit 0, see D7.7). The XLL steps ran (41 s). A gate call with explicit `TMPDIR=` and `XDG_CACHE_HOME=` overrides was refused by the permission mode, so the run used the run-local session TMPDIR shown in D7.7 and the default cargo home.
 
 SVERIF: B 2026-12-07 af99186
