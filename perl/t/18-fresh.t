@@ -74,7 +74,7 @@ sub run_row {
     return laurent($v)    if $LAURENT{$f};
     return polynomial($v) if $f eq 'homfly_polynomial';
     return diagram($v)    if $f eq 'mirror';
-    return ["$v"];
+    return [ $v ? "$v" : 0 ];
 }
 
 # Exact integer comparison; fox counts can pass 2**53, so each value is a Math::BigInt.
