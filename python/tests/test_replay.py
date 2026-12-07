@@ -195,6 +195,19 @@ FRESH = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_poin
 FRESH_FUNCTIONS = 31
 
 
+def fresh_poly2(result: Any) -> list[int]:
+    """Encode a Poly2 as v low, z low, v span, z span, then the dense coefficient box."""
+    cells = [
+        (v, z) for v in range(-32, 32) for z in range(-12, 20) if result.coeffs[v + 32][z + 12]
+    ]
+    if not cells:
+        return []
+    vl, vh = min(c[0] for c in cells), max(c[0] for c in cells)
+    zl, zh = min(c[1] for c in cells), max(c[1] for c in cells)
+    coeffs = [result.coeffs[v + 32][z + 12] for v in range(vl, vh + 1) for z in range(zl, zh + 1)]
+    return [vl, zl, vh - vl + 1, zh - zl + 1, *coeffs]
+
+
 def fresh_value(value: object) -> list[int]:
     """Encode a result in the layout of fresh_points.tsv (exact integers, ';' between)."""
     result = cast("Any", value)
@@ -208,17 +221,7 @@ def fresh_value(value: object) -> list[int]:
     if isinstance(value, k.BraidWord):
         return [result.strands, *result.letters]
     if isinstance(value, k.Poly2):
-        cells = [
-            (v, z) for v in range(-32, 32) for z in range(-12, 20) if result.coeffs[v + 32][z + 12]
-        ]
-        if not cells:
-            return []
-        vl, vh = min(c[0] for c in cells), max(c[0] for c in cells)
-        zl, zh = min(c[1] for c in cells), max(c[1] for c in cells)
-        coeffs = [
-            result.coeffs[v + 32][z + 12] for v in range(vl, vh + 1) for z in range(zl, zh + 1)
-        ]
-        return [vl, zl, vh - vl + 1, zh - zl + 1, *coeffs]
+        return fresh_poly2(result)
     if isinstance(value, tuple):
         # remove_kinks: the kink-free diagram, then the count of split circles.
         return [*fresh_value(result[0]), int(result[1])]
@@ -226,7 +229,7 @@ def fresh_value(value: object) -> list[int]:
 
 
 def fresh_call(name: str, args: list[Any]) -> list[int]:
-    """Run one fresh row; the Burau matrix is strands, then coefficient count and words per entry."""
+    """Run one fresh row; Burau gives strands, then coefficient count and words per entry."""
     if name != "burau_matrix":
         return fresh_value(getattr(k, name)(*args))
     strands = args[0].strands
