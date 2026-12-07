@@ -10,8 +10,8 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import pytest
 import pyrmknots as k
+import pytest
 from pyrmknots import _native as n
 from pyrmknots._errors import check
 from pyrmknots._functions import FUNCTIONS, _input

@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 from setuptools import Distribution, setup
+from setuptools.command.bdist_wheel import bdist_wheel
 from setuptools.command.build_py import build_py
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,7 +42,7 @@ class BuildWithLibrary(build_py):
     def run(self) -> None:
         """Run cargo, run the normal step, then add the library."""
         command = ["cargo", "build", "--release", "--locked", "-p", PACKAGE]
-        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603, S607
+        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603
         super().run()
         source = release_dir() / library_name()
         if not source.is_file():
@@ -68,7 +69,12 @@ class PlatformWheel(bdist_wheel):
         return ("py3", "none", super().get_tag()[2])
 
 
+# Build files go under target/, so a build leaves no `build/` or `*.egg-info` in python/.
+BUILD_BASE = ROOT / "target" / "python-build"
+BUILD_BASE.mkdir(parents=True, exist_ok=True)
+
 setup(
+    options={"build": {"build_base": str(BUILD_BASE)}, "egg_info": {"egg_base": str(BUILD_BASE)}},
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
     distclass=PlatformDistribution,
 )

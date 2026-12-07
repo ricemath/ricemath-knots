@@ -12,8 +12,8 @@ import struct
 from pathlib import Path
 from typing import Any, cast
 
-import pytest
 import pyrmknots as k
+import pytest
 from pyrmknots._errors import KnotsError
 from pyrmknots._functions import FUNCTIONS
 

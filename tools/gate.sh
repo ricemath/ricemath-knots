@@ -345,6 +345,26 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-knots-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_KNOTS_LIB="$PWD/target/release/libricemath_knots_capi.so" RICEMATH_KNOTS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
+  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels python
+  shopt -s nullglob
+  WHEELS=(target/wheels/pyrmknots-0.1.0-py3-none-*.whl)
+  shopt -u nullglob
+  [ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmknots-0.1.0-py3-none-*.whl, found ${#WHEELS[@]}"
+  case "${WHEELS[0]}" in *-any.whl) fail "the wheel ${WHEELS[0]} has no platform tag" ;; esac
+  python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmknots/_lib/libricemath_knots_capi' ||
+    fail "the wheel ${WHEELS[0]} holds no pyrmknots/_lib/ library"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
+  mkdir -p target/wheel-run
+  (cd target/wheel-run && env -u RICEMATH_KNOTS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    RICEMATH_KNOTS_RESULTS="$PWD/../python/fixture_results.tsv" \
+    ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$PWD/../../python/tests/test_replay.py")
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
