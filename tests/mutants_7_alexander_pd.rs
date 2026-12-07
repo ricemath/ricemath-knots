@@ -38,7 +38,7 @@ fn seifert_count_uses_the_largest_label() {
         let pd = closure(2, &vec![1; n]);
         assert_eq!(seifert_circle_count(&pd), 2);
         assert!(is_alternating(&pd));
-        let pd = closure(3, &vec![1, 2].repeat(n / 2));
+        let pd = closure(3, &[1_i8, 2].repeat(n / 2));
         assert_eq!(seifert_circle_count(&pd), 3);
     }
     // A third strand met by one crossing is a Seifert circle of one edge; moving that crossing
