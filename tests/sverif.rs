@@ -90,7 +90,7 @@ fn fresh_rows() -> Vec<Vec<String>> {
         .collect()
 }
 
-/// DoD 1: every function of the spec lists has at least 3 fresh rows, or is named in
+/// Done criterion 1: every function of the spec lists has at least 3 fresh rows, or is named in
 /// `NOT_COVERED`; a spec function that is neither fails the test.
 #[test]
 fn fresh_points_cover_spec_functions() {
