@@ -90,7 +90,11 @@ const PACKAGED_WASM = 'knots.wasm';
 async function packagedBytes() {
   const url = new URL(PACKAGED_WASM, import.meta.url);
   if (url.protocol === 'file:') {
-    const [{ readFile }, { fileURLToPath }] = await Promise.all([import('node:fs/promises'), import('node:url')]);
+    // The specifiers are variables so a browser bundler and the type check (no Node types) skip them.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    /** @type {[{readFile: (path: string) => Promise<Uint8Array>}, {fileURLToPath: (url: URL) => string}]} */
+    const [{ readFile }, { fileURLToPath }] = await Promise.all([import(fsName), import(urlName)]);
     return readFile(fileURLToPath(url));
   }
   const response = await fetch(url);
