@@ -1,9 +1,25 @@
 """Exact knot invariants through the repository C library (Python 3.10+)."""
 
-from . import _errors, _functions
-from ._native import LIB, LibraryNotFoundError
+from importlib import import_module
+from types import ModuleType
 
-__version__ = LIB.rm_knots_version().decode()
+from . import _types
+from ._types import LibraryNotFoundError
+
+_impl: ModuleType | None
+try:
+    _impl = import_module(__name__ + "._native_pyo3")
+except ImportError:
+    _impl = None
+if _impl is None:
+    from . import _errors, _functions
+    from ._native import LIB
+
+    __version__ = LIB.rm_knots_version().decode()
+    _sources = (_functions, _errors, _types)
+else:
+    __version__ = _impl.__version__
+    _sources = (_impl, _types)
 __all__ = [
     "BraidWord",
     "InvalidInputError",
@@ -49,27 +65,10 @@ __all__ = [
     "sigma_compare",
     "writhe",
 ]
-(
-    all_a_state_circles,
-    all_b_state_circles,
-    braid_index_lower_bound,
-    component_count,
-    homfly_polynomial,
-    is_alternating,
-    is_minus_adequate,
-    is_plus_adequate,
-    jones_polynomial,
-    kauffman_bracket,
-    kink_count,
-    linking_number,
-    mirror,
-    remove_kinks,
-    seifert_circle_count,
-    writhe,
-) = (getattr(_functions, name) for name in sorted(n for n, _ in _functions.FUNCTIONS[15:]))
 globals().update(
     {
-        name: getattr(_functions, name, getattr(_errors, name, LibraryNotFoundError))
+        name: next(getattr(m, name) for m in _sources if hasattr(m, name))
         for name in __all__
+        if name != "LibraryNotFoundError"
     }
 )
