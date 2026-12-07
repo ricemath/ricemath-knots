@@ -29,7 +29,12 @@ enum Fault {
 }
 
 /// One exception class: name, base class names, C status (`None` for the base class) and doc.
-type ClassSpec = (&'static str, &'static [&'static str], Option<i32>, &'static str);
+type ClassSpec = (
+    &'static str,
+    &'static [&'static str],
+    Option<i32>,
+    &'static str,
+);
 
 /// The exception classes of `python/pyrmknots/_errors.py`, base class first.
 const CLASSES: [ClassSpec; 6] = [
