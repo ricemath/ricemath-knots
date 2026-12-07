@@ -14,7 +14,7 @@ from typing import Any, cast
 
 import pyrmknots as k
 import pytest
-from pyrmknots._functions import FUNCTIONS
+from pyrmknots._types import FUNCTIONS
 
 VARIABLE = "RICEMATH_KNOTS_RESULTS"
 MASK = (1 << 64) - 1
@@ -179,6 +179,14 @@ def test_fixture_rows_replay() -> None:
     assert not differences, f"{len(differences)} differences; first: " + "; ".join(
         differences[:MAX_REPORTED]
     )
+
+
+def test_replay_layer() -> None:
+    """Given RICEMATH_KNOTS_REPLAY_LAYER (set by the wheel step), the replay uses that layer."""
+    want = os.environ.get("RICEMATH_KNOTS_REPLAY_LAYER")
+    impl = vars(k)["_impl"]
+    got = "pyrmknots._functions" if impl is None else impl.__name__
+    assert want in (None, got), f"the replay runs through {got}, not {want}"
 
 
 def test_every_function_covered() -> None:

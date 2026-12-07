@@ -6,45 +6,18 @@ from inspect import Parameter, Signature
 
 from . import _native as n
 from ._errors import check
-from ._types import CROSSINGS_MESSAGE, BraidWord, LaurentPoly, Ordering, PdCode, Poly2, pd_rows
+from ._types import (
+    CROSSINGS_MESSAGE,
+    FUNCTIONS,
+    BraidWord,
+    LaurentPoly,
+    Ordering,
+    PdCode,
+    Poly2,
+    pd_rows,
+)
 
 __all__ = ["BraidWord", "LaurentPoly", "Ordering", "PdCode", "Poly2"]
-FUNCTIONS = [
-    (name, params.split())
-    for name, params in (
-        ("alexander_polynomial", "pd"),
-        ("conway_polynomial", "pd"),
-        ("knot_determinant", "pd"),
-        ("arf_invariant", "pd"),
-        ("braid_closure", "b"),
-        ("exponent_sum", "b"),
-        ("fox_coloring_count", "pd p"),
-        ("is_tricolorable", "pd"),
-        ("fox_coloring_count_mod", "pd n"),
-        ("is_fox_colorable", "pd n"),
-        ("handle_reduce", "b"),
-        ("is_trivial_braid", "b"),
-        ("braids_equal", "a b"),
-        ("sigma_compare", "a b"),
-        ("burau_matrix", "b out"),
-        ("component_count", "pd"),
-        ("writhe", "pd"),
-        ("linking_number", "pd i j"),
-        ("kauffman_bracket", "pd"),
-        ("jones_polynomial", "pd"),
-        ("all_a_state_circles", "pd"),
-        ("all_b_state_circles", "pd"),
-        ("is_plus_adequate", "pd"),
-        ("is_minus_adequate", "pd"),
-        ("homfly_polynomial", "pd"),
-        ("braid_index_lower_bound", "pd"),
-        ("mirror", "pd"),
-        ("seifert_circle_count", "pd"),
-        ("is_alternating", "pd"),
-        ("kink_count", "pd"),
-        ("remove_kinks", "pd"),
-    )
-]
 # Exports added after the part 1 table: same shape as n.CALLS, registered once here.
 EXTRA_CALLS = [
     ("all_a_state_circles", [n.Pd], [ct.c_size_t]),

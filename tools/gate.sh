@@ -358,32 +358,31 @@ VIRTUAL_ENV="$PWD/target/pyo3-venv" PATH="$PWD/target/pyo3-venv/bin:$PATH" \
 PYO3_ORIGIN=$(cd target && pyo3-venv/bin/python -I -c 'import pyrmknots._native_pyo3 as m; print(m.__file__)')
 case "$PYO3_ORIGIN" in *.abi3.so) ;; *) fail "pyrmknots._native_pyo3 is not an abi3 module: $PYO3_ORIGIN" ;; esac
 export RICEMATH_KNOTS_PYO3="$PYO3_ORIGIN"
-step "Python: package tests under pytest (ctypes over the C library)"
+step "Python: wheel build (maturin, pyo3 abi3), install and replay through pyo3"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-knots-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_KNOTS_LIB="$PWD/target/release/libricemath_knots_capi.so" RICEMATH_KNOTS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-step "Python: wheel build, install and replay"
-# A missing setuptools or wheel fails the gate: gate-prerequisites.mjs allows no tool-based skip.
-python3 -c 'import setuptools, wheel' >/dev/null 2>&1 ||
-  fail "required Python modules setuptools and wheel are missing"
-(
-  rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
-  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  shopt -s nullglob
-  WHEELS=(target/wheels/pyrmknots-0.1.0-py3-none-*.whl)
-  shopt -u nullglob
-  [ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmknots-0.1.0-py3-none-*.whl, found ${#WHEELS[@]}"
-  case "${WHEELS[0]}" in *-any.whl) fail "the wheel ${WHEELS[0]} has no platform tag" ;; esac
-  python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmknots/_lib/libricemath_knots_capi' ||
-    fail "the wheel ${WHEELS[0]} holds no pyrmknots/_lib/ library"
-  python3 -m venv --system-site-packages target/wheel-venv
-  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
-  mkdir -p target/wheel-run
-  (cd target/wheel-run && env -u RICEMATH_KNOTS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
-    RICEMATH_KNOTS_RESULTS="$PWD/../python/fixture_results.tsv" \
-    ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$PWD/../../python/tests/test_replay.py")
-)
+rm -rf target/wheels target/wheel-venv target/wheel-run
+(cd python && maturin build --release --offline --locked $J --out ../target/wheels)
+shopt -s nullglob
+WHEELS=(target/wheels/pyrmknots-0.1.0-cp311-abi3-*.whl)
+shopt -u nullglob
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmknots-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+PYRMKNOTS_WHEEL="$PWD/${WHEELS[0]}"
+# System site packages give pytest to the venv; the installed wheel comes first on sys.path.
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$PYRMKNOTS_WHEEL"
+mkdir -p target/wheel-run
+WHEEL_IMPL=$(cd target/wheel-run && env -u RICEMATH_KNOTS_LIB -u PYTHONPATH \
+  ../wheel-venv/bin/python -I -c 'import pyrmknots; print(pyrmknots._impl.__name__)')
+[ "$WHEEL_IMPL" = "pyrmknots._native_pyo3" ] ||
+  fail "the installed wheel uses $WHEEL_IMPL, not pyrmknots._native_pyo3"
+(cd target/wheel-run && env -u RICEMATH_KNOTS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+  RICEMATH_KNOTS_RESULTS="$PWD/../python/fixture_results.tsv" \
+  RICEMATH_KNOTS_REPLAY_LAYER=pyrmknots._native_pyo3 \
+  ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$PWD/../../python/tests/test_replay.py")
 
+step "Python: package tests under pytest (ctypes over the C library)"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_KNOTS_LIB="$PWD/target/release/libricemath_knots_capi.so" RICEMATH_KNOTS_RESULTS="$PWD/target/python/fixture_results.tsv" RICEMATH_KNOTS_WHEEL="$PYRMKNOTS_WHEEL" RICEMATH_KNOTS_WHEEL_PYTHON="$PWD/target/wheel-venv/bin/python" python3 -m pytest -q -p no:cacheprovider python/tests
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 
