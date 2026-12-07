@@ -104,7 +104,11 @@ def test_buffer_protocol_inputs_and_edge_cases(native: ModuleType) -> None:
     )
     for source in bad:
         ours, theirs = both(native, "writhe", source)
-        assert ours == theirs == ("ValueError", "crossings require four uint8 labels each")
+        assert (
+            ours
+            == theirs
+            == ("ValueError", ("crossings require four uint8 labels each", None, None, None))
+        )
 
 
 def test_edge_case_errors_match(native: ModuleType) -> None:
