@@ -352,10 +352,10 @@ fn coloring_and_kink_properties() {
 }
 
 fn no_value<V: core::fmt::Debug>(r: Result<V, Error>) {
-    assert!(
-        matches!(r, Err(Error::NoValue { .. })),
-        "expected NoValue, got {r:?}"
-    );
+    match r {
+        Err(Error::NoValue { .. }) => {}
+        other => panic!("expected NoValue, got {other:?}"),
+    }
 }
 
 /// `k` split copies of the Hopf link closure, the labels of copy `c` moved up by `4 c`.
@@ -507,8 +507,9 @@ fn error_names_listed() {
 fn closure_needs_every_strand() {
     let b = BraidWord::new(4, &[1, 1]).unwrap();
     assert_eq!(invalid_name(braid_closure(&b)), "b");
-    let b = BraidWord::new(4, &[1, 3]).unwrap();
+    let b = BraidWord::new(4, &[2]).unwrap();
     assert_eq!(invalid_name(braid_closure(&b)), "b");
+    // Letters 1 and 3 touch the positions 0, 1 and 2, 3: every position takes part.
+    assert!(braid_closure(&BraidWord::new(4, &[1, 3]).unwrap()).is_ok());
     assert!(braid_closure(&BraidWord::new(4, &[1, 2, 3]).unwrap()).is_ok());
 }
-
