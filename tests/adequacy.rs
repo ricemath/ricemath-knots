@@ -58,3 +58,51 @@ fn replay_adequacy_degrees_and_mirror() {
         }
     }
 }
+
+/// A chain of `n` kinks on one circle (see tests/kinks.rs).
+fn kink_chain(n: u8) -> Vec<[u8; 4]> {
+    (1..=n)
+        .map(|k| {
+            let next = if k == n { 1 } else { 2 * k + 1 };
+            [2 * k - 1, 2 * k, 2 * k, next]
+        })
+        .collect()
+}
+
+#[test]
+fn refused_diagrams_never_reach_adequacy_functions() {
+    // Given a code above MAX_CROSSINGS or with a label used once, when PdCode::new runs,
+    // then it refuses it with InvalidInput named `crossings`; the adequacy functions take a
+    // valid PdCode only and return usize or bool (spec/adequacy.yaml: 0..=64 crossings).
+    for bad in [kink_chain(65), vec![[1, 2, 3, 4]], vec![[0, 0, 1, 1]]] {
+        match ricemath_knots::PdCode::new(&bad) {
+            Err(ricemath_knots::Error::InvalidInput { name, .. }) => {
+                assert_eq!(name, "crossings");
+            }
+            other => panic!("expected InvalidInput, got {other:?}"),
+        }
+    }
+}
+
+#[test]
+fn above_bracket_limit_bracket_refuses_but_adequacy_answers() {
+    // Given a diagram above MAX_BRACKET_CROSSINGS, when kauffman_bracket runs, then it returns
+    // InvalidInput named `pd`; the adequacy functions still answer, consistent with the mirror.
+    use ricemath_knots::MAX_BRACKET_CROSSINGS;
+    let limit = u8::try_from(MAX_BRACKET_CROSSINGS).unwrap();
+    for n in [limit + 1, 40, 64] {
+        let pd = ricemath_knots::PdCode::new(&kink_chain(n)).unwrap();
+        match kauffman_bracket(&pd) {
+            Err(ricemath_knots::Error::InvalidInput { name, .. }) => assert_eq!(name, "pd"),
+            other => panic!("expected InvalidInput, got {other:?}"),
+        }
+        let (sa, sb) = (all_a_state_circles(&pd), all_b_state_circles(&pd));
+        assert!(sa >= 1 && sb >= 1, "n = {n}");
+        assert!(sa + sb <= usize::from(n) + 2, "n = {n}");
+        let m = mirror(&pd);
+        assert_eq!(all_a_state_circles(&m), sb, "n = {n}");
+        assert_eq!(all_b_state_circles(&m), sa, "n = {n}");
+        assert_eq!(is_plus_adequate(&m), is_minus_adequate(&pd), "n = {n}");
+        assert_eq!(is_minus_adequate(&m), is_plus_adequate(&pd), "n = {n}");
+    }
+}
