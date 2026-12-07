@@ -338,7 +338,7 @@ fn coloring_and_kink_properties() {
         let pd = braid_closure(&b).unwrap();
         for p in [3, 5, 7] {
             assert_eq!(
-                u128::from(fox_coloring_count_mod(&pd, p).unwrap()),
+                fox_coloring_count_mod(&pd, p).unwrap(),
                 fox_coloring_count(&pd, p).unwrap(),
                 "{:?} p {p}",
                 b.letters()
