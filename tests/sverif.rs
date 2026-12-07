@@ -134,22 +134,32 @@ fn argument_checks() {
 
 /// D3.6 at the range end: a knot of 19 crossings (within the 20-crossing range).
 #[test]
-
 fn alexander_range_end_t2_19() {
     let pd = closure(2, &[1; 19]);
     assert_eq!(knot_determinant(&pd).unwrap(), 19);
-    assert_eq!(
-        common::laurent(&alexander_polynomial(&pd).unwrap()).len(),
-        21
-    );
+    let delta = alexander_polynomial(&pd).unwrap();
+    // T(2,k) for odd k: Delta = sum of (-t)^i for i = -(k-1)/2 ..= (k-1)/2, so k = 19
+    // terms (degree 18 = 2g; the `laurent` vector holds the low exponent first).
+    assert_eq!(delta.low_exponent(), Some(-9));
+    assert_eq!(delta.high_exponent(), Some(9));
+    let terms = delta.coefficients();
+    assert_eq!(terms.len(), 19);
+    for (i, c) in terms.iter().enumerate() {
+        assert_eq!(*c, if i % 2 == 0 { 1 } else { -1 }, "term {i}");
+    }
+    assert_eq!(delta.evaluate(1).unwrap(), 1);
+    assert_eq!(conway_polynomial(&pd).unwrap().evaluate(0).unwrap(), 1);
 }
 
 /// D3.6 at the range end: T(3,10) has 20 crossings, the limit of the range note.
 #[test]
-
 fn alexander_range_end_t3_10() {
     let pd = closure(3, &[1, 2].repeat(10));
-    assert!(alexander_polynomial(&pd).is_ok());
+    let delta = alexander_polynomial(&pd).unwrap();
+    assert_eq!(delta.evaluate(1).unwrap(), 1);
+    assert_eq!(delta.low_exponent(), delta.high_exponent().map(|h| -h));
+    assert!(knot_determinant(&pd).is_ok());
+    assert!(conway_polynomial(&pd).is_ok());
 }
 
 /// D3.16: `Display` and the `core::error::Error` trait.
