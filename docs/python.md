@@ -2,10 +2,27 @@
 
 ## Status
 
-The repository package `python/ricemath_knots` is private and not published.
-There is no wheel. Python 3.10 or newer and a locally built C shared library
-are required. The package uses only the Python standard library at runtime;
-pytest and ruff are development tools used by the gate.
+The repository package `python/pyrmknots` is built into platform wheels named
+`pyrmknots` (tag `py3-none-<platform>`), each holding the C shared library in
+`pyrmknots/_lib/`. Python 3.10 or newer is required. The package uses only the
+Python standard library at runtime; pytest and ruff are development tools used
+by the gate.
+
+## Install
+
+```sh
+pip install pyrmknots
+```
+
+```python
+import pyrmknots
+```
+
+The wheels come from `.github/workflows/wheels.yml` (Linux x86_64 and aarch64,
+macOS x86_64 and arm64, Windows AMD64). To build one from the checkout:
+`python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python`
+(this runs `cargo build --release --locked -p ricemath-knots-capi`; set
+`CARGO_BUILD_TARGET` to build for another target triple).
 
 ## Why ctypes
 
@@ -24,7 +41,8 @@ PYTHONPATH=python python3 python/examples/example.py
 ```
 
 `PYTHONPATH=python` makes the package importable from the checkout. By default,
-it loads the release library under this checkout: `target/release/` followed
+it loads `_lib/` next to `_native.py` when an installed wheel holds it, else
+the release library under this checkout: `target/release/` followed
 by `libricemath_knots_capi.so` on Linux, `libricemath_knots_capi.dylib` on macOS,
 or `ricemath_knots_capi.dll` on Windows. To use another built library, set
 `RICEMATH_KNOTS_LIB` to its full path as well as setting `PYTHONPATH`:
@@ -35,7 +53,7 @@ PYTHONPATH=python RICEMATH_KNOTS_LIB="$PWD/target/release/libricemath_knots_capi
 
 An explicit override is authoritative; a load failure raises
 `LibraryNotFoundError` with the attempted paths. The package version
-`ricemath_knots.__version__` comes from `rm_knots_version()`.
+`pyrmknots.__version__` comes from `rm_knots_version()`.
 
 ## API
 

@@ -12,10 +12,10 @@ import struct
 from pathlib import Path
 from typing import Any, cast
 
+import pyrmknots as k
 import pytest
-import ricemath_knots as k
-from ricemath_knots._errors import KnotsError
-from ricemath_knots._functions import FUNCTIONS
+from pyrmknots._errors import KnotsError
+from pyrmknots._functions import FUNCTIONS
 
 VARIABLE = "RICEMATH_KNOTS_RESULTS"
 MASK = (1 << 64) - 1
