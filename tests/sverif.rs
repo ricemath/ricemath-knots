@@ -253,3 +253,100 @@ fn error_display() {
     assert!(e.to_string().starts_with("invalid input p"));
     let _: &dyn core::error::Error = &e;
 }
+
+/// The distinct first braid words of the fresh rows (fresh diagrams for the property checks).
+fn fresh_words() -> Vec<BraidWord> {
+    let mut texts: Vec<String> = fresh_rows()
+        .iter()
+        .map(|r| r[1].split('|').next().unwrap().to_owned())
+        .collect();
+    texts.sort();
+    texts.dedup();
+    texts.iter().map(|t| word(t)).collect()
+}
+
+/// D3.2, D3.19, D3.20: 64 and 65 crossings, 16 strands and 64 letters.
+#[test]
+fn crossing_count_limits() {
+    let all: Vec<i8> = (1..16).cycle().take(64).collect();
+    let pd = closure(16, &all);
+    assert_eq!(pd.crossings().len(), 64);
+    assert!(PdCode::new(pd.crossings()).is_ok());
+    let mut more = pd.crossings().to_vec();
+    more.push([129, 130, 129, 130]);
+    assert_eq!(invalid_name(PdCode::new(&more)), "crossings");
+    let m = mirror(&pd);
+    assert_eq!(m.crossings().len(), 64);
+    assert!(seifert_circle_count(&pd) > 0);
+    let _ = is_alternating(&pd);
+    let _ = ricemath_knots::moves::kink_count(&pd);
+}
+
+/// D4.2, D4.3, D4.12: Alexander symmetry, Delta(1) = 1, mirror identities on fresh diagrams.
+#[test]
+fn mirror_and_alexander_properties() {
+    let mut knots = 0;
+    for b in fresh_words() {
+        let pd = braid_closure(&b).unwrap();
+        let m = mirror(&pd);
+        assert_eq!(writhe(&m), -writhe(&pd), "{:?}", b.letters());
+        if component_count(&pd) != 1 {
+            continue;
+        }
+        knots += 1;
+        let d = alexander_polynomial(&pd).unwrap();
+        assert_eq!(d.evaluate(1).unwrap(), 1);
+        assert_eq!(d.low_exponent(), d.high_exponent().map(|h| -h));
+        let c = d.coefficients();
+        assert!(c.iter().eq(c.iter().rev()), "{:?}", b.letters());
+        assert_eq!(alexander_polynomial(&m).unwrap(), d, "{:?}", b.letters());
+    }
+    assert!(knots >= 5, "too few knots: {knots}");
+}
+
+/// D4.7, D4.8: braid relations via `braids_equal`; `handle_reduce` idempotent and
+/// `is_trivial_braid` iff the reduced word is empty.
+#[test]
+fn braid_relation_properties() {
+    let eq = |n: usize, a: &[i8], b: &[i8]| {
+        braids_equal(
+            &BraidWord::new(n, a).unwrap(),
+            &BraidWord::new(n, b).unwrap(),
+        )
+        .unwrap()
+    };
+    assert!(eq(4, &[1, 3], &[3, 1]));
+    assert!(eq(3, &[1, 2, 1], &[2, 1, 2]));
+    assert!(eq(4, &[2, 3, 2], &[3, 2, 3]));
+    assert!(eq(3, &[1, -1], &[]));
+    assert!(!eq(3, &[1, 2], &[2, 1]));
+    for b in fresh_words() {
+        let r = handle_reduce(&b).unwrap();
+        assert_eq!(handle_reduce(&r).unwrap().letters(), r.letters());
+        assert_eq!(is_trivial_braid(&b).unwrap(), r.letters().is_empty());
+        let mut both = b.letters().to_vec();
+        both.extend_from_slice(b.inverse().letters());
+        let w = BraidWord::new(b.strands(), &both).unwrap();
+        assert!(is_trivial_braid(&w).unwrap(), "{:?}", b.letters());
+    }
+}
+
+/// D4.11, D4.14: the mod count equals the Fox count at primes; `remove_kinks` leaves no kink.
+#[test]
+fn coloring_and_kink_properties() {
+    for b in fresh_words() {
+        let pd = braid_closure(&b).unwrap();
+        for p in [3, 5, 7] {
+            assert_eq!(
+                u128::from(fox_coloring_count_mod(&pd, p).unwrap()),
+                fox_coloring_count(&pd, p).unwrap(),
+                "{:?} p {p}",
+                b.letters()
+            );
+        }
+        // The second value is the count of split circles (spec/kinks.yaml), not of kinks.
+        let (r, _circles) = ricemath_knots::moves::remove_kinks(&pd).unwrap();
+        assert_eq!(ricemath_knots::moves::kink_count(&r), 0);
+        assert!(r.crossings().len() <= pd.crossings().len());
+    }
+}
