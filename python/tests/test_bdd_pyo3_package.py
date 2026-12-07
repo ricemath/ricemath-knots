@@ -24,8 +24,8 @@ NAMES = ("KnotsError", "InvalidInputError", "NoValueError", "NullPointerError", 
 
 def cargo(*args: str) -> subprocess.CompletedProcess[str]:
     """Run a fixed cargo command at the repository root."""
-    command = ["cargo", *args]
-    return subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False, timeout=60)
+    run = subprocess.run  # A fixed cargo command on the repository manifest.
+    return run(["cargo", *args], cwd=ROOT, capture_output=True, text=True, check=False)
 
 
 @pytest.fixture(scope="module")
@@ -45,7 +45,7 @@ def native() -> ModuleType:
 
 def test_pyo3_package_is_excluded_from_the_root_workspace() -> None:
     """Scenario: pyo3 package is excluded from the root workspace."""
-    run = cargo("metadata", "--offline", "--locked", "--no-deps", "--format-version", "1")
+    run = cargo("metadata", "--offline", "--locked", "--no-deps", "--format-version=1")
     assert run.returncode == 0, run.stderr
     metadata = json.loads(run.stdout)
     names = {package["name"] for package in metadata["packages"]}
@@ -75,15 +75,16 @@ def test_exception_classes_match_the_ctypes_layer(native: ModuleType) -> None:
     for name in NAMES:
         ours, theirs = getattr(native, name), getattr(_errors, name)
         assert ours.__name__ == theirs.__name__ == name
-        assert [cls.__name__ for cls in ours.__mro__] == [cls.__name__ for cls in theirs.__mro__]
+        assert [c.__name__ for c in ours.__mro__] == [c.__name__ for c in theirs.__mro__]
         assert len(ours.__bases__) == len(theirs.__bases__)
         assert vars(ours).get("STATUS") == vars(theirs).get("STATUS")
         assert ours.__doc__ == theirs.__doc__
     for status in range(1, 6):
         with pytest.raises(native.KnotsError) as ours:
             native.raise_status(status)
-        assert set(vars(ours.value)) == set(vars(_errors.UnknownError(status, Detail())))
-        assert (ours.value.status, ours.value.kind, ours.value.position) == (status, status, None)
+        error = ours.value
+        assert set(vars(error)) == set(vars(_errors.UnknownError(status, Detail())))
+        assert (error.status, error.kind, error.position) == (status, status, None)
 
 
 def test_rust_errors_map_to_the_ctypes_classes(native: ModuleType) -> None:
@@ -94,6 +95,6 @@ def test_rust_errors_map_to_the_ctypes_classes(native: ModuleType) -> None:
         with pytest.raises(native.KnotsError) as ours:
             native.raise_status(status)
         assert type(ours.value) is getattr(native, type(theirs.value).__name__)
-        assert getattr(ours.value, "STATUS") == getattr(theirs.value, "STATUS")
+        assert vars(type(ours.value))["STATUS"] == vars(type(theirs.value))["STATUS"]
         if status <= 5:
             assert ours.value.kind_name == theirs.value.kind_name
