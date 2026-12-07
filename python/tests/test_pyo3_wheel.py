@@ -51,6 +51,28 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
     assert Path(origin).is_relative_to(Path(python).parent.parent)
 
 
+def test_call_overhead_runs_through_both_layers() -> None:
+    """Given the wheel venv and the C library, the timing example runs through both layers.
+
+    The printed per-call times go to target/python/call_overhead.txt for docs/python.md.
+    """
+    python = setting("RICEMATH_KNOTS_WHEEL_PYTHON")
+    library = setting("RICEMATH_KNOTS_LIB")
+    env = {key: value for key, value in os.environ.items() if not key.startswith("PYTHON")}
+    env["RICEMATH_KNOTS_LIB"] = str(Path(library).resolve())
+    script = ROOT / "python" / "examples" / "call_overhead.py"
+    with tempfile.TemporaryDirectory() as folder:
+        run = subprocess.run  # The venv interpreter of the gate, a fixed repository script.
+        done = run([python, "-I", str(script)], cwd=folder, env=env, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    lines = done.stdout.splitlines()
+    assert len(lines) == 4
+    assert all(" ctypes " in line and " pyo3 " in line for line in lines)
+    out = ROOT / "target" / "python" / "call_overhead.txt"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(done.stdout, encoding="utf-8")
+
+
 def test_workflow_builds_without_publish() -> None:
     """Given wheels.yml, it uses maturin-action for the five platforms, no publish, no secret."""
     text = WORKFLOW.read_text(encoding="utf-8")

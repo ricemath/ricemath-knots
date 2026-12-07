@@ -16,8 +16,8 @@ LARGE = BraidWord(4, (1, -2, 3, 1, -2, 3, 1, -2, 3, 1, -2, 3))
 
 def per_call_us(func: object, *args: object) -> float:
     """Return the best time of one call in microseconds."""
-    number = 2000
-    best = min(timeit.repeat(lambda: func(*args), number=number, repeat=5))  # type: ignore[operator]
+    number = 300
+    best = min(timeit.repeat(lambda: func(*args), number=number, repeat=3))  # type: ignore[operator]
     return best / number * 1e6
 
 
