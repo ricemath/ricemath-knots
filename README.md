@@ -140,7 +140,8 @@ A pure Go port of every function is in `go/` (package `knots`, standard library 
 
 The PyPI package `pyrmknots` (`pip install pyrmknots`, source `python/pyrmknots`) calls the
 C library through standard-library `ctypes`; its platform wheels hold that library. See [docs/python.md](docs/python.md)
-for setup, the public API, threads and a gate-checked example.
+for setup, the public API, threads and a gate-checked example. The package is unpublished: no
+wheel is on PyPI yet.
 
 A pure-Perl port in `perl/` needs no compiler; see [docs/perl.md](docs/perl.md).
 
