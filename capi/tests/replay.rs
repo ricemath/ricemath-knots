@@ -534,7 +534,7 @@ mod replay {
         cases.len()
     }
 
-    /// Functions of fresh_points.tsv whose input is a diagram: the replay gives them the braid closure.
+    /// Functions of `fresh_points.tsv` whose input is a diagram: the replay gives them the braid closure.
     const BRAID_INPUT: [&str; 7] = ["braid_closure", "exponent_sum", "handle_reduce", "is_trivial_braid",
         "braids_equal", "sigma_compare", "burau_matrix"];
     #[test]
@@ -575,7 +575,7 @@ mod replay {
         assert_eq!(counts.len(), 22);
         assert!(counts.contains_key("arf_invariant") && counts.contains_key("fox_coloring_count_mod"));
     }
-    /// Error rows of the 11 functions that tests/fixtures/exact.tsv does not hold: refused inputs
+    /// Error rows of the 11 functions that `tests/fixtures/exact.tsv` does not hold: refused inputs
     /// give the core error detail, and the output stays untouched.
     #[test]
     fn errors_of_functions_outside_exact() {
