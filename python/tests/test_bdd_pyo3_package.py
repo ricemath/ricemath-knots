@@ -75,7 +75,9 @@ def test_exception_classes_match_the_ctypes_layer(native: ModuleType) -> None:
     for name in NAMES:
         ours, theirs = getattr(native, name), getattr(_errors, name)
         assert ours.__name__ == theirs.__name__ == name
-        assert [c.__name__ for c in ours.__mro__] == [c.__name__ for c in theirs.__mro__]
+        assert [c.__name__ for c in ours.__mro__] == [
+            t.__name__ for t in theirs.__mro__
+        ]
         assert len(ours.__bases__) == len(theirs.__bases__)
         assert vars(ours).get("STATUS") == vars(theirs).get("STATUS")
         assert ours.__doc__ == theirs.__doc__
