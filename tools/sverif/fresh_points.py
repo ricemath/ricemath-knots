@@ -68,27 +68,65 @@ def try_closure(f: ModuleType, n: int, letters: list) -> list | None:
         return None
 
 
+def pd_out(f: ModuleType, crs: list) -> list:
+    """Return a PdCode as integers: n, then a, b, c, d, sign per crossing."""
+    out = [len(crs)]
+    for c in crs:
+        out += [*f.tuple_of(c), 1 if c[4] else -1]
+    return out
+
+
 def rows_for(f: ModuleType, n: int, letters: list, crs: list) -> list:
-    """Return (function, values) rows of one word."""
+    """Return (function, ints, values) rows of one word."""
     comps = f.closure_component_count(n, letters)
     rows = [
-        ("writhe", f.writhe(crs)),
-        ("component_count", comps),
-        ("exponent_sum", f.exponent_sum(letters)),
+        ("writhe", "-", f.writhe(crs)),
+        ("component_count", "-", comps),
+        ("exponent_sum", "-", f.exponent_sum(letters)),
+        ("braid_closure", "-", pd_out(f, crs)),
+        ("mirror", "-", pd_out(f, f.mirror(crs))),
+        ("seifert_circle_count", "-", f.seifert_circles(crs)),
+        ("is_alternating", "-", int(f.is_alternating(crs))),
+        ("is_tricolorable", "-", int(f.colorings_count(crs, 3) > 3)),
     ]
+    rows += [("fox_coloring_count", str(p), f.colorings_count(crs, p)) for p in (3, 5)]
+    rows += [("fox_coloring_count_mod", "3", f.colorings_count(crs, 3))]
+    if comps >= 2:
+        rows.append(("linking_number", "0;1", f.linking_number(crs, 0, 1)))
+    r = f.handle_reduce(letters, cap=4096)
+    if r is not None:
+        rows.append(("is_trivial_braid", "-", int(f.sign_of_reduced(r) == 0)))
+        if len(r) <= 64:
+            rows.append(("handle_reduce", "-", [n, *r]))
     if len(crs) > 10:
         return rows
     br = f.bracket_state_sum(crs)
     jones = f.jones_from_bracket(br, f.writhe(crs))
-    rows += [("kauffman_bracket", f.laurent_list(br)), ("jones_polynomial", f.laurent_list(jones))]
+    rows += [
+        ("kauffman_bracket", "-", f.laurent_list(br)),
+        ("jones_polynomial", "-", f.laurent_list(jones)),
+        ("homfly_polynomial", "-", f.poly2_list(f.homfly_skein(crs))),
+    ]
     if comps == 1:
         a = f.alexander_bareiss(crs)
+        cw = f.conway_from_alexander(a)
         rows += [
-            ("alexander_polynomial", f.laurent_list(a)),
-            ("conway_polynomial", f.laurent_list(f.conway_from_alexander(a))),
-            ("knot_determinant", f.determinant(a)),
+            ("alexander_polynomial", "-", f.laurent_list(a)),
+            ("conway_polynomial", "-", f.laurent_list(cw)),
+            ("knot_determinant", "-", f.determinant(a)),
+            ("arf_invariant", "-", cw.get(2, 0) % 2),
         ]
     return rows
+
+
+def pair_rows(f: ModuleType, n: int, w1: list, w2: list) -> list:
+    """Return the sigma_compare and braids_equal rows of one pair of words."""
+    r = f.handle_reduce(f.inverse_word(w1) + w2, cap=4096)
+    if r is None:
+        return []
+    sg = f.sign_of_reduced(r)
+    eq = int(f.artin_action(n, w1) == f.artin_action(n, w2))
+    return [("sigma_compare", "-", -sg), ("braids_equal", "-", eq)]
 
 
 def find_word(
@@ -118,24 +156,36 @@ def main() -> int:
     taken = (fx_braids, fx_pds, set())
     out = []
     for n, length in PLANS:
+        prev = None
         for mode in ("pos", "mixed", "neg"):
             word = find_word(f, n, length, mode, taken)
             if word is None:
                 continue
             text, letters, crs = word
-            for fn, val in rows_for(f, n, letters, crs):
+            found = rows_for(f, n, letters, crs)
+            pairs = [(text + "|" + text + ",1,-1", letters, [*letters, 1, -1])]
+            if prev is not None:
+                pairs.append((prev[0] + "|" + text, prev[1], letters))
+            for ptext, w1, w2 in pairs:
+                found += [(fn, ptext, ints, v) for fn, ints, v in pair_rows(f, n, w1, w2)]
+            prev = (text, letters)
+            for row in found:
+                fn, btext, ints, val = row if len(row) == 4 else (row[0], text, *row[1:])
                 vals = val if isinstance(val, list) else [val]
-                out.append((fn, text, ";".join(str(v) for v in vals)))
+                out.append((fn, btext, ints, ";".join(str(v) for v in vals)))
     date = dt.datetime.now(dt.UTC).date().isoformat()
     upstream = "none" if not args.upstream_src else "local"
     lines = [
         (f"# generator: tools/sverif/fresh_points.py {date} "
         f"mpmath {mpmath.__version__} upstream {upstream}"),
         ("# columns: function, braid (n:letters), o (exact integers, ';' between; "
-        "Laurent as lowest exponent then coefficients), upstream ('-': none)"),
-        "function\tbraid\to\tupstream",
+        "Laurent as lowest exponent then coefficients; HOMFLY-PT as vlo;zlo;vn;zn then "
+        "coefficients; PD as n then a;b;c;d;sign per crossing; braid as strands then letters; "
+        "bool as 0 or 1; ordering as -1, 0 or 1), ints (integer arguments, '-': none), "
+        "upstream ('-': none); braid pairs have '|' between the two words"),
+        "function\tbraid\tints\to\tupstream",
     ]
-    lines += [f"{fn}\t{b}\t{o}\t-" for fn, b, o in out]
+    lines += [f"{fn}\t{b}\t{i}\t{o}\t-" for fn, b, i, o in out]
     pathlib.Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     pathlib.Path(args.out).write_text("\n".join(lines) + "\n")
     print(f"{len(out)} rows")
