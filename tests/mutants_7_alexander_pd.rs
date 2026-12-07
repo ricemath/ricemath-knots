@@ -21,7 +21,10 @@ fn torus_two_strand_alexander_up_to_the_crossing_limit() {
         for sign in [1_i8, -1] {
             let pd = closure(2, &vec![sign; n]);
             let poly = alexander_polynomial(&pd).unwrap();
-            assert_eq!(poly, LaurentPoly::from_coefficients(low, &expected).unwrap());
+            assert_eq!(
+                poly,
+                LaurentPoly::from_coefficients(low, &expected).unwrap()
+            );
             assert_eq!(knot_determinant(&pd).unwrap(), u64::try_from(n).unwrap());
         }
     }
