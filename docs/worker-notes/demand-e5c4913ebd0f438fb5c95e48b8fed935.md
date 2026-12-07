@@ -17,3 +17,4 @@ for exported functions; update docs/sverif/report.md D5 rows + close F3. Tests o
 - 2026-12-07T13:13:00Z launcher: no commit for 60 s; 855 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-e5c4913ebd0f438fb5c95e48b8fed935.md, perl/t/17-homfly.t, wasm/tests/replay.mjs.
 - 2026-12-07T13:14:01Z launcher: no commit for 60 s; 915 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-e5c4913ebd0f438fb5c95e48b8fed935.md, perl/t/17-homfly.t, wasm/tests/replay.mjs.
 - gate still running at ~25 min
+- 2026-12-07T13:16:01Z launcher: no commit for 60 s; 1036 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-e5c4913ebd0f438fb5c95e48b8fed935.md, perl/t/17-homfly.t, wasm/tests/replay.mjs.
