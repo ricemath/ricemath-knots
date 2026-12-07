@@ -18,7 +18,7 @@ use ricemath_knots::{
 
 /// The functions of the spec lists that have no fresh row: no route O oracle in
 /// tools/oracle/formulas.py for them (reported in docs/sverif/report.md).
-const NOT_COVERED: [&str; 8] = [
+const NOT_COVERED: [&str; 9] = [
     "all_a_state_circles",
     "all_b_state_circles",
     "is_plus_adequate",
@@ -27,6 +27,7 @@ const NOT_COVERED: [&str; 8] = [
     "burau_matrix",
     "braid_index_lower_bound",
     "kink_count",
+    "remove_kinks",
 ];
 
 fn word(text: &str) -> BraidWord {
