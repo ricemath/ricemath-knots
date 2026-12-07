@@ -9,6 +9,7 @@ import argparse
 import datetime as dt
 import hashlib
 import importlib.util
+import math
 import pathlib
 import sys
 from types import ModuleType
@@ -76,6 +77,157 @@ def pd_out(f: ModuleType, crs: list) -> list:
     return out
 
 
+def state_roots(tuples: list, pairs: tuple) -> tuple:
+    """Union-find of labels 1..=2n with each crossing joining the given index pairs."""
+    parent = {v: v for t in tuples for v in t}
+
+    def root(v: int) -> int:
+        while parent[v] != v:
+            parent[v] = parent[parent[v]]
+            v = parent[v]
+        return v
+
+    for t in tuples:
+        for i, j in pairs:
+            ri, rj = root(t[i]), root(t[j])
+            if ri != rj:
+                parent[max(ri, rj)] = min(ri, rj)
+    return root, len({root(v) for v in parent}) or 1
+
+
+def adequacy_rows(f: ModuleType, crs: list) -> list:
+    """Return the adequacy rows of one diagram from the spec formula.
+
+    A joins (a,b),(c,d); B joins (a,d),(b,c); plus: a, c apart in A; minus: a, b apart in B,
+    at every crossing.
+    """
+    tuples = [f.tuple_of(c) for c in crs]
+    root_a, n_a = state_roots(tuples, ((0, 1), (2, 3)))
+    root_b, n_b = state_roots(tuples, ((0, 3), (1, 2)))
+    plus = all(root_a(t[0]) != root_a(t[2]) for t in tuples)
+    minus = all(root_b(t[0]) != root_b(t[1]) for t in tuples)
+    return [
+        ("all_a_state_circles", "-", n_a),
+        ("all_b_state_circles", "-", n_b),
+        ("is_plus_adequate", "-", int(plus)),
+        ("is_minus_adequate", "-", int(minus)),
+    ]
+
+
+def kink_at(c: tuple) -> bool:
+    """Spec kinks: under_out == over_in or over_out == under_in."""
+    ui, uo, oi, oo, _ = c
+    return uo == oi or oo == ui
+
+
+def kink_rows(f: ModuleType, crs: list) -> list:
+    """Spec kinks: count, then smooth the first kink and relabel until none is left."""
+    rows = [("kink_count", "-", sum(kink_at(c) for c in crs))]
+    cur, circles = [tuple(c) for c in crs], 0
+    while True:
+        found = [x for x, c in enumerate(cur) if kink_at(c)]
+        if not found:
+            break
+        rest, loops = f.smooth(cur, found[0])
+        circles += loops - 1
+        cur = f.relabel(rest) if rest else []
+    rows.append(("remove_kinks", "-", [*pd_out(f, cur), circles]))
+    return rows
+
+
+def diagonal(rows: list) -> list:
+    """Diagonalize an integer matrix by unimodular row and column moves; return the diagonal."""
+    m = [list(r) for r in rows]
+    out = []
+    while m and m[0]:
+        cells = [(abs(v), r, c) for r, row in enumerate(m) for c, v in enumerate(row) if v]
+        if not cells:
+            break
+        _, r, c = min(cells)
+        m[0], m[r] = m[r], m[0]
+        for row in m:
+            row[0], row[c] = row[c], row[0]
+        p = m[0][0]
+        done = True
+        for row in m[1:]:
+            q = row[0] // p
+            for j in range(len(row)):
+                row[j] -= q * m[0][j]
+            done = done and row[0] == 0
+        for j in range(1, len(m[0])):
+            q = m[0][j] // p
+            for row in m:
+                row[j] -= q * row[0]
+            done = done and m[0][j] == 0
+        if done:
+            out.append(abs(p))
+            m = [row[1:] for row in m[1:]]
+    return out
+
+
+def colorings_mod(crs: list, k: int, rows: list, n: int) -> int:
+    """Count x in (Z/n)^k with M x = 0: n^(k - rank) times gcd(d, n) per diagonal entry d."""
+    d = diagonal(rows)
+    count = n ** (k - len(d))
+    for v in d:
+        count *= math.gcd(v, n)
+    return count if crs else n
+
+
+def fox_rows(f: ModuleType, crs: list) -> list:
+    """Spec coloring_mod: colourable iff the count of colourings mod n exceeds n."""
+    rows, k = f.coloring_matrix(crs) if crs else ([], 1)
+    return [
+        ("is_fox_colorable", str(m), int(colorings_mod(crs, k, rows, m) > m))
+        for m in (4, 6, 9)
+    ]
+
+
+def burau(n: int, letters: list) -> list:
+    """Return the encoded unreduced Burau matrix of a braid word from the spec formula.
+
+    B = I, right multiply the +i block [[1-t,t],[1,0]] or the -i block [[0,1],[t^-1,1-t^-1]];
+    entries are {exponent: coefficient}; row-major encoding.
+    """
+    b = [[{0: 1} if r == c else {} for c in range(n)] for r in range(n)]
+    for x in letters:
+        i = abs(x) - 1
+        if x > 0:
+            blk = (({0: 1, 1: -1}, {1: 1}), ({0: 1}, {}))
+        else:
+            blk = (({}, {0: 1}), ({-1: 1}, {0: 1, -1: -1}))
+        for row in b:
+            left, right = row[i], row[i + 1]
+            row[i] = padd_l(mul_l(left, blk[0][0]), mul_l(right, blk[1][0]))
+            row[i + 1] = padd_l(mul_l(left, blk[0][1]), mul_l(right, blk[1][1]))
+    out = [n]
+    for row in b:
+        for p in row:
+            if not p:
+                out.append(0)
+                continue
+            lo, hi = min(p), max(p)
+            out += [hi - lo + 1, lo, *(p.get(e, 0) for e in range(lo, hi + 1))]
+    return out
+
+
+def mul_l(p: dict, q: dict) -> dict:
+    """Product of two Laurent polynomials {exponent: coefficient}, zeros dropped."""
+    r: dict = {}
+    for a, x in p.items():
+        for b, y in q.items():
+            r[a + b] = r.get(a + b, 0) + x * y
+    return {e: v for e, v in r.items() if v}
+
+
+def padd_l(p: dict, q: dict) -> dict:
+    """Sum of two Laurent polynomials, zeros dropped."""
+    r = dict(p)
+    for e, v in q.items():
+        r[e] = r.get(e, 0) + v
+    return {e: v for e, v in r.items() if v}
+
+
 def rows_for(f: ModuleType, n: int, letters: list, crs: list) -> list:
     """Return (function, ints, values) rows of one word."""
     comps = f.closure_component_count(n, letters)
@@ -91,6 +243,8 @@ def rows_for(f: ModuleType, n: int, letters: list, crs: list) -> list:
     ]
     rows += [("fox_coloring_count", str(p), f.colorings_count(crs, p)) for p in (3, 5)]
     rows += [("fox_coloring_count_mod", "3", f.colorings_count(crs, 3))]
+    rows += adequacy_rows(f, crs) + kink_rows(f, crs) + fox_rows(f, crs)
+    rows.append(("burau_matrix", "-", burau(n, letters)))
     if comps >= 2:
         rows.append(("linking_number", "0;1", f.linking_number(crs, 0, 1)))
     r = f.handle_reduce(letters, cap=4096)
@@ -102,10 +256,13 @@ def rows_for(f: ModuleType, n: int, letters: list, crs: list) -> list:
         return rows
     br = f.bracket_state_sum(crs)
     jones = f.jones_from_bracket(br, f.writhe(crs))
+    homfly = f.homfly_skein(crs)
+    vs = [k[0] for k in homfly]  # spec braid_index: (vhi - vlo) / 2 + 1
     rows += [
         ("kauffman_bracket", "-", f.laurent_list(br)),
         ("jones_polynomial", "-", f.laurent_list(jones)),
-        ("homfly_polynomial", "-", f.poly2_list(f.homfly_skein(crs))),
+        ("homfly_polynomial", "-", f.poly2_list(homfly)),
+        ("braid_index_lower_bound", "-", (max(vs) - min(vs)) // 2 + 1),
     ]
     if comps == 1:
         a = f.alexander_bareiss(crs)
