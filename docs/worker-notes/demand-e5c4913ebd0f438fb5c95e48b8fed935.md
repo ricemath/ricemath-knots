@@ -1,3 +1,4 @@
 # demand-e5c4913ebd0f438fb5c95e48b8fed935
 Plan: make wasm/tests/replay.mjs and perl/t read tests/sverif/generated/fresh_points.tsv like capi/tests/replay.rs,
 for exported functions; update docs/sverif/report.md D5 rows + close F3. Tests only, no code fixes.
+- wrote fresh-point block in wasm/tests/replay.mjs; next build wasm and run
