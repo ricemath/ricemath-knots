@@ -28,56 +28,22 @@ enum Fault {
     Unknown,
 }
 
-/// One exception class: name, base class names, C status (`None` for the base class) and doc.
-type ClassSpec = (
-    &'static str,
-    &'static [&'static str],
-    Option<i32>,
-    &'static str,
-);
+/// One exception class: name, base class names, C status (0 for the base class), C kind name
+/// (as `rm_knots_error_kind_name` gives it) and doc.
+type ClassSpec = (&'static str, &'static [&'static str], i32, &'static str, &'static str);
 
 /// The exception classes of `python/pyrmknots/_errors.py`, base class first.
+#[rustfmt::skip]
 const CLASSES: [ClassSpec; 6] = [
-    (
-        "KnotsError",
-        &["Exception"],
-        None,
-        "A C status and its caller-owned detail record.",
-    ),
-    (
-        "InvalidInputError",
-        &["KnotsError", "ValueError"],
-        Some(1),
-        "An input violates the core contract.",
-    ),
-    (
-        "NoValueError",
-        &["KnotsError", "ArithmeticError"],
-        Some(2),
-        "The result exceeds the core capacity.",
-    ),
-    (
-        "NullPointerError",
-        &["KnotsError"],
-        Some(3),
-        "A required C pointer is null.",
-    ),
-    (
-        "PanicError",
-        &["KnotsError"],
-        Some(4),
-        "The core call panicked.",
-    ),
-    (
-        "UnknownError",
-        &["KnotsError"],
-        Some(5),
-        "An unknown or future C error occurred.",
-    ),
+    ("KnotsError", &["Exception"], 0, "ok", "A C status and its caller-owned detail record."),
+    ("InvalidInputError", &["KnotsError", "ValueError"], 1, "invalid_input", "An input violates the core contract."),
+    ("NoValueError", &["KnotsError", "ArithmeticError"], 2, "no_value", "The result exceeds the core capacity."),
+    ("NullPointerError", &["KnotsError"], 3, "null_pointer", "A required C pointer is null."),
+    ("PanicError", &["KnotsError"], 4, "panic", "The core call panicked."),
+    ("UnknownError", &["KnotsError"], 5, "unknown_error", "An unknown or future C error occurred."),
 ];
 
-/// The C status kind (the low byte of the status), the field name and the reason of a fault,
-/// as the C library reports them.
+/// The C status kind, the field name and the reason of a fault, as the C library reports them.
 fn status_of(fault: &Fault) -> (i32, &'static str, &'static str) {
     match fault {
         Fault::Core(Error::InvalidInput { name, reason }) => (1, name, reason),
@@ -88,25 +54,10 @@ fn status_of(fault: &Fault) -> (i32, &'static str, &'static str) {
     }
 }
 
-/// The name of a C status kind, as `rm_knots_error_kind_name` gives it.
-fn kind_name(kind: i32) -> &'static str {
-    match kind {
-        0 => "ok",
-        1 => "invalid_input",
-        2 => "no_value",
-        3 => "null_pointer",
-        4 => "panic",
-        5 => "unknown_error",
-        _ => "unknown",
-    }
-}
-
-/// The exception class name that the ctypes layer raises for a C status kind.
-fn class_name(kind: i32) -> &'static str {
-    CLASSES
-        .iter()
-        .find(|spec| spec.2 == Some(kind))
-        .map_or("UnknownError", |spec| spec.0)
+/// The class spec that the ctypes layer raises for a nonzero C status kind.
+fn spec_of(kind: i32) -> ClassSpec {
+    let found = CLASSES.iter().skip(1).find(|spec| spec.2 == kind);
+    found.copied().unwrap_or(CLASSES[5])
 }
 
 /// Map a Rust error to an instance of the class that the ctypes layer raises for the same C
@@ -114,14 +65,14 @@ fn class_name(kind: i32) -> &'static str {
 fn to_py_err(py: Python<'_>, fault: &Fault) -> PyErr {
     let build = || -> PyResult<PyErr> {
         let (kind, name, reason) = status_of(fault);
-        let kind_name = kind_name(kind);
-        let class = py.import(MODULE)?.getattr(class_name(kind))?;
+        let (class_name, _, _, kind_name, _) = spec_of(kind);
+        let class = py.import(MODULE)?.getattr(class_name)?;
         let error = class.call1((format!("{kind_name} ({name}): {reason}"),))?;
+        for (field, value) in [("kind_name", kind_name), ("name", name), ("reason", reason)] {
+            error.setattr(field, value)?;
+        }
         error.setattr("status", kind)?;
         error.setattr("kind", kind)?;
-        error.setattr("kind_name", kind_name)?;
-        error.setattr("name", name)?;
-        error.setattr("reason", reason)?;
         error.setattr("position", py.None())?;
         Ok(PyErr::from_value(error))
     };
@@ -131,13 +82,8 @@ fn to_py_err(py: Python<'_>, fault: &Fault) -> PyErr {
 /// A sample Rust error for a C status kind; the tests raise it through [`to_py_err`].
 fn sample_fault(kind: i32) -> Fault {
     match kind {
-        1 => Fault::Core(Error::InvalidInput {
-            name: "pd",
-            reason: "sample invalid input",
-        }),
-        2 => Fault::Core(Error::NoValue {
-            reason: "sample no value",
-        }),
+        1 => Fault::Core(Error::InvalidInput { name: "pd", reason: "sample" }),
+        2 => Fault::Core(Error::NoValue { reason: "sample" }),
         3 => Fault::NullPointer { name: "pd" },
         4 => Fault::Panic,
         _ => Fault::Unknown,
@@ -146,83 +92,47 @@ fn sample_fault(kind: i32) -> Fault {
 
 /// Raise the sample Rust error of a C status kind through the error map (a test hook).
 #[pyfunction]
-#[pyo3(name = "_raise_status")]
 fn raise_status(py: Python<'_>, kind: i32) -> PyResult<()> {
     Err(to_py_err(py, &sample_fault(kind)))
 }
 
-/// Make the exception classes and add them to the module.
-fn add_classes(module: &Bound<'_, PyModule>) -> PyResult<()> {
+/// The module `pyrmknots._native_pyo3`: the exception classes, `ABI3_MINIMUM` and the test hook.
+#[pymodule]
+#[pyo3(name = "_native_pyo3")]
+fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let builtins = py.import("builtins")?;
-    let make_type = builtins.getattr("type")?;
-    for (name, bases, status, doc) in CLASSES {
+    for (name, bases, status, _, doc) in CLASSES {
         let mut base_classes = Vec::with_capacity(bases.len());
         for base in bases {
-            let class = match module.getattr(*base) {
-                Ok(class) => class,
-                Err(_) => builtins.getattr(*base)?,
-            };
+            let class = module.getattr(*base).or_else(|_| builtins.getattr(*base))?;
             base_classes.push(class.cast_into::<PyType>()?);
         }
         let namespace = PyDict::new(py);
         namespace.set_item("__module__", MODULE)?;
         namespace.set_item("__doc__", doc)?;
-        if let Some(status) = status {
+        if status != 0 {
             namespace.set_item("STATUS", status)?;
         }
         let bases = PyTuple::new(py, base_classes)?;
-        let class = make_type.call1((name, bases, namespace))?;
-        module.add(name, class)?;
+        module.add(name, builtins.getattr("type")?.call1((name, bases, namespace))?)?;
     }
-    Ok(())
-}
-
-/// The module `pyrmknots._native_pyo3`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
-fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
-    add_classes(module)?;
     module.add("ABI3_MINIMUM", (3, 11))?;
-    module.add_function(wrap_pyfunction!(raise_status, module)?)?;
-    Ok(())
+    module.add_function(wrap_pyfunction!(raise_status, module)?)
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{CLASSES, Error, Fault, class_name, kind_name, sample_fault, status_of};
+    use super::{sample_fault, spec_of, status_of};
 
     #[test]
-    fn core_errors_map_to_the_c_status() {
-        let invalid = Fault::Core(Error::InvalidInput {
-            name: "pd",
-            reason: "r",
-        });
-        assert_eq!(status_of(&invalid), (1, "pd", "r"));
-        assert_eq!(
-            status_of(&Fault::Core(Error::NoValue { reason: "r" })),
-            (2, "", "r")
-        );
-        assert_eq!(status_of(&Fault::NullPointer { name: "out" }).0, 3);
-        assert_eq!(status_of(&Fault::Panic).0, 4);
-        assert_eq!(status_of(&Fault::Unknown).0, 5);
-    }
-
-    #[test]
-    fn each_status_has_its_class() {
-        let names = [
-            "InvalidInputError",
-            "NoValueError",
-            "NullPointerError",
-            "PanicError",
-            "UnknownError",
-        ];
-        for (kind, name) in (1..=5).zip(names) {
-            assert_eq!(class_name(status_of(&sample_fault(kind)).0), name);
+    fn each_rust_error_maps_to_the_class_of_its_c_status() {
+        let names = ["InvalidInputError", "NoValueError", "NullPointerError", "PanicError"];
+        for (kind, name) in (1..=4).zip(names) {
+            assert_eq!(spec_of(status_of(&sample_fault(kind)).0).0, name);
         }
-        assert_eq!(class_name(99), "UnknownError");
-        assert_eq!(kind_name(1), "invalid_input");
-        assert_eq!(kind_name(99), "unknown");
-        assert_eq!(CLASSES.len(), 6);
+        assert_eq!(spec_of(status_of(&sample_fault(9)).0).0, "UnknownError");
+        assert_eq!(spec_of(99).0, "UnknownError");
+        assert_eq!(status_of(&sample_fault(1)), (1, "pd", "sample"));
     }
 }
