@@ -5,3 +5,4 @@ check_lints rejects a noqa comment in python/setup.py. Plan: remove the noqa com
 by restructuring the code so ruff does not need it, then run tools/gate.sh until GATE GREEN.
 
 - start: found the finding; searching for noqa in python/.
+- 2026-12-07T19:25:36Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-3250d7a66ab84e33a92db6ecedba32dc.md, python/setup.py.
