@@ -2,7 +2,7 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use FindBin ();
+use FindBin      ();
 use Math::BigInt ();
 use lib "$FindBin::Bin/../lib", "$FindBin::Bin/lib";
 use Fixture;
@@ -11,9 +11,8 @@ use Math::RiceMath::Knots ();
 # Replay of every row of tests/sverif/generated/fresh_points.tsv (generator values) for each
 # function that the package exports. A diagram input is the braid closure of the row braid,
 # as in capi/tests/replay.rs.
-my $Br = Math::RiceMath::Knots::BraidWord();
-my %CLASS
-    = map { $_ => 1 } qw(BraidWord PdCode Roles LaurentPoly Poly2);
+my $Br       = Math::RiceMath::Knots::BraidWord();
+my %CLASS    = map { $_ => 1 } qw(BraidWord PdCode Roles LaurentPoly Poly2);
 my %EXPORTED = map { $_ => 1 } grep { !$CLASS{$_} } @Math::RiceMath::Knots::EXPORT_OK;
 my %BRAID_INPUT
     = map { $_ => 1 } qw(braid_closure exponent_sum handle_reduce is_trivial_braid burau_matrix);
@@ -60,7 +59,7 @@ sub run_row {
     }
     if ( $BRAID_INPUT{$f} ) {
         my $v = $call->($a);
-        return diagram($v)                     if $f eq 'braid_closure';
+        return diagram($v)                       if $f eq 'braid_closure';
         return [ $v->strands, @{ $v->letters } ] if $f eq 'handle_reduce';
         return [ 0 + $v ];
     }
@@ -99,7 +98,9 @@ subtest 'fresh points replay' => sub {
     }
     is( scalar keys %counts, $FRESH_FUNCTIONS, 'functions with fresh rows' );
     ok( $counts{arf_invariant} && $counts{fox_coloring_count_mod}, 'arf and coloring mod rows' );
-    note( 'fresh rows: ' . ( 0 + map { $counts{$_} } keys %counts ) );
+    my $total = 0;
+    $total += $_ for values %counts;
+    note("fresh rows: $total");
 };
 
 done_testing;
