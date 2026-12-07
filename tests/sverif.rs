@@ -8,27 +8,48 @@ use std::path::PathBuf;
 use ricemath_knots::alexander::{
     alexander_polynomial, arf_invariant, conway_polynomial, knot_determinant,
 };
-use ricemath_knots::colorings::{fox_coloring_count, fox_coloring_count_mod, is_tricolorable};
-use ricemath_knots::dehornoy::{braids_equal, handle_reduce, is_trivial_braid, sigma_compare};
+use ricemath_knots::bracket::{
+    all_a_state_circles, all_b_state_circles, is_minus_adequate, is_plus_adequate,
+};
+use ricemath_knots::colorings::{
+    fox_coloring_count, fox_coloring_count_mod, is_fox_colorable, is_tricolorable,
+};
+use ricemath_knots::dehornoy::{
+    braids_equal, burau_matrix, handle_reduce, is_trivial_braid, sigma_compare,
+};
+use ricemath_knots::homfly::braid_index_lower_bound;
+use ricemath_knots::moves::{kink_count, remove_kinks};
 use ricemath_knots::{
-    BraidWord, Error, PdCode, braid_closure, component_count, exponent_sum, homfly_polynomial,
-    is_alternating, jones_polynomial, kauffman_bracket, linking_number, mirror,
+    BraidWord, Error, LaurentPoly, PdCode, braid_closure, component_count, exponent_sum,
+    homfly_polynomial, is_alternating, jones_polynomial, kauffman_bracket, linking_number, mirror,
     seifert_circle_count, writhe,
 };
 
-/// The functions of the spec lists that have no fresh row: no route O oracle in
-/// tools/oracle/formulas.py for them (reported in docs/sverif/report.md).
-const NOT_COVERED: [&str; 9] = [
-    "all_a_state_circles",
-    "all_b_state_circles",
-    "is_plus_adequate",
-    "is_minus_adequate",
-    "is_fox_colorable",
-    "burau_matrix",
-    "braid_index_lower_bound",
-    "kink_count",
-    "remove_kinks",
-];
+/// The functions of the spec lists that have no fresh row (reported in docs/sverif/report.md).
+/// Every spec function has a route O oracle in tools/sverif/fresh_points.py today.
+const NOT_COVERED: [&str; 0] = [];
+
+/// The unreduced Burau matrix as `n`, then per entry (row-major) the coefficient count and the
+/// Laurent encoding (nothing more for zero).
+fn burau(b: &BraidWord) -> Result<Vec<i128>, Error> {
+    let n = b.strands();
+    let mut out = vec![LaurentPoly::default(); n * n];
+    let size = burau_matrix(b, &mut out)?;
+    let mut v = vec![i128::try_from(n).unwrap()];
+    for p in out.iter().take(size) {
+        v.push(i128::try_from(p.coefficients().len()).unwrap());
+        v.extend(common::laurent(p));
+    }
+    Ok(v)
+}
+
+/// The kink-free diagram as a PD code, then the count of split circles.
+fn kinks_removed(pd: &PdCode) -> Result<Vec<i128>, Error> {
+    let (r, circles) = remove_kinks(pd)?;
+    let mut v = common::pd(&r);
+    v.push(i128::try_from(circles).unwrap());
+    Ok(v)
+}
 
 fn word(text: &str) -> BraidWord {
     let (n, letters) = text.split_once(':').unwrap();
@@ -75,6 +96,15 @@ fn crate_value(f: &str, braids: &str, ints: &str) -> Result<Vec<i128>, Error> {
         "conway_polynomial" => conway_polynomial(&pd).map(|p| common::laurent(&p)),
         "knot_determinant" => knot_determinant(&pd).map(common::one),
         "arf_invariant" => arf_invariant(&pd).map(common::one),
+        "all_a_state_circles" => Ok(common::one(all_a_state_circles(&pd))),
+        "all_b_state_circles" => Ok(common::one(all_b_state_circles(&pd))),
+        "is_plus_adequate" => Ok(common::flag(is_plus_adequate(&pd))),
+        "is_minus_adequate" => Ok(common::flag(is_minus_adequate(&pd))),
+        "is_fox_colorable" => is_fox_colorable(&pd, k[0]).map(common::flag),
+        "burau_matrix" => burau(&b),
+        "braid_index_lower_bound" => braid_index_lower_bound(&pd).map(common::one),
+        "kink_count" => Ok(common::one(kink_count(&pd))),
+        "remove_kinks" => kinks_removed(&pd),
         other => panic!("unknown function {other}"),
     }
 }
@@ -279,7 +309,7 @@ fn crossing_count_limits() {
     assert_eq!(m.crossings().len(), 64);
     assert!(seifert_circle_count(&pd) > 0);
     let _ = is_alternating(&pd);
-    let _ = ricemath_knots::moves::kink_count(&pd);
+    let _ = kink_count(&pd);
 }
 
 /// D4.2, D4.3, D4.12: Alexander symmetry, Delta(1) = 1, mirror identities on fresh diagrams.
@@ -345,8 +375,8 @@ fn coloring_and_kink_properties() {
             );
         }
         // The second value is the count of split circles (spec/kinks.yaml), not of kinks.
-        let (r, _circles) = ricemath_knots::moves::remove_kinks(&pd).unwrap();
-        assert_eq!(ricemath_knots::moves::kink_count(&r), 0);
+        let (r, _circles) = remove_kinks(&pd).unwrap();
+        assert_eq!(kink_count(&r), 0);
         assert!(r.crossings().len() <= pd.crossings().len());
     }
 }
