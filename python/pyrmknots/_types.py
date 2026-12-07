@@ -22,7 +22,7 @@ def pd_rows(value: object) -> tuple[tuple[int, ...], ...]:
     A buffer (bytes, bytearray, array.array("B"), memoryview) must be one-dimensional,
     C-contiguous, of format "B" and of a length that is a multiple of 4.
     """
-    source = cast(Any, getattr(value, "crossings", value))
+    source = cast("Any", getattr(value, "crossings", value))
     try:
         view = memoryview(source)
     except TypeError:
