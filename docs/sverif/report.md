@@ -106,7 +106,7 @@ Fresh points: `python3 -I tools/sverif/fresh_points.py` writes tests/sverif/gene
 - Recheck 2: the gate call with `TMPDIR=` and `XDG_CACHE_HOME=` overrides was refused again by the permission mode; `bash tools/gate.sh` ran with the session TMPDIR. It exited 0 and its last line is `GATE GREEN`. The run started before the last text edits of docs/sverif/report.md and docs/sverif/followups.md; those edits change no code or test.
 - Recheck 2: upstream code is still not installed (route X SKIPPED as before); no statement of the table is SKIPPED, so no mpmath retry was needed and the TSV was not regenerated.
 - Grade of recheck 1: B at af99186 (F4 was added after it by KNOTS-SVERIF-FIX-R2-2).
-- Recheck 3: the gate call with `TMPDIR=` and `XDG_CACHE_HOME=` overrides was refused by the permission mode; `bash tools/gate.sh` ran with the session TMPDIR (result in D7.7 history below). Upstream code is still not installed (route X SKIPPED as before).
+- Recheck 3: the gate call with `TMPDIR=` and `XDG_CACHE_HOME=` overrides was refused by the permission mode; `bash tools/gate.sh` ran with the session TMPDIR, exited 0 and its last line is `GATE GREEN`; a second run after the edits of this row also gave `GATE GREEN`. Upstream code is still not installed (route X SKIPPED as before).
 - Grade of recheck 2: C at ddbbc9e.
 
 SVERIF: A 2026-12-07 0b4b0abf
