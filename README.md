@@ -60,19 +60,30 @@ Fallible functions return `Result` with the value type shown below and `Error`.
 | `exponent_sum` | `i32`, signed letter count | `word` | Sum of generator signs, equal to the writhe of a representable closure. |
 | `kauffman_bracket` | `LaurentPoly` in `A` | `pd`, at most 24 crossings | Kauffman state sum; bracket of the unknot is 1; depends on the diagram. |
 | `jones_polynomial` | `LaurentPoly` in `s = t^(1/2)` | `pd`, at most 24 crossings | Writhe-normalized bracket; unknot gives 1. |
+| `all_a_state_circles` | `usize`, circles of the all-A state | `pd` | Smooths every crossing as `(a, b), (c, d)`; the unknot code has one circle. |
+| `all_b_state_circles` | `usize`, circles of the all-B state | `pd` | Smooths every crossing the other way; the unknot code has one circle. |
+| `is_plus_adequate` | `bool`, whether the diagram is plus-adequate | `pd` | No crossing of the all-A state joins a circle to itself. |
+| `is_minus_adequate` | `bool`, whether the diagram is minus-adequate | `pd` | No crossing of the all-B state joins a circle to itself. |
 | `alexander_polynomial` | `LaurentPoly` in `t` | One-component `pd`, at most 20 crossings | Alexander minor; symmetric, with value 1 at `t = 1`. |
 | `conway_polynomial` | `LaurentPoly` in `z` | One-component `pd`, at most 20 crossings | Converts Alexander using `z = t^(1/2) - t^(-1/2)`. |
 | `knot_determinant` | `u64`, knot determinant | One-component `pd`, at most 20 crossings | Absolute value of Alexander at `t = -1`. |
+| `arf_invariant` | `u8`, Arf invariant 0 or 1 | One-component `pd`, at most 20 crossings | Conway coefficient of `z^2` modulo 2. |
 | `homfly_polynomial` | `Poly2` in `v`, `z` | `pd`, at most 20 crossings | Descending skein recursion; `v^-1 P(L+) - v P(L-) = z P(L0)`. |
+| `braid_index_lower_bound` | `usize`, lower bound of the braid index | `pd`, at most 20 crossings | From the `v` span of HOMFLY-PT; not the exact braid index in general. |
 | `handle_reduce` | `BraidWord`, handle-reduced word | `word` | Dehornoy reduction; output must fit 64 letters; not a canonical normal form. |
 | `is_trivial_braid` | `bool`, whether braid is the identity | `word` | Tests whether handle reduction gives the empty word. |
 | `braids_equal` | `bool`, equality in the braid group | `a`, `b` with equal strand counts | Reduces `a^-1 b`. |
 | `sigma_compare` | `core::cmp::Ordering`, Dehornoy order | `a`, `b` with equal strand counts | Smallest generator sign in reduced `a^-1 b` determines order. |
+| `burau_matrix` | `usize`, entries written to `out` | `b`, `out` with at least `b.strands()^2` entries | Unreduced Burau matrix in `t`, row-major, as `LaurentPoly` entries. |
 | `fox_coloring_count` | `u128`, number of Fox `p`-colourings | `pd`, prime `p < 2^16` | Gaussian elimination over `GF(p)`; includes monochromatic colourings. |
 | `is_tricolorable` | `bool`, existence of a nonconstant Fox 3-colouring | `pd` | Checks nullity over `GF(3)` without forming the colouring count. |
+| `fox_coloring_count_mod` | `u128`, number of Fox `n`-colourings | `pd`, modulus `2 <= n < 2^16` | Prime-power elimination and the Chinese remainder theorem; includes constant colourings. |
+| `is_fox_colorable` | `bool`, existence of a nonconstant Fox `n`-colouring | `pd`, modulus `2 <= n < 2^16` | Compares kernel exponents without forming the count. |
 | `mirror` | `PdCode`, mirror image | `pd` | Changes every crossing; preserves labels. |
 | `seifert_circle_count` | `usize`, number of Seifert circles | `pd` | Counts circles after oriented smoothing at every crossing. |
 | `is_alternating` | `bool`, whether the diagram alternates | `pd` | Tests under/over alternation of this diagram; true for the unknot code. |
+| `kink_count` | `usize`, number of Reidemeister I kinks | `pd` | Counts crossings that are kinks in this diagram. |
+| `remove_kinks` | `(PdCode, usize)`, diagram and dropped circles | `pd` | Smooths kinks one at a time until none is left. |
 
 ## Check inputs and handle errors
 
