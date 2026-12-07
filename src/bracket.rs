@@ -126,7 +126,7 @@ fn two_strand_bracket(pd: &PdCode) -> Result<Option<LaurentPoly>, Error> {
         let sign = i32::from(letter);
         joined = identity
             .shifted(-sign)?
-            .checked_sub(&joined.shifted(-3 * sign)?)?;
+            .checked_sub(&joined.shifted(-3 / sign)?)?;
         identity = identity.shifted(sign)?;
     }
     // Closing I gives two circles; closing E gives one.
