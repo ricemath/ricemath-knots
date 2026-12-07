@@ -5,6 +5,8 @@ import os
 import sys
 from pathlib import Path
 
+from ._types import LibraryNotFoundError
+
 Pd = type(
     "Pd",
     (ct.Structure,),
@@ -96,10 +98,6 @@ PROTOTYPES += [
         ct.c_int32,
     )
 ]
-
-
-class LibraryNotFoundError(OSError):
-    """The configured or repository library could not be loaded."""
 
 
 def load() -> ct.CDLL:
