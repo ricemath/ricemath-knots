@@ -195,8 +195,9 @@ FRESH = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_poin
 FRESH_FUNCTIONS = 31
 
 
-def fresh_poly2(result: Any) -> list[int]:
+def fresh_poly2(value: object) -> list[int]:
     """Encode a Poly2 as v low, z low, v span, z span, then the dense coefficient box."""
+    result = cast("Any", value)
     cells = [
         (v, z) for v in range(-32, 32) for z in range(-12, 20) if result.coeffs[v + 32][z + 12]
     ]
