@@ -140,6 +140,8 @@ func freshEncode(v any) []string {
 		return encodeHomfly(&p)
 	case BraidWord:
 		return vectors(p.Strands(), " ", p.Letters())
+	case []string:
+		return p
 	default:
 		return replayEncode(v)
 	}
@@ -176,6 +178,10 @@ func freshCall(t *testing.T, function, braid, ints string) (any, error) {
 		return FoxColoringCount(closure(), parse[uint32](t, ints))
 	case "fox_coloring_count_mod":
 		return FoxColoringCountMod(closure(), parse[uint32](t, ints))
+	case "is_fox_colorable":
+		return IsFoxColorable(closure(), parse[uint32](t, ints))
+	case "burau_matrix", "remove_kinks":
+		return freshVector(t, function, &a, closure)
 	}
 	f, ok := map[string]any{
 		"component_count": ComponentCount, "writhe": Writhe, "mirror": Mirror,
@@ -184,6 +190,9 @@ func freshCall(t *testing.T, function, braid, ints string) (any, error) {
 		"alexander_polynomial": AlexanderPolynomial, "conway_polynomial": ConwayPolynomial,
 		"knot_determinant": KnotDeterminant, "arf_invariant": ArfInvariant,
 		"is_tricolorable": IsTricolorable, "homfly_polynomial": HomflyPolynomial,
+		"all_a_state_circles": AllAStateCircles, "all_b_state_circles": AllBStateCircles,
+		"is_plus_adequate": IsPlusAdequate, "is_minus_adequate": IsMinusAdequate,
+		"braid_index_lower_bound": BraidIndexLowerBound, "kink_count": KinkCount,
 	}[function]
 	require(t, ok, "no Go function for "+function)
 	out := reflect.ValueOf(f).Call([]reflect.Value{reflect.ValueOf(closure())})
@@ -194,8 +203,27 @@ func freshCall(t *testing.T, function, braid, ints string) (any, error) {
 	return out[0].Interface(), nil
 }
 
+// freshVector encodes the results with more than one part: the Burau matrix as strands, then the
+// coefficient count and Laurent words per entry; the kink-free diagram as PD words, then circles.
+func freshVector(t *testing.T, function string, a *BraidWord, closure func() *PdCode) ([]string, error) {
+	t.Helper()
+	if function == "remove_kinks" {
+		r, circles, err := RemoveKinks(closure())
+		return append(pd(&r), vectors(circles)...), err
+	}
+	n := a.Strands()
+	m := make([]LaurentPoly, n*n)
+	size, err := BurauMatrix(a, m)
+	v := vectors(n)
+	for k := 0; err == nil && k < size; k++ {
+		v = append(v, vectors(len(m[k].Coefficients()))...)
+		v = append(v, laurent(&m[k])...)
+	}
+	return v, err
+}
+
 // Given the generated fresh points, when every row is replayed through the Go functions,
-// then each result equals the generator value and all 22 functions of the file are covered.
+// then each result equals the generator value and all 31 functions of the file are covered.
 func TestReplayFreshPoints(t *testing.T) {
 	table, err := fixture.Read("../tests/sverif/generated/fresh_points.tsv")
 	require(t, err == nil, err)
@@ -207,6 +235,6 @@ func TestReplayFreshPoints(t *testing.T) {
 			t.Errorf("%s %s: got %v (%v), want %s", row[0], row[1], freshEncode(got), e, row[3])
 		}
 	}
-	require(t, len(counts) == 22, counts)
+	require(t, len(counts) == 31, counts)
 	t.Logf("fresh replay: %d rows, %d functions", len(table.Rows), len(counts))
 }
