@@ -351,55 +351,164 @@ fn coloring_and_kink_properties() {
     }
 }
 
-#[test]
-fn zz_probe() {
-    let t = closure(2, &[1; 3]);
-    eprintln!("trefoil {:?}", t.crossings());
-    let h = closure(2, &[1; 2]);
-    eprintln!("hopf {:?}", h.crossings());
-    for c in [
-        vec![[0, 0, 1, 1]],
-        vec![[1, 1, 3, 3]],
-        vec![[1, 1, 1, 2]],
-        vec![[2, 1, 1, 2]],
-        vec![[1, 2, 1, 2]],
-        vec![[1, 2, 2, 1]],
-        vec![[1, 3, 2, 4], [3, 1, 4, 2]],
-        vec![[1, 4, 2, 3], [3, 1, 4, 2]],
-        vec![[1, 3, 2, 4], [4, 2, 3, 1]],
-        vec![[1, 2, 2, 3], [3, 4, 4, 1]],
-    ] {
-        eprintln!("{c:?} -> {:?}", PdCode::new(&c));
-    }
-    let hopf = h.crossings();
-    let mut nine = Vec::new();
-    for k in 0..10u8 {
-        nine.extend(hopf.iter().map(|x| x.map(|l| l + 4 * k)));
-    }
-    let split = PdCode::new(&nine);
-    eprintln!("split10 {:?}", split.map(|p| p.component_count()));
-    let s9 = PdCode::new(&nine[..18]).unwrap();
-    eprintln!("fox9 {:?}", fox_coloring_count(&s9, 65521));
-    eprintln!("mod9 {:?}", fox_coloring_count_mod(&s9, 65535));
-    let s10 = PdCode::new(&nine).unwrap();
-    eprintln!("homfly10 {:?}", homfly_polynomial(&s10).map(|_| ()));
-    let start = std::time::Instant::now();
-    eprintln!("bracket24 {:?}", kauffman_bracket(&closure(2, &[1; 24])).map(|_| ()));
-    eprintln!("jones24 {:?}", jones_polynomial(&closure(3, &[1, -2].repeat(12))).map(|_| ()));
-    eprintln!("time {:?}", start.elapsed());
-    let mut long = vec![2_i8];
-    long.extend([3_i8, 4].repeat(31));
-    long.push(-2);
-    eprintln!("hr {:?}", handle_reduce(&BraidWord::new(5, &long).unwrap()).map(|r| r.len()));
-    let b = BraidWord::new(2, &[1; 64]).unwrap();
-    let mut out = [ricemath_knots::LaurentPoly::zero(); 4];
-    eprintln!("burau {:?}", ricemath_knots::dehornoy::burau_matrix(&b, &mut out));
-    let b = BraidWord::new(3, &[1, -2].repeat(32)).unwrap();
-    let mut out = [ricemath_knots::LaurentPoly::zero(); 9];
-    eprintln!("burau3 {:?}", ricemath_knots::dehornoy::burau_matrix(&b, &mut out));
-    eprintln!("burau short {:?}", ricemath_knots::dehornoy::burau_matrix(&b, &mut out[..8]));
-    eprintln!("closure {:?}", braid_closure(&BraidWord::new(4, &[1, 1]).unwrap()));
-    let d = alexander_polynomial(&closure(2, &[1; 19])).unwrap();
-    eprintln!("eval {:?}", d.evaluate(i64::MAX));
-    eprintln!("bi21 {:?}", ricemath_knots::homfly::braid_index_lower_bound(&closure(2, &[1; 21])));
+fn no_value<V: core::fmt::Debug>(r: Result<V, Error>) {
+    assert!(
+        matches!(r, Err(Error::NoValue { .. })),
+        "expected NoValue, got {r:?}"
+    );
 }
+
+/// `k` split copies of the Hopf link closure, the labels of copy `c` moved up by `4 c`.
+fn split_hopf(k: u8) -> PdCode {
+    let hopf = closure(2, &[1; 2]);
+    let mut all = Vec::new();
+    for c in 0..k {
+        all.extend(hopf.crossings().iter().map(|x| x.map(|l| l + 4 * c)));
+    }
+    PdCode::new(&all).unwrap()
+}
+
+/// D3.3: one malformed PD code per rule of `PdCode::new`.
+#[test]
+fn pd_code_malformed() {
+    // The labels of the trefoil closure with 1 and 3 exchanged: not consecutive along the knot.
+    let swap = |l: u8| match l {
+        1 => 3,
+        3 => 1,
+        o => o,
+    };
+    let trefoil: Vec<[u8; 4]> = closure(2, &[1; 3])
+        .crossings()
+        .iter()
+        .map(|x| x.map(swap))
+        .collect();
+    let cases: [(&str, Vec<[u8; 4]>); 6] = [
+        ("label 0", vec![[0, 0, 1, 1]]),
+        ("label above 2n", vec![[1, 1, 3, 3]]),
+        ("label three times", vec![[1, 1, 1, 2]]),
+        ("labels not consecutive", trefoil),
+        ("not planar", vec![[1, 2, 1, 2]]),
+        ("not planar, 2 crossings", vec![[1, 4, 2, 3], [3, 1, 4, 2]]),
+    ];
+    for (rule, code) in cases {
+        let r = PdCode::new(&code);
+        eprintln!("{rule}: {r:?}");
+        assert_eq!(invalid_name(r), "crossings", "{rule}");
+    }
+}
+
+/// D3.5: the bracket accepts a 24-crossing diagram and refuses 25.
+#[test]
+fn bracket_accepts_24_crossings() {
+    assert_eq!(invalid_name(kauffman_bracket(&closure(2, &[1; 25]))), "pd");
+    assert_eq!(invalid_name(jones_polynomial(&closure(2, &[1; 25]))), "pd");
+    let start = std::time::Instant::now();
+    assert!(kauffman_bracket(&closure(2, &[1; 24])).is_ok());
+    eprintln!("bracket of 24 crossings: {:?}", start.elapsed());
+}
+
+/// D3.8: HOMFLY-PT and the braid index bound refuse 21 crossings; a result outside the
+/// window of `Poly2` is `NoValue` (ten split Hopf links: z exponent below -12).
+#[test]
+fn homfly_limits() {
+    let pd = closure(2, &[1; 21]);
+    assert_eq!(invalid_name(homfly_polynomial(&pd)), "pd");
+    assert_eq!(
+        invalid_name(ricemath_knots::homfly::braid_index_lower_bound(&pd)),
+        "pd"
+    );
+    let ten = split_hopf(10);
+    assert_eq!(ten.crossings().len(), 20);
+    no_value(homfly_polynomial(&ten));
+    no_value(ricemath_knots::homfly::braid_index_lower_bound(&ten));
+}
+
+/// D3.9: a fresh 64-letter word whose reduced word has more than 64 letters is `NoValue`.
+#[test]
+fn handle_reduce_long_result() {
+    let mut letters = vec![2_i8];
+    letters.extend([3_i8, 4].repeat(31));
+    letters.push(-2);
+    let b = BraidWord::new(5, &letters).unwrap();
+    no_value(handle_reduce(&b));
+}
+
+/// D3.10: Burau refuses a short `out` buffer and the strand counts 1 and 17 (at `BraidWord::new`).
+#[test]
+fn burau_limits() {
+    use ricemath_knots::LaurentPoly;
+    use ricemath_knots::dehornoy::burau_matrix;
+    assert!(BraidWord::new(1, &[]).is_err());
+    assert!(BraidWord::new(17, &[]).is_err());
+    let b = BraidWord::new(3, &[1, -2].repeat(32)).unwrap();
+    let mut out = [LaurentPoly::zero(); 9];
+    assert_eq!(invalid_name(burau_matrix(&b, &mut out[..8])), "out");
+    assert_eq!(burau_matrix(&b, &mut out).unwrap(), 9);
+    let b = BraidWord::new(2, &[1; 64]).unwrap();
+    assert_eq!(burau_matrix(&b, &mut out).unwrap(), 4);
+}
+
+/// D3.11, D3.12, D3.15: a count above u128 is `NoValue`, never a wrapped value.
+#[test]
+fn coloring_count_overflow() {
+    let nine = split_hopf(9);
+    assert_eq!(component_count(&nine), 18);
+    no_value(fox_coloring_count(&nine, 65521));
+    no_value(fox_coloring_count_mod(&nine, 65535));
+    // Fewer copies fit: one Hopf link at p = 65521 gives p colorings (determinant 2).
+    assert_eq!(fox_coloring_count(&split_hopf(1), 65521).unwrap(), 65521);
+}
+
+/// D3.17: the `name` of every refusal collected here is in the list of PLAN.md C3 or is a
+/// function argument name (`out` of `burau_matrix`, `roles` of `PdCode::from_oriented`).
+#[test]
+fn error_names_listed() {
+    let allowed = [
+        "crossings",
+        "roles",
+        "crossing",
+        "strands",
+        "letters",
+        "pd",
+        "b",
+        "i",
+        "j",
+        "p",
+        "t",
+        "n",
+        "out",
+    ];
+    let pd = closure(2, &[1; 3]);
+    let link = closure(2, &[1; 2]);
+    let big = closure(2, &[1; 25]);
+    let names = [
+        invalid_name(PdCode::new(&[[0, 0, 1, 1]])),
+        invalid_name(BraidWord::new(1, &[])),
+        invalid_name(BraidWord::new(2, &[1; 65])),
+        invalid_name(pd.switched(9)),
+        invalid_name(kauffman_bracket(&big)),
+        invalid_name(homfly_polynomial(&big)),
+        invalid_name(alexander_polynomial(&link)),
+        invalid_name(braid_closure(&BraidWord::new(4, &[1]).unwrap())),
+        invalid_name(braids_equal(&word("2:1"), &word("3:1"))),
+        invalid_name(linking_number(&link, 2, 0)),
+        invalid_name(linking_number(&link, 0, 2)),
+        invalid_name(fox_coloring_count(&pd, 4)),
+        invalid_name(fox_coloring_count_mod(&pd, 1)),
+        invalid_name(alexander_polynomial(&pd).unwrap().evaluate(2)),
+    ];
+    for n in names {
+        assert!(allowed.contains(&n), "name {n} is not in the list");
+    }
+}
+
+/// D3.20: a word that does not touch every strand position is refused with name `b`.
+#[test]
+fn closure_needs_every_strand() {
+    let b = BraidWord::new(4, &[1, 1]).unwrap();
+    assert_eq!(invalid_name(braid_closure(&b)), "b");
+    let b = BraidWord::new(4, &[1, 3]).unwrap();
+    assert_eq!(invalid_name(braid_closure(&b)), "b");
+    assert!(braid_closure(&BraidWord::new(4, &[1, 2, 3]).unwrap()).is_ok());
+}
+
