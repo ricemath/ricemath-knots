@@ -8,3 +8,4 @@ by restructuring the code so ruff does not need it, then run tools/gate.sh until
 - 2026-12-07T19:25:36Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-3250d7a66ab84e33a92db6ecedba32dc.md, python/setup.py.
 - 2026-12-07T19:26:36Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-3250d7a66ab84e33a92db6ecedba32dc.md, python/setup.py.
 - 2026-12-07T19:27:37Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-3250d7a66ab84e33a92db6ecedba32dc.md, python/setup.py.
+- 2026-12-07T19:29:37Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-3250d7a66ab84e33a92db6ecedba32dc.md, python/setup.py.
