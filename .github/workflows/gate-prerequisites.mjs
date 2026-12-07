@@ -201,6 +201,90 @@ for (const field of ['doi', 'publication_date', 'orcid']) {
   });
 }
 
+const packageFiles = [
+  'Cargo.toml', 'Cargo.toml.orig', 'Cargo.lock', '.cargo_vcs_info.json', 'README.md', 'LICENSE-MIT',
+  'LICENSE-APACHE', 'NOTICE', 'PROVENANCE.md', 'CHANGELOG.md', 'CITATION.cff', 'src/lib.rs',
+  'tests/doc_examples.rs', 'examples/validation_report.rs', 'docs/guide/index.md',
+  'spec/arf.yaml', 'tools/gate.sh', 'tools/lint/check_fn_docs.py',
+];
+
+function runPackageCheck(list, exitCode = 0) {
+  const script = gate.match(/python3 -I - <<'PYPACKAGE'\n([\s\S]*?)\nPYPACKAGE/);
+  assert.ok(script, 'the gate must contain the crates.io package step');
+  const root = mkdtempSync(join(tmpdir(), 'gate-package-'));
+  try {
+    const bin = join(root, 'bin');
+    mkdirSync(bin);
+    writeFileSync(join(root, 'list.txt'), list.map((path) => `${path}\n`).join(''));
+    writeFileSync(join(bin, 'cargo'), `#!/bin/sh\ncat "${join(root, 'list.txt')}"\nexit ${exitCode}\n`,
+      { mode: 0o755 });
+    for (const name of ['Cargo.toml', 'README.md']) writeFileSync(join(root, name), `${name}\n`);
+    return spawnSync('python3', ['-I', '-c', script[1]], {
+      cwd: root, encoding: 'utf8', timeout: 3000,
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test('Given the package list of this repository, when the gate checks it, then it passes with count and size', () => {
+  const result = runPackageCheck(packageFiles);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /^crates\.io package: 18 files, archive \d+ bytes$/m);
+});
+
+test('Given a package list with tools/lint/run.sh, when checked, then the gate names the path', () => {
+  const result = runPackageCheck([...packageFiles, 'tools/lint/run.sh']);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /gate: ERROR: crates\.io package: path not allowed in the package: tools\/lint\/run\.sh/);
+});
+
+test('Given a package list with the extra path PLAN.md, when checked, then the gate names the path', () => {
+  const result = runPackageCheck([...packageFiles, 'PLAN.md']);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /path not allowed in the package: PLAN\.md/);
+});
+
+test('Given a package list without LICENSE-MIT, when checked, then the gate rejects it', () => {
+  const result = runPackageCheck(packageFiles.filter((path) => path !== 'LICENSE-MIT'));
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /required file missing from the package: LICENSE-MIT/);
+});
+
+test('Given a cargo that exits 1, when the package step runs, then the gate fails', () => {
+  const result = runPackageCheck(packageFiles, 1);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /gate: ERROR: crates\.io package: cargo package --list failed/);
+});
+
+test('Given release.yml, when read, then it runs on v tags only and publishes with trusted publishing', () => {
+  const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /^name: release$/m);
+  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:\n/m);
+  assert.doesNotMatch(workflow, /secrets\./);
+  assert.match(workflow, /^# This file has never run\./);
+  for (const line of workflow.split('\n').filter((line) => line.includes('uses:'))) {
+    assert.match(line, /uses: [\w-]+\/[\w-]+@[a-f0-9]{40} # v[\d.]+$/);
+  }
+  const [head, publish] = workflow.split('\n  publish-crate:\n');
+  assert.ok(publish, 'release.yml must have the job publish-crate');
+  assert.doesNotMatch(head, /id-token/);
+  assert.equal(workflow.match(/id-token: write/g).length, 1);
+  assert.match(publish, /^ {4}needs: check$/m);
+  assert.match(publish, /^ {4}environment: crates-io$/m);
+  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {6}id-token: write\n/m);
+  for (const text of ['nice -n 10 tools/gate.sh', 'test "${GITHUB_REF_NAME}" = "v${v}"',
+    'cargo publish --dry-run --locked']) {
+    assert.ok(head.includes(text), `job check must run ${text}`);
+  }
+  assert.ok(head.indexOf('tools/gate.sh') < head.indexOf('--dry-run'));
+  assert.match(publish, /id: exists/);
+  assert.match(publish, /curl -sf https:\/\/index\.crates\.io\/ri\/ce\/ricemath-knots/);
+  assert.match(publish, /rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n {8}id: auth\n {8}if: steps\.exists\.outputs\.found == 'false'/);
+  assert.match(publish, /run: cargo publish --locked\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+});
+
 test('Given CI, when push or pull_request occurs, then pinned actions provision tools and run the gate in order', () => {
   const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
   assert.match(workflow, /^name: gate$/m);
