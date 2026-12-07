@@ -330,16 +330,6 @@ mod replay {
                 })
             }
             "arf_invariant" => one!(row.pd(), &["pd"], ricemath_knots::alexander::arf_invariant, rm_knots_arf_invariant, 99_i32),
-            "fox_coloring_count_mod" => {
-                let (input, built) = row.pd();
-                let n = u32::try_from(row.ints[0]).unwrap();
-                let core = built.and_then(|pd| ricemath_knots::colorings::fox_coloring_count_mod(&pd, n)
-                    .map(|v| v.exact()).map_err(|e| fault_of(&e, &["pd", "n"])));
-                check(row, core, (99_u64, 101_u64), |out, d| {
-                    // SAFETY: both output words, input, and detail are valid and distinct.
-                    unsafe { rm_knots_fox_coloring_count_mod(&raw const input, n, &raw mut out.0, &raw mut out.1, d) }
-                })
-            }
             "all_a_state_circles" => one!(row.pd(), &["pd"], |p| Ok(ricemath_knots::bracket::all_a_state_circles(p)), rm_knots_all_a_state_circles, 99_usize),
             "all_b_state_circles" => one!(row.pd(), &["pd"], |p| Ok(ricemath_knots::bracket::all_b_state_circles(p)), rm_knots_all_b_state_circles, 99_usize),
             "is_plus_adequate" => one!(row.pd(), &["pd"], |p| Ok(ricemath_knots::bracket::is_plus_adequate(p)), rm_knots_is_plus_adequate, 99_i32),
@@ -354,6 +344,16 @@ mod replay {
         let laurent = RmKnotsLaurent { low: -99, len: 99, coeffs: [99; 128] };
         let pd = RmKnotsPd { count: 99, crossings: [[99; 4]; 64], signs: [99; 64] };
         match row.function {
+            "fox_coloring_count_mod" => {
+                let (input, built) = row.pd();
+                let n = u32::try_from(row.ints[0]).unwrap();
+                let core = built.and_then(|pd| ricemath_knots::colorings::fox_coloring_count_mod(&pd, n)
+                    .map(|v| v.exact()).map_err(|e| fault_of(&e, &["pd", "n"])));
+                check(row, core, (99_u64, 101_u64), |out, d| {
+                    // SAFETY: both output words, input, and detail are valid and distinct.
+                    unsafe { rm_knots_fox_coloring_count_mod(&raw const input, n, &raw mut out.0, &raw mut out.1, d) }
+                })
+            }
             "is_fox_colorable" => {
                 let (input, built) = row.pd();
                 let n = u32::try_from(row.ints[0]).unwrap();
