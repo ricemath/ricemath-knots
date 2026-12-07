@@ -178,10 +178,8 @@ func freshCall(t *testing.T, function, braid, ints string) (any, error) {
 		return FoxColoringCount(closure(), parse[uint32](t, ints))
 	case "fox_coloring_count_mod":
 		return FoxColoringCountMod(closure(), parse[uint32](t, ints))
-	case "is_fox_colorable":
-		return IsFoxColorable(closure(), parse[uint32](t, ints))
-	case "burau_matrix", "remove_kinks":
-		return freshVector(t, function, &a, closure)
+	case "is_fox_colorable", "burau_matrix", "remove_kinks":
+		return freshVector(t, function, ints, &a, closure)
 	}
 	f, ok := map[string]any{
 		"component_count": ComponentCount, "writhe": Writhe, "mirror": Mirror,
@@ -203,10 +201,15 @@ func freshCall(t *testing.T, function, braid, ints string) (any, error) {
 	return out[0].Interface(), nil
 }
 
-// freshVector encodes the results with more than one part: the Burau matrix as strands, then the
-// coefficient count and Laurent words per entry; the kink-free diagram as PD words, then circles.
-func freshVector(t *testing.T, function string, a *BraidWord, closure func() *PdCode) ([]string, error) {
+// freshVector encodes the Fox colourability flag for the modulus of ints; the Burau matrix as
+// strands, then the coefficient count and Laurent words per entry; the kink-free diagram as PD
+// words, then circles.
+func freshVector(t *testing.T, function, ints string, a *BraidWord, closure func() *PdCode) ([]string, error) {
 	t.Helper()
+	if function == "is_fox_colorable" {
+		flag, err := IsFoxColorable(closure(), parse[uint32](t, ints))
+		return freshEncode(flag), err
+	}
 	if function == "remove_kinks" {
 		r, circles, err := RemoveKinks(closure())
 		return append(pd(&r), vectors(circles)...), err
