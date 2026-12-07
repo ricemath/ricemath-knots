@@ -38,6 +38,17 @@ fn seifert_count_uses_the_largest_label() {
         let pd = closure(3, &vec![1, 2].repeat(n / 2));
         assert_eq!(seifert_circle_count(&pd), 3);
     }
+    // A third strand met by one crossing is a Seifert circle of one edge; moving that crossing
+    // through the word moves the lone edge through the labels, up to the top labels 127 and 128.
+    for at in 0..64 {
+        for third in [2_i8, -2] {
+            let mut letters = vec![1_i8; 63];
+            letters.insert(at, third);
+            let pd = closure(3, &letters);
+            assert_eq!(pd.crossing_count(), 64);
+            assert_eq!(seifert_circle_count(&pd), 3, "letter {third} at {at}");
+        }
+    }
 }
 
 // Given a PD code built from a braid closure, when its crossings are passed to PdCode::new again,
