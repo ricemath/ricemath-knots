@@ -209,10 +209,7 @@ def fresh_value(value: object) -> list[int]:
         return [result.strands, *result.letters]
     if isinstance(value, k.Poly2):
         cells = [
-            (v, z)
-            for v in range(-32, 32)
-            for z in range(-12, 20)
-            if result.coeffs[v + 32][z + 12]
+            (v, z) for v in range(-32, 32) for z in range(-12, 20) if result.coeffs[v + 32][z + 12]
         ]
         if not cells:
             return []
