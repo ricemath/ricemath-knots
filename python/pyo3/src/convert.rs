@@ -135,7 +135,7 @@ pub(crate) fn uint32(value: &Bound<'_, PyAny>) -> PyResult<u32> {
 }
 
 /// Construct a result type of `pyrmknots._types`.
-fn make<'py, A: IntoPyObject<'py, Target = PyTuple>>(
+fn make<'py, A: pyo3::call::PyCallArgs<'py>>(
     py: Python<'py>,
     name: &str,
     args: A,
@@ -154,7 +154,8 @@ pub(crate) fn poly2<'py>(py: Python<'py>, p: &Poly2) -> PyResult<Bound<'py, PyAn
     let rows = (ricemath_knots::POLY2_V_MIN..=ricemath_knots::POLY2_V_MAX)
         .map(|v| {
             let row = (ricemath_knots::POLY2_Z_MIN..=ricemath_knots::POLY2_Z_MAX)
-                .map(|z| p.coefficient(v, z));
+                .map(|z| p.coefficient(v, z))
+                .collect::<Vec<_>>();
             PyTuple::new(py, row)
         })
         .collect::<PyResult<Vec<_>>>()?;
