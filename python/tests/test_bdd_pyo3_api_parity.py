@@ -139,8 +139,10 @@ def test_edge_case_errors_match(native: ModuleType) -> None:
         assert ours == theirs, (name, args)
     for length in (4, 9):
         out_c, out_p = [None] * length, [None] * length
-        assert both(native, "burau_matrix", braid(3, (1, -2)), out_c)[0][0] == "ok"
-        native.burau_matrix(braid(3, (1, -2)), out_p)
+        theirs = outcome(_functions.burau_matrix, braid(3, (1, -2)), out_c)
+        ours = outcome(native.burau_matrix, braid(3, (1, -2)), out_p)
+        assert ours == theirs
+        assert theirs[0] == ("ok" if length == 9 else "InvalidInputError")
         assert out_c == out_p
 
 
