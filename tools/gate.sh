@@ -343,6 +343,11 @@ ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
 step "Python: pyo3 module (python/pyo3): fmt, clippy, cargo test, maturin develop build"
 require_tool maturin
+cargo metadata --offline --locked --no-deps --format-version 1 | python3 -I -c 'import json, sys
+m = json.load(sys.stdin)
+names = sorted(p["name"] for p in m["packages"])
+if names != ["ricemath-knots", "ricemath-knots-capi", "ricemath-knots-wasm"]:
+    sys.exit(f"gate: ERROR: root workspace packages changed: {names}")'
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
 cargo test --offline --locked $J --manifest-path python/pyo3/Cargo.toml
