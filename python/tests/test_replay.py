@@ -14,7 +14,6 @@ from typing import Any, cast
 
 import pyrmknots as k
 import pytest
-from pyrmknots._errors import KnotsError
 from pyrmknots._functions import FUNCTIONS
 
 VARIABLE = "RICEMATH_KNOTS_RESULTS"
@@ -161,7 +160,7 @@ def compare_line(fields: list[str]) -> str | None:
     try:
         call = build_call(name, decode_args(args))
         outcome = getattr(k, name)(*call)
-    except KnotsError as error:
+    except k.KnotsError as error:
         got = (error.status, error.name or "-")
         return None if got == (int(status), detail) else f"{at}: want {(status, detail)}, got {got}"
     except (ValueError, TypeError, OverflowError) as error:
