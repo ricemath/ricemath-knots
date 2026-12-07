@@ -24,3 +24,4 @@ for exported functions; update docs/sverif/report.md D5 rows + close F3. Tests o
 - 2026-12-07T13:20:03Z launcher: no commit for 60 s; 1278 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-e5c4913ebd0f438fb5c95e48b8fed935.md, perl/t/17-homfly.t, wasm/tests/replay.mjs.
 - DONE: tools/gate.sh exit 0, GATE GREEN; wasm 804 fresh rows, perl subtest 'fresh points replay' pass
 - 2026-12-07T13:22:04Z launcher: no commit for 60 s; 1398 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-e5c4913ebd0f438fb5c95e48b8fed935.md, perl/t/17-homfly.t, wasm/tests/replay.mjs.
+- 2026-12-07T13:23:04Z launcher: no commit for 60 s; 1459 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-e5c4913ebd0f438fb5c95e48b8fed935.md, perl/t/17-homfly.t, wasm/tests/replay.mjs.
