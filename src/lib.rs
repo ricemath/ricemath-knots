@@ -70,17 +70,23 @@ pub use poly::{
 
 // Root-level re-exports of the public functions and constants of the function modules.
 pub use alexander::{
-    MAX_ALEXANDER_CROSSINGS, alexander_polynomial, conway_polynomial, knot_determinant,
+    MAX_ALEXANDER_CROSSINGS, alexander_polynomial, arf_invariant, conway_polynomial,
+    knot_determinant,
 };
-pub use bracket::{MAX_BRACKET_CROSSINGS, jones_polynomial, kauffman_bracket};
+pub use bracket::{
+    MAX_BRACKET_CROSSINGS, all_a_state_circles, all_b_state_circles, is_minus_adequate,
+    is_plus_adequate, jones_polynomial, kauffman_bracket,
+};
 pub use braids::{braid_closure, exponent_sum};
-pub use colorings::{fox_coloring_count, is_tricolorable};
+pub use colorings::{
+    fox_coloring_count, fox_coloring_count_mod, is_fox_colorable, is_tricolorable,
+};
 pub use dehornoy::{
-    MAX_WORK_LETTERS, braids_equal, handle_reduce, is_trivial_braid, sigma_compare,
+    MAX_WORK_LETTERS, braids_equal, burau_matrix, handle_reduce, is_trivial_braid, sigma_compare,
 };
 pub use diagram::{component_count, linking_number, writhe};
-pub use homfly::{MAX_HOMFLY_CROSSINGS, homfly_polynomial};
-pub use moves::{is_alternating, mirror, seifert_circle_count};
+pub use homfly::{MAX_HOMFLY_CROSSINGS, braid_index_lower_bound, homfly_polynomial};
+pub use moves::{is_alternating, kink_count, mirror, remove_kinks, seifert_circle_count};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
