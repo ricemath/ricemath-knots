@@ -3,3 +3,4 @@ Plan: make wasm/tests/replay.mjs and perl/t read tests/sverif/generated/fresh_po
 for exported functions; update docs/sverif/report.md D5 rows + close F3. Tests only, no code fixes.
 - wrote fresh-point block in wasm/tests/replay.mjs; next build wasm and run
 - wasm fresh replay passes 804 rows, fails on changed value; next perl
+- perl/t/18-fresh.t written; 19 s; debugging failures
