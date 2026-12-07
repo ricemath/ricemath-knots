@@ -346,6 +346,14 @@ mod replay {
             "is_minus_adequate" => one!(row.pd(), &["pd"], |p| Ok(ricemath_knots::bracket::is_minus_adequate(p)), rm_knots_is_minus_adequate, 99_i32),
             "braid_index_lower_bound" => one!(row.pd(), &["pd"], ricemath_knots::homfly::braid_index_lower_bound, rm_knots_braid_index_lower_bound, 99_usize),
             "kink_count" => one!(row.pd(), &["pd"], |p| Ok(ricemath_knots::moves::kink_count(p)), rm_knots_kink_count, 99_usize),
+            _ => replay_outputs(row),
+        }
+    }
+    /// Replay the functions with a non-scalar C output or an extra argument.
+    fn replay_outputs(row: &Row<'_>) -> (i32, Vec<String>) {
+        let laurent = RmKnotsLaurent { low: -99, len: 99, coeffs: [99; 128] };
+        let pd = RmKnotsPd { count: 99, crossings: [[99; 4]; 64], signs: [99; 64] };
+        match row.function {
             "is_fox_colorable" => {
                 let (input, built) = row.pd();
                 let n = u32::try_from(row.ints[0]).unwrap();
