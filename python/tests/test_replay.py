@@ -189,3 +189,87 @@ def test_every_function_covered() -> None:
     assert all(r[0] == "R" and len(r) == 8 for r in rows)
     assert len(rows) == end
     assert {int(r[2]) for r in rows} == set(range(len(FUNCTIONS)))
+
+
+FRESH = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
+FRESH_FUNCTIONS = 31
+
+
+def fresh_poly2(value: object) -> list[int]:
+    """Encode a Poly2 as v low, z low, v span, z span, then the dense coefficient box."""
+    result = cast("Any", value)
+    cells = [
+        (v, z) for v in range(-32, 32) for z in range(-12, 20) if result.coeffs[v + 32][z + 12]
+    ]
+    if not cells:
+        return []
+    vl, vh = min(c[0] for c in cells), max(c[0] for c in cells)
+    zl, zh = min(c[1] for c in cells), max(c[1] for c in cells)
+    coeffs = [result.coeffs[v + 32][z + 12] for v in range(vl, vh + 1) for z in range(zl, zh + 1)]
+    return [vl, zl, vh - vl + 1, zh - zl + 1, *coeffs]
+
+
+def fresh_value(value: object) -> list[int]:
+    """Encode a result in the layout of fresh_points.tsv (exact integers, ';' between)."""
+    result = cast("Any", value)
+    if isinstance(value, k.LaurentPoly):
+        return [result.low, *result.coeffs] if result.coeffs else []
+    if isinstance(value, k.PdCode):
+        out = [len(result.crossings)]
+        for row, sign in zip(result.crossings, result.signs, strict=True):
+            out += [*row, sign]
+        return out
+    if isinstance(value, k.BraidWord):
+        return [result.strands, *result.letters]
+    if isinstance(value, k.Poly2):
+        return fresh_poly2(result)
+    if isinstance(value, tuple):
+        # remove_kinks: the kink-free diagram, then the count of split circles.
+        return [*fresh_value(result[0]), int(result[1])]
+    return [int(result)]
+
+
+def fresh_call(name: str, args: list[Any]) -> list[int]:
+    """Run one fresh row; Burau gives strands, then coefficient count and words per entry."""
+    if name != "burau_matrix":
+        return fresh_value(getattr(k, name)(*args))
+    strands = args[0].strands
+    out = [k.LaurentPoly(0, ())] * strands**2
+    size = k.burau_matrix(args[0], out)
+    got = [strands]
+    for entry in out[:size]:
+        got += [len(entry.coeffs), *fresh_value(entry)]
+    return got
+
+
+def fresh_word(text: str) -> k.BraidWord:
+    """Parse a braid of the fresh file: strands, ':', letters with ',' between."""
+    strands, letters = text.split(":")
+    return k.BraidWord(int(strands), tuple(int(x) for x in letters.split(",") if x))
+
+
+def test_fresh_points_replay() -> None:
+    """Given the generated fresh points, every row of every function equals the generator value."""
+    lines = [line for line in FRESH.read_text().splitlines() if not line.startswith("#")]
+    columns = lines[0].split("\t")
+    seen: dict[str, int] = {}
+    differences = []
+    for line in lines[1:]:
+        row = dict(zip(columns, line.split("\t"), strict=True))
+        name = row["function"]
+        words = [fresh_word(w) for w in row["braid"].split("|")]
+        ints = [] if row["ints"] == "-" else [int(x) for x in row["ints"].split(";")]
+        if LAYOUT[name][0] == "pd":
+            args: list[Any] = [k.braid_closure(words[0]), *ints]
+        else:
+            args = list(words)
+        got = fresh_call(name, args)
+        want = [] if row["o"] == "-" else [int(x) for x in row["o"].split(";")]
+        seen[name] = seen.get(name, 0) + 1
+        if got != want:
+            differences.append(f"{name} {row['braid']}: want {want}, got {got}")
+    assert not differences, f"{len(differences)} differences; first: " + "; ".join(
+        differences[:MAX_REPORTED]
+    )
+    assert len(seen) == FRESH_FUNCTIONS
+    assert {"arf_invariant", "fox_coloring_count_mod"} <= set(seen)
