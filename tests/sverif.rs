@@ -134,7 +134,7 @@ fn argument_checks() {
 
 /// D3.6 at the range end: a knot of 19 crossings (within the 20-crossing range).
 #[test]
-#[ignore = "SVERIF F1: Alexander, Conway and determinant give NoValue for the 19-crossing knot T(2,19)"]
+
 fn alexander_range_end_t2_19() {
     let pd = closure(2, &[1; 19]);
     assert_eq!(knot_determinant(&pd).unwrap(), 19);
@@ -146,7 +146,7 @@ fn alexander_range_end_t2_19() {
 
 /// D3.6 at the range end: T(3,10) has 20 crossings, the limit of the range note.
 #[test]
-#[ignore = "SVERIF F1: Alexander gives NoValue for the 20-crossing knot T(3,10)"]
+
 fn alexander_range_end_t3_10() {
     let pd = closure(3, &[1, 2].repeat(10));
     assert!(alexander_polynomial(&pd).is_ok());

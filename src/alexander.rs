@@ -37,15 +37,19 @@
 //! polynomials, so the stack stays small):
 //!
 //! ```text
-//! for t_k = 0, 1, ..., m: y_k = det of the integer matrix M(t_k) (fraction-free Bareiss in
-//!   i128, a row swap when the pivot is 0 changes the sign; the exact division by the previous
-//!   pivot); the m x m matrix of i128 is at most 19 x 19 (5.8 KB)
-//! Newton divided differences on the nodes 0..=m: every division is exact in integers (the
-//!   divided differences of an integer polynomial on integer nodes are integers)
-//! expand the Newton form into the coefficients of t^0 .. t^m
+//! p = 2^61 - 1 (a prime); every step below is exact arithmetic modulo p
+//! for t_k = 0, 1, ..., m: y_k = det of M(t_k) mod p (Gaussian elimination mod p, a row swap
+//!   when the pivot is 0 changes the sign, the inverse of a pivot is pivot^(p-2) mod p); the
+//!   m x m matrix of u128 is at most 19 x 19 (5.8 KB)
+//! Newton divided differences on the nodes 0..=m mod p (division by the node gap `order`
+//!   is a multiplication by its inverse mod p)
+//! expand the Newton form into the coefficients of t^0 .. t^m mod p
+//! lift each coefficient c to the integer in (-p/2, p/2): the sum of the absolute values of
+//!   the coefficients of D is at most the product of the row sums of the absolute values of
+//!   the coefficients of the entries, so at most 4^m <= 4^19 < p/2, and the lift is exact
 //! ```
 //!
-//! Use checked arithmetic (an overflow is `Error::NoValue`). Normalize `D(t)`: multiply by
+//! Use checked conversions (an overflow is `Error::NoValue`). Normalize `D(t)`: multiply by
 //! `+-t^k` so that the lowest exponent is minus the highest one and the value at `t = 1` is
 //! `+1`. Example: the trefoil gives `t^-1 - 1 + t`.
 //!
@@ -62,25 +66,43 @@ use crate::{Error, LaurentPoly, PdCode};
 /// The maximum number of crossings accepted by the knot invariants in this module.
 pub const MAX_ALEXANDER_CROSSINGS: usize = 20;
 const MINOR: usize = MAX_ALEXANDER_CROSSINGS - 1;
-type Matrix = [[i128; MINOR]; MINOR];
+type Matrix = [[u128; MINOR]; MINOR];
+/// The prime modulus `2^61 - 1` of the exact evaluation and interpolation.
+const P: u128 = (1 << 61) - 1;
 
 fn entry<T: Copy>(values: &[T], index: usize) -> Result<T, Error> {
     values.get(index).copied().ok_or_else(overflow)
 }
 
-fn exact_div(numerator: i128, denominator: i128) -> Result<i128, Error> {
-    if numerator.checked_rem(denominator) != Some(0) {
-        return Err(no_value("the determinant division is not exact"));
-    }
-    numerator.checked_div(denominator).ok_or_else(overflow)
+fn mul(a: u128, b: u128) -> u128 {
+    a * b % P
 }
 
-fn determinant(mut matrix: Matrix, size: usize) -> Result<i128, Error> {
-    if size == 0 {
-        return Ok(1);
+fn sub(a: u128, b: u128) -> u128 {
+    (a + P - b % P) % P
+}
+
+fn inverse(value: u128) -> u128 {
+    let (mut base, mut exponent, mut result) = (value % P, P - 2, 1);
+    while exponent > 0 {
+        if exponent & 1 == 1 {
+            result = mul(result, base);
+        }
+        base = mul(base, base);
+        exponent >>= 1;
     }
-    let (mut previous, mut sign) = (1_i128, 1_i128);
-    for k in 0..size - 1 {
+    result
+}
+
+fn lift(value: u128) -> Result<i128, Error> {
+    let p = i128::try_from(P).map_err(|_| overflow())?;
+    let v = i128::try_from(value % P).map_err(|_| overflow())?;
+    Ok(if v > p / 2 { v - p } else { v })
+}
+
+fn determinant(mut matrix: Matrix, size: usize) -> Result<u128, Error> {
+    let mut result = 1_u128;
+    for k in 0..size {
         let Some(pivot_row) = (k..size).find(|&i| {
             matrix
                 .get(i)
@@ -91,24 +113,20 @@ fn determinant(mut matrix: Matrix, size: usize) -> Result<i128, Error> {
         };
         if pivot_row != k {
             matrix.swap(k, pivot_row);
-            sign = sign.checked_neg().ok_or_else(overflow)?;
+            result = sub(0, result);
         }
         let top = entry(&matrix, k)?;
         let pivot = entry(&top, k)?;
+        result = mul(result, pivot);
+        let scale = inverse(pivot);
         for row in matrix.iter_mut().take(size).skip(k + 1) {
-            let left = entry(row, k)?;
-            for (j, cell) in row.iter_mut().enumerate().take(size).skip(k + 1) {
-                let a = cell.checked_mul(pivot).ok_or_else(overflow)?;
-                let b = left.checked_mul(entry(&top, j)?).ok_or_else(overflow)?;
-                *cell = exact_div(a.checked_sub(b).ok_or_else(overflow)?, previous)?;
+            let factor = mul(entry(row, k)?, scale);
+            for (j, cell) in row.iter_mut().enumerate().take(size).skip(k) {
+                *cell = sub(*cell, mul(factor, entry(&top, j)?));
             }
-            *row.get_mut(k).ok_or_else(overflow)? = 0;
         }
-        previous = pivot;
     }
-    entry(&entry(&matrix, size - 1)?, size - 1)?
-        .checked_mul(sign)
-        .ok_or_else(overflow)
+    Ok(result)
 }
 
 fn arcs(pd: &PdCode) -> Result<[usize; 41], Error> {
@@ -138,21 +156,21 @@ fn arcs(pd: &PdCode) -> Result<[usize; 41], Error> {
     Ok(result)
 }
 
-fn sample(pd: &PdCode, arcs: &[usize; 41], t: i128) -> Result<i128, Error> {
+fn sample(pd: &PdCode, arcs: &[usize; 41], t: u128) -> Result<u128, Error> {
     let size = pd.crossing_count() - 1;
-    let mut matrix = [[0_i128; MINOR]; MINOR];
+    let mut matrix = [[0_u128; MINOR]; MINOR];
     for (x, row) in matrix.iter_mut().enumerate().take(size) {
         let r = pd.roles(x).ok_or_else(overflow)?;
-        let under = if r.positive { (t, -1) } else { (-1, t) };
+        let under = if r.positive { (t, P - 1) } else { (P - 1, t) };
         for (edge, value) in [
-            (r.over_in, 1_i128.checked_sub(t).ok_or_else(overflow)?),
+            (r.over_in, sub(1, t)),
             (r.under_in, under.0),
             (r.under_out, under.1),
         ] {
             let column = entry(arcs, usize::from(edge))?;
             if column < size {
                 let cell = row.get_mut(column).ok_or_else(overflow)?;
-                *cell = cell.checked_add(value).ok_or_else(overflow)?;
+                *cell = (*cell + value) % P;
             }
         }
     }
@@ -173,7 +191,7 @@ fn sample(pd: &PdCode, arcs: &[usize; 41], t: i128) -> Result<i128, Error> {
 ///
 /// [`Error::InvalidInput`] (`pd`) for a link or more than 20 crossings.
 /// [`Error::NoValue`] if checked arithmetic overflows, the Alexander minor
-/// cannot be normalized, or an elimination division is not exact.
+/// cannot be normalized.
 ///
 /// # Examples
 ///
@@ -203,35 +221,33 @@ pub fn alexander_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
     }
     let size = pd.crossing_count() - 1;
     let arcs = arcs(pd)?;
-    let mut differences = [0_i128; MAX_ALEXANDER_CROSSINGS];
+    let mut differences = [0_u128; MAX_ALEXANDER_CROSSINGS];
     for (k, value) in differences.iter_mut().enumerate().take(size + 1) {
-        *value = sample(pd, &arcs, i128::try_from(k).map_err(|_| overflow())?)?;
+        *value = sample(pd, &arcs, u128::try_from(k).map_err(|_| overflow())?)?;
     }
     for order in 1..=size {
+        let scale = inverse(u128::try_from(order).map_err(|_| overflow())?);
         for j in (order..=size).rev() {
-            let numerator = entry(&differences, j)?
-                .checked_sub(entry(&differences, j - 1)?)
-                .ok_or_else(overflow)?;
-            *differences.get_mut(j).ok_or_else(overflow)? =
-                exact_div(numerator, i128::try_from(order).map_err(|_| overflow())?)?;
+            let gap = sub(entry(&differences, j)?, entry(&differences, j - 1)?);
+            *differences.get_mut(j).ok_or_else(overflow)? = mul(gap, scale);
         }
     }
-    let mut coefficients = [0_i128; MAX_ALEXANDER_CROSSINGS];
-    *coefficients.get_mut(0).ok_or_else(overflow)? = entry(&differences, size)?;
+    let mut modular = [0_u128; MAX_ALEXANDER_CROSSINGS];
+    *modular.get_mut(0).ok_or_else(overflow)? = entry(&differences, size)?;
     for k in (0..size).rev() {
-        let mut previous = 0_i128;
-        for cell in &mut coefficients {
+        let node = u128::try_from(k).map_err(|_| overflow())?;
+        let mut previous = 0_u128;
+        for cell in &mut modular {
             let old = *cell;
-            let product = old
-                .checked_mul(i128::try_from(k).map_err(|_| overflow())?)
-                .ok_or_else(overflow)?;
-            *cell = previous.checked_sub(product).ok_or_else(overflow)?;
+            *cell = sub(previous, mul(old, node));
             previous = old;
         }
-        let cell = coefficients.get_mut(0).ok_or_else(overflow)?;
-        *cell = cell
-            .checked_add(entry(&differences, k)?)
-            .ok_or_else(overflow)?;
+        let cell = modular.get_mut(0).ok_or_else(overflow)?;
+        *cell = (*cell + entry(&differences, k)?) % P;
+    }
+    let mut coefficients = [0_i128; MAX_ALEXANDER_CROSSINGS];
+    for (cell, value) in coefficients.iter_mut().zip(modular) {
+        *cell = lift(value)?;
     }
     normalize(&coefficients)
 }
@@ -278,7 +294,7 @@ fn normalize(coefficients: &[i128]) -> Result<LaurentPoly, Error> {
 ///
 /// [`Error::InvalidInput`] (`pd`) for a link or more than 20 crossings.
 /// [`Error::NoValue`] if checked arithmetic overflows, the Alexander minor
-/// cannot be normalized, or an elimination division is not exact.
+/// cannot be normalized.
 /// Also returns `NoValue` if the polynomial exceeds its fixed storage.
 ///
 /// # Examples
@@ -323,7 +339,7 @@ pub fn conway_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
 ///
 /// [`Error::InvalidInput`] (`pd`) for a link or more than 20 crossings.
 /// [`Error::NoValue`] if checked arithmetic overflows, the Alexander minor
-/// cannot be normalized, or an elimination division is not exact.
+/// cannot be normalized.
 /// Also returns `NoValue` if evaluation overflows or the determinant does not fit `u64`.
 ///
 /// # Examples
@@ -374,12 +390,12 @@ pub fn arf_invariant(pd: &PdCode) -> Result<u8, Error> {
 
 #[cfg(test)]
 mod mutant_tests {
-    use super::{MINOR, determinant, normalize};
+    use super::{MINOR, P, determinant, lift, normalize};
     use crate::LaurentPoly;
 
     #[test]
     fn identity_minor_preserves_pivots() {
-        let mut matrix = [[0_i128; MINOR]; MINOR];
+        let mut matrix = [[0_u128; MINOR]; MINOR];
         for (i, row) in matrix.iter_mut().enumerate() {
             *row.get_mut(i).unwrap() = 1;
         }
@@ -387,17 +403,14 @@ mod mutant_tests {
     }
 
     #[test]
-    fn triangular_minor_does_not_square_discarded_pivots() {
-        // Given a triangular minor, elimination returns its diagonal product
-        // without overflowing on an unused square of the first pivot.
-        let pivot = 1_i128 << 64;
-        for (row, column) in [(0, 1), (1, 0)] {
-            let mut matrix = [[0_i128; MINOR]; MINOR];
-            *matrix.first_mut().unwrap().first_mut().unwrap() = pivot;
-            *matrix.get_mut(1).unwrap().get_mut(1).unwrap() = 1;
-            *matrix.get_mut(row).unwrap().get_mut(column).unwrap() = pivot;
-            assert_eq!(determinant(matrix, 2), Ok(pivot));
-        }
+    fn swapped_minor_changes_sign() {
+        // Given a minor whose first pivot is 0, the row swap negates the determinant.
+        let mut matrix = [[0_u128; MINOR]; MINOR];
+        *matrix.first_mut().unwrap().get_mut(1).unwrap() = 2;
+        *matrix.get_mut(1).unwrap().first_mut().unwrap() = 3;
+        assert_eq!(lift(determinant(matrix, 2).unwrap()), Ok(-6));
+        assert_eq!(lift(P - 5), Ok(-5));
+        assert_eq!(lift(5), Ok(5));
     }
 
     #[test]
