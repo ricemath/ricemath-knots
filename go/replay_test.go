@@ -173,9 +173,9 @@ func freshCall(t *testing.T, function, braid, ints string) (any, error) {
 	case "linking_number":
 		return LinkingNumber(closure(), lead[0], lead[1])
 	case "fox_coloring_count":
-		return FoxColoringCount(closure(), uint32(lead[0]))
+		return FoxColoringCount(closure(), parse[uint32](t, ints))
 	case "fox_coloring_count_mod":
-		return FoxColoringCountMod(closure(), uint32(lead[0]))
+		return FoxColoringCountMod(closure(), parse[uint32](t, ints))
 	}
 	f, ok := map[string]any{
 		"component_count": ComponentCount, "writhe": Writhe, "mirror": Mirror,
