@@ -14,7 +14,7 @@ from typing import Any, cast
 
 import pyrmknots as k
 import pytest
-from pyrmknots._functions import FUNCTIONS
+from pyrmknots._types import FUNCTIONS
 
 VARIABLE = "RICEMATH_KNOTS_RESULTS"
 MASK = (1 << 64) - 1
