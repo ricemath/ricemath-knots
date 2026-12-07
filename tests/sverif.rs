@@ -543,8 +543,9 @@ fn split_union(a: &PdCode, b: &PdCode) -> PdCode {
     PdCode::new(&all).unwrap()
 }
 
-/// D4.10: the Fox count is a power of p and at least p, and
-/// count(D1 + D2) = count(D1) count(D2) / p on split unions.
+/// D4.10: the Fox count is a power of p and at least p; the count of a split union is the
+/// product, and the count of a connected sum (braid words on strands that share one) is the
+/// product over p.
 #[test]
 fn fox_count_power_and_split_union() {
     let words = fresh_words();
@@ -562,12 +563,27 @@ fn fox_count_power_and_split_union() {
             if pd.crossings().len() + other.crossings().len() <= 64 {
                 let u = split_union(&pd, &other);
                 let d = fox_coloring_count(&other, p).unwrap();
-                assert_eq!(fox_coloring_count(&u, p).unwrap(), c * d / u128::from(p));
+                // The colorings of a split union are independent: the product, not c d / p.
+                assert_eq!(fox_coloring_count(&u, p).unwrap(), c * d);
                 assert_eq!(
                     component_count(&u),
                     component_count(&pd) + component_count(&other)
                 );
             }
+            let ob = &words[(i + 1) % words.len()];
+            let shift = i8::try_from(b.strands() - 1).unwrap();
+            let mut l = b.letters().to_vec();
+            l.extend(ob.letters().iter().map(|x| x + x.signum() * shift));
+            let sum = BraidWord::new(b.strands() + ob.strands() - 1, &l).unwrap();
+            let d = fox_coloring_count(&other, p).unwrap();
+            let got = fox_coloring_count(&braid_closure(&sum).unwrap(), p).unwrap();
+            assert_eq!(
+                got,
+                c * d / u128::from(p),
+                "{:?} {:?}",
+                b.letters(),
+                ob.letters()
+            );
         }
     }
 }
