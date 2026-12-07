@@ -8,11 +8,16 @@ use std::path::PathBuf;
 use ricemath_knots::alexander::{
     alexander_polynomial, arf_invariant, conway_polynomial, knot_determinant,
 };
+use ricemath_knots::bracket::{
+    all_a_state_circles, all_b_state_circles, is_minus_adequate, is_plus_adequate,
+};
 use ricemath_knots::colorings::{fox_coloring_count, fox_coloring_count_mod, is_tricolorable};
-use ricemath_knots::dehornoy::{braids_equal, handle_reduce, is_trivial_braid, sigma_compare};
+use ricemath_knots::dehornoy::{
+    braids_equal, burau_matrix, handle_reduce, is_trivial_braid, sigma_compare,
+};
 use ricemath_knots::{
-    BraidWord, Error, PdCode, braid_closure, component_count, exponent_sum, homfly_polynomial,
-    is_alternating, jones_polynomial, kauffman_bracket, linking_number, mirror,
+    BraidWord, Error, LaurentPoly, PdCode, Roles, braid_closure, component_count, exponent_sum,
+    homfly_polynomial, is_alternating, jones_polynomial, kauffman_bracket, linking_number, mirror,
     seifert_circle_count, writhe,
 };
 
@@ -348,5 +353,312 @@ fn coloring_and_kink_properties() {
         let (r, _circles) = ricemath_knots::moves::remove_kinks(&pd).unwrap();
         assert_eq!(ricemath_knots::moves::kink_count(&r), 0);
         assert!(r.crossings().len() <= pd.crossings().len());
+    }
+}
+
+/// `p(s)` with `s` replaced by `1/s`.
+fn invert(p: &LaurentPoly) -> LaurentPoly {
+    let Some(high) = p.high_exponent() else {
+        return *p;
+    };
+    let c: Vec<i64> = p.coefficients().iter().rev().copied().collect();
+    LaurentPoly::from_coefficients(-high, &c).unwrap()
+}
+
+/// The closure of `b` with one more strand and the letter `+-n` (a Markov stabilization, R1).
+fn stabilized(b: &BraidWord, sign: i8) -> PdCode {
+    let n = b.strands();
+    let mut l = b.letters().to_vec();
+    l.push(sign * i8::try_from(n).unwrap());
+    braid_closure(&BraidWord::new(n + 1, &l).unwrap()).unwrap()
+}
+
+/// D4.1, D4.4: Jones of the mirror is Jones with `t -> 1/t`; Jones at 1 is `(-2)^(c-1)`.
+#[test]
+fn jones_mirror_and_value_at_one() {
+    for b in fresh_words() {
+        let pd = braid_closure(&b).unwrap();
+        let j = jones_polynomial(&pd).unwrap();
+        assert_eq!(
+            jones_polynomial(&mirror(&pd)).unwrap(),
+            invert(&j),
+            "{:?}",
+            b.letters()
+        );
+        let c = u32::try_from(component_count(&pd)).unwrap();
+        assert_eq!(
+            j.evaluate(1).unwrap(),
+            (-2_i128).pow(c - 1),
+            "{:?}",
+            b.letters()
+        );
+    }
+}
+
+/// D4.5: the bracket is unchanged by R2 (`s s^-1` inserted) and R3 (`s1 s2 s1 -> s2 s1 s2`);
+/// a stabilization (a kink) multiplies it by `-A^(+-3)`, opposite for the two signs.
+#[test]
+fn bracket_reidemeister_properties() {
+    for b in fresh_words() {
+        let n = b.strands();
+        let pd = braid_closure(&b).unwrap();
+        let k = kauffman_bracket(&pd).unwrap();
+        let mut r2 = vec![1, -1];
+        r2.extend_from_slice(b.letters());
+        let w = BraidWord::new(n, &r2).unwrap();
+        assert_eq!(kauffman_bracket(&braid_closure(&w).unwrap()).unwrap(), k);
+        if n >= 3 {
+            let mut a = vec![1, 2, 1];
+            a.extend_from_slice(b.letters());
+            let mut c = vec![2, 1, 2];
+            c.extend_from_slice(b.letters());
+            let ka = kauffman_bracket(&braid_closure(&BraidWord::new(n, &a).unwrap()).unwrap());
+            let kc = kauffman_bracket(&braid_closure(&BraidWord::new(n, &c).unwrap()).unwrap());
+            assert_eq!(ka.unwrap(), kc.unwrap(), "{:?}", b.letters());
+        }
+        let plus = kauffman_bracket(&stabilized(&b, 1)).unwrap();
+        let minus = kauffman_bracket(&stabilized(&b, -1)).unwrap();
+        let e = if plus == k.checked_mul(&LaurentPoly::monomial(-1, 3)).unwrap() {
+            3
+        } else {
+            -3
+        };
+        assert_eq!(plus, k.checked_mul(&LaurentPoly::monomial(-1, e)).unwrap());
+        assert_eq!(
+            minus,
+            k.checked_mul(&LaurentPoly::monomial(-1, -e)).unwrap()
+        );
+        assert_eq!(
+            jones_polynomial(&stabilized(&b, 1)).unwrap(),
+            jones_polynomial(&pd).unwrap()
+        );
+    }
+}
+
+/// D4.6: `braids_equal` is an equivalence; `sigma_compare` is antisymmetric, transitive and
+/// gives `Equal` exactly when `braids_equal` is true.
+#[test]
+fn sigma_compare_order_properties() {
+    use core::cmp::Ordering;
+    let mut words: Vec<BraidWord> = Vec::new();
+    for b in fresh_words() {
+        let n = b.strands();
+        let mut l = vec![1, -1];
+        l.extend_from_slice(b.letters());
+        words.push(BraidWord::new(n, &l).unwrap());
+        words.push(BraidWord::new(n, &[]).unwrap());
+        words.push(b);
+    }
+    let mut equal_pairs = 0;
+    for a in &words {
+        assert!(braids_equal(a, a).unwrap());
+        assert_eq!(sigma_compare(a, a).unwrap(), Ordering::Equal);
+        for b in words.iter().filter(|b| b.strands() == a.strands()) {
+            let ab = sigma_compare(a, b).unwrap();
+            assert_eq!(
+                sigma_compare(b, a).unwrap(),
+                ab.reverse(),
+                "{:?} {:?}",
+                a.letters(),
+                b.letters()
+            );
+            let eq = braids_equal(a, b).unwrap();
+            assert_eq!(braids_equal(b, a).unwrap(), eq);
+            assert_eq!(
+                ab == Ordering::Equal,
+                eq,
+                "{:?} {:?}",
+                a.letters(),
+                b.letters()
+            );
+            equal_pairs += usize::from(eq && a.letters() != b.letters());
+            for c in words.iter().filter(|c| c.strands() == a.strands()) {
+                let bc = sigma_compare(b, c).unwrap();
+                if ab != Ordering::Greater && bc != Ordering::Greater {
+                    assert_ne!(sigma_compare(a, c).unwrap(), Ordering::Greater);
+                }
+                if eq && bc == Ordering::Equal {
+                    assert!(braids_equal(a, c).unwrap());
+                }
+            }
+        }
+    }
+    assert!(equal_pairs > 0);
+}
+
+/// D4.9: the Burau matrix of a word is the product of its letter matrices, and a permutation
+/// matrix at t = 1.
+#[test]
+fn burau_product_and_permutation() {
+    for b in fresh_words() {
+        let n = b.strands();
+        let mut m = [LaurentPoly::zero(); 25];
+        assert_eq!(burau_matrix(&b, &mut m).unwrap(), n * n);
+        let mut p = [LaurentPoly::zero(); 25];
+        for i in 0..n {
+            p[i * n + i] = LaurentPoly::one();
+        }
+        for &l in b.letters() {
+            let mut x = [LaurentPoly::zero(); 25];
+            burau_matrix(&BraidWord::new(n, &[l]).unwrap(), &mut x).unwrap();
+            let mut q = [LaurentPoly::zero(); 25];
+            for i in 0..n {
+                for j in 0..n {
+                    for k in 0..n {
+                        let t = p[i * n + k].checked_mul(&x[k * n + j]).unwrap();
+                        q[i * n + j] = q[i * n + j].checked_add(&t).unwrap();
+                    }
+                }
+            }
+            p = q;
+        }
+        assert_eq!(m[..n * n], p[..n * n], "{:?}", b.letters());
+        for i in 0..n {
+            let row: Vec<i128> = (0..n).map(|j| m[i * n + j].evaluate(1).unwrap()).collect();
+            assert_eq!(
+                row.iter().filter(|v| **v == 1).count(),
+                1,
+                "{:?}",
+                b.letters()
+            );
+            assert_eq!(
+                row.iter().filter(|v| **v == 0).count(),
+                n - 1,
+                "{:?}",
+                b.letters()
+            );
+            let col = (0..n)
+                .filter(|&k| m[k * n + i].evaluate(1).unwrap() == 1)
+                .count();
+            assert_eq!(col, 1, "{:?}", b.letters());
+        }
+    }
+}
+
+/// The split union of two diagrams: the labels of `b` shifted past those of `a`.
+fn split_union(a: &PdCode, b: &PdCode) -> PdCode {
+    let shift = u8::try_from(2 * a.crossings().len()).unwrap();
+    let mut all = a.crossings().to_vec();
+    all.extend(b.crossings().iter().map(|t| t.map(|l| l + shift)));
+    PdCode::new(&all).unwrap()
+}
+
+/// D4.10: the Fox count is a power of p and at least p, and
+/// count(D1 + D2) = count(D1) count(D2) / p on split unions.
+#[test]
+fn fox_count_power_and_split_union() {
+    let words = fresh_words();
+    for (i, b) in words.iter().enumerate() {
+        let pd = braid_closure(b).unwrap();
+        for p in [3_u32, 5, 7] {
+            let c = fox_coloring_count(&pd, p).unwrap();
+            assert!(c >= u128::from(p));
+            let mut r = c;
+            while r % u128::from(p) == 0 {
+                r /= u128::from(p);
+            }
+            assert_eq!(r, 1, "{:?} p {p}", b.letters());
+            let other = braid_closure(&words[(i + 1) % words.len()]).unwrap();
+            if pd.crossings().len() + other.crossings().len() <= 64 {
+                let u = split_union(&pd, &other);
+                let d = fox_coloring_count(&other, p).unwrap();
+                assert_eq!(fox_coloring_count(&u, p).unwrap(), c * d / u128::from(p));
+                assert_eq!(
+                    component_count(&u),
+                    component_count(&pd) + component_count(&other)
+                );
+            }
+        }
+    }
+}
+
+/// D4.13: Seifert circles minus crossings has the parity of the component count.
+#[test]
+fn seifert_parity() {
+    for b in fresh_words() {
+        let pd = braid_closure(&b).unwrap();
+        let s = i64::try_from(seifert_circle_count(&pd)).unwrap();
+        let n = i64::try_from(pd.crossings().len()).unwrap();
+        let c = i64::try_from(component_count(&pd)).unwrap();
+        assert_eq!((s - n - c).rem_euclid(2), 0, "{:?}", b.letters());
+    }
+}
+
+/// D4.15, D4.16: an adequate side fixes the extreme bracket degree; a reduced alternating
+/// connected closure has Jones span (in `s = t^(1/2)`) equal to twice the crossing count.
+#[test]
+fn adequacy_and_alternating_span() {
+    let (mut plus, mut alt) = (0, 0);
+    for b in fresh_words() {
+        let pd = braid_closure(&b).unwrap();
+        let n = i32::try_from(pd.crossings().len()).unwrap();
+        let k = kauffman_bracket(&pd).unwrap();
+        let sa = i32::try_from(all_a_state_circles(&pd)).unwrap();
+        let sb = i32::try_from(all_b_state_circles(&pd)).unwrap();
+        if is_plus_adequate(&pd) {
+            plus += 1;
+            assert_eq!(k.high_exponent(), Some(n + 2 * sa - 2), "{:?}", b.letters());
+        }
+        if is_minus_adequate(&pd) {
+            assert_eq!(k.low_exponent(), Some(-n - 2 * sb + 2), "{:?}", b.letters());
+        }
+        let connected =
+            (1..b.strands()).all(|i| b.letters().iter().any(|l| l.unsigned_abs() as usize == i));
+        if connected && is_alternating(&pd) && is_plus_adequate(&pd) && is_minus_adequate(&pd) {
+            alt += 1;
+            let j = jones_polynomial(&pd).unwrap();
+            let span = j.high_exponent().unwrap() - j.low_exponent().unwrap();
+            assert_eq!(span, 2 * n, "{:?}", b.letters());
+        }
+    }
+    assert!(plus > 0 && alt > 0, "plus {plus} alternating {alt}");
+}
+
+/// D4.17: a relabelled PD code (other edge ids, other crossing order) gives the same values.
+#[test]
+fn relabelled_pd_same_invariants() {
+    for b in fresh_words() {
+        let pd = braid_closure(&b).unwrap();
+        let x = pd.crossings().len();
+        let roles: Vec<Roles> = (0..x)
+            .rev()
+            .map(|i| {
+                let r = pd.roles(i).unwrap();
+                let f = |e: u8| 255 - e;
+                Roles {
+                    under_in: f(r.under_in),
+                    under_out: f(r.under_out),
+                    over_in: f(r.over_in),
+                    over_out: f(r.over_out),
+                    positive: r.positive,
+                }
+            })
+            .collect();
+        let q = PdCode::from_oriented(&roles).unwrap();
+        let mut rev = pd.crossings().to_vec();
+        rev.reverse();
+        let r = PdCode::new(&rev).unwrap();
+        for d in [&q, &r] {
+            assert_eq!(component_count(d), component_count(&pd));
+            assert_eq!(writhe(d), writhe(&pd));
+            assert_eq!(seifert_circle_count(d), seifert_circle_count(&pd));
+            assert_eq!(is_alternating(d), is_alternating(&pd));
+            assert_eq!(kauffman_bracket(d).unwrap(), kauffman_bracket(&pd).unwrap());
+            assert_eq!(jones_polynomial(d).unwrap(), jones_polynomial(&pd).unwrap());
+            assert_eq!(
+                homfly_polynomial(d).unwrap(),
+                homfly_polynomial(&pd).unwrap()
+            );
+            assert_eq!(
+                fox_coloring_count(d, 3).unwrap(),
+                fox_coloring_count(&pd, 3).unwrap()
+            );
+            if component_count(&pd) == 1 {
+                assert_eq!(
+                    alexander_polynomial(d).unwrap(),
+                    alexander_polynomial(&pd).unwrap()
+                );
+            }
+        }
     }
 }
