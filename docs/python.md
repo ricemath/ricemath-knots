@@ -2,10 +2,27 @@
 
 ## Status
 
-The repository package `python/ricemath_knots` is private and not published.
-There is no wheel. Python 3.10 or newer and a locally built C shared library
-are required. The package uses only the Python standard library at runtime;
-pytest and ruff are development tools used by the gate.
+The repository package `python/pyrmknots` is built into platform wheels named
+`pyrmknots` (tag `py3-none-<platform>`), each holding the C shared library in
+`pyrmknots/_lib/`. Python 3.10 or newer is required. The package uses only the
+Python standard library at runtime; pytest and ruff are development tools used
+by the gate.
+
+## Install
+
+```sh
+pip install pyrmknots
+```
+
+```python
+import pyrmknots
+```
+
+The wheels come from `.github/workflows/wheels.yml` (Linux x86_64 and aarch64,
+macOS x86_64 and arm64, Windows AMD64). To build one from the checkout:
+`python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python`
+(this runs `cargo build --release --locked -p ricemath-knots-capi`; set
+`CARGO_BUILD_TARGET` to build for another target triple).
 
 ## Why ctypes
 
