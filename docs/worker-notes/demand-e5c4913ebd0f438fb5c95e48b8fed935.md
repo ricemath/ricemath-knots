@@ -10,3 +10,4 @@ for exported functions; update docs/sverif/report.md D5 rows + close F3. Tests o
 - 2026-12-07T13:05:51Z launcher: no commit for 60 s; 425 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-e5c4913ebd0f438fb5c95e48b8fed935.md, perl/t/17-homfly.t, wasm/tests/replay.mjs.
 - 2026-12-07T13:06:52Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-e5c4913ebd0f438fb5c95e48b8fed935.md, perl/t/17-homfly.t, wasm/tests/replay.mjs.
 - 2026-12-07T13:07:54Z launcher: no commit for 60 s; 548 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-e5c4913ebd0f438fb5c95e48b8fed935.md, perl/t/17-homfly.t, wasm/tests/replay.mjs.
+- 2026-12-07T13:08:56Z launcher: no commit for 60 s; 610 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-e5c4913ebd0f438fb5c95e48b8fed935.md, perl/t/17-homfly.t, wasm/tests/replay.mjs.
