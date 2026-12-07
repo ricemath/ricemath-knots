@@ -28,8 +28,10 @@ jobs:
         run: bash wasm/build-npm.sh --locked
       - name: Fixture replay through the wrapper
         run: |
-          cargo run --locked --release --quiet -p ricemath-knots-wasm --example fixture_results > fixture_results.tsv
-          node wasm/tests/replay.mjs wasm/js/knots.wasm fixture_results.tsv
+          mkdir -p target/wasm
+          cargo run --locked --release --quiet -p ricemath-knots-wasm --example fixture_results > target/wasm/fixture_results.tsv
+          node wasm/tests/check-types.mjs wasm/js/knots.wasm
+          node wasm/tests/replay.mjs wasm/js/knots.wasm target/wasm/fixture_results.tsv
       - name: Package test (npm pack, install the tarball, load() with no argument)
         run: node --test wasm/tests/package.mjs
       - name: Publish
