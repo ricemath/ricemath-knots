@@ -2,6 +2,7 @@
 
 from dataclasses import make_dataclass
 from enum import IntEnum
+from typing import Any
 
 PdCode = make_dataclass("PdCode", [("crossings", tuple), ("signs", tuple, ())], frozen=True)
 BraidWord = make_dataclass("BraidWord", [("strands", int), ("letters", tuple)], frozen=True)
@@ -15,7 +16,7 @@ class LibraryNotFoundError(OSError):
     """The configured or repository library could not be loaded."""
 
 
-def pd_rows(value: object) -> tuple[tuple[int, ...], ...]:
+def pd_rows(value: Any) -> tuple[tuple[int, ...], ...]:
     """Return the crossing rows of a PD code, a row sequence or a flat uint8 buffer.
 
     A buffer (bytes, bytearray, array.array("B"), memoryview) must be one-dimensional,
@@ -23,9 +24,9 @@ def pd_rows(value: object) -> tuple[tuple[int, ...], ...]:
     """
     source = getattr(value, "crossings", value)
     try:
-        view = memoryview(source)  # type: ignore[arg-type]
+        view = memoryview(source)
     except TypeError:
-        return tuple(source)  # type: ignore[call-overload]
+        return tuple(source)
     if view.format != "B" or view.ndim != 1 or not view.c_contiguous or len(view) % 4:
         raise ValueError(CROSSINGS_MESSAGE)
     data = view.tobytes()

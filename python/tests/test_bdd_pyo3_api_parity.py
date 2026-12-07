@@ -42,14 +42,12 @@ def native() -> ModuleType:
 
 def outcome(function: Callable[..., object], *args: object) -> tuple[str, object]:
     """Return ("ok", value) or (class name, message and C fields) of one call."""
+    native_error = sys.modules["pyrmknots._native_pyo3"].KnotsError
     try:
         return "ok", function(*args)
-    except _errors.KnotsError as error:
-        return type(error).__name__, (str(error), error.status, error.name, error.position)
-    except Exception as error:  # noqa: BLE001  # Any other class is compared by name and text.
-        if type(error).__module__ == "pyrmknots._native_pyo3":
-            return type(error).__name__, (str(error), error.status, error.name, error.position)  # type: ignore[attr-defined]
-        return type(error).__name__, str(error)
+    except (_errors.KnotsError, native_error, ValueError, TypeError, ArithmeticError) as error:
+        fields = tuple(getattr(error, field, None) for field in ("status", "name", "position"))
+        return type(error).__name__, (str(error), *fields)
 
 
 def both(native: ModuleType, name: str, *args: object) -> tuple[object, object]:
