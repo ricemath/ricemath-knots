@@ -443,10 +443,7 @@ fn bracket_accepts_24_crossings() {
 fn homfly_limits() {
     let pd = closure(2, &[1; 21]);
     assert_eq!(invalid_name(homfly_polynomial(&pd)), "pd");
-    assert_eq!(
-        invalid_name(braid_index_lower_bound(&pd)),
-        "pd"
-    );
+    assert_eq!(invalid_name(braid_index_lower_bound(&pd)), "pd");
     let ten = split_hopf(10);
     assert_eq!(ten.crossings().len(), 20);
     no_value(homfly_polynomial(&ten));
