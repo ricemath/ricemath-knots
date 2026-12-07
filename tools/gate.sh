@@ -341,6 +341,18 @@ diff -u target/wasm/example.expected target/wasm/example.out
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
+step "Python: pyo3 module (python/pyo3): fmt, clippy, cargo test, maturin develop build"
+require_tool maturin
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo test --offline --locked $J --manifest-path python/pyo3/Cargo.toml
+rm -rf target/pyo3-venv
+python3 -m venv --system-site-packages target/pyo3-venv
+VIRTUAL_ENV="$PWD/target/pyo3-venv" PATH="$PWD/target/pyo3-venv/bin:$PATH" \
+  maturin develop --manifest-path python/pyo3/Cargo.toml --offline --locked $J
+PYO3_ORIGIN=$(cd target && pyo3-venv/bin/python -I -c 'import pyrmknots._native_pyo3 as m; print(m.__file__)')
+case "$PYO3_ORIGIN" in *.abi3.so) ;; *) fail "pyrmknots._native_pyo3 is not an abi3 module: $PYO3_ORIGIN" ;; esac
+export RICEMATH_KNOTS_PYO3="$PYO3_ORIGIN"
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-knots-wasm --example fixture_results > target/python/fixture_results.tsv
