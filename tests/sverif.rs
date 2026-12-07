@@ -5,12 +5,111 @@ mod common;
 use std::fs;
 use std::path::PathBuf;
 
-use ricemath_knots::alexander::{alexander_polynomial, conway_polynomial, knot_determinant};
-use ricemath_knots::colorings::{fox_coloring_count, fox_coloring_count_mod};
-use ricemath_knots::{
-    BraidWord, Error, PdCode, braid_closure, component_count, exponent_sum, jones_polynomial,
-    kauffman_bracket, linking_number, writhe,
+use ricemath_knots::alexander::{
+    alexander_polynomial, arf_invariant, conway_polynomial, knot_determinant,
 };
+use ricemath_knots::colorings::{fox_coloring_count, fox_coloring_count_mod, is_tricolorable};
+use ricemath_knots::dehornoy::{braids_equal, handle_reduce, is_trivial_braid, sigma_compare};
+use ricemath_knots::{
+    BraidWord, Error, PdCode, braid_closure, component_count, exponent_sum, homfly_polynomial,
+    is_alternating, jones_polynomial, kauffman_bracket, linking_number, mirror,
+    seifert_circle_count, writhe,
+};
+
+/// The functions of the spec lists that have no fresh row: no route O oracle in
+/// tools/oracle/formulas.py for them (reported in docs/sverif/report.md).
+const NOT_COVERED: [&str; 8] = [
+    "all_a_state_circles",
+    "all_b_state_circles",
+    "is_plus_adequate",
+    "is_minus_adequate",
+    "is_fox_colorable",
+    "burau_matrix",
+    "braid_index_lower_bound",
+    "kink_count",
+];
+
+fn word(text: &str) -> BraidWord {
+    let (n, letters) = text.split_once(':').unwrap();
+    let letters: Vec<i8> = letters.split(',').map(|l| l.parse().unwrap()).collect();
+    BraidWord::new(n.parse().unwrap(), &letters).unwrap()
+}
+
+/// The crate value of one fresh row.
+fn crate_value(f: &str, braids: &str, ints: &str) -> Result<Vec<i128>, Error> {
+    let mut words = braids.split('|').map(word);
+    let b = words.next().unwrap();
+    let pd = braid_closure(&b).unwrap();
+    let k: Vec<u32> = ints
+        .split(';')
+        .filter(|v| *v != "-")
+        .map(|v| v.parse().unwrap())
+        .collect();
+    let mut second = || words.next().unwrap();
+    match f {
+        "writhe" => Ok(common::one(writhe(&pd))),
+        "component_count" => Ok(common::one(component_count(&pd))),
+        "exponent_sum" => Ok(common::one(exponent_sum(&b))),
+        "braid_closure" => Ok(common::pd(&pd)),
+        "mirror" => Ok(common::pd(&mirror(&pd))),
+        "seifert_circle_count" => Ok(common::one(seifert_circle_count(&pd))),
+        "is_alternating" => Ok(common::flag(is_alternating(&pd))),
+        "is_tricolorable" => Ok(common::flag(is_tricolorable(&pd))),
+        "fox_coloring_count" => fox_coloring_count(&pd, k[0]).map(common::one),
+        "fox_coloring_count_mod" => fox_coloring_count_mod(&pd, k[0]).map(common::one),
+        "linking_number" => {
+            linking_number(&pd, k[0] as usize, k[1] as usize).map(common::one)
+        }
+        "is_trivial_braid" => is_trivial_braid(&b).map(common::flag),
+        "handle_reduce" => handle_reduce(&b).map(|r| common::braid(&r)),
+        "sigma_compare" => sigma_compare(&b, &second()).map(common::order),
+        "braids_equal" => braids_equal(&b, &second()).map(common::flag),
+        "kauffman_bracket" => kauffman_bracket(&pd).map(|p| common::laurent(&p)),
+        "jones_polynomial" => jones_polynomial(&pd).map(|p| common::laurent(&p)),
+        "homfly_polynomial" => homfly_polynomial(&pd).map(|p| common::poly2(&p)),
+        "alexander_polynomial" => alexander_polynomial(&pd).map(|p| common::laurent(&p)),
+        "conway_polynomial" => conway_polynomial(&pd).map(|p| common::laurent(&p)),
+        "knot_determinant" => knot_determinant(&pd).map(common::one),
+        "arf_invariant" => arf_invariant(&pd).map(common::one),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn fresh_rows() -> Vec<Vec<String>> {
+    let path =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/sverif/generated/fresh_points.tsv");
+    let text = fs::read_to_string(path).unwrap();
+    assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
+    text.lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+        .map(|l| l.split('\t').map(str::to_owned).collect())
+        .collect()
+}
+
+/// DoD 1: every function of the spec lists has at least 3 fresh rows, or is named in
+/// `NOT_COVERED`; a spec function that is neither fails the test.
+#[test]
+fn fresh_points_cover_spec_functions() {
+    let rows = fresh_rows();
+    let spec_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("spec");
+    let mut missing = Vec::new();
+    for entry in fs::read_dir(spec_dir).unwrap() {
+        let text = fs::read_to_string(entry.unwrap().path()).unwrap();
+        let Some(list) = text
+            .lines()
+            .find_map(|l| l.strip_prefix("functions:"))
+        else {
+            continue;
+        };
+        for f in list.trim().trim_matches(['[', ']']).split(',').map(str::trim) {
+            let count = rows.iter().filter(|r| r[0] == f).count();
+            if count < 3 && !NOT_COVERED.contains(&f) {
+                missing.push(format!("{f}: {count} rows"));
+            }
+        }
+    }
+    assert!(missing.is_empty(), "{missing:#?}");
+}
 
 fn closure(n: usize, letters: &[i8]) -> PdCode {
     braid_closure(&BraidWord::new(n, letters).unwrap()).unwrap()
@@ -26,40 +125,16 @@ fn invalid_name<V: core::fmt::Debug>(r: Result<V, Error>) -> &'static str {
 /// D2 and D3.14: the crate equals the fresh oracle points (route O, exact equality).
 #[test]
 fn fresh_points_match_oracle() {
-    let path =
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/sverif/generated/fresh_points.tsv");
-    let text = fs::read_to_string(path).unwrap();
-    assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     let mut failures = Vec::new();
-    let mut rows = 0;
-    for line in text
-        .lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
-    {
-        let c: Vec<&str> = line.split('\t').collect();
-        let (n, letters) = c[1].split_once(':').unwrap();
-        let letters: Vec<i8> = letters.split(',').map(|l| l.parse().unwrap()).collect();
-        let pd = closure(n.parse().unwrap(), &letters);
-        let want: Vec<i128> = c[2].split(';').map(|v| v.parse().unwrap()).collect();
-        let got: Result<Vec<i128>, Error> = match c[0] {
-            "writhe" => Ok(common::one(writhe(&pd))),
-            "component_count" => Ok(common::one(component_count(&pd))),
-            "exponent_sum" => Ok(common::one(exponent_sum(
-                &BraidWord::new(n.parse().unwrap(), &letters).unwrap(),
-            ))),
-            "kauffman_bracket" => kauffman_bracket(&pd).map(|p| common::laurent(&p)),
-            "jones_polynomial" => jones_polynomial(&pd).map(|p| common::laurent(&p)),
-            "alexander_polynomial" => alexander_polynomial(&pd).map(|p| common::laurent(&p)),
-            "conway_polynomial" => conway_polynomial(&pd).map(|p| common::laurent(&p)),
-            "knot_determinant" => knot_determinant(&pd).map(common::one),
-            other => panic!("unknown function {other}"),
-        };
-        rows += 1;
+    let rows = fresh_rows();
+    for c in &rows {
+        let want: Vec<i128> = c[3].split(';').map(|v| v.parse().unwrap()).collect();
+        let got = crate_value(&c[0], &c[1], &c[2]);
         if got.as_ref().ok() != Some(&want) {
-            failures.push(format!("{} {}: want {want:?} got {got:?}", c[0], c[1]));
+            failures.push(format!("{} {} {}: want {want:?} got {got:?}", c[0], c[1], c[2]));
         }
     }
-    assert!(rows > 100, "too few rows: {rows}");
+    assert!(rows.len() > 500, "too few rows: {}", rows.len());
     assert!(failures.is_empty(), "{failures:#?}");
 }
 
