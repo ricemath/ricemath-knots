@@ -492,16 +492,16 @@ fn sigma_compare_order_properties() {
 fn burau_product_and_permutation() {
     for b in fresh_words() {
         let n = b.strands();
-        let mut m = [LaurentPoly::zero(); 25];
+        let mut m = vec![LaurentPoly::zero(); 25];
         assert_eq!(burau_matrix(&b, &mut m).unwrap(), n * n);
-        let mut p = [LaurentPoly::zero(); 25];
+        let mut p = vec![LaurentPoly::zero(); 25];
         for i in 0..n {
             p[i * n + i] = LaurentPoly::one();
         }
         for &l in b.letters() {
-            let mut x = [LaurentPoly::zero(); 25];
+            let mut x = vec![LaurentPoly::zero(); 25];
             burau_matrix(&BraidWord::new(n, &[l]).unwrap(), &mut x).unwrap();
-            let mut q = [LaurentPoly::zero(); 25];
+            let mut q = vec![LaurentPoly::zero(); 25];
             for i in 0..n {
                 for j in 0..n {
                     for k in 0..n {
