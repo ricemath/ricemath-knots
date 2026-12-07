@@ -181,6 +181,14 @@ def test_fixture_rows_replay() -> None:
     )
 
 
+def test_replay_layer() -> None:
+    """Given RICEMATH_KNOTS_REPLAY_LAYER (set by the gate wheel step), the replay uses that layer."""
+    want = os.environ.get("RICEMATH_KNOTS_REPLAY_LAYER")
+    impl = cast("Any", k)._impl
+    got = "pyrmknots._functions" if impl is None else impl.__name__
+    assert want in (None, got), f"the replay runs through {got}, not {want}"
+
+
 def test_every_function_covered() -> None:
     """Given the file, every function has a table entry and the `R` count equals `END`."""
     rows, end = read_results()
