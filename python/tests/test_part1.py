@@ -12,12 +12,11 @@ from pathlib import Path
 
 import pyrmknots as k
 import pytest
-from pyrmknots import _native as n
 from pyrmknots import _errors
+from pyrmknots import _native as n
 from pyrmknots._errors import check
 from pyrmknots._functions import FUNCTIONS, _input
 
-HIDE_PYO3 = "import sys; sys.modules['pyrmknots._native_pyo3'] = None; "
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -162,7 +161,11 @@ def test_metadata_and_missing_library() -> None:
     env = dict(os.environ, RICEMATH_KNOTS_LIB=str(ROOT / "target/missing-library"))
     run = subprocess.run(
         # The ctypes layer needs the library: hide the pyo3 module from the import switch.
-        [sys.executable, "-c", HIDE_PYO3 + "import pyrmknots"],
+        [
+            sys.executable,
+            "-c",
+            "import sys; sys.modules['pyrmknots._native_pyo3'] = None; import pyrmknots",
+        ],
         env=env,
         capture_output=True,
         text=True,

@@ -58,15 +58,16 @@ def both(native: ModuleType, name: str, *args: object) -> tuple[object, object]:
 
 
 def trefoil() -> object:
-    """A trefoil diagram, made by the library from the braid sigma_1^3."""
+    """Return a trefoil diagram, made by the library from the braid sigma_1^3."""
     return _functions.braid_closure(_functions.BraidWord(2, (1, 1, 1)))
 
 
 def test_public_names_match(native: ModuleType) -> None:
     """Scenario: public names match (names, parameter names, defaults, error classes)."""
     for name in NAMES:
-        ours, theirs = inspect.signature(getattr(native, name)), inspect.signature(
-            getattr(_functions, name)
+        ours, theirs = (
+            inspect.signature(getattr(native, name)),
+            inspect.signature(getattr(_functions, name)),
         )
         assert [(p.name, p.default, p.kind) for p in ours.parameters.values()] == [
             (p.name, p.default, p.kind) for p in theirs.parameters.values()
@@ -146,7 +147,7 @@ def test_edge_case_errors_match(native: ModuleType) -> None:
         assert out_c == out_p
 
 
-def switch_origin(hide: bool) -> str:
+def switch_origin(*, hide: bool) -> str:
     """Import pyrmknots in a child process; print the module of `writhe` and the error class."""
     path = os.environ.get("RICEMATH_KNOTS_PYO3", "")
     code = (
@@ -162,10 +163,9 @@ def switch_origin(hide: bool) -> str:
         "print(pyrmknots.writhe.__module__, pyrmknots.KnotsError.__module__)\n"
     )
     env = dict(os.environ, PYTHONPATH=str(ROOT / "python"))
-    run = subprocess.run(  # A fixed interpreter on a fixed script.
-        [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True
-    )
-    return run.stdout.strip()
+    run = subprocess.run  # A fixed interpreter on a fixed script.
+    done = run([sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True)
+    return done.stdout.strip()
 
 
 def test_import_switch(native: ModuleType) -> None:
