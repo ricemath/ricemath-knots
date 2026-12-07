@@ -141,7 +141,8 @@ fn sample_fault(kind: i32) -> Fault {
 
 /// Raise the sample Rust error of a C status kind through the error map (a test hook).
 #[pyfunction]
-fn _raise_status(py: Python<'_>, kind: i32) -> PyResult<()> {
+#[pyo3(name = "_raise_status")]
+fn raise_status(py: Python<'_>, kind: i32) -> PyResult<()> {
     Err(to_py_err(py, &sample_fault(kind)))
 }
 
@@ -174,10 +175,11 @@ fn add_classes(module: &Bound<'_, PyModule>) -> PyResult<()> {
 
 /// The module `pyrmknots._native_pyo3`.
 #[pymodule]
-fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pyo3(name = "_native_pyo3")]
+fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     add_classes(module)?;
     module.add("ABI3_MINIMUM", (3, 11))?;
-    module.add_function(wrap_pyfunction!(_raise_status, module)?)?;
+    module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     Ok(())
 }
 
