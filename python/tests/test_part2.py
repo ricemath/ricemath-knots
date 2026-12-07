@@ -6,9 +6,9 @@ import struct
 from pathlib import Path
 
 import pytest
-import ricemath_knots as k
-from ricemath_knots import _native as n
-from ricemath_knots._functions import FUNCTIONS, _input
+import pyrmknots as k
+from pyrmknots import _native as n
+from pyrmknots._functions import FUNCTIONS, _input
 from test_part1 import _decode
 
 FIRST = 15

@@ -11,10 +11,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
-import ricemath_knots as k
-from ricemath_knots import _native as n
-from ricemath_knots._errors import check
-from ricemath_knots._functions import FUNCTIONS, _input
+import pyrmknots as k
+from pyrmknots import _native as n
+from pyrmknots._errors import check
+from pyrmknots._functions import FUNCTIONS, _input
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -147,7 +147,7 @@ def test_metadata_and_missing_library() -> None:
         16384,
         208,
     ]
-    tree = ast.parse((ROOT / "python/ricemath_knots/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmknots/__init__.pyi").read_text())
     nodes = {
         node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
     }
@@ -159,7 +159,7 @@ def test_metadata_and_missing_library() -> None:
     assert f'version = "{k.__version__}"' in (ROOT / "Cargo.toml").read_text()
     env = dict(os.environ, RICEMATH_KNOTS_LIB=str(ROOT / "target/missing-library"))
     run = subprocess.run(
-        [sys.executable, "-c", "import ricemath_knots"],
+        [sys.executable, "-c", "import pyrmknots"],
         env=env,
         capture_output=True,
         text=True,

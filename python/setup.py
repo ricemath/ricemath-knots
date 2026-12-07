@@ -1,0 +1,74 @@
+"""Build the C library of `capi/` with cargo and put it inside a platform wheel of pyrmknots.
+
+The metadata is in pyproject.toml. This file adds two things only: a `build_py` step that runs
+`cargo build --release --locked -p ricemath-knots-capi` in the repository root and copies the
+shared library into `pyrmknots/_lib/` of the build copy, and a distribution that reports
+extension modules, so the wheel tag is `py3-none-<platform>` and never `py3-none-any`.
+"""
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from setuptools import Distribution, setup
+from setuptools.command.build_py import build_py
+
+ROOT = Path(__file__).resolve().parent.parent
+PACKAGE = "ricemath-knots-capi"
+
+
+def library_name() -> str:
+    """Return the file name of the shared C library on this platform."""
+    if sys.platform == "darwin":
+        return "libricemath_knots_capi.dylib"
+    if sys.platform == "win32":
+        return "ricemath_knots_capi.dll"
+    return "libricemath_knots_capi.so"
+
+
+def release_dir() -> Path:
+    """Return the cargo release folder; `CARGO_BUILD_TARGET` adds the target triple."""
+    triple = os.environ.get("CARGO_BUILD_TARGET")
+    target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
+    return target / triple / "release" if triple else target / "release"
+
+
+class BuildWithLibrary(build_py):
+    """Build the C library, then copy it into the build copy of `pyrmknots/_lib/`."""
+
+    def run(self) -> None:
+        """Run cargo, run the normal step, then add the library."""
+        command = ["cargo", "build", "--release", "--locked", "-p", PACKAGE]
+        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603, S607
+        super().run()
+        source = release_dir() / library_name()
+        if not source.is_file():
+            msg = f"cargo did not write {source}"
+            raise FileNotFoundError(msg)
+        destination = Path(self.build_lib) / "pyrmknots" / "_lib"
+        destination.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, destination / source.name)
+
+
+class PlatformDistribution(Distribution):
+    """A distribution with native content, so the wheel gets a platform tag."""
+
+    def has_ext_modules(self) -> bool:
+        """Return True: the wheel holds a shared library."""
+        return True
+
+
+class PlatformWheel(bdist_wheel):
+    """Tag the wheel `py3-none-<platform>`: ctypes needs no CPython ABI, only the platform."""
+
+    def get_tag(self) -> tuple[str, str, str]:
+        """Keep the platform tag; any Python 3, no ABI."""
+        return ("py3", "none", super().get_tag()[2])
+
+
+setup(
+    cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
+    distclass=PlatformDistribution,
+)
