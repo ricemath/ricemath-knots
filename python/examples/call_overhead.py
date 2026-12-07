@@ -15,12 +15,14 @@ LARGE = BraidWord(4, (1, -2, 3, 1, -2, 3, 1, -2, 3, 1, -2, 3))
 
 
 def per_call_us(func: object, *args: object) -> float:
+    """Return the best time of one call in microseconds."""
     number = 2000
-    best = min(timeit.repeat(lambda: func(*args), number=number, repeat=5))
+    best = min(timeit.repeat(lambda: func(*args), number=number, repeat=5))  # type: ignore[operator]
     return best / number * 1e6
 
 
 def main() -> None:
+    """Print the per-call time of each layer."""
     for label, braid in (("3-crossing", SMALL), ("12-crossing", LARGE)):
         pd_c = _functions.braid_closure(braid)
         pd_r = _native_pyo3.braid_closure(braid)
