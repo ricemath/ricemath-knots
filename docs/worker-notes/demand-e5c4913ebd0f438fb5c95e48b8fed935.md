@@ -6,3 +6,4 @@ for exported functions; update docs/sverif/report.md D5 rows + close F3. Tests o
 - perl/t/18-fresh.t written; 19 s; debugging failures
 - 2026-12-07T13:02:49Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: docs/worker-notes/demand-e5c4913ebd0f438fb5c95e48b8fed935.md, perl/t/18-fresh.t, wasm/tests/replay.mjs.
 - moved perl fresh replay into perl/t/17-homfly.t: 00-dist.t needs MANIFEST, out of scope
+- report updated; running tools/gate.sh
