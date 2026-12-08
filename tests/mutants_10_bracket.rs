@@ -24,8 +24,11 @@ fn two_strand_fast_path_equals_state_sum() -> Result<(), Error> {
     ];
     for letters in words {
         let canonical = braid_closure(&BraidWord::new(2, letters)?)?;
-        let reversed: Vec<[u8; 4]> = canonical.crossings().iter().rev().copied().collect();
-        let general = PdCode::new(&reversed)?;
+        let mut roles = (0..canonical.crossing_count())
+            .map(|x| canonical.roles(x).ok_or(Error::NoValue { reason: "roles" }))
+            .collect::<Result<Vec<_>, Error>>()?;
+        roles.reverse();
+        let general = PdCode::from_oriented(&roles)?;
         assert_ne!(general, canonical, "word {letters:?}: the order must differ");
         assert_eq!(
             kauffman_bracket(&canonical)?,
