@@ -139,7 +139,8 @@ Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 ### Python
 
 The repository of this crate also contains a binding over the C library for Python: the package `pyrmknots` in `python/pyrmknots`, with a `ctypes` layer.
-Status: complete, not yet published (the package is unpublished on PyPI). See [docs/python.md](docs/python.md).
+The package is unpublished on PyPI.
+Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
 
