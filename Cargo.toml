@@ -9,21 +9,18 @@ readme = "README.md"
 keywords = ["knot", "braid", "jones", "alexander", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-knots-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+# The crates.io package: the crate and its release files only. Extra paths, each read by a test:
+# docs/guide (tests/doc_examples.rs), spec (tests/sverif.rs), tools/gate.sh (tests/lint_standard.rs,
+# tests/fn_docs_lint.rs), tools/lint/check_fn_docs.py (tests/fn_docs_lint.rs).
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
-    "/Cargo.lock",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/docs/guide/**", "/spec/**", "/tools/gate.sh", "/tools/lint/check_fn_docs.py",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_knots"
 
@@ -40,6 +37,7 @@ workspace = true
 # Lint standard v1 (ricemath plan file 29, section 1.3). Rows do not weaken these tables.
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

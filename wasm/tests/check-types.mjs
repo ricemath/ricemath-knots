@@ -29,7 +29,8 @@ else if (wasmPath) {
   const m = await namespace.load(readFileSync(wasmPath));
   same('Functions of knots.d.ts and Object.keys(m.f64)', names(block[1], /^\s+([A-Za-z_$][\w$]*)\s*\(/gm), sorted(Object.keys(m.f64)));
 }
-if (pkg.private !== true) problems.push('package.json is not private');
+if (pkg.private !== undefined) problems.push('package.json has "private"; the npm package is public');
+if (pkg.publishConfig?.access !== 'public') problems.push('package.json publishConfig.access is not "public"');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   if (pkg[key] !== undefined) problems.push(`package.json has ${key}`);
 }
@@ -38,4 +39,4 @@ if (problems.length > 0) {
   for (const p of problems) console.error(p);
   process.exit(1);
 }
-console.log(`types check: ${exported.length} value exports, ${wasmPath ? 'Functions equal Object.keys(m.f64)' : 'no module given'}, package.json private`);
+console.log(`types check: ${exported.length} value exports, ${wasmPath ? 'Functions equal Object.keys(m.f64)' : 'no module given'}, package.json public with no dependencies`);

@@ -2,7 +2,7 @@
 
 import sys
 
-import ricemath_knots as k
+import pyrmknots as k
 
 
 def polynomial(name: str, value: k.LaurentPoly) -> None:

@@ -2,54 +2,22 @@
 
 import ctypes as ct
 from collections.abc import Callable, Sequence
-from dataclasses import make_dataclass
-from enum import IntEnum
 from inspect import Parameter, Signature
 
 from . import _native as n
 from ._errors import check
+from ._types import (
+    CROSSINGS_MESSAGE,
+    FUNCTIONS,
+    BraidWord,
+    LaurentPoly,
+    Ordering,
+    PdCode,
+    Poly2,
+    pd_rows,
+)
 
-PdCode = make_dataclass("PdCode", [("crossings", tuple), ("signs", tuple, ())], frozen=True)
-BraidWord = make_dataclass("BraidWord", [("strands", int), ("letters", tuple)], frozen=True)
-LaurentPoly = make_dataclass("LaurentPoly", [("low", int), ("coeffs", tuple)], frozen=True)
-Poly2 = make_dataclass("Poly2", [("coeffs", tuple)], frozen=True)
-Ordering = IntEnum("Ordering", {"LESS": -1, "EQUAL": 0, "GREATER": 1})
-FUNCTIONS = [
-    (name, params.split())
-    for name, params in (
-        ("alexander_polynomial", "pd"),
-        ("conway_polynomial", "pd"),
-        ("knot_determinant", "pd"),
-        ("arf_invariant", "pd"),
-        ("braid_closure", "b"),
-        ("exponent_sum", "b"),
-        ("fox_coloring_count", "pd p"),
-        ("is_tricolorable", "pd"),
-        ("fox_coloring_count_mod", "pd n"),
-        ("is_fox_colorable", "pd n"),
-        ("handle_reduce", "b"),
-        ("is_trivial_braid", "b"),
-        ("braids_equal", "a b"),
-        ("sigma_compare", "a b"),
-        ("burau_matrix", "b out"),
-        ("component_count", "pd"),
-        ("writhe", "pd"),
-        ("linking_number", "pd i j"),
-        ("kauffman_bracket", "pd"),
-        ("jones_polynomial", "pd"),
-        ("all_a_state_circles", "pd"),
-        ("all_b_state_circles", "pd"),
-        ("is_plus_adequate", "pd"),
-        ("is_minus_adequate", "pd"),
-        ("homfly_polynomial", "pd"),
-        ("braid_index_lower_bound", "pd"),
-        ("mirror", "pd"),
-        ("seifert_circle_count", "pd"),
-        ("is_alternating", "pd"),
-        ("kink_count", "pd"),
-        ("remove_kinks", "pd"),
-    )
-]
+__all__ = ["BraidWord", "LaurentPoly", "Ordering", "PdCode", "Poly2"]
 # Exports added after the part 1 table: same shape as n.CALLS, registered once here.
 EXTRA_CALLS = [
     ("all_a_state_circles", [n.Pd], [ct.c_size_t]),
@@ -74,10 +42,9 @@ for _name, _ins, _outs in EXTRA_CALLS:
 
 def _input(kind: type, value: object) -> object:
     if kind is n.Pd:
-        rows = tuple(getattr(value, "crossings", value))
+        rows = pd_rows(value)
         if any(len(row) != 4 or any(not 0 <= x <= 255 for x in row) for row in rows):
-            msg = "crossings require four uint8 labels each"
-            raise ValueError(msg)
+            raise ValueError(CROSSINGS_MESSAGE)
         return n.Pd(len(rows), ((ct.c_uint8 * 4) * 64)(*(tuple(row) for row in rows[:64])))
     if kind is n.Braid:
         if not 0 <= value.strands <= 0xFFFFFFFF or any(not -128 <= x <= 127 for x in value.letters):

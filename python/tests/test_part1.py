@@ -10,11 +10,12 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import pyrmknots as k
 import pytest
-import ricemath_knots as k
-from ricemath_knots import _native as n
-from ricemath_knots._errors import check
-from ricemath_knots._functions import FUNCTIONS, _input
+from pyrmknots import _errors
+from pyrmknots import _native as n
+from pyrmknots._errors import check
+from pyrmknots._functions import FUNCTIONS, _input
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -147,7 +148,7 @@ def test_metadata_and_missing_library() -> None:
         16384,
         208,
     ]
-    tree = ast.parse((ROOT / "python/ricemath_knots/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmknots/__init__.pyi").read_text())
     nodes = {
         node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
     }
@@ -159,7 +160,12 @@ def test_metadata_and_missing_library() -> None:
     assert f'version = "{k.__version__}"' in (ROOT / "Cargo.toml").read_text()
     env = dict(os.environ, RICEMATH_KNOTS_LIB=str(ROOT / "target/missing-library"))
     run = subprocess.run(
-        [sys.executable, "-c", "import ricemath_knots"],
+        # The ctypes layer needs the library: hide the pyo3 module from the import switch.
+        [
+            sys.executable,
+            "-c",
+            "import sys; sys.modules['pyrmknots._native_pyo3'] = None; import pyrmknots",
+        ],
         env=env,
         capture_output=True,
         text=True,
@@ -174,7 +180,7 @@ def test_metadata_and_missing_library() -> None:
 def test_detail_numbers_and_threads() -> None:
     """Given numeric flags and concurrent calls, details remain independent."""
     detail = n.Detail(set=31, expected=1, found=2, index=3, expected_value=4, found_value=5)
-    with pytest.raises(k.NoValueError) as caught:
+    with pytest.raises(_errors.NoValueError) as caught:
         check(2, detail)
     assert isinstance(caught.value, ArithmeticError)
     assert [

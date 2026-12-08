@@ -23,26 +23,40 @@ class KnotsError(Exception):
 class InvalidInputError(KnotsError, ValueError):
     """An input violates the core contract."""
 
+    STATUS = 1
+
 
 class NoValueError(KnotsError, ArithmeticError):
     """The result exceeds the core capacity."""
+
+    STATUS = 2
 
 
 class NullPointerError(KnotsError):
     """A required C pointer is null."""
 
+    STATUS = 3
+
 
 class PanicError(KnotsError):
     """The core call panicked."""
+
+    STATUS = 4
 
 
 class UnknownError(KnotsError):
     """An unknown or future C error occurred."""
 
+    STATUS = 5
+
+
+_BY_STATUS = {
+    cls.STATUS: cls
+    for cls in (InvalidInputError, NoValueError, NullPointerError, PanicError, UnknownError)
+}
+
 
 def check(code: int, detail: Detail) -> None:
     """Raise the exception corresponding to a nonzero C status."""
     if code:
-        raise {1: InvalidInputError, 2: NoValueError, 3: NullPointerError, 4: PanicError}.get(
-            code & 255, UnknownError
-        )(code, detail)
+        raise _BY_STATUS.get(code & 255, UnknownError)(code, detail)

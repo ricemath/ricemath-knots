@@ -5,6 +5,8 @@ import os
 import sys
 from pathlib import Path
 
+from ._types import LibraryNotFoundError
+
 Pd = type(
     "Pd",
     (ct.Structure,),
@@ -98,22 +100,36 @@ PROTOTYPES += [
 ]
 
 
-class LibraryNotFoundError(OSError):
-    """The configured or repository library could not be loaded."""
-
-
 def load() -> ct.CDLL:
-    """Load the explicit override, or the repository release library."""
+    """Load the explicit override, else the wheel library in `_lib/`, else the repository one.
+
+    A set `RICEMATH_KNOTS_LIB` is the only path tried, so a wrong override never falls back.
+    """
     filename = {"darwin": "libricemath_knots_capi.dylib", "win32": "ricemath_knots_capi.dll"}.get(
         sys.platform, "libricemath_knots_capi.so"
     )
-    fallback = Path(__file__).resolve().parents[2] / "target/release" / filename
+    here = Path(__file__).resolve()
+    bundled = here.parent / "_lib" / filename
+    fallback = here.parents[2] / "target/release" / filename
     configured = os.environ.get("RICEMATH_KNOTS_LIB")
-    try:
-        lib = ct.CDLL(configured if configured is not None else str(fallback))
-    except OSError as error:
-        msg = f"RICEMATH_KNOTS_LIB={configured!r}; repository library={fallback}: {error}"
-        raise LibraryNotFoundError(msg) from error
+    if configured is not None:
+        candidates = [configured]
+    else:
+        candidates = [str(bundled)] if bundled.is_file() else []
+        candidates.append(str(fallback))
+    lib, failure = None, None
+    for candidate in candidates:
+        try:
+            lib = ct.CDLL(candidate)
+            break
+        except OSError as error:
+            failure = error
+    if lib is None:
+        msg = (
+            f"RICEMATH_KNOTS_LIB={configured!r}; wheel library={bundled}; "
+            f"repository library={fallback}: {failure}"
+        )
+        raise LibraryNotFoundError(msg) from failure
     for name, args, result in PROTOTYPES:
         function = getattr(lib, "rm_knots_" + name)
         function.argtypes, function.restype = args, result

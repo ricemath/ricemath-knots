@@ -19,13 +19,10 @@ Read `NOTICE` and `PROVENANCE.md` and check that they are still true.
     cargo package --list --allow-dirty --offline
 
 Expected: one file name per line. It must show `tests/fixtures/exact.tsv`, `tests/fixtures/MANIFEST`,
-`tests/common/mod.rs`, `examples/validation_report.rs`, `docs/validation-report.json`,
-`Cargo.lock`, `CITATION.cff`, `LICENSE-APACHE`, `LICENSE-MIT` and `NOTICE`.
-
-**This command has not been run yet (see below). Do this step before any later step.**
-
-Also decide whether the internal files belong in the public package: `AGENTS.md`, `CLAUDE.md`,
-`PLAN.md` and `docs/worker-notes/`. `Cargo.toml` has no `include` or `exclude` key.
+`tests/common/mod.rs`, `examples/validation_report.rs`, `Cargo.lock`, `CITATION.cff`,
+`LICENSE-APACHE`, `LICENSE-MIT` and `NOTICE`. The `include` key of `Cargo.toml` leaves out the
+internal files (`AGENTS.md`, `CLAUDE.md`, `PLAN.md`, `docs/worker-notes/`); the gate step of the
+section "crates.io package" checks the list.
 
 ### 3. Remove the publish guard
 
@@ -58,6 +55,49 @@ Expected: no output from the first command; `v0.1.0` from the second.
 Expected: the branch is updated and a line with `[new tag]` and `v0.1.0 -> v0.1.0`.
 
 The upload itself (`cargo publish`) is the owner's own action after these steps.
+
+## crates.io package
+
+`Cargo.toml` has an `include` list. The gate step `crates.io package: file list and size` runs
+`cargo package --list --allow-dirty --offline`. It fails on a path that is not allowed, on a missing
+`Cargo.toml`, `README.md`, `LICENSE-MIT`, `LICENSE-APACHE` or `src/lib.rs`, and on a gzip archive
+larger than 5000000 bytes. Its output line in the gate run of this row:
+
+    crates.io package: 87 files, archive 169809 bytes
+
+Extra paths (outside `src/`, `tests/` and `examples/`), each read by a test:
+
+- `docs/guide/**`: `tests/doc_examples.rs` (reads `docs/guide/index.md` and each guide page).
+- `spec/**`: `tests/sverif.rs` (reads each file of `spec/`).
+- `tools/gate.sh`: `tests/lint_standard.rs` and `tests/fn_docs_lint.rs` (`include_str!`).
+- `tools/lint/check_fn_docs.py`: `tests/fn_docs_lint.rs` (runs the script).
+
+Because `tools/gate.sh` is an allowed extra path, the tests of `.github/workflows/gate-prerequisites.mjs`
+prove the rejection of an extra path with `tools/lint/run.sh` and `PLAN.md`.
+
+### Trusted publishing (owner, after the first publish by hand)
+
+1. crates.io: open the crate `ricemath-knots`, Settings, Trusted Publishing. Add GitHub with
+   repository `ricemath/ricemath-knots-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub: repository Settings, Environments, add the environment `crates-io` with required
+   reviewers.
+3. A later version: set the version in `Cargo.toml`, keep `tools/gate.sh` green, push the tag
+   `v<version>`. The workflow `.github/workflows/release.yml` checks the tag, runs the gate and
+   `cargo publish --dry-run --locked`, and publishes only when the version is not on crates.io.
+   It has never run.
+
+### Proof of the packed folder
+
+**Not run: no result.** In the worker session a direct `cargo package --allow-dirty --offline`
+needed an approval that nobody can give there, so there is no last line of `cargo package` and no
+last line of `cargo test --offline` in a copy of `package/ricemath-knots-0.1.0/`. The owner runs:
+
+    cargo package --allow-dirty --offline
+    tmp="$(mktemp -d)"; cp -r target/package/ricemath-knots-0.1.0 "$tmp"/
+    (cd "$tmp/ricemath-knots-0.1.0" && cargo test --offline); rm -r "$tmp"
+
+Expected: `cargo package` ends with a `Packaged` line; `cargo test` ends with `test result: ok.`
+lines only. A test that fails because a file is not in the package needs one more `include` path.
 
 ## Decisions open for the owner (from PLAN.md)
 

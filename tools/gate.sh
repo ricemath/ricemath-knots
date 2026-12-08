@@ -110,6 +110,63 @@ except (OSError, ValueError, TypeError, AttributeError) as error:
     raise SystemExit(f"gate: ERROR: release files: {error}") from None
 PYRELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PYPACKAGE'
+import os
+from pathlib import Path
+import subprocess
+import tarfile
+import tempfile
+
+FILES = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+         "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md",
+         "CITATION.cff")
+FOLDERS = ("src/", "tests/", "examples/")
+# Paths outside src, tests and examples that a test reads (see `include` in Cargo.toml).
+EXTRA = ("docs/guide/", "spec/", "tools/gate.sh", "tools/lint/check_fn_docs.py")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def fail(message):
+    raise SystemExit(f"gate: ERROR: crates.io package: {message}")
+
+
+def allowed(path):
+    if path in FILES or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+try:
+    run = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                         capture_output=True, text=True, check=False)
+except OSError as error:
+    fail(f"cargo package --list did not run: {error}")
+if run.returncode != 0:
+    fail(f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+listed = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in listed:
+    if not allowed(path):
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in listed:
+        fail(f"required file missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in listed:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(listed)} files, archive {size} bytes")
+PYPACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -284,11 +341,48 @@ diff -u target/wasm/example.expected target/wasm/example.out
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
-step "Python: package tests under pytest (ctypes over the C library)"
+step "Python: pyo3 module (python/pyo3): fmt, clippy, cargo test, maturin develop build"
+require_tool maturin
+cargo metadata --offline --locked --no-deps --format-version 1 | python3 -I -c 'import json, sys
+m = json.load(sys.stdin)
+names = sorted(p["name"] for p in m["packages"])
+if names != ["ricemath-knots", "ricemath-knots-capi", "ricemath-knots-wasm"]:
+    sys.exit(f"gate: ERROR: root workspace packages changed: {names}")'
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo test --offline --locked $J --manifest-path python/pyo3/Cargo.toml
+rm -rf target/pyo3-venv
+python3 -m venv --system-site-packages target/pyo3-venv
+VIRTUAL_ENV="$PWD/target/pyo3-venv" PATH="$PWD/target/pyo3-venv/bin:$PATH" \
+  maturin develop --manifest-path python/pyo3/Cargo.toml --offline --locked $J
+PYO3_ORIGIN=$(cd target && pyo3-venv/bin/python -I -c 'import pyrmknots._native_pyo3 as m; print(m.__file__)')
+case "$PYO3_ORIGIN" in *.abi3.so) ;; *) fail "pyrmknots._native_pyo3 is not an abi3 module: $PYO3_ORIGIN" ;; esac
+export RICEMATH_KNOTS_PYO3="$PYO3_ORIGIN"
+step "Python: wheel build (maturin, pyo3 abi3), install and replay through pyo3"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-knots-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_KNOTS_LIB="$PWD/target/release/libricemath_knots_capi.so" RICEMATH_KNOTS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+rm -rf target/wheels target/wheel-venv target/wheel-run
+(cd python && maturin build --release --offline --locked $J --out ../target/wheels)
+shopt -s nullglob
+WHEELS=(target/wheels/pyrmknots-0.1.0-cp311-abi3-*.whl)
+shopt -u nullglob
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmknots-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+PYRMKNOTS_WHEEL="$PWD/${WHEELS[0]}"
+# System site packages give pytest to the venv; the installed wheel comes first on sys.path.
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$PYRMKNOTS_WHEEL"
+mkdir -p target/wheel-run
+WHEEL_IMPL=$(cd target/wheel-run && env -u RICEMATH_KNOTS_LIB -u PYTHONPATH \
+  ../wheel-venv/bin/python -I -c 'import pyrmknots; print(pyrmknots._impl.__name__)')
+[ "$WHEEL_IMPL" = "pyrmknots._native_pyo3" ] ||
+  fail "the installed wheel uses $WHEEL_IMPL, not pyrmknots._native_pyo3"
+(cd target/wheel-run && env -u RICEMATH_KNOTS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+  RICEMATH_KNOTS_RESULTS="$PWD/../python/fixture_results.tsv" \
+  RICEMATH_KNOTS_REPLAY_LAYER=pyrmknots._native_pyo3 \
+  ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$PWD/../../python/tests/test_replay.py")
 
+step "Python: package tests under pytest (ctypes over the C library)"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_KNOTS_LIB="$PWD/target/release/libricemath_knots_capi.so" RICEMATH_KNOTS_RESULTS="$PWD/target/python/fixture_results.tsv" RICEMATH_KNOTS_WHEEL="$PYRMKNOTS_WHEEL" RICEMATH_KNOTS_WHEEL_PYTHON="$PWD/target/wheel-venv/bin/python" python3 -m pytest -q -p no:cacheprovider python/tests
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 

@@ -1,0 +1,39 @@
+[build-system]
+# maturin builds the pyo3 module of pyo3/ (abi3, Python 3.11+) and packs it with the ctypes layer.
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmknots"
+version = "0.1.0"
+description = "Exact knot and braid invariants (Jones, Alexander, Conway, HOMFLY-PT) (pyo3 module over the ricemath-knots crate, ctypes layer over its C library)."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ricemath/ricemath-knots-rust"
+
+[tool.maturin]
+bindings = "pyo3"
+manifest-path = "pyo3/Cargo.toml"
+module-name = "pyrmknots._native_pyo3"
+# Mixed layout: the wheel holds the ctypes layer python/pyrmknots/*.py, its stubs and py.typed,
+# and the abi3 extension pyrmknots/_native_pyo3.abi3.so (.pyd on Windows).
+python-source = "."
+python-packages = ["pyrmknots"]
+features = ["pyo3/extension-module", "pyo3/abi3-py311"]

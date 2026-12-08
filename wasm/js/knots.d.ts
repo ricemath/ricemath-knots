@@ -53,4 +53,5 @@ export interface Functions {
 }
 export type KnotsModule = Readonly<{version: string; exports: WebAssembly.Exports;
   functionNames: ReadonlyArray<string>; f64: Readonly<Functions>}>;
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<KnotsModule>;
+/** With no argument, loads the knots.wasm packaged next to knots.js. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<KnotsModule>;
