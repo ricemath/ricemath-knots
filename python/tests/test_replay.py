@@ -12,9 +12,9 @@ import struct
 from pathlib import Path
 from typing import Any, cast
 
-import pyrmknots as k
+import pyrmathknots as k
 import pytest
-from pyrmknots._types import FUNCTIONS
+from pyrmathknots._types import FUNCTIONS
 
 VARIABLE = "RICEMATH_KNOTS_RESULTS"
 MASK = (1 << 64) - 1
@@ -185,7 +185,7 @@ def test_replay_layer() -> None:
     """Given RICEMATH_KNOTS_REPLAY_LAYER (set by the wheel step), the replay uses that layer."""
     want = os.environ.get("RICEMATH_KNOTS_REPLAY_LAYER")
     impl = vars(k)["_impl"]
-    got = "pyrmknots._functions" if impl is None else impl.__name__
+    got = "pyrmathknots._functions" if impl is None else impl.__name__
     assert want in (None, got), f"the replay runs through {got}, not {want}"
 
 

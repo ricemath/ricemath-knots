@@ -5,10 +5,10 @@ import os
 import struct
 from pathlib import Path
 
-import pyrmknots as k
+import pyrmathknots as k
 import pytest
-from pyrmknots import _native as n
-from pyrmknots._functions import FUNCTIONS, _input
+from pyrmathknots import _native as n
+from pyrmathknots._functions import FUNCTIONS, _input
 from test_part1 import _decode
 
 FIRST = 15

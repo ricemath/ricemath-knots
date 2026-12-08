@@ -1,4 +1,4 @@
-"""API parity of the pyo3 module pyrmknots._native_pyo3 and the ctypes layer, one test per scenario.
+"""API parity of the pyo3 module pyrmathknots._native_pyo3 and the ctypes layer, one test per scenario.
 
 The gate builds the module with maturin develop and passes its file in RICEMATH_KNOTS_PYO3.
 The knots crate has exact integer results only: no function has f64 or f32 forms.
@@ -17,7 +17,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmknots import _errors, _functions
+from pyrmathknots import _errors, _functions
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = [name for name, _ in _functions.FUNCTIONS]
@@ -27,10 +27,10 @@ ERRORS = ("KnotsError", "InvalidInputError", "NoValueError", "NullPointerError",
 
 @pytest.fixture(scope="module")
 def native() -> ModuleType:
-    """Load the module pyrmknots._native_pyo3 that the gate built in develop mode."""
+    """Load the module pyrmathknots._native_pyo3 that the gate built in develop mode."""
     path = os.environ.get("RICEMATH_KNOTS_PYO3")
     assert path, "RICEMATH_KNOTS_PYO3 must name the module built by maturin develop"
-    name = "pyrmknots._native_pyo3"
+    name = "pyrmathknots._native_pyo3"
     if name not in sys.modules:
         loader = importlib.machinery.ExtensionFileLoader(name, path)
         spec = importlib.util.spec_from_file_location(name, path, loader=loader)
@@ -42,7 +42,7 @@ def native() -> ModuleType:
 
 def outcome(function: Callable[..., object], *args: object) -> tuple[str, object]:
     """Return ("ok", value) or (class name, message and C fields) of one call."""
-    native_error = sys.modules["pyrmknots._native_pyo3"].KnotsError
+    native_error = sys.modules["pyrmathknots._native_pyo3"].KnotsError
     try:
         return "ok", function(*args)
     except (_errors.KnotsError, native_error, ValueError, TypeError, ArithmeticError) as error:
@@ -150,19 +150,19 @@ def test_edge_case_errors_match(native: ModuleType) -> None:
 
 
 def switch_origin(*, hide: bool) -> str:
-    """Import pyrmknots in a child process; print the module of `writhe` and the error class."""
+    """Import pyrmathknots in a child process; print the module of `writhe` and the error class."""
     path = os.environ.get("RICEMATH_KNOTS_PYO3", "")
     code = (
         "import importlib.machinery as m, importlib.util as u, sys\n"
-        "name = 'pyrmknots._native_pyo3'\n"
+        "name = 'pyrmathknots._native_pyo3'\n"
         f"if {hide}:\n    sys.modules[name] = None\n"
         "else:\n"
         f"    loader = m.ExtensionFileLoader(name, {path!r})\n"
         f"    spec = u.spec_from_file_location(name, {path!r}, loader=loader)\n"
         "    sys.modules[name] = u.module_from_spec(spec)\n"
         "    loader.exec_module(sys.modules[name])\n"
-        "import pyrmknots\n"
-        "print(pyrmknots.writhe.__module__, pyrmknots.KnotsError.__module__)\n"
+        "import pyrmathknots\n"
+        "print(pyrmathknots.writhe.__module__, pyrmathknots.KnotsError.__module__)\n"
     )
     env = dict(os.environ, PYTHONPATH=str(ROOT / "python"))
     run = subprocess.run  # A fixed interpreter on a fixed script.
@@ -172,14 +172,14 @@ def switch_origin(*, hide: bool) -> str:
 
 def test_import_switch(native: ModuleType) -> None:
     """Scenario: import switch."""
-    assert native.__name__ == "pyrmknots._native_pyo3"
-    assert switch_origin(hide=False) == "pyrmknots._native_pyo3 pyrmknots._native_pyo3"
-    assert switch_origin(hide=True) == "pyrmknots._functions pyrmknots._errors"
+    assert native.__name__ == "pyrmathknots._native_pyo3"
+    assert switch_origin(hide=False) == "pyrmathknots._native_pyo3 pyrmathknots._native_pyo3"
+    assert switch_origin(hide=True) == "pyrmathknots._functions pyrmathknots._errors"
 
 
 def test_stubs_match_the_module(native: ModuleType) -> None:
     """Scenario: stubs match the module (each stub signature is the pyo3 signature)."""
-    tree = ast.parse((ROOT / "python/pyrmknots/__init__.pyi").read_text(encoding="utf-8"))
+    tree = ast.parse((ROOT / "python/pyrmathknots/__init__.pyi").read_text(encoding="utf-8"))
     stubs = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     assert sorted(stubs) == sorted(NAMES)
     for name in NAMES:

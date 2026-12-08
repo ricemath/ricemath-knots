@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmknots as k
+import pyrmathknots as k
 
 ROOT = Path(__file__).resolve().parents[2]
 

@@ -2,8 +2,8 @@
 
 ## Status
 
-The repository package `python/pyrmknots` is built with maturin into platform
-wheels named `pyrmknots` (tag `cp311-abi3-<platform>`). The wheel uses the compiled module `pyrmknots._native_pyo3`
+The repository package `python/pyrmathknots` is built with maturin into platform
+wheels named `pyrmathknots` (tag `cp311-abi3-<platform>`). The wheel uses the compiled module `pyrmathknots._native_pyo3`
 (the abi3 pyo3 module of `python/pyo3/`), and it also holds the ctypes layer
 (`_native.py`, `_functions.py`, `_errors.py`). Python 3.11 or newer is required. The
 package uses only the Python standard library at runtime; maturin, pytest and ruff
@@ -12,11 +12,11 @@ are development tools used by the gate.
 ## Install
 
 ```sh
-pip install pyrmknots
+pip install pyrmathknots
 ```
 
 ```python
-import pyrmknots
+import pyrmathknots
 ```
 
 The wheels come from `.github/workflows/wheels.yml` (Linux x86_64 and aarch64,
@@ -24,8 +24,8 @@ macOS x86_64 and arm64, Windows AMD64; built with maturin-action, kept as workfl
 artifacts, never published). To build one from the checkout:
 `cd python && maturin build --release --locked --out ../target/wheels` (add
 `--target <triple>` to build for another target triple). The gate builds the wheel,
-installs it in a fresh virtual environment, checks that `import pyrmknots` uses
-`pyrmknots._native_pyo3` and replays the fixture results through it with equal bits.
+installs it in a fresh virtual environment, checks that `import pyrmathknots` uses
+`pyrmathknots._native_pyo3` and replays the fixture results through it with equal bits.
 
 The ctypes layer in the wheel is the fallback when the compiled module cannot be
 imported; the wheel holds no C library, so the fallback needs `RICEMATH_KNOTS_LIB`
@@ -60,7 +60,7 @@ PYTHONPATH=python RICEMATH_KNOTS_LIB="$PWD/target/release/libricemath_knots_capi
 
 An explicit override is authoritative; a load failure raises
 `LibraryNotFoundError` with the attempted paths. The package version
-`pyrmknots.__version__` comes from `rm_knots_version()`.
+`pyrmathknots.__version__` comes from `rm_knots_version()`.
 
 ## API
 
@@ -205,14 +205,14 @@ linking: code=769 kind=1 name=invalid_input position=2 field=j
 
 ## pyo3 module and the import switch
 
-`import pyrmknots` uses `pyrmknots._native_pyo3` (the pyo3 module of `python/pyo3/`) when it can be
+`import pyrmathknots` uses `pyrmathknots._native_pyo3` (the pyo3 module of `python/pyo3/`) when it can be
 imported, else the ctypes layer over the C library. Both give the same public names, parameter names,
 results, error classes, fields and messages; `python/tests/test_bdd_pyo3_api_parity.py` checks this.
 The pyo3 functions release the GIL around the core call. A PD code may also be given as a flat,
 one-dimensional, C-contiguous buffer of format `B` (bytes, bytearray, `array.array("B")`, memoryview),
 four labels per crossing; another buffer raises `ValueError` in both layers. The knots crate has exact
 integer results only, so no function has f64 or f32 forms. The result types live in
-`pyrmknots._types`, which does not load the C library.
+`pyrmathknots._types`, which does not load the C library.
 
 ## Call overhead: ctypes and pyo3
 
@@ -222,8 +222,8 @@ straight into the Rust types and calls the core without a C struct or a libffi s
 This makes the fixed cost of each call smaller with pyo3. For large diagrams the core
 computation takes most of the time in both layers.
 
-`python/examples/call_overhead.py` times one call through `pyrmknots._functions` (the
-ctypes layer, with `RICEMATH_KNOTS_LIB` set) and through `pyrmknots._native_pyo3`. The
+`python/examples/call_overhead.py` times one call through `pyrmathknots._functions` (the
+ctypes layer, with `RICEMATH_KNOTS_LIB` set) and through `pyrmathknots._native_pyo3`. The
 gate runs it and writes its output to `target/python/call_overhead.txt`. One run on a
 Linux x86_64 worker (Python 3.14, release build, best of 3 x 300 calls) gave:
 
