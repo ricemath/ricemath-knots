@@ -1,0 +1,12 @@
+KNOTS-README-FOR-RUST-USERS: README for Rust users on crates.io
+
+Rewrite README.md for users: crate name, introduction, Install with cargo add,
+Example (tested body unchanged), guides, function table, inputs and errors,
+validation, Other languages and citations. Remove publish-state and local path text.
+Add tests/readme_for_users.rs for the order of sections and the banned strings.
+
+The language header is "### JavaScript and WebAssembly" and it comes first under
+Other languages, because python/tests/test_example.py (run by the gate) requires
+"## JavaScript and WebAssembly" before "## Python".
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
