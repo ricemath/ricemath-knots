@@ -1,30 +1,28 @@
 """Check the PyPI readme: its example, its links, its text and the package metadata."""
 
 import re
-import subprocess
-import sys
+import runpy
 import tomllib
 from pathlib import Path
+
+import pytest
 
 PYTHON_DIR = Path(__file__).resolve().parents[1]
 README = (PYTHON_DIR / "README.md").read_text(encoding="utf-8")
 
 
-def test_readme_example() -> None:
+def test_readme_example(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Given the first python block, its printed output equals the next text block."""
     match = re.search(r"^```python\n(.*?)^```$", README, re.MULTILINE | re.DOTALL)
     assert match is not None
     output = re.search(r"^```text\n(.*?)^```$", README[match.end() :], re.MULTILINE | re.DOTALL)
     assert output is not None
-    result = subprocess.run(  # The repository readme is the only input.
-        [sys.executable, "-c", match[1]],
-        capture_output=True,
-        check=True,
-        text=True,
-        timeout=30,
-    )
-    assert result.stdout == output[1]
-    assert result.stderr == ""
+    script = tmp_path / "readme_example.py"
+    script.write_text(match[1], encoding="utf-8")
+    runpy.run_path(str(script))
+    result = capsys.readouterr()
+    assert result.out == output[1]
+    assert result.err == ""
 
 
 def test_readme_sections() -> None:
