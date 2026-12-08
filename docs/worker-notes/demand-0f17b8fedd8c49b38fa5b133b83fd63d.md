@@ -2,3 +2,4 @@ Plan: rewrite python/README.md for PyPI, set pyproject description and urls, fix
 Why: the PyPI page must serve Python users.
 - Found: origin and all repo links say ricemath-knots-rust; the task gives ricemath-knots. Follow the task and report it.
 - Writing files now.
+- 2026-12-08T17:25:33Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-0f17b8fedd8c49b38fa5b133b83fd63d.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
