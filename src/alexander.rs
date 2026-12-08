@@ -414,6 +414,15 @@ mod mutant_tests {
     }
 
     #[test]
+    fn lift_boundary_is_half_the_modulus() {
+        // Given P odd, residues 0..=P/2 stay positive and P/2 + 1 is the first negative one.
+        let half = i128::try_from(P / 2).unwrap();
+        assert_eq!(lift(P / 2), Ok(half));
+        assert_eq!(lift(P / 2 + 1), Ok(-half));
+        assert_eq!(lift(P), Ok(0));
+    }
+
+    #[test]
     fn normalization_discards_monomial_factors() {
         let expected = LaurentPoly::from_coefficients(-1, &[1, -1, 1]).unwrap();
         assert_eq!(normalize(&[0, 0, -1, 1, -1, 0]).unwrap(), expected);
