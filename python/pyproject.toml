@@ -6,7 +6,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathknots"
 version = "0.1.0"
-description = "Exact knot and braid invariants (Jones, Alexander, Conway, HOMFLY-PT) (pyo3 module over the ricemath-knots crate, ctypes layer over its C library)."
+description = "Exact knot and braid invariants for Python: Jones, Alexander, Conway and HOMFLY-PT polynomials and more."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -26,7 +26,10 @@ classifiers = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/ricemath/ricemath-knots"
+Documentation = "https://github.com/ricemath/ricemath-knots/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-knots-rust"
+Issues = "https://github.com/ricemath/ricemath-knots/issues"
 
 [tool.maturin]
 bindings = "pyo3"
