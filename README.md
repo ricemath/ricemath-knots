@@ -1,32 +1,33 @@
 # ricemath-knots
 
-Compute exact knot and braid invariants in Rust for engineering and scientific work: Jones, Alexander, Conway and HOMFLY-PT polynomials, the Kauffman bracket, Fox colourings and Dehornoy handle reduction.
+This crate calculates exact knot and braid invariants in Rust.
+It is for engineering and scientific work with knot diagrams and braid words.
+It gives the Jones, Alexander, Conway and HOMFLY-PT polynomials, the Kauffman bracket, Fox colourings and Dehornoy handle reduction.
+The input is a planar diagram (PD) code or an Artin braid word, and every result is an exact integer or integer polynomial.
 
-## What you can compute
+- `no_std`: the default `std` feature is empty.
+- No allocation, no dependencies and no unsafe code (`#![forbid(unsafe_code)]`).
+- No `f32` or `f64` API: all arithmetic is checked integer arithmetic, so an overflow is an error, never a wrong value.
+- No knot table data: every value comes from a diagram that you give.
 
-Browse the [guide index](docs/guide/index.md) for task pages and a “Which function do I need?” map.
+## Install
 
-- [Count components, writhe and linking numbers](docs/guide/component-count-writhe-and-linking-number.md) from planar diagram (PD) codes.
-- [Compute the Kauffman bracket and Jones polynomial](docs/guide/kauffman-bracket-and-jones-polynomial.md) by a state sum.
-- [Compute Alexander and Conway polynomials and the knot determinant](docs/guide/alexander-conway-polynomials-and-knot-determinant.md).
-- [Compute the HOMFLY-PT polynomial](docs/guide/homfly-pt-polynomial.md) by descending skein recursion.
-- [Solve the braid word problem and compare Dehornoy order](docs/guide/braid-word-problem-and-dehornoy-order.md) by handle reduction; form braid closures.
-- [Count Fox colourings and test tricolourability](docs/guide/fox-colourings-and-tricolourability.md) by elimination over a finite field.
-- [Mirror a diagram, count Seifert circles and test alternation](docs/guide/mirror-seifert-circles-and-alternating-diagrams.md).
-
-## Install and compute a Jones polynomial
-
-Version 0.1.0 is prepared for release but unpublished; `publish = false` remains set.
-For a local checkout beside your project, add this Cargo dependency:
-
-```toml
-[dependencies]
-ricemath-knots = { path = "../ricemath-knots-rust" }
+```sh
+cargo add ricemath-knots
 ```
 
-After publication, the version dependency is `ricemath-knots = "0.1.0"`.
-The quick start closes the Artin braid word `sigma_1^3` to a trefoil and computes its Jones polynomial.
-Run this body in a function returning `Result<(), ricemath_knots::Error>`:
+Or add this line to the `[dependencies]` table of your Cargo.toml:
+
+```toml
+ricemath-knots = "0.1"
+```
+
+For `no_std`, set `default-features = false` on the dependency.
+
+## Example
+
+This example closes the Artin braid word `sigma_1^3` to a trefoil and calculates its Jones polynomial.
+Put the body in a function that returns `Result<(), ricemath_knots::Error>`:
 
 ```rust
 use ricemath_knots::{
@@ -41,15 +42,27 @@ assert!(!jones.is_zero());
 Ok::<(), Error>(())
 ```
 
-Read coefficients with `jones.coefficient(e)`: exponent `e` means `s^e`, where `s = t^(1/2)`.
-The trefoil gives `s^2 + s^6 - s^8` in this convention.
+Read a coefficient with `jones.coefficient(e)`. The exponent `e` is the power of `s`, where `s = t^(1/2)`.
+In this convention, the trefoil gives `s^2 + s^6 - s^8`.
 
-## Find a function
+## What you can calculate
 
-Every free function re-exported by [src/lib.rs](src/lib.rs) appears here.
-All quantities, coefficients, variables, counts and indices are dimensionless; there are no physical units.
-`pd` is a validated `PdCode`; `a`, `b` and `word` are validated `BraidWord` values.
-Fallible functions return `Result` with the value type shown below and `Error`.
+The [guide index](docs/guide/index.md) has task pages and a “Which function do I need?” map.
+
+- [Count components, writhe and linking numbers](docs/guide/component-count-writhe-and-linking-number.md) from PD codes.
+- [Calculate the Kauffman bracket and Jones polynomial](docs/guide/kauffman-bracket-and-jones-polynomial.md) by a state sum.
+- [Calculate Alexander and Conway polynomials and the knot determinant](docs/guide/alexander-conway-polynomials-and-knot-determinant.md).
+- [Calculate the HOMFLY-PT polynomial](docs/guide/homfly-pt-polynomial.md) by descending skein recursion.
+- [Solve the braid word problem and compare Dehornoy order](docs/guide/braid-word-problem-and-dehornoy-order.md) by handle reduction, and make braid closures.
+- [Count Fox colourings and test tricolourability](docs/guide/fox-colourings-and-tricolourability.md) by elimination over a finite field.
+- [Mirror a diagram, count Seifert circles and test alternation](docs/guide/mirror-seifert-circles-and-alternating-diagrams.md).
+
+## Functions
+
+This table shows every free function that [src/lib.rs](src/lib.rs) re-exports.
+All quantities, coefficients, variables, counts and indices are dimensionless. There are no physical units.
+`pd` is a validated `PdCode`. `a`, `b` and `word` are validated `BraidWord` values.
+A fallible function returns `Result` with the value type below and `Error`.
 
 | Function | Returns (dimensionless) | Main inputs (dimensionless) | Method or rule |
 |---|---|---|---|
@@ -85,73 +98,87 @@ Fallible functions return `Result` with the value type shown below and `Error`.
 | `kink_count` | `usize`, number of Reidemeister I kinks | `pd` | Counts crossings that are kinks in this diagram. |
 | `remove_kinks` | `(PdCode, usize)`, diagram and dropped circles | `pd` | Smooths kinks one at a time until none is left. |
 
-## Check inputs and handle errors
+## Inputs, errors and number types
 
-`PdCode::new` accepts at most 64 crossings. A crossing `[a, b, c, d]` lists edges counterclockwise
-from the incoming under edge `a`; `c` is the outgoing under edge. Labels `1..=2n` occur twice,
-grow consecutively along each component, and determine the orientation and signs. Construction
-checks planarity and orientation. `PdCode::from_oriented` instead accepts explicit `Roles`.
-`PdCode::unknot()` has no crossings. Links with crossing-free components are not represented.
+`PdCode::new` accepts at most 64 crossings.
+A crossing `[a, b, c, d]` lists edges counterclockwise from the incoming under edge `a`. The outgoing under edge is `c`.
+Each label in `1..=2n` occurs two times. Labels grow consecutively along each component, and they set the orientation and the signs.
+The constructor checks planarity and orientation. `PdCode::from_oriented` accepts explicit `Roles` instead.
+`PdCode::unknot()` has no crossings. The crate does not represent links with crossing-free components.
 
-`BraidWord::new` accepts 2 through 16 strands and at most 64 letters.
-A letter is `+i` or `-i` with `1 <= i < strands`; `+i` is a positive Artin generator.
-`braid_closure` requires every strand position to take part in a letter, so it rejects an empty word.
+`BraidWord::new` accepts 2 to 16 strands and at most 64 letters.
+A letter is `+i` or `-i` with `1 <= i < strands`. The letter `+i` is a positive Artin generator.
+`braid_closure` requires that every strand position takes part in a letter. Thus it rejects an empty word.
 
-The non-exhaustive `Error` enum implements `Display` and `core::error::Error`:
+The `Error` enum is non-exhaustive. It implements `Display` and `core::error::Error`:
 
-- `Error::InvalidInput { name, reason }` identifies invalid PD codes or braid words, invalid component indices, unequal braid strand counts, nonprime or out-of-range `p`, links passed to knot-only functions, and diagrams above a function's crossing limit.
-- `Error::NoValue { reason }` reports checked arithmetic overflow, polynomial storage limits or braid reduction capacity limits. Intermediate overflow can also cause it.
+- `Error::InvalidInput { name, reason }` identifies an invalid PD code or braid word, an invalid component index, unequal braid strand counts, a nonprime or out-of-range `p`, a link given to a knot-only function, or a diagram above the crossing limit of a function.
+- `Error::NoValue { reason }` reports checked arithmetic overflow, a polynomial storage limit or a braid reduction capacity limit. Intermediate overflow can also cause it.
 
-Polynomial coefficients are `i64`. `LaurentPoly` stores a span of at most 128 coefficients;
-`Poly2` holds exponents `v` in `-32..=31` and `z` in `-12..=19`.
-Handle reduction has a work capacity of 4096 letters; `handle_reduce` must also fit its output in 64 letters.
-Bracket state sums and HOMFLY-PT skein recursion have exponential cost; the crossing limits are input limits, not timing guarantees.
+Polynomial coefficients are `i64`. A `LaurentPoly` stores a span of at most 128 coefficients.
+A `Poly2` holds exponents of `v` in `-32..=31` and of `z` in `-12..=19`.
+Handle reduction has a work capacity of 4096 letters. `handle_reduce` must also fit its output in 64 letters.
+Bracket state sums and HOMFLY-PT skein recursion have exponential cost. The crossing limits are input limits, not timing guarantees.
 
-There is no `f32` or `f64` API: results are exact integers or integer polynomials.
-The crate has no dependencies, allocates nothing and forbids unsafe code.
-Set `default-features = false` on the dependency for `no_std`; the default `std` feature is empty.
-
-## Understand validation and exact equality
+## Validation and exact equality
 
 The [validation report](docs/validation-report.json) records 1,853 rows across 20 functions: 1,531 exact route O matches and 322 error rows.
-Error rows include constructor rejections before a function call; these counts are cases checked, not an accuracy or coverage guarantee.
-Route O uses Python integer definitions; 425 report rows also match route X (sympy): 37 Alexander polynomial rows and 388 Fox colouring rows.
-As [PLAN.md](PLAN.md) and the [specifications](spec/) describe, route S uses independent methods such as Temperley-Lieb, Burau and Hecke algebra; route P checks closed forms and identities. Their counts are not recorded in this report.
-No floating-point tolerance or speed measurement is claimed; no knot table is shipped.
+Error rows include constructor rejections before a function call. These counts are cases checked, not an accuracy or coverage guarantee.
+Route O uses Python integer definitions. 425 report rows also match route X (sympy): 37 Alexander polynomial rows and 388 Fox colouring rows.
+Route S uses independent methods, for example Temperley-Lieb, Burau and Hecke algebra. Route P checks closed forms and identities.
+[PLAN.md](PLAN.md) and the [specifications](spec/) describe routes S and P. This report does not record their counts.
+The crate claims no floating-point tolerance and no speed. Results are compared for exact equality.
 
-## C library
+## Other languages
 
-The C library `capi/` exposes every function with the result of the Rust crate,
-a generated header and a `no_std` static library; it is not published.
-It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
-See [docs/c-api.md](docs/c-api.md).
+### JavaScript and WebAssembly
 
-## JavaScript and WebAssembly
+The repository of this crate also contains a WebAssembly module and a JavaScript wrapper for Node and browsers, in `wasm/`.
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
-The private, unpublished package in `wasm/` provides a WebAssembly module and a
-JavaScript wrapper for Node and browsers. See [docs/wasm.md](docs/wasm.md) for the
-build commands, calling rules and a Node example checked by the gate.
+### Python
+
+The repository of this crate also contains a binding over the C library for Python: the package `pyrmknots` in `python/pyrmknots`, with a `ctypes` layer.
+The package is unpublished on PyPI.
+Status: complete, not yet published. See [docs/python.md](docs/python.md).
+
+### C
+
+The repository of this crate also contains the C library `capi/` for C, with a generated header and a `no_std` static library.
+Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go in `go/` (package `knots`, standard library only).
+Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a complete port for Perl in `perl/`. It is pure Perl and needs no compiler.
+Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office.js add-in for Excel over the WebAssembly wrapper, in `excel/`.
+Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
 
 - [Excel add-in](docs/excel.md)
 
-A pure Go port of every function is in `go/` (package `knots`, standard library only); see [docs/go.md](docs/go.md).
+### Excel (XLL add-in)
 
-## Python
+The repository of this crate also contains an XLL add-in over the C library for 64-bit Excel for Windows desktop, in `excel-xll/`.
+Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
 
-The PyPI package `pyrmknots` (`pip install pyrmknots`, source `python/pyrmknots`) calls the
-C library through standard-library `ctypes`; its platform wheels hold that library. See [docs/python.md](docs/python.md)
-for setup, the public API, threads and a gate-checked example. The package is unpublished: no
-wheel is on PyPI yet.
+### MATLAB and Octave
 
-A pure-Perl port in `perl/` needs no compiler; see [docs/perl.md](docs/perl.md).
+The repository of this crate also contains a binding over the C library for MATLAB and Octave, through one MEX gateway.
+Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
 
-- MATLAB/Octave functions call the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
-- [Excel XLL](docs/excel-xll.md)
 ## Citations and licence
 
-The [specifications](spec/) record the citations below as `read: none` with `locator: missing`
-for every book and paper. These are recorded references, not claims that their text was consulted.
-See [PROVENANCE.md](PROVENANCE.md) for source permissions and the implementation provenance.
+The [specifications](spec/) record each book and paper below as `read: none` with `locator: missing`.
+These are recorded references. They do not claim that the text was consulted.
+[PROVENANCE.md](PROVENANCE.md) gives the source permissions and the implementation provenance.
 
 - Rolfsen, *Knots and Links*; Lickorish, *An Introduction to Knot Theory*.
 - Birman, *Braids, Links, and Mapping Class Groups*; Dehornoy, Dynnikov, Rolfsen and Wiest, *Ordering Braids*.
