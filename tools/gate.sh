@@ -89,8 +89,8 @@ if (existsSync(file)) {
       !/^      url: https:\/\/pypi\.org\/p\/pyrmathknots\s*$/m.test(publish)) {
     fail('job publish must use environment pypi with url https://pypi.org/p/pyrmathknots');
   }
-  if (!/^      id-token: write\s*$/m.test(publish)) fail('job publish must have id-token: write');
-  if (/id-token:/.test(rest)) fail('only job publish may have id-token');
+  if (!/^      id-token: write\s*$/m.test(publish)) fail('job publish needs id-token: write');
+  if (/id-token:/.test(rest)) fail('only job publish may use id-token');
   if (!/sed -n 's\/\^version = /.test(publish) || !/python\/pyproject\.toml/.test(publish) ||
       !/GITHUB_REF_NAME#py-v/.test(publish)) {
     fail('job publish must check the version of python/pyproject.toml against the py-v tag');
