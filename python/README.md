@@ -21,6 +21,8 @@ Wheels are built for these platforms:
 
 A wheel has no runtime dependency. It uses only the Python standard library.
 
+Read the [install guide](https://github.com/ricemath/ricemath-knots/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-knots/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-knots/blob/main/docs/python-notes.md).
+
 ## Example
 
 This example closes the braid word `sigma_1^3` to a trefoil knot.
