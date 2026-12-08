@@ -36,6 +36,16 @@ Import `load` from `wasm/js/knots.js` and pass bytes read by the host, as in
 `m.f64`; catch `KnotsError` to read `status`, `code`, `input`, and `reason`.
 The declarations in `wasm/js/knots.d.ts` describe the arguments and results.
 
+## npm package
+
+`wasm/js/` is the npm package `@ricemath/knots`. `wasm/build-npm.sh` builds the module and copies it
+as `wasm/js/knots.wasm`, with `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`; these copies are
+git-ignored. In the package, `load()` with no argument loads `knots.wasm` next to `knots.js`
+(Node reads the file; a browser uses `fetch`). `load(bytes)` works as before.
+`node --test wasm/tests/package.mjs` packs the package, installs the tarball offline and checks
+`load()` against a recorded fixture result. The workflow `.github/workflows/npm.yml` publishes on a
+tag `npm-v*` with npm trusted publishing (OIDC); it uses no token secret.
+
 ## Rules
 
 - Use one module instance per thread. Calls share the instance's argument, result,

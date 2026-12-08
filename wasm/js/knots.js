@@ -81,10 +81,33 @@ function encode(names, args) {
   return values;
 }
 
-/** Load bytes or a compiled module; performs no fetch and supplies no imports.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+/** File name of the module packaged next to this file (wasm/build-npm.sh copies it here). */
+const PACKAGED_WASM = 'knots.wasm';
+
+/** Read the packaged module: node:fs in Node, fetch in a browser.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(PACKAGED_WASM, import.meta.url);
+  if (url.protocol === 'file:') {
+    // The specifiers are variables so a browser bundler and the type check (no Node types) skip them.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    /** @type {[{readFile: (path: string) => Promise<Uint8Array>}, {fileURLToPath: (url: URL) => string}]} */
+    const [{ readFile }, { fileURLToPath }] = await Promise.all([import(fsName), import(urlName)]);
+    return readFile(fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new KnotsError(100, 'bad_call', url.href, `fetch status ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/** Load bytes or a compiled module; supplies no imports. With no argument, load the packaged
+ * knots.wasm next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
     // compile validates the buffer, including rejecting shared backing memory.
     /** @type {BufferSource} */ (source instanceof ArrayBuffer ? source : new Uint8Array(source.buffer, source.byteOffset, source.byteLength)));
