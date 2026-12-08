@@ -1,5 +1,46 @@
 # Python bindings
 
+## Install
+
+Install the package from PyPI:
+
+```sh
+pip install pyrmathknots
+```
+
+Then import it:
+
+```python
+import pyrmathknots
+```
+
+The package needs Python 3.11 or newer.
+The workflow `.github/workflows/wheels.yml` builds wheels with maturin-action for these platforms:
+
+- Linux x86_64 and aarch64
+- macOS x86_64 and arm64
+- Windows AMD64
+
+### Build from source
+
+You need a copy of the repository, a Rust toolchain and maturin.
+Run this command from the repository root:
+
+```sh
+cd python && maturin build --release --locked --out ../target/wheels
+```
+
+To build for a different target, add `--target <triple>`.
+The command writes the wheel to `target/wheels`.
+
+The gate builds the wheel and installs it in a new virtual environment.
+It checks that `import pyrmathknots` uses `pyrmathknots._native_pyo3`.
+It also replays the fixture results through the wheel with equal bits.
+
+The wheel also holds the ctypes layer. This layer is the fallback when the compiled module does not import.
+The wheel holds no C library.
+Thus the fallback needs `RICEMATH_KNOTS_LIB` or a repository build of the C library (see Setup).
+
 ## Status
 
 The repository package `python/pyrmathknots` is built with maturin into platform
@@ -8,28 +49,6 @@ wheels named `pyrmathknots` (tag `cp311-abi3-<platform>`). The wheel uses the co
 (`_native.py`, `_functions.py`, `_errors.py`). Python 3.11 or newer is required. The
 package uses only the Python standard library at runtime; maturin, pytest and ruff
 are development tools used by the gate.
-
-## Install
-
-```sh
-pip install pyrmathknots
-```
-
-```python
-import pyrmathknots
-```
-
-The wheels come from `.github/workflows/wheels.yml` (Linux x86_64 and aarch64,
-macOS x86_64 and arm64, Windows AMD64; built with maturin-action, kept as workflow
-artifacts, never published). To build one from the checkout:
-`cd python && maturin build --release --locked --out ../target/wheels` (add
-`--target <triple>` to build for another target triple). The gate builds the wheel,
-installs it in a fresh virtual environment, checks that `import pyrmathknots` uses
-`pyrmathknots._native_pyo3` and replays the fixture results through it with equal bits.
-
-The ctypes layer in the wheel is the fallback when the compiled module cannot be
-imported; the wheel holds no C library, so the fallback needs `RICEMATH_KNOTS_LIB`
-or a repository build of the C library (see Setup).
 
 ## Why ctypes
 
