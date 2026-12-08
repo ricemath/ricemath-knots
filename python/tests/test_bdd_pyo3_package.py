@@ -13,8 +13,8 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmknots import _errors
-from pyrmknots._native import Detail
+from pyrmathknots import _errors
+from pyrmathknots._native import Detail
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = str(ROOT / "python" / "pyo3" / "Cargo.toml")
@@ -30,10 +30,10 @@ def cargo(*args: str) -> subprocess.CompletedProcess[str]:
 
 @pytest.fixture(scope="module")
 def native() -> ModuleType:
-    """Load the module pyrmknots._native_pyo3 that the gate built in develop mode."""
+    """Load the module pyrmathknots._native_pyo3 that the gate built in develop mode."""
     path = os.environ.get("RICEMATH_KNOTS_PYO3")
     assert path, "RICEMATH_KNOTS_PYO3 must name the module built by maturin develop"
-    name = "pyrmknots._native_pyo3"
+    name = "pyrmathknots._native_pyo3"
     if name not in sys.modules:
         loader = importlib.machinery.ExtensionFileLoader(name, path)
         spec = importlib.util.spec_from_file_location(name, path, loader=loader)
@@ -65,7 +65,7 @@ def test_pyo3_package_passes_the_root_lints() -> None:
 
 def test_compiled_module_imports(native: ModuleType) -> None:
     """Scenario: compiled module imports."""
-    assert native.__name__ == "pyrmknots._native_pyo3"
+    assert native.__name__ == "pyrmathknots._native_pyo3"
     assert str(native.__file__).endswith(".abi3.so")
     assert sys.version_info >= native.ABI3_MINIMUM >= (3, 11)
 

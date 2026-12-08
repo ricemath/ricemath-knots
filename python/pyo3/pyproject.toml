@@ -3,12 +3,12 @@ requires = ["maturin>=1.5,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmknots-native-pyo3"
+name = "pyrmathknots-native-pyo3"
 version = "0.1.0"
 requires-python = ">=3.11"
 
 [tool.maturin]
-module-name = "pyrmknots._native_pyo3"
-# Mixed layout: the module is a submodule of the ctypes package python/pyrmknots, so
-# `maturin develop` writes pyrmknots/_native_pyo3.abi3.so there and `import pyrmknots._native_pyo3` works.
+module-name = "pyrmathknots._native_pyo3"
+# Mixed layout: the module is a submodule of the ctypes package python/pyrmathknots, so
+# `maturin develop` writes pyrmathknots/_native_pyo3.abi3.so there and `import pyrmathknots._native_pyo3` works.
 python-source = ".."

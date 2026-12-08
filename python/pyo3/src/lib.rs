@@ -1,6 +1,6 @@
-//! The pyo3 extension module `pyrmknots._native_pyo3`.
+//! The pyo3 extension module `pyrmathknots._native_pyo3`.
 //!
-//! The module defines the exception classes of `pyrmknots._errors` (the ctypes layer) with the
+//! The module defines the exception classes of `pyrmathknots._errors` (the ctypes layer) with the
 //! same names, bases, fields and status numbers, and maps each Rust error to the class that the
 //! ctypes layer raises for the same C status.
 
@@ -19,7 +19,7 @@ mod homfly;
 mod moves;
 
 /// The dotted name of the module.
-const MODULE: &str = "pyrmknots._native_pyo3";
+const MODULE: &str = "pyrmathknots._native_pyo3";
 
 /// A failure of a call through the module, as the C library reports it: the status (kind plus
 /// 256 times the argument position plus one), the field name and the reason.
@@ -85,7 +85,7 @@ type ClassSpec = (
     &'static str,
 );
 
-/// The exception classes of `python/pyrmknots/_errors.py`, base class first.
+/// The exception classes of `python/pyrmathknots/_errors.py`, base class first.
 #[rustfmt::skip]
 const CLASSES: [ClassSpec; 6] = [
     ("KnotsError", &["Exception"], 0, "ok", "A C status and its caller-owned detail record."),
@@ -157,7 +157,7 @@ fn raise_status(py: Python<'_>, kind: i32) -> PyResult<()> {
     Err(to_py_err(py, &sample_fault(kind)))
 }
 
-/// The module `pyrmknots._native_pyo3`: the exception classes, `ABI3_MINIMUM` and the test hook.
+/// The module `pyrmathknots._native_pyo3`: the exception classes, `ABI3_MINIMUM` and the test hook.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {

@@ -7,8 +7,8 @@ Run with the installed wheel and RICEMATH_KNOTS_LIB set to the C library:
 
 import timeit
 
-from pyrmknots import _functions, _native_pyo3
-from pyrmknots._types import BraidWord
+from pyrmathknots import _functions, _native_pyo3
+from pyrmathknots._types import BraidWord
 
 SMALL = BraidWord(2, (1, 1, 1))
 LARGE = BraidWord(4, (1, -2, 3, 1, -2, 3, 1, -2, 3, 1, -2, 3))

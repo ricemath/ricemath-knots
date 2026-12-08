@@ -3,8 +3,8 @@
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import pyrmknots as k
-from pyrmknots._functions import FUNCTIONS
+import pyrmathknots as k
+from pyrmathknots._functions import FUNCTIONS
 from test_replay import build_call, decode_args, read_results, result_bits
 
 
