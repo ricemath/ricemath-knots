@@ -87,7 +87,7 @@ pub fn seifert_circle_count(pd: &PdCode) -> usize {
     if crossings == 0 {
         return 1;
     }
-    let mut parent = [0_u8; MAX_LABEL * 1];
+    let mut parent = [0_u8; MAX_LABEL + 1];
     for (i, slot) in parent.iter_mut().enumerate() {
         *slot = u8::try_from(i).unwrap_or(0);
     }
