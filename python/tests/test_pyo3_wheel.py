@@ -1,4 +1,4 @@
-"""The maturin wheel of pyrmknots: contents, the compiled module in use, workflow and docs.
+"""The maturin wheel of pyrmathknots: contents, the compiled module in use, workflow and docs.
 
 The gate wheel step builds the wheel, installs it in a fresh virtual environment and passes the
 wheel file in RICEMATH_KNOTS_WHEEL and the venv interpreter in RICEMATH_KNOTS_WHEEL_PYTHON.
@@ -28,17 +28,17 @@ def setting(name: str) -> str:
 def test_wheel_contents() -> None:
     """Given the built wheel, it holds the abi3 pyo3 module and the ctypes layer modules."""
     wheel = Path(setting("RICEMATH_KNOTS_WHEEL"))
-    assert re.fullmatch(r"pyrmknots-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl", wheel.name)
+    assert re.fullmatch(r"pyrmathknots-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl", wheel.name)
     names = set(zipfile.ZipFile(wheel).namelist())
-    assert {"pyrmknots/_native_pyo3.abi3.so", "pyrmknots/_native_pyo3.pyd"} & names
-    assert {f"pyrmknots/{module}" for module in CTYPES_LAYER} <= names
-    assert {"pyrmknots/__init__.pyi", "pyrmknots/py.typed"} <= names
+    assert {"pyrmathknots/_native_pyo3.abi3.so", "pyrmathknots/_native_pyo3.pyd"} & names
+    assert {f"pyrmathknots/{module}" for module in CTYPES_LAYER} <= names
+    assert {"pyrmathknots/__init__.pyi", "pyrmathknots/py.typed"} <= names
 
 
 def test_installed_wheel_uses_the_compiled_module() -> None:
-    """Given the wheel in a fresh venv, `import pyrmknots` uses pyrmknots._native_pyo3."""
+    """Given the wheel in a fresh venv, `import pyrmathknots` uses pyrmathknots._native_pyo3."""
     python = setting("RICEMATH_KNOTS_WHEEL_PYTHON")
-    code = "import pyrmknots as k; print(k._impl.__name__); print(k._impl.__file__)"
+    code = "import pyrmathknots as k; print(k._impl.__name__); print(k._impl.__file__)"
     env = {key: value for key, value in os.environ.items() if not key.startswith("PYTHON")}
     env.pop("RICEMATH_KNOTS_LIB", None)
     with tempfile.TemporaryDirectory() as folder:
@@ -46,7 +46,7 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
         done = run([python, "-I", "-c", code], cwd=folder, env=env, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     name, origin = done.stdout.split()
-    assert name == "pyrmknots._native_pyo3"
+    assert name == "pyrmathknots._native_pyo3"
     assert Path(origin).name.startswith("_native_pyo3.")
     assert Path(origin).is_relative_to(Path(python).parent.parent)
 
@@ -92,6 +92,6 @@ def test_docs_describe_the_compiled_module() -> None:
     """Given docs/python.md, it names the compiled module of the wheel and the call overhead."""
     text = DOCS.read_text(encoding="utf-8")
     assert "## Call overhead: ctypes and pyo3" in text
-    assert "The wheel uses the compiled module `pyrmknots._native_pyo3`" in text
+    assert "The wheel uses the compiled module `pyrmathknots._native_pyo3`" in text
     assert "cp311-abi3" in text
     assert "setuptools" not in text

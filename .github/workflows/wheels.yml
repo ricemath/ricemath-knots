@@ -1,4 +1,4 @@
-# Platform wheels of the Python package pyrmknots: the abi3 pyo3 module and the ctypes layer.
+# Platform wheels of the Python package pyrmathknots: the abi3 pyo3 module and the ctypes layer.
 # Builds and tests only: the wheels are kept as workflow artifacts. No publish step, no secret.
 name: wheels
 
@@ -46,10 +46,10 @@ jobs:
           mkdir -p target/wheel-run
           cargo run --release --locked -p ricemath-knots-wasm --example fixture_results > target/fixture_results.tsv
           python -m pip install pytest
-          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmknots
+          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmathknots
           cd target/wheel-run
           RICEMATH_KNOTS_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv" \
-            RICEMATH_KNOTS_REPLAY_LAYER=pyrmknots._native_pyo3 \
+            RICEMATH_KNOTS_REPLAY_LAYER=pyrmathknots._native_pyo3 \
             python -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

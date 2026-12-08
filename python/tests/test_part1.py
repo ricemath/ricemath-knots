@@ -10,12 +10,12 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import pyrmknots as k
+import pyrmathknots as k
 import pytest
-from pyrmknots import _errors
-from pyrmknots import _native as n
-from pyrmknots._errors import check
-from pyrmknots._functions import FUNCTIONS, _input
+from pyrmathknots import _errors
+from pyrmathknots import _native as n
+from pyrmathknots._errors import check
+from pyrmathknots._functions import FUNCTIONS, _input
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -148,7 +148,7 @@ def test_metadata_and_missing_library() -> None:
         16384,
         208,
     ]
-    tree = ast.parse((ROOT / "python/pyrmknots/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmathknots/__init__.pyi").read_text())
     nodes = {
         node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
     }
@@ -164,7 +164,7 @@ def test_metadata_and_missing_library() -> None:
         [
             sys.executable,
             "-c",
-            "import sys; sys.modules['pyrmknots._native_pyo3'] = None; import pyrmknots",
+            "import sys; sys.modules['pyrmathknots._native_pyo3'] = None; import pyrmathknots",
         ],
         env=env,
         capture_output=True,

@@ -10,11 +10,11 @@ use ricemath_knots::{BraidWord, Error, LaurentPoly, PdCode, Poly2};
 
 use crate::{Fault, to_py_err};
 
-/// The message of a crossing row that is not four uint8 labels (as in `pyrmknots._types`).
+/// The message of a crossing row that is not four uint8 labels (as in `pyrmathknots._types`).
 const CROSSINGS_MESSAGE: &str = "crossings require four uint8 labels each";
 
 /// The module of the result types.
-const TYPES: &str = "pyrmknots._types";
+const TYPES: &str = "pyrmathknots._types";
 
 /// Run pure core work without the GIL; a panic becomes the C panic fault.
 pub(crate) fn run<T: Send>(
@@ -134,7 +134,7 @@ pub(crate) fn uint32(value: &Bound<'_, PyAny>) -> PyResult<u32> {
     parsed.ok_or_else(|| PyValueError::new_err("modulus requires a uint32 integer"))
 }
 
-/// Construct a result type of `pyrmknots._types`.
+/// Construct a result type of `pyrmathknots._types`.
 fn make<'py, A: pyo3::call::PyCallArgs<'py>>(
     py: Python<'py>,
     name: &str,
