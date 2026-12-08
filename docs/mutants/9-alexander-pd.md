@@ -59,12 +59,12 @@ one at a time, and the tests of `tests/mutants_9_alexander_pd.rs` were run again
 | src/alexander.rs:87:20 | `>` to `>=` | None: `exponent` is a `u128`, always `>= 0`, so `inverse` loops forever. |
 | src/colorings.rs:302:15 | `>` to `==` | None: with `exp == 0` the body keeps `exp` at 0. |
 | src/colorings.rs:302:15 | `>` to `>=` | None: a `u32` is always `>= 0`. |
-| src/colorings.rs:409:21 | `>` to `>=` | None: when `remaining` reaches 1 the loop keeps going with `prime` counting up. |
+| src/colorings.rs:409:21 | `>` to `>=` | None: at `remaining == 1` the shortcut sets `prime = 1`, and `while remaining % 1 == 0` divides by 1 forever. |
 | src/colorings.rs:414:25 | `%` to `+` | None: the inner loop never runs, so `remaining` stays above 1 and `prime` counts up. |
 | src/colorings.rs:414:25 | `%` to `/` | None: the inner loop test does not follow divisibility, so `remaining` can stay above 1. |
 | src/colorings.rs:414:33 | `==` to `!=` | None: the inner loop divides by non-divisors, and `remaining` can stay above 1. |
 | src/colorings.rs:429:15 | `+=` to `*=` | None: `prime *= 1` never changes `prime`. |
-| src/colorings.rs:429:15 | `+=` to `-=` | None: `prime` goes down, never above the square root of `remaining`. |
+| src/colorings.rs:429:15 | `+=` to `-=` | None: `prime` goes from 2 to 1, and `while remaining % 1 == 0` divides by 1 forever. |
 | src/colorings.rs:481:14 | `+=` to `*=` | None: `rank` stays 0, so `rank < min` stays true. |
 | src/dehornoy.rs:52:5 | `find_handle` returns `Some((0, 0))` | None: the `loop` of `reduce_buf` stops only when `find_handle` returns `None`. |
 | src/dehornoy.rs:52:5 | returns `Some((0, 1))` | None, for the same reason. |
