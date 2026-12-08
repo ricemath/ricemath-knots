@@ -1,0 +1,8 @@
+KNOTS-PYPI-PUBLISH-JOB: fix ruff E501 in the wheels workflow test
+
+The gate failed on a docstring 103 characters long in
+python/tests/test_pyo3_wheel.py. Shorten it. wheels.yml already has the
+py-v tag trigger, pinned actions and the publish job; docs/python-release.md
+already names the trusted publisher fields. tools/gate.sh ends GATE GREEN.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
