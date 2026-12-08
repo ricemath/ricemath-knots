@@ -61,6 +61,46 @@ if (existsSync(folder)) {
 }
 JSWORKFLOWS
 
+step "wheels.yml publishes on py-v tags only, with trusted publishing (plain text check)"
+node --input-type=module <<'JSPUBLISH'
+import { existsSync, readFileSync } from 'node:fs';
+const file = '.github/workflows/wheels.yml';
+const fail = (why) => {
+  console.error(`gate: ERROR: ${file}: ${why}`);
+  process.exit(1);
+};
+if (existsSync(file)) {
+  const lines = readFileSync(file, 'utf8').split('\n');
+  const start = lines.findIndex((line) => /^  publish:\s*$/.test(line));
+  if (start < 0) fail('no job publish');
+  let end = start + 1;
+  while (end < lines.length && !/^\S/.test(lines[end]) && !/^  \S/.test(lines[end])) end++;
+  const publish = lines.slice(start, end).join('\n');
+  const rest = [...lines.slice(0, start), ...lines.slice(end)].join('\n');
+  if (!/^  push:\n    tags: \["py-v\*"\]\s*$/m.test(rest)) fail('the push trigger must be tags ["py-v*"]');
+  if (/"v\*"/.test(rest) || /"v\*"/.test(publish)) fail('a v* tag trigger must not remain');
+  if (!/^  workflow_dispatch:/m.test(rest)) fail('workflow_dispatch must stay');
+  if (!/^    needs: wheels\s*$/m.test(publish)) fail('job publish must need the build job wheels');
+  if (!/^    if: startsWith\(github\.ref, 'refs\/tags\/py-v'\)\s*$/m.test(publish)) {
+    fail('job publish must run only for refs/tags/py-v');
+  }
+  if (!/^    runs-on: ubuntu-24\.04\s*$/m.test(publish)) fail('job publish must run on ubuntu-24.04');
+  if (!/^      name: pypi\s*$/m.test(publish) ||
+      !/^      url: https:\/\/pypi\.org\/p\/pyrmathknots\s*$/m.test(publish)) {
+    fail('job publish must use environment pypi with url https://pypi.org/p/pyrmathknots');
+  }
+  if (!/^      id-token: write\s*$/m.test(publish)) fail('job publish must have id-token: write');
+  if (/id-token:/.test(rest)) fail('only job publish may have id-token');
+  if (!/sed -n 's\/\^version = /.test(publish) || !/python\/pyproject\.toml/.test(publish) ||
+      !/GITHUB_REF_NAME#py-v/.test(publish)) {
+    fail('job publish must check the version of python/pyproject.toml against the py-v tag');
+  }
+  if (!/^\s*(?:-\s*)?uses: pypa\/gh-action-pypi-publish@/m.test(publish)) {
+    fail('job publish must publish with pypa/gh-action-pypi-publish');
+  }
+}
+JSPUBLISH
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json
