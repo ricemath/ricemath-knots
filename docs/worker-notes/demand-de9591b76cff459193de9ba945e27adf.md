@@ -1,0 +1,5 @@
+# Worker notes demand-de9591b76cff459193de9ba945e27adf
+
+- Plan: fix the failing gate check test_workflow_builds_without_publish (it looks for `uses: PyO3/maturin-action@<40hex> ` with a trailing space).
+- Read wheels.yml, docs/python-release.md, tools/gate.sh and the python test first.
+- Then edit wheels.yml (pins, publish job, tag trigger), docs, and re-run tools/gate.sh.
