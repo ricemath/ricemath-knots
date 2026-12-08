@@ -16,3 +16,4 @@ Why: the PyPI page must serve Python users.
 - 2026-12-08T17:36:41Z launcher: no commit for 60 s; 787 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-0f17b8fedd8c49b38fa5b133b83fd63d.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 - 2026-12-08T17:37:41Z launcher: no commit for 60 s; 848 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-0f17b8fedd8c49b38fa5b133b83fd63d.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 - 2026-12-08T17:38:42Z launcher: no commit for 60 s; 908 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-0f17b8fedd8c49b38fa5b133b83fd63d.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
+- Last: tools/gate.sh exit 0, GATE GREEN (102 Python tests passed). Done.
