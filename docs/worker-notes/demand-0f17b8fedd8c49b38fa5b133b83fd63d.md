@@ -11,3 +11,4 @@ Why: the PyPI page must serve Python users.
 - Gate failed on ruff S603 in the test; now the test uses runpy. Rerunning the gate.
 - 2026-12-08T17:32:38Z launcher: no commit for 60 s; 545 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-0f17b8fedd8c49b38fa5b133b83fd63d.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 - 2026-12-08T17:33:39Z launcher: no commit for 60 s; 605 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-0f17b8fedd8c49b38fa5b133b83fd63d.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
+- 2026-12-08T17:34:39Z launcher: no commit for 60 s; 666 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-0f17b8fedd8c49b38fa5b133b83fd63d.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
