@@ -1,4 +1,6 @@
-"""API parity of the pyo3 module pyrmathknots._native_pyo3 and the ctypes layer, one test per scenario.
+"""API parity of the pyo3 module pyrmathknots._native_pyo3 and the ctypes layer.
+
+One test per scenario.
 
 The gate builds the module with maturin develop and passes its file in RICEMATH_KNOTS_PYO3.
 The knots crate has exact integer results only: no function has f64 or f32 forms.
