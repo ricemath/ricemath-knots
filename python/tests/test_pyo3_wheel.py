@@ -74,7 +74,7 @@ def test_call_overhead_runs_through_both_layers() -> None:
 
 
 def test_workflow_builds_and_publishes_only_on_py_tags() -> None:
-    """Given wheels.yml, it builds with maturin-action for five platforms, publishes only from a py-v tag, no secret."""
+    """Given wheels.yml, it builds five platforms and publishes only from py-v tags, with no secret."""
     text = WORKFLOW.read_text(encoding="utf-8")
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     assert "cibuildwheel" not in text
@@ -82,7 +82,8 @@ def test_workflow_builds_and_publishes_only_on_py_tags() -> None:
         assert f"name: {platform}," in text
     build_part, publish_part = text.split("\n  publish:\n", 1)
     assert "startsWith(github.ref, 'refs/tags/py-v')" in publish_part
-    assert "id-token: write" in publish_part and "id-token" not in build_part
+    assert "id-token: write" in publish_part
+    assert "id-token" not in build_part
     assert "secrets" not in text
     assert "contents: read" in text
     for line in text.splitlines():
