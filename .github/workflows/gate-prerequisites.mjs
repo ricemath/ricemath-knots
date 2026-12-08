@@ -113,6 +113,19 @@ for (const [name, workflow] of [
   });
 }
 
+for (const runner of ['macos-13', 'macos-14']) {
+  test(`workflow rejects retired runner ${runner}`, () => {
+    failure(runGate({ workflow: `    runs-on: ${runner}\n` }),
+      'workflow names retired runner macos-13 or macos-14; use macos-15-intel or macos-15');
+  });
+}
+test('workflow accepts the current macOS runners', () => {
+  const result = runGate({ workflow: '    runs-on: macos-15-intel\n    runs-on: macos-15\n' });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.doesNotMatch(result.stderr, /gate: ERROR:/);
+});
+
 test('only repository-file guards may skip checks', () => {
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED'));
   assert.equal(skips.length, 6);

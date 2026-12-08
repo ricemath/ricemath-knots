@@ -51,6 +51,10 @@ const folder = '.github/workflows';
 if (existsSync(folder)) {
   for (const name of readdirSync(folder).filter((name) => /\.ya?ml$/.test(name))) {
     for (const line of readFileSync(`${folder}/${name}`, 'utf8').split('\n')) {
+      if (/macos-1[34]\b/.test(line)) {
+        console.error('gate: ERROR: workflow names retired runner macos-13 or macos-14; use macos-15-intel or macos-15');
+        process.exit(1);
+      }
       if (/^\s*(?:-\s*)?uses\s*:/.test(line) &&
           !/^\s*(?:-\s*)?uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*@[0-9a-fA-F]{40} # \S.*$/.test(line)) {
         console.error('gate: ERROR: workflow action must use a full commit hash and tag comment');
