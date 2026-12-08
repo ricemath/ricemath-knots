@@ -29,7 +29,10 @@ fn two_strand_fast_path_equals_state_sum() -> Result<(), Error> {
             .collect::<Result<Vec<_>, Error>>()?;
         roles.reverse();
         let general = PdCode::from_oriented(&roles)?;
-        assert_ne!(general, canonical, "word {letters:?}: the order must differ");
+        assert_ne!(
+            general, canonical,
+            "word {letters:?}: the order must differ"
+        );
         assert_eq!(
             kauffman_bracket(&canonical)?,
             kauffman_bracket(&general)?,
