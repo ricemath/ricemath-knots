@@ -216,7 +216,7 @@ fn direction(cr: &[[u8; 4]], occ: &Occ, m: usize, h0: u16) -> Result<Option<usiz
         if h % 4 == 2 || tail % 4 == 0 {
             return Ok(None);
         }
-        let next_tail = (h / 4) * 4 + (h + 4 + 2) % 4;
+        let next_tail = (h / 4) * 4 + (h % 4 + 2) % 4;
         let e2 = label_at(cr, next_tail);
         let h2 = other(occ, e2, next_tail);
         if e2 == m {
@@ -225,7 +225,7 @@ fn direction(cr: &[[u8; 4]], occ: &Occ, m: usize, h0: u16) -> Result<Option<usiz
             }
             return Ok((h2 == h0).then_some(k));
         }
-        if e2 != e + 1 || k > 2 * cr.len() {
+        if e2 != e + 1 || k >= 2 * cr.len() {
             return Ok(None);
         }
         (e, h, k) = (e2, h2, k + 1);
