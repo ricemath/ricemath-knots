@@ -23,3 +23,4 @@ Plan: an earlier run (demand-1f77) already wrote 0.1.1; verify each definition-o
 - 2026-12-09T02:46:04Z launcher: no commit for 60 s; 1303 s elapsed. Files changed so far: docs/worker-notes/demand-0e0b60fbeef74d08bead36759ab95487.md, python/tests/test_pyo3_wheel.py.
 - 2026-12-09T02:47:04Z launcher: no commit for 60 s; 1364 s elapsed. Files changed so far: docs/worker-notes/demand-0e0b60fbeef74d08bead36759ab95487.md, python/tests/test_pyo3_wheel.py.
 - 2026-12-09T02:48:06Z launcher: no commit for 60 s; 1425 s elapsed. Files changed so far: docs/worker-notes/demand-0e0b60fbeef74d08bead36759ab95487.md, python/tests/test_pyo3_wheel.py.
+- last line: full gate rerun exit 0, GATE GREEN; task complete.
