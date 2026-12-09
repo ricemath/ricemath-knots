@@ -174,7 +174,7 @@ fn faces(cr: &[[u8; 4]], occ: &Occ) -> usize {
             }
             *s = true;
             let o = other(occ, label_at(cr, d), d);
-            d = (o / 4) * 4 + (o % 4 + 1) % 4;
+            d = (o / 4) * 4 + (o + 4 + 1) % 4;
         }
     }
     count
