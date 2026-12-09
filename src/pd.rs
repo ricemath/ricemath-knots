@@ -174,7 +174,7 @@ fn faces(cr: &[[u8; 4]], occ: &Occ) -> usize {
             }
             *s = true;
             let o = other(occ, label_at(cr, d), d);
-            d = (o / 4) * 4 + (o + 4 + 1) % 4;
+            d = (o / 4) * 4 + (o % 4 + 1) % 4;
         }
     }
     count
@@ -213,7 +213,7 @@ fn direction(cr: &[[u8; 4]], occ: &Occ, m: usize, h0: u16) -> Result<Option<usiz
     let (mut e, mut h, mut k) = (m, h0, 1);
     loop {
         let tail = other(occ, e, h);
-        if h % 4 == 2 || tail % 4 == 0 {
+        if h + 4 == 2 || tail % 4 == 0 {
             return Ok(None);
         }
         let next_tail = (h / 4) * 4 + (h % 4 + 2) % 4;
