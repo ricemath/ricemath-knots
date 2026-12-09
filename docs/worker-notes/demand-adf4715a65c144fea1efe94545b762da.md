@@ -1,0 +1,3 @@
+- Plan: fix .github/workflows/npm.yml (tag/dispatch split, environment npm, pinned npm 11.5.1).
+- Plan: add tools/check_npm_workflow.py with --self-test, call from tools/gate.sh.
+- Plan: run actionlint on the workflow, then tools/gate.sh.
