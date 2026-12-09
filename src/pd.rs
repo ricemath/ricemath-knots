@@ -225,7 +225,7 @@ fn direction(cr: &[[u8; 4]], occ: &Occ, m: usize, h0: u16) -> Result<Option<usiz
             }
             return Ok((h2 == h0).then_some(k));
         }
-        if e2 != e + 1 || k >= 2 * cr.len() {
+        if e2 != e + 1 || k > 2 * cr.len() {
             return Ok(None);
         }
         (e, h, k) = (e2, h2, k + 1);
@@ -804,7 +804,7 @@ fn successors(roles: &[Roles]) -> Option<[u8; 256]> {
     for r in roles {
         for (i, o) in [(r.under_in, r.under_out), (r.over_in, r.over_out)] {
             let slot = next.get_mut(usize::from(i))?;
-            if i == 0 || o == 0 || *slot != 0 {
+            if i == 0 && o == 0 || *slot != 0 {
                 return None;
             }
             *slot = o;
