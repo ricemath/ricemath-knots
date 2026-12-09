@@ -272,7 +272,7 @@ pub fn sigma_compare(a: &BraidWord, b: &BraidWord) -> Result<Ordering, Error> {
         return Ok(Ordering::Equal);
     };
     let first = word.iter().find(|l| l.unsigned_abs() == low);
-    Ok(if first.is_some_and(|l| *l > 0) {
+    Ok(if first.is_some_and(|l| *l >= 0) {
         Ordering::Less
     } else {
         Ordering::Greater
