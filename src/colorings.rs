@@ -407,7 +407,7 @@ fn coloring_mod(pd: &PdCode, n: u32, count: bool) -> Result<u128, Error> {
     }
     let (mut remaining, mut prime, mut result) = (n, 2_u32, u128::from(count));
     while remaining > 1 {
-        if prime + prime > remaining {
+        if prime * prime > remaining {
             prime = remaining;
         }
         let (mut power, mut exponent) = (1, 0);
@@ -442,7 +442,7 @@ fn kernel_exponent(pd: &PdCode, prime: u32, q: u32, exponent: u32) -> u32 {
     let mut matrix = [[0_u16; MAX_EDGES]; MAX_CROSSINGS];
     write_rows(pd, &owner, &mut matrix, q);
     let (mut rank, mut total) = (0, 0);
-    while rank < pd.crossing_count().min(width) {
+    while rank <= pd.crossing_count().min(width) {
         let pivot = (rank..pd.crossing_count())
             .flat_map(|r| (rank..width).map(move |c| (r, c)))
             .filter(|&(r, c)| cell(&matrix, r, c) != 0)
