@@ -79,6 +79,10 @@ if (existsSync(folder)) {
 }
 JSRUNNERS
 
+step "action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows
+
 step "wheels.yml publishes on py-v tags only, with trusted publishing (plain text check)"
 node --input-type=module <<'JSPUBLISH'
 import { existsSync, readFileSync } from 'node:fs';
