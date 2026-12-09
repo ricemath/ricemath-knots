@@ -83,6 +83,10 @@ step "action pins: no known-bad publish pin, every uses: line has a full commit 
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "npm.yml publishes only from tag npm-v<version> in environment npm; a manual run is a dry run (standard-library check)"
+python3 tools/check_npm_workflow.py --self-test
+python3 tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels.yml publishes on py-v tags only, with trusted publishing (plain text check)"
 node --input-type=module <<'JSPUBLISH'
 import { existsSync, readFileSync } from 'node:fs';
