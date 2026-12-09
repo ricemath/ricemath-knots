@@ -60,6 +60,9 @@ if (existsSync(folder)) {
   }
 }
 JSWORKFLOWS
+step "action pins: no known-missing publish commit, sha is 40 lowercase hex (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
 
 step "workflows name no retired macOS runner (macos-13, macos-14)"
 node --input-type=module <<'JSRUNNERS'
