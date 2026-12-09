@@ -424,6 +424,10 @@ awk '
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.out
 
+step "WebAssembly: npm page example and checks of wasm/js/README.md"
+bash wasm/build-npm.sh --offline --locked $J
+node --test wasm/tests/readme.mjs
+
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
