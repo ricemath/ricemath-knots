@@ -28,7 +28,7 @@ def setting(name: str) -> str:
 def test_wheel_contents() -> None:
     """Given the built wheel, it holds the abi3 pyo3 module and the ctypes layer modules."""
     wheel = Path(setting("RICEMATH_KNOTS_WHEEL"))
-    assert re.fullmatch(r"pyrmathknots-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl", wheel.name)
+    assert re.fullmatch(r"pyrmathknots-0\.1\.1-cp311-abi3-[A-Za-z0-9_.]+\.whl", wheel.name)
     names = set(zipfile.ZipFile(wheel).namelist())
     assert {"pyrmathknots/_native_pyo3.abi3.so", "pyrmathknots/_native_pyo3.pyd"} & names
     assert {f"pyrmathknots/{module}" for module in CTYPES_LAYER} <= names

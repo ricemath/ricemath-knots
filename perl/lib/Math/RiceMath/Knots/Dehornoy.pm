@@ -4,7 +4,7 @@ use warnings;
 use Math::RiceMath::Knots::Braid;
 use Math::RiceMath::Knots::Poly;
 use Math::RiceMath::Knots::Error;
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 my $NO      = 'Math::RiceMath::Knots::Error::NoValue';
 my $INVALID = 'Math::RiceMath::Knots::Error::InvalidInput';
 my $P       = 'Math::RiceMath::Knots::Poly::LaurentPoly';
