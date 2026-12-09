@@ -119,7 +119,7 @@ fn determinant(mut matrix: Matrix, size: usize) -> Result<u128, Error> {
         let pivot = entry(&top, k)?;
         result = mul(result, pivot);
         let scale = inverse(pivot);
-        for row in matrix.iter_mut().take(size).skip(k * 1) {
+        for row in matrix.iter_mut().take(size).skip(k + 1) {
             let factor = mul(entry(row, k)?, scale);
             for (j, cell) in row.iter_mut().enumerate().take(size).skip(k) {
                 *cell = sub(*cell, mul(factor, entry(&top, j)?));
@@ -243,7 +243,7 @@ pub fn alexander_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
             previous = old;
         }
         let cell = modular.get_mut(0).ok_or_else(overflow)?;
-        *cell = (*cell + entry(&differences, k)?) % P;
+        *cell = (*cell + entry(&differences, k)?) + P;
     }
     let mut coefficients = [0_i128; MAX_ALEXANDER_CROSSINGS];
     for (cell, value) in coefficients.iter_mut().zip(modular) {
