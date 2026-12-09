@@ -26,10 +26,10 @@ import { load } from '@ricemath/knots';
 const m = await load();
 // The closure of this braid word is a trefoil.
 const pd = m.f64.braidClosure({ strands: 2, letters: [1, 1, 1] }).crossings;
-console.log(`writhe: ${m.f64.writhe(pd)}`);
-console.log(`determinant: ${m.f64.knotDeterminant(pd)}`);
+console.log(`writhe: ${m.f64.writhe(pd)}`); // writhe: 3
+console.log(`determinant: ${m.f64.knotDeterminant(pd)}`); // determinant: 3
 const jones = m.f64.jonesPolynomial(pd);
-console.log(`Jones: low=${jones.low} coeffs=${jones.coeffs.join(',')}`);
+console.log(`Jones: low=${jones.low} coeffs=${jones.coeffs.join(',')}`); // Jones: low=2 coeffs=1,0,0,0,1,0,-1
 ```
 
 ## Example (browser)
