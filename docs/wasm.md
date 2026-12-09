@@ -290,7 +290,7 @@ It is SKIPPED when `node` or the target `wasm32-unknown-unknown` is missing. Oth
 
 - `wasm/tests/check-types.mjs`: the value exports of `wasm/js/knots.js` equal the keys of the imported module,
   each has a declaration in `knots.d.ts` and back, `Functions` equals `Object.keys(m.f64)`, and
-  `wasm/js/package.json` is public (it has no `private` field). It prints a `types check:` line.
+  `wasm/js/package.json` is public with no dependencies. It prints a `types check:` line.
 - `wasm/examples/fixture_results.rs` (native): calls the module crate once for every fixture row and writes
   `target/wasm/fixture_results.tsv`, one `R` line per row (arguments and results as 16 hex digits of `to_bits`,
   status, detail field) and a last `END <count>` line. A `BadCall` or an unexpected result is a failure.
