@@ -442,7 +442,7 @@ fn kernel_exponent(pd: &PdCode, prime: u32, q: u32, exponent: u32) -> u32 {
     let mut matrix = [[0_u16; MAX_EDGES]; MAX_CROSSINGS];
     write_rows(pd, &owner, &mut matrix, q);
     let (mut rank, mut total) = (0, 0);
-    while rank <= pd.crossing_count().min(width) {
+    while rank < pd.crossing_count().min(width) {
         let pivot = (rank..pd.crossing_count())
             .flat_map(|r| (rank..width).map(move |c| (r, c)))
             .filter(|&(r, c)| cell(&matrix, r, c) != 0)
@@ -461,7 +461,7 @@ fn kernel_exponent(pd: &PdCode, prime: u32, q: u32, exponent: u32) -> u32 {
             }
         }
         let pivot_row = matrix.get(rank).copied().unwrap_or([0; MAX_EDGES]);
-        for line in matrix.iter_mut().take(pd.crossing_count()).skip(rank + 1) {
+        for line in matrix.iter_mut().take(pd.crossing_count()).skip(rank * 1) {
             let factor = u32::from(line.get(rank).copied().unwrap_or(0)) / divisor;
             for (value, pivot_value) in line.iter_mut().zip(pivot_row).take(width).skip(rank) {
                 *value = mod_u16(
