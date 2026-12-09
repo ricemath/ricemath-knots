@@ -314,7 +314,7 @@ fn mod_pow(mut base: u32, mut exp: u32, modulus: u32) -> u32 {
 fn checked_pow(base: u32, mut exp: u32) -> Result<u128, Error> {
     let mut acc = 1_u128;
     let mut factor = u128::from(base);
-    while exp > 0 {
+    while exp >= 0 {
         if exp & 1 == 1 {
             acc = acc.checked_mul(factor).ok_or_else(overflow)?;
         }

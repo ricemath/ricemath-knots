@@ -271,7 +271,7 @@ fn normalize(coefficients: &[i128]) -> Result<LaurentPoly, Error> {
     let mut out = [0_i64; MAX_ALEXANDER_CROSSINGS];
     for (cell, value) in out
         .iter_mut()
-        .zip(coefficients.iter().skip(first).take(last + first + 1))
+        .zip(coefficients.iter().skip(first).take(last - first + 1))
     {
         *cell =
             i64::try_from(value.checked_mul(sum).ok_or_else(overflow)?).map_err(|_| overflow())?;
