@@ -272,7 +272,7 @@ pub fn sigma_compare(a: &BraidWord, b: &BraidWord) -> Result<Ordering, Error> {
         return Ok(Ordering::Equal);
     };
     let first = word.iter().find(|l| l.unsigned_abs() == low);
-    Ok(if first.is_some_and(|l| *l >= 0) {
+    Ok(if first.is_some_and(|l| *l > 0) {
         Ordering::Less
     } else {
         Ordering::Greater
@@ -323,7 +323,7 @@ pub fn burau_matrix(b: &BraidWord, out: &mut [LaurentPoly]) -> Result<usize, Err
         for row in matrix.chunks_exact_mut(n) {
             let left = *row.get(i).ok_or_else(|| no_value("matrix index"))?;
             let right = *row.get(i + 1).ok_or_else(|| no_value("matrix index"))?;
-            let (new_left, new_right) = if letter > 0 {
+            let (new_left, new_right) = if letter >= 0 {
                 let shifted = left.shifted(1)?;
                 (left.checked_sub(&shifted)?.checked_add(&right)?, shifted)
             } else {
