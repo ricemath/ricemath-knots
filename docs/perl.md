@@ -2,7 +2,7 @@
 
 ## Status
 
-`perl/` contains Math::RiceMath::Knots version 0.1.0. It is not on CPAN and
+`perl/` contains Math::RiceMath::Knots version 0.1.1. It is not on CPAN and
 has not been published. The distribution is licensed MIT OR Apache-2.0.
 Perl 5.20 or newer is required. Runtime dependencies are Perl core modules only;
 Test2::V0 is required for tests. No knot table data is included.

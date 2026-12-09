@@ -168,6 +168,25 @@ except (OSError, ValueError, TypeError, AttributeError) as error:
     raise SystemExit(f"gate: ERROR: release files: {error}") from None
 PYRELEASE
 
+step "Python package version equals the crate version"
+python3 -I - <<'PYVERSION'
+from pathlib import Path
+import tomllib
+
+
+def version(path, table):
+    try:
+        return tomllib.loads(Path(path).read_text(encoding="utf-8"))[table]["version"]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise SystemExit(f"gate: ERROR: version: cannot read {path}: {error!r}") from None
+
+
+crate = version("Cargo.toml", "package")
+python = version("python/pyproject.toml", "project")
+if python != crate:
+    raise SystemExit(f"gate: ERROR: version: python/pyproject.toml has {python}, Cargo.toml has {crate}")
+PYVERSION
+
 step "crates.io package: file list and size"
 python3 -I - <<'PYPACKAGE'
 import os
@@ -430,9 +449,9 @@ cargo run --offline --locked $J --quiet -p ricemath-knots-wasm --example fixture
 rm -rf target/wheels target/wheel-venv target/wheel-run
 (cd python && maturin build --release --offline --locked $J --out ../target/wheels)
 shopt -s nullglob
-WHEELS=(target/wheels/pyrmathknots-0.1.0-cp311-abi3-*.whl)
+WHEELS=(target/wheels/pyrmathknots-0.1.1-cp311-abi3-*.whl)
 shopt -u nullglob
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmathknots-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmathknots-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 PYRMATHKNOTS_WHEEL="$PWD/${WHEELS[0]}"
 # System site packages give pytest to the venv; the installed wheel comes first on sys.path.
 python3 -m venv --system-site-packages target/wheel-venv

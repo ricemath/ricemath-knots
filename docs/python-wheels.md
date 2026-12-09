@@ -25,7 +25,7 @@ The tool maturin-action chooses the `manylinux` and `macosx` version in the tag.
 
 ## What is inside a wheel
 
-A wheel for the version 0.1.0 holds these parts:
+A wheel for the version 0.1.1 holds these parts:
 
 - `pyrmathknots/_native_pyo3.abi3.so`: the compiled pyo3 module (the file name in the Linux wheel).
 - The ctypes layer: `_native.py`, `_functions.py`, `_errors.py` and `_types.py`.

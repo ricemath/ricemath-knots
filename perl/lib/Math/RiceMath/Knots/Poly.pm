@@ -5,7 +5,7 @@ use warnings;
 use Math::BigInt;
 use Math::RiceMath::Knots::Error;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 my $NO      = 'Math::RiceMath::Knots::Error::NoValue';
 my $INVALID = 'Math::RiceMath::Knots::Error::InvalidInput';
 my %LIMIT   = map { $_ => Math::BigInt->new(2)->bpow( $_ - 1 ) } ( 64, 128 );

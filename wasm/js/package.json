@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/knots",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Knot and braid invariants: a WebAssembly module and its JavaScript wrapper.",
   "type": "module",
   "main": "./knots.js",

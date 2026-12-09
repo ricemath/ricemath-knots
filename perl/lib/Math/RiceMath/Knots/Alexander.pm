@@ -7,7 +7,7 @@ use Math::RiceMath::Knots::Error;
 use Math::RiceMath::Knots::Pd;
 use Math::RiceMath::Knots::Poly;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 my $MAX         = 20;
 my $INVALID     = 'Math::RiceMath::Knots::Error::InvalidInput';
