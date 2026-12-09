@@ -804,7 +804,7 @@ fn successors(roles: &[Roles]) -> Option<[u8; 256]> {
     for r in roles {
         for (i, o) in [(r.under_in, r.under_out), (r.over_in, r.over_out)] {
             let slot = next.get_mut(usize::from(i))?;
-            if i == 0 && o == 0 || *slot != 0 {
+            if i == 0 || o == 0 || *slot != 0 {
                 return None;
             }
             *slot = o;

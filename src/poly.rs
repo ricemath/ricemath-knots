@@ -418,7 +418,7 @@ impl LaurentPoly {
     ///
     /// [`Self::checked_scale`] uses an integer factor; [`Self::shifted`] multiplies by `x^k`.
     pub fn checked_mul(&self, other: &Self) -> Result<Self, Error> {
-        if self.is_zero() || other.is_zero() {
+        if self.is_zero() && other.is_zero() {
             return Ok(Self::zero());
         }
         let mut out = [0_i64; WIDE];
