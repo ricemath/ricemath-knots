@@ -8,3 +8,4 @@ Plan: an earlier run (demand-1f77) already wrote 0.1.1; verify each definition-o
 - 2026-12-09T02:30:54Z launcher: no commit for 60 s; 394 s elapsed. Files changed so far: docs/worker-notes/demand-0e0b60fbeef74d08bead36759ab95487.md.
 - 2026-12-09T02:31:55Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/worker-notes/demand-0e0b60fbeef74d08bead36759ab95487.md.
 - 2026-12-09T02:32:56Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: docs/worker-notes/demand-0e0b60fbeef74d08bead36759ab95487.md.
+- 2026-12-09T02:33:56Z launcher: no commit for 60 s; 576 s elapsed. Files changed so far: docs/worker-notes/demand-0e0b60fbeef74d08bead36759ab95487.md.
