@@ -390,7 +390,7 @@ pub fn arf_invariant(pd: &PdCode) -> Result<u8, Error> {
 
 #[cfg(test)]
 mod mutant_tests {
-    use super::{MINOR, P, determinant, lift, normalize};
+    use super::{MINOR, P, determinant, inverse, lift, mul, normalize, sub};
     use crate::LaurentPoly;
 
     #[test]
@@ -420,6 +420,14 @@ mod mutant_tests {
         assert_eq!(lift(P / 2), Ok(half));
         assert_eq!(lift(P / 2 + 1), Ok(-half));
         assert_eq!(lift(P), Ok(0));
+    }
+
+    #[test]
+    fn residue_helpers_accept_unreduced_operands() {
+        // Given operands at or above P, `sub` and `inverse` reduce them first: 1 - 4 = -3 and
+        // 2 * 2^-1 = 1 modulo P.
+        assert_eq!(sub(1, 3 * P + 4), P - 3);
+        assert_eq!(mul(inverse((P << 20) + 2), 2), 1);
     }
 
     #[test]

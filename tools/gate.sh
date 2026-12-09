@@ -61,6 +61,24 @@ if (existsSync(folder)) {
 }
 JSWORKFLOWS
 
+step "workflows name no retired macOS runner (macos-13, macos-14)"
+node --input-type=module <<'JSRUNNERS'
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+const folder = '.github/workflows';
+// Retired GitHub runners: a job on them never starts or is not supported.
+const retired = /\bmacos-1[34]\b/;
+if (existsSync(folder)) {
+  for (const name of readdirSync(folder).filter((name) => /\.ya?ml$/.test(name))) {
+    readFileSync(`${folder}/${name}`, 'utf8').split('\n').forEach((line, index) => {
+      if (retired.test(line)) {
+        console.error(`gate: ERROR: ${folder}/${name}:${index + 1}: retired macOS runner macos-13 or macos-14`);
+        process.exit(1);
+      }
+    });
+  }
+}
+JSRUNNERS
+
 step "wheels.yml publishes on py-v tags only, with trusted publishing (plain text check)"
 node --input-type=module <<'JSPUBLISH'
 import { existsSync, readFileSync } from 'node:fs';
@@ -149,6 +167,25 @@ try:
 except (OSError, ValueError, TypeError, AttributeError) as error:
     raise SystemExit(f"gate: ERROR: release files: {error}") from None
 PYRELEASE
+
+step "Python package version equals the crate version"
+python3 -I - <<'PYVERSION'
+from pathlib import Path
+import tomllib
+
+
+def version(path, table):
+    try:
+        return tomllib.loads(Path(path).read_text(encoding="utf-8"))[table]["version"]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise SystemExit(f"gate: ERROR: version: cannot read {path}: {error!r}") from None
+
+
+crate = version("Cargo.toml", "package")
+python = version("python/pyproject.toml", "project")
+if python != crate:
+    raise SystemExit(f"gate: ERROR: version: python/pyproject.toml has {python}, Cargo.toml has {crate}")
+PYVERSION
 
 step "crates.io package: file list and size"
 python3 -I - <<'PYPACKAGE'
@@ -311,7 +348,8 @@ done
 
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+# golangci-lint takes one lock per host: wait for another gate run instead of exit 3.
+(cd go && golangci-lint run --allow-serial-runners ./...)
 
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
@@ -412,9 +450,9 @@ cargo run --offline --locked $J --quiet -p ricemath-knots-wasm --example fixture
 rm -rf target/wheels target/wheel-venv target/wheel-run
 (cd python && maturin build --release --offline --locked $J --out ../target/wheels)
 shopt -s nullglob
-WHEELS=(target/wheels/pyrmathknots-0.1.0-cp311-abi3-*.whl)
+WHEELS=(target/wheels/pyrmathknots-0.1.1-cp311-abi3-*.whl)
 shopt -u nullglob
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmathknots-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmathknots-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 PYRMATHKNOTS_WHEEL="$PWD/${WHEELS[0]}"
 # System site packages give pytest to the venv; the installed wheel comes first on sys.path.
 python3 -m venv --system-site-packages target/wheel-venv

@@ -5,7 +5,7 @@ use warnings;
 use Math::RiceMath::Knots::Error;
 use Math::RiceMath::Knots::Pd;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 my $MAX_STRANDS = 16;
 

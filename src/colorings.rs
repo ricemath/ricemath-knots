@@ -522,6 +522,8 @@ mod mutant_tests {
         assert!(checked_pow(2, 128).is_err());
         assert_eq!(mod_pow(3, 0, 7), 1);
         assert_eq!(mod_pow(3, 6, 7), 1);
+        // No square follows the last exponent bit, so 2^16 does not overflow; 2^16 = 2 mod 7.
+        assert_eq!(mod_pow(1 << 16, 1, 7), 2);
         for composite in [6, 10, 14, 22, 26, 65534] {
             assert!(!prime_below_limit(composite));
         }

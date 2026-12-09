@@ -308,3 +308,59 @@ test('Given CI, when push or pull_request occurs, then pinned actions provision 
     previous = current;
   }
 });
+
+test('gate fails when a workflow names a retired macOS runner', () => {
+  const block = gate.split("<<'JSRUNNERS'\n")[1].split('\nJSRUNNERS')[0];
+  const run = (body) => {
+    const root = mkdtempSync(join(tmpdir(), 'gate-runners-'));
+    try {
+      mkdirSync(join(root, '.github/workflows'), { recursive: true });
+      writeFileSync(join(root, '.github/workflows/wheels.yml'), body);
+      return spawnSync(process.execPath, ['--input-type=module'], { cwd: root, input: block, encoding: 'utf8' });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  };
+  assert.equal(run('runs-on: macos-15\n').status, 0);
+  const retired = run('  - { os: macos-14, target: aarch64-apple-darwin }\n');
+  assert.equal(retired.status, 1);
+  assert.match(retired.stderr, /retired macOS runner/);
+  assert.equal(run('  - { os: macos-13, target: x86_64-apple-darwin }\n').status, 1);
+});
+
+function runVersionCheck(crate, python) {
+  const script = gate.match(/python3 -I - <<'PYVERSION'\n([\s\S]*?)\nPYVERSION/);
+  assert.ok(script, 'the gate must contain the version step');
+  const root = mkdtempSync(join(tmpdir(), 'gate-version-'));
+  try {
+    mkdirSync(join(root, 'python'));
+    writeFileSync(join(root, 'Cargo.toml'), `[package]\nversion = "${crate}"\n`);
+    if (python !== undefined) {
+      writeFileSync(join(root, 'python/pyproject.toml'), `[project]\nversion = "${python}"\n`);
+    }
+    return spawnSync('python3', ['-I', '-c', script[1]], {
+      cwd: root, encoding: 'utf8', timeout: 3000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test('Given equal crate and Python versions, when the gate checks them, then it passes', () => {
+  const result = runVersionCheck('1.2.3', '1.2.3');
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const python of ['1.2.2', '1.2.4', '1.2.30']) {
+  test(`Given Python version ${python} and crate 1.2.3, when the gate checks them, then it fails`, () => {
+    const result = runVersionCheck('1.2.3', python);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR: version: python\/pyproject\.toml has /);
+  });
+}
+
+test('Given no python/pyproject.toml, when the gate checks the version, then it fails', () => {
+  const result = runVersionCheck('1.2.3');
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /gate: ERROR: version: cannot read python\/pyproject\.toml/);
+});
