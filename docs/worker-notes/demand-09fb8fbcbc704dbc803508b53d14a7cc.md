@@ -1,4 +1,4 @@
 # Worker notes KNOTS-PYPI-MACOS-RUNNERS-THAT-EXIST
-- Plan: replace macos-13 -> macos-15-intel and macos-14 -> macos-15 in workflows/docs/tests.
-- Add gate check that fails on macos-13/macos-14 in .github/workflows/.
-- Run tools/gate.sh last.
+- Done: wheels.yml and docs/python-wheels.md now name the current runners.
+- Done: gate.sh step rejects retired runner names in .github/workflows yml files; node test added in gate-prerequisites.mjs (68 pass).
+- Next: run tools/gate.sh and commit.
