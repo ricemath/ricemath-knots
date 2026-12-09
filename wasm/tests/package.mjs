@@ -6,7 +6,7 @@
 // Node standard library and npm only; no network.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -52,6 +52,34 @@ test('package.json is public, versioned like the crate, and lists the packaged f
   assert.equal(pkg.version, version[1]);
   assert.deepEqual([...pkg.files].sort(),
     ['LICENSE-APACHE', 'LICENSE-MIT', 'NOTICE', 'README.md', 'knots.d.ts', 'knots.js', 'knots.wasm']);
+});
+
+test('package.json names the repository of the root Cargo.toml and the npm page fields', () => {
+  const cargo = readFileSync(join(rootDir, 'Cargo.toml'), 'utf8');
+  const repo = /^repository\s*=\s*"([^"]+)"/m.exec(cargo);
+  assert.ok(repo, 'root Cargo.toml has no repository field');
+  const base = repo[1];
+  assert.equal(pkg.repository?.url, `git+${base}.git`,
+    `field "repository.url" must be "git+" + Cargo.toml repository + ".git"`);
+  assert.equal(pkg.repository?.directory, 'wasm/js', 'field "repository.directory" must be "wasm/js"');
+  assert.ok(typeof pkg.homepage === 'string' && pkg.homepage.startsWith(base),
+    `field "homepage" must start with the Cargo.toml repository "${base}"`);
+  assert.ok(typeof pkg.bugs?.url === 'string' && pkg.bugs.url.startsWith(base),
+    `field "bugs.url" must start with the Cargo.toml repository "${base}"`);
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'field "keywords" must be a non-empty list');
+  assert.ok(!JSON.stringify(pkg).includes('ricemath-knots-rust'),
+    'no field of package.json may name "ricemath-knots-rust"');
+});
+
+test('no file of the installed package holds the text "ricemath-knots-rust"', () => {
+  /** @param {string} dir @returns {string[]} */
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]);
+  for (const file of walk(installed.dir)) {
+    const text = readFileSync(file);
+    assert.ok(!text.includes('ricemath-knots-rust'),
+      `file "${file.slice(installed.dir.length + 1)}" of the packed tarball names "ricemath-knots-rust"`);
+  }
 });
 
 test('the tarball holds the .wasm file and no file outside the "files" list', () => {
