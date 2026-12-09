@@ -61,6 +61,24 @@ if (existsSync(folder)) {
 }
 JSWORKFLOWS
 
+step "workflows name no retired macOS runner (macos-13, macos-14)"
+node --input-type=module <<'JSRUNNERS'
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+const folder = '.github/workflows';
+// Retired GitHub runners: a job on them never starts or is not supported.
+const retired = /\bmacos-1[34]\b/;
+if (existsSync(folder)) {
+  for (const name of readdirSync(folder).filter((name) => /\.ya?ml$/.test(name))) {
+    readFileSync(`${folder}/${name}`, 'utf8').split('\n').forEach((line, index) => {
+      if (retired.test(line)) {
+        console.error(`gate: ERROR: ${folder}/${name}:${index + 1}: retired macOS runner macos-13 or macos-14`);
+        process.exit(1);
+      }
+    });
+  }
+}
+JSRUNNERS
+
 step "wheels.yml publishes on py-v tags only, with trusted publishing (plain text check)"
 node --input-type=module <<'JSPUBLISH'
 import { existsSync, readFileSync } from 'node:fs';
