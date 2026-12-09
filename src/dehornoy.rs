@@ -323,7 +323,7 @@ pub fn burau_matrix(b: &BraidWord, out: &mut [LaurentPoly]) -> Result<usize, Err
         for row in matrix.chunks_exact_mut(n) {
             let left = *row.get(i).ok_or_else(|| no_value("matrix index"))?;
             let right = *row.get(i + 1).ok_or_else(|| no_value("matrix index"))?;
-            let (new_left, new_right) = if letter >= 0 {
+            let (new_left, new_right) = if letter > 0 {
                 let shifted = left.shifted(1)?;
                 (left.checked_sub(&shifted)?.checked_add(&right)?, shifted)
             } else {
