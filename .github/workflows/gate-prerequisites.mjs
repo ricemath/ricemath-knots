@@ -308,3 +308,22 @@ test('Given CI, when push or pull_request occurs, then pinned actions provision 
     previous = current;
   }
 });
+
+test('gate fails when a workflow names a retired macOS runner', () => {
+  const block = gate.split("<<'JSRUNNERS'\n")[1].split('\nJSRUNNERS')[0];
+  const run = (body) => {
+    const root = mkdtempSync(join(tmpdir(), 'gate-runners-'));
+    try {
+      mkdirSync(join(root, '.github/workflows'), { recursive: true });
+      writeFileSync(join(root, '.github/workflows/wheels.yml'), body);
+      return spawnSync(process.execPath, ['--input-type=module'], { cwd: root, input: block, encoding: 'utf8' });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  };
+  assert.equal(run('runs-on: macos-15\n').status, 0);
+  const retired = run('  - { os: macos-14, target: aarch64-apple-darwin }\n');
+  assert.equal(retired.status, 1);
+  assert.match(retired.stderr, /retired macOS runner/);
+  assert.equal(run('  - { os: macos-13, target: x86_64-apple-darwin }\n').status, 1);
+});

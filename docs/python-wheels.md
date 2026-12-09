@@ -10,8 +10,8 @@ It works with Python 3.11 and later.
 | --- | --- | --- | --- | --- |
 | Linux (glibc) | x86_64 | `ubuntu-24.04` | `manylinux`, x86_64 | abi3 (`cp311-abi3`) |
 | Linux (glibc) | aarch64 | `ubuntu-24.04-arm` | `manylinux`, aarch64 | abi3 (`cp311-abi3`) |
-| macOS | x86_64 | `macos-13` | `macosx`, x86_64 | abi3 (`cp311-abi3`) |
-| macOS | arm64 | `macos-14` | `macosx`, arm64 | abi3 (`cp311-abi3`) |
+| macOS | x86_64 | `macos-15-intel` | `macosx`, x86_64 | abi3 (`cp311-abi3`) |
+| macOS | arm64 | `macos-15` | `macosx`, arm64 | abi3 (`cp311-abi3`) |
 | Windows | amd64 | `windows-2022` | `win_amd64` | abi3 (`cp311-abi3`) |
 
 The workflow sets `manylinux: auto` for maturin-action.
