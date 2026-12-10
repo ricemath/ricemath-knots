@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-knots-rust/go/internal/fixture"
+	"ricemath.com/knots/internal/fixture"
 )
 
 func require(t *testing.T, ok bool, detail any) {
@@ -31,7 +31,7 @@ func parse[T any](t *testing.T, text string) (out T) {
 
 func replay(t *testing.T, run func([]string)) {
 	t.Helper()
-	table, err := fixture.Read("../tests/fixtures/exact.tsv")
+	table, err := fixture.Read("testdata/fixtures/exact.tsv")
 	require(t, err == nil, err)
 	for _, r := range table.Rows {
 		run(r)

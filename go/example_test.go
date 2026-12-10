@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	knots "github.com/ricemath/ricemath-knots-rust/go"
+	knots "ricemath.com/knots"
 )
 
 // docs:start

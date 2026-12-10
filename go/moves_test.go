@@ -2,7 +2,6 @@ package knots
 
 import (
 	"io/fs"
-	"os"
 	"reflect"
 	"regexp"
 	"strings"
@@ -11,10 +10,10 @@ import (
 
 // Given all generated move rows, when replayed, then diagrams, flags and circle counts agree.
 func TestMirrorSeifertCircleCountIsAlternatingKinkCountRemoveKinksReplay(t *testing.T) {
-	replayPort(t, "../tests/fixtures/exact.tsv", func([]string) map[string]any {
+	replayPort(t, "testdata/fixtures/exact.tsv", func([]string) map[string]any {
 		return map[string]any{"mirror": Mirror, "seifert_circle_count": SeifertCircleCount, "is_alternating": IsAlternating}
 	}, 216)
-	replayPort(t, "../tests/data/kinks.tsv", func([]string) map[string]any {
+	replayPort(t, repoPath(t, "tests/data/kinks.tsv"), func([]string) map[string]any {
 		return map[string]any{"kink_count": KinkCount, "remove_kinks": func(p *PdCode) ([]string, error) {
 			v, n, e := RemoveKinks(p)
 			return append(pd(&v), vectors(n)...), e
@@ -74,7 +73,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := make(map[string]bool)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)\(`)
 	for _, module := range []string{"alexander", "bracket", "braids", "colorings", "dehornoy", "diagram", "homfly", "moves"} {
-		source, e := fs.ReadFile(os.DirFS("../src"), module+".rs")
+		source, e := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		require(t, e == nil, e)
 		for _, match := range pattern.FindAllStringSubmatch(strings.SplitN(string(source), "#[cfg(test)]", 2)[0], -1) {
 			names[match[1]] = true

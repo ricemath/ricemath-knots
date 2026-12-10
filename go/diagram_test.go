@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-knots-rust/go/internal/fixture"
+	"ricemath.com/knots/internal/fixture"
 )
 
 // Given oracle rows, when each invariant runs, then values and named errors match both routes.
@@ -38,7 +38,7 @@ func replayPort(t *testing.T, path string, functions func([]string) map[string]a
 }
 
 func TestComponentCountWritheLinkingNumberReplay(t *testing.T) {
-	replayPort(t, "../tests/fixtures/exact.tsv", func(r []string) map[string]any {
+	replayPort(t, "testdata/fixtures/exact.tsv", func(r []string) map[string]any {
 		return map[string]any{
 			"component_count": ComponentCount, "writhe": Writhe,
 			"linking_number": func(p *PdCode) (int32, error) {
