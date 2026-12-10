@@ -15,9 +15,6 @@ import (
 
 func TestVersionAndModule(t *testing.T) {
 	cargo := repoFile(t, "Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
 	if !strings.Contains(string(cargo), "\nversion = \""+Version+"\"\n") {
 		t.Fatalf("Version %q differs from Cargo.toml", Version)
 	}

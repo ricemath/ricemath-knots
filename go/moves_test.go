@@ -2,7 +2,6 @@ package knots
 
 import (
 	"io/fs"
-	"os"
 	"reflect"
 	"regexp"
 	"strings"

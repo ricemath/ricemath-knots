@@ -12,7 +12,7 @@ import (
 // Given independent oracle rows, when replayed, then values and named errors match both routes.
 func TestFoxColoringCountIsTricolorableFoxColoringCountModIsFoxColorableReplay(t *testing.T) {
 	for path, counts := range map[string]map[string]int{
-		"testdata/fixtures/exact.tsv":    {"fox_coloring_count": 406, "is_tricolorable": 71},
+		"testdata/fixtures/exact.tsv": {"fox_coloring_count": 406, "is_tricolorable": 71},
 		"tests/data/coloring_mod.tsv": {"fox_coloring_count_mod": 137, "is_fox_colorable": 137},
 	} {
 		table, err := fixture.Read(resolveReplay(t, path))
