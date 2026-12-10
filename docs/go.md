@@ -1,7 +1,7 @@
 # Go library
 
 `go/` (package `knots`) ports the Rust crate using only the Go standard library.
-It computes exact integers and integer polynomials from caller-given diagrams and braid words. It is unpublished.
+It computes exact integers and integer polynomials from caller-given diagrams and braid words.
 
 ## Status
 
@@ -20,14 +20,13 @@ It computes exact integers and integer polynomials from caller-given diagrams an
 ## Use
 
 Use Go 1.24 or newer; no third-party module or C compiler is required.
-The unpublished module is `ricemath.com/knots`, package `knots`.
-From a clone beside your application, add this to your application's `go.mod` (adjust the local path):
+The module is `ricemath.com/knots`, package `knots`. Install it from the module proxy:
 
-```go
-require ricemath.com/knots v0.0.0
-
-replace ricemath.com/knots => ../ricemath-knots-rust/go
+```sh
+go get ricemath.com/knots@latest
 ```
+
+See [go/README.md](../go/README.md) for more.
 
 Import the module as `knots`. Construct validated inputs with `NewPdCode`, `PdCodeFromOriented` or
 `NewBraidWord`; `PdCodeUnknot` represents one circle without crossings.
