@@ -11,6 +11,6 @@ func TestKauffmanBracketJonesPolynomialAllAStateCirclesAllBStateCirclesIsPlusAde
 			"is_plus_adequate": IsPlusAdequate, "is_minus_adequate": IsMinusAdequate,
 		}
 	}
-	replayPort(t, "../tests/fixtures/exact.tsv", functions, 142)
-	replayPort(t, "../tests/data/adequacy.tsv", functions, 68)
+	replayPort(t, "testdata/fixtures/exact.tsv", functions, 142)
+	replayPort(t, repoPath(t, "tests/data/adequacy.tsv"), functions, 68)
 }

@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-knots-rust/go/internal/fixture"
+	"ricemath.com/knots/internal/fixture"
 )
 
 func TestVersionAndModule(t *testing.T) {
-	cargo, err := os.ReadFile("../Cargo.toml")
+	cargo := repoFile(t, "Cargo.toml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -25,7 +25,7 @@ func TestVersionAndModule(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(mod) != "module github.com/ricemath/ricemath-knots-rust/go\n\ngo 1.24\n" {
+	if string(mod) != "module ricemath.com/knots\n\ngo 1.24\n" {
 		t.Fatalf("unexpected go.mod: %s", mod)
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
@@ -60,7 +60,7 @@ func TestErrors(t *testing.T) {
 }
 
 func TestFixtureRead(t *testing.T) {
-	table, err := fixture.Read("../tests/fixtures/exact.tsv")
+	table, err := fixture.Read("testdata/fixtures/exact.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}

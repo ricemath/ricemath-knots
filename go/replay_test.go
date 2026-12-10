@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-knots-rust/go/internal/fixture"
+	"ricemath.com/knots/internal/fixture"
 )
 
 func vectors(v ...any) []string {
@@ -229,7 +229,7 @@ func freshVector(t *testing.T, function, ints string, a *BraidWord, closure func
 // Given the generated fresh points, when every row is replayed through the Go functions,
 // then each result equals the generator value and all 31 functions of the file are covered.
 func TestReplayFreshPoints(t *testing.T) {
-	table, err := fixture.Read("../tests/sverif/generated/fresh_points.tsv")
+	table, err := fixture.Read(repoPath(t, "tests/sverif/generated/fresh_points.tsv"))
 	require(t, err == nil, err)
 	counts := make(map[string]int)
 	for _, row := range table.Rows {
