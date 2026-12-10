@@ -195,7 +195,8 @@ func freshCall(t *testing.T, function, braid, ints string) (any, error) {
 	require(t, ok, "no Go function for "+function)
 	out := reflect.ValueOf(f).Call([]reflect.Value{reflect.ValueOf(closure())})
 	if len(out) > 1 && !out[1].IsNil() {
-		err, _ := out[1].Interface().(error)
+		err, isErr := out[1].Interface().(error)
+		require(t, isErr, "second result is not an error")
 		return nil, err
 	}
 	return out[0].Interface(), nil

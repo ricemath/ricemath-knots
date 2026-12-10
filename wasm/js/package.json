@@ -2,6 +2,9 @@
   "name": "@ricemath/knots",
   "version": "0.1.1",
   "description": "Knot and braid invariants: a WebAssembly module and its JavaScript wrapper.",
+  "keywords": ["knot", "braid", "jones", "alexander", "no-std", "webassembly", "wasm"],
+  "homepage": "https://github.com/ricemath/ricemath-knots/blob/HEAD/docs/wasm.md",
+  "bugs": { "url": "https://github.com/ricemath/ricemath-knots/issues" },
   "type": "module",
   "main": "./knots.js",
   "types": "./knots.d.ts",
@@ -18,7 +21,7 @@
   "publishConfig": { "access": "public" },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-knots-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-knots.git",
     "directory": "wasm/js"
   },
   "engines": { "node": ">=22" },

@@ -12,6 +12,17 @@ It has no import and no wasm-bindgen. Every argument and result is a list of f64
 | 3 | Gate step with the types check and the fixture replay | done |
 | 4 | Document and example | done |
 
+## Install from npm
+
+```sh
+npm install @ricemath/knots
+```
+
+Use Node 22 or later.
+The package is an ES module only.
+See the [npm page](https://www.npmjs.com/package/@ricemath/knots) for examples.
+To build the module from source, use the sections that follow.
+
 ## Build
 
 The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
@@ -59,7 +70,6 @@ tag `npm-v*` with npm trusted publishing (OIDC); it uses no token secret.
 - The argument list limit is 16777216 f64 values. Larger lists report `bad_call`;
   the core crossing, braid, polynomial, and arithmetic limits still apply.
 - A panic traps as a `WebAssembly.RuntimeError`; it is not a `KnotsError` status.
-- The package is private and is not published. Use the files from this checkout.
 
 ## Module ABI
 
@@ -157,7 +167,7 @@ a wrong count of values, an unknown function number, a value that is not a small
 `load` accepts an `ArrayBuffer`, an array-buffer view (including a Node Buffer), or
 an already compiled `WebAssembly.Module`. It returns exactly `version`, `exports`
 (the raw module exports), `functionNames` (in module number order), and `f64`.
-The package is private; `knots.d.ts` supplies hand-written types.
+The file `knots.d.ts` supplies hand-written types.
 
 Each `f64` member below accepts positional arguments. `pd` is an array of crossing
 arrays `[a, b, c, d]`; the empty array is the unknot. A braid is an object with
@@ -280,7 +290,7 @@ It is SKIPPED when `node` or the target `wasm32-unknown-unknown` is missing. Oth
 
 - `wasm/tests/check-types.mjs`: the value exports of `wasm/js/knots.js` equal the keys of the imported module,
   each has a declaration in `knots.d.ts` and back, `Functions` equals `Object.keys(m.f64)`, and
-  `wasm/js/package.json` is private with no dependencies. It prints a `types check:` line.
+  `wasm/js/package.json` is public with no dependencies. It prints a `types check:` line.
 - `wasm/examples/fixture_results.rs` (native): calls the module crate once for every fixture row and writes
   `target/wasm/fixture_results.tsv`, one `R` line per row (arguments and results as 16 hex digits of `to_bits`,
   status, detail field) and a last `END <count>` line. A `BadCall` or an unexpected result is a failure.

@@ -134,6 +134,12 @@ The crate claims no floating-point tolerance and no speed. Results are compared 
 ### JavaScript and WebAssembly
 
 The repository of this crate also contains a WebAssembly module and a JavaScript wrapper for Node and browsers, in `wasm/`.
+The npm package is `@ricemath/knots`. Install it with this command:
+
+```sh
+npm install @ricemath/knots
+```
+
 Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
 ### Python

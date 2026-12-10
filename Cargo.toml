@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["knot", "braid", "jones", "alexander", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-knots-rust"
+repository = "https://github.com/ricemath/ricemath-knots"
 # The crates.io package: the crate and its release files only. Extra paths, each read by a test:
 # docs/guide (tests/doc_examples.rs), spec (tests/sverif.rs), tools/gate.sh (tests/lint_standard.rs,
 # tests/fn_docs_lint.rs), tools/lint/check_fn_docs.py (tests/fn_docs_lint.rs).
