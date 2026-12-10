@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package knotscgo
 
@@ -11,8 +11,8 @@ import (
 	"sync"
 	"testing"
 
-	knots "github.com/ricemath/ricemath-knots-rust/go"
-	"github.com/ricemath/ricemath-knots-rust/go/internal/fixture"
+	knots "ricemath.com/knots"
+	"ricemath.com/knots/internal/fixture"
 )
 
 var functions = map[string][2]any{
@@ -124,7 +124,7 @@ func checkRow(t *testing.T, r []string, f [2]any) int {
 // replay partitions fixture rows so the concurrent check exercises distinct inputs.
 func replay(t *testing.T, id, stride int) {
 	t.Helper()
-	rows := must(fixture.Read("../../tests/fixtures/exact.tsv")).Rows
+	rows := must(fixture.Read("../testdata/fixtures/exact.tsv")).Rows
 	equal, total := 0, 0
 	for i := id; i < len(rows); i += stride {
 		equal += checkRow(t, rows[i], functions[rows[i][0]])
@@ -147,7 +147,7 @@ func TestConcurrentCalls(t *testing.T) {
 }
 
 func benchmark[T any](b *testing.B, name string, fn func(*knots.PdCode) (T, error)) {
-	for _, r := range must(fixture.Read("../../tests/fixtures/exact.tsv")).Rows {
+	for _, r := range must(fixture.Read("../testdata/fixtures/exact.tsv")).Rows {
 		if r[0] != name || r[5] != "-" {
 			continue
 		}

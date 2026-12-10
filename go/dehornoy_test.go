@@ -13,7 +13,7 @@ func rowWord(t *testing.T, text string) BraidWord {
 
 // Given braid oracle rows, when reduction and comparisons run, then exact results and errors agree.
 func TestHandleReduceIsTrivialBraidBraidsEqualSigmaCompareReplay(t *testing.T) {
-	replayPort(t, "../tests/fixtures/exact.tsv", func(r []string) map[string]any {
+	replayPort(t, "testdata/fixtures/exact.tsv", func(r []string) map[string]any {
 		parts := strings.Split(r[3], "|")
 		r[3] = parts[0]
 		return map[string]any{
@@ -30,7 +30,7 @@ func TestHandleReduceIsTrivialBraidBraidsEqualSigmaCompareReplay(t *testing.T) {
 
 // Given Burau oracle rows, when matrices are written, then entries, errors and buffer boundaries agree.
 func TestBurauMatrixReplay(t *testing.T) {
-	replayPort(t, "../tests/data/burau.tsv", func(r []string) map[string]any {
+	replayPort(t, repoPath(t, "tests/data/burau.tsv"), func(r []string) map[string]any {
 		return map[string]any{"burau_matrix": func(b *BraidWord) ([]string, error) {
 			n := b.Strands()
 			size := n * n

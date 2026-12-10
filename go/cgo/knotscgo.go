@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package knotscgo
 
@@ -19,7 +19,7 @@ import (
 	"fmt"
 	"math/big"
 
-	k "github.com/ricemath/ricemath-knots-rust/go"
+	k "ricemath.com/knots"
 )
 
 type input struct {

@@ -20,13 +20,13 @@ It computes exact integers and integer polynomials from caller-given diagrams an
 ## Use
 
 Use Go 1.24 or newer; no third-party module or C compiler is required.
-The unpublished module is `github.com/ricemath/ricemath-knots-rust/go`, package `knots`.
+The unpublished module is `ricemath.com/knots`, package `knots`.
 From a clone beside your application, add this to your application's `go.mod` (adjust the local path):
 
 ```go
-require github.com/ricemath/ricemath-knots-rust/go v0.0.0
+require ricemath.com/knots v0.0.0
 
-replace github.com/ricemath/ricemath-knots-rust/go => ../ricemath-knots-rust/go
+replace ricemath.com/knots => ../ricemath-knots-rust/go
 ```
 
 Import the module as `knots`. Construct validated inputs with `NewPdCode`, `PdCodeFromOriented` or
@@ -117,7 +117,7 @@ Bracket and HOMFLY-PT have exponential cost; input limits do not bound execution
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-knots-rust/go/cgo` as `knotscgo` for Rust results through the C library using pure Go types. First run `cargo build --release -p ricemath-knots-capi`; cgo needs a C compiler and links `target/release/libricemath_knots_capi.a` with `dl`, `pthread` and `m`. Calls own their error records; `errors.Is` and `errors.As` preserve Go error types and input names. The header covers 20 functions; package documentation lists the 11 pure Go functions omitted. Without cgo only documentation builds.
+Import `ricemath.com/knots/cgo` as `knotscgo` for Rust results through the C library using pure Go types. First run `cargo build --release -p ricemath-knots-capi`; cgo needs a C compiler and links `target/release/libricemath_knots_capi.a` with `dl`, `pthread` and `m`. Calls own their error records; `errors.Is` and `errors.As` preserve Go error types and input names. The header covers 20 functions; package documentation lists the 11 pure Go functions omitted. Without cgo only documentation builds.
 
 One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/` on Intel(R) Xeon(R) CPU @ 2.80GHz:
 

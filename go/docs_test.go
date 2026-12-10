@@ -1,8 +1,6 @@
 package knots
 
 import (
-	"io/fs"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -10,11 +8,7 @@ import (
 
 func readDocsFile(t *testing.T, path string) string {
 	t.Helper()
-	data, err := fs.ReadFile(os.DirFS(".."), path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
+	return string(repoFile(t, path))
 }
 
 // Given marked examples, when the document is checked, then code and output match exactly.

@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-knots-rust/go
+module ricemath.com/knots
 
 go 1.24

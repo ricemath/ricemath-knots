@@ -23,13 +23,13 @@ func encodeHomfly(p *Poly2) []string {
 
 // Given generated polynomials and bounds, when replayed, then exact values and named errors agree.
 func TestHomflyPolynomialBraidIndexLowerBoundReplay(t *testing.T) {
-	replayPort(t, "../tests/fixtures/exact.tsv", func([]string) map[string]any {
+	replayPort(t, "testdata/fixtures/exact.tsv", func([]string) map[string]any {
 		return map[string]any{"homfly_polynomial": func(p *PdCode) ([]string, error) {
 			v, e := HomflyPolynomial(p)
 			return encodeHomfly(&v), e
 		}}
 	}, 72)
-	replayPort(t, "../tests/data/braid_index.tsv", func([]string) map[string]any {
+	replayPort(t, repoPath(t, "tests/data/braid_index.tsv"), func([]string) map[string]any {
 		return map[string]any{"braid_index_lower_bound": BraidIndexLowerBound}
 	}, 65)
 }
