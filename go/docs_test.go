@@ -1,6 +1,7 @@
 package knots
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -90,7 +91,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 func readGoFile(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(name)
+	data, err := fs.ReadFile(os.DirFS("."), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -206,7 +207,7 @@ func TestNoReplaceLines(t *testing.T) {
 		if err != nil || d.IsDir() || path == "docs_test.go" || strings.HasPrefix(path, "testdata") {
 			return err
 		}
-		data, err := os.ReadFile(path)
+		data, err := fs.ReadFile(os.DirFS("."), path)
 		if err != nil {
 			return err
 		}
