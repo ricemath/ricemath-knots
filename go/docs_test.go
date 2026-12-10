@@ -101,8 +101,10 @@ func readGoFile(t *testing.T, name string) string {
 func TestReadmeSectionsInOrder(t *testing.T) {
 	readme := readGoFile(t, "README.md")
 	pos := -1
-	for _, heading := range []string{"# knots", "## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## Licence"} {
+	for _, heading := range []string{
+		"# knots", "## Install", "## Example", "## Functions", "## Errors",
+		"## Accuracy", "## Versions", "## Documentation", "## Licence",
+	} {
 		at := strings.Index(readme, "\n"+heading+"\n")
 		if heading == "# knots" && strings.HasPrefix(readme, heading+"\n") {
 			at = 0
