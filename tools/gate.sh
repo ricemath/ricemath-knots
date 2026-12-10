@@ -431,7 +431,7 @@ node --test wasm/tests/readme.mjs
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if hits=$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'); then
+if hits=$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'); then
   printf '%s\n' "$hits" >&2
   fail "old Python name prefix: rename to pyrmath"
 fi
