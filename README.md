@@ -156,6 +156,7 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 ### Go
 
 The repository of this crate also contains a complete port for Go in `go/` (package `knots`, standard library only).
+Status: complete, not yet published.
 Install: `go get ricemath.com/knots@latest`. Documentation: https://pkg.go.dev/ricemath.com/knots.
 See [docs/go.md](docs/go.md).
 
