@@ -279,3 +279,63 @@ fn alexander_at_the_crossing_limit() {
     }
     assert!(done >= 6, "{done}");
 }
+
+// Given a closure whose components are renumbered (the order of components and the start edge of
+// each one changed), when the crossing list is read back through PdCode::new, then the orientation
+// is recovered: components, writhe and, for knots, the Alexander polynomial do not change.
+#[test]
+fn pd_new_recovers_orientation_after_relabelling() {
+    let mut state = 0x0bad_cafe_u64;
+    let mut next = move |m: usize| {
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        usize::try_from(state >> 33).unwrap() % m
+    };
+    let mut tried = 0;
+    for (strands, letters) in words() {
+        let Ok(word) = BraidWord::new(strands, &letters) else { continue };
+        let Ok(pd) = braid_closure(&word) else { continue };
+        let edges = pd.edge_count();
+        // Ranges of the components: contiguous labels with the same component index.
+        let mut ranges: Vec<(usize, usize)> = Vec::new();
+        for e in 1..=edges {
+            let e8 = u8::try_from(e).unwrap();
+            let same = e > 1 && pd.component_of(e8) == pd.component_of(e8 - 1);
+            match ranges.last_mut() {
+                Some(r) if same => r.1 = e,
+                _ => ranges.push((e, e)),
+            }
+        }
+        for _ in 0..4 {
+            let mut order: Vec<usize> = (0..ranges.len()).collect();
+            for i in (1..order.len()).rev() {
+                order.swap(i, next(i + 1));
+            }
+            let mut map = vec![0_u8; edges + 1];
+            let mut base = 1_usize;
+            for &ci in &order {
+                let (lo, hi) = ranges[ci];
+                let len = hi - lo + 1;
+                let off = next(len);
+                for e in lo..=hi {
+                    map[e] = u8::try_from(base + (e - lo + off) % len).unwrap();
+                }
+                base += len;
+            }
+            let crossings: Vec<[u8; 4]> = pd
+                .crossings()
+                .iter()
+                .map(|c| [map[usize::from(c[0])], map[usize::from(c[1])], map[usize::from(c[2])], map[usize::from(c[3])]])
+                .collect();
+            let Ok(again) = PdCode::new(&crossings) else { continue };
+            tried += 1;
+            assert_eq!(again.component_count(), pd.component_count());
+            assert_eq!(writhe(&again), writhe(&pd), "{letters:?}");
+            if component_count(&pd) == 1 && pd.crossing_count() <= 12 {
+                assert_eq!(alexander_polynomial(&again).ok(), alexander_polynomial(&pd).ok());
+            }
+        }
+    }
+    assert!(tried > 50, "{tried}");
+}
