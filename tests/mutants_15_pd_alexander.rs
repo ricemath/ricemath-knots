@@ -8,7 +8,7 @@ use core::cmp::Ordering;
 use ricemath_knots::colorings::{fox_coloring_count_mod, is_fox_colorable};
 use ricemath_knots::{
     BraidWord, LaurentPoly, PdCode, Roles, alexander_polynomial, braid_closure, component_count,
-    is_alternating, knot_determinant, seifert_circle_count, sigma_compare, writhe,
+    is_alternating, knot_determinant, mirror, seifert_circle_count, sigma_compare, writhe,
 };
 
 fn closure(strands: usize, letters: &[i8]) -> PdCode {
@@ -246,7 +246,8 @@ fn seifert_count_at_the_label_limit() {
             let Ok(word) = BraidWord::new(strands, &letters) else { continue };
             let Ok(pd) = braid_closure(&word) else { continue };
             assert_eq!(seifert_circle_count(&pd), strands);
-            let _ = is_alternating(&pd);
+            assert_eq!(seifert_circle_count(&mirror(&pd)), strands);
+            assert_eq!(is_alternating(&mirror(&pd)), is_alternating(&pd));
             checked += 1;
         }
     }
