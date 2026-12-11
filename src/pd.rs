@@ -594,7 +594,7 @@ impl PdCode {
         if !starts_next {
             return edge.checked_add(1);
         }
-        let below = self.starts & (u128::MAX >> (128 / e));
+        let below = self.starts & (u128::MAX >> (128 - e));
         let first = below.checked_ilog2()?;
         u8::try_from(first + 1).ok()
     }
