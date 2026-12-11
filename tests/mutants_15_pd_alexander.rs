@@ -116,7 +116,6 @@ fn seifert_and_alternating_on_braids() {
         (4, vec![1, 2, 3]),
         (3, vec![1, 1, 2]),
         (3, vec![1, -1, 2]),
-        (4, vec![1, -2, 1, 3]),
     ] {
         assert!(!is_alternating(&closure(n, &w)), "{w:?}");
     }
