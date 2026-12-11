@@ -371,8 +371,8 @@ fn pd_new_recovers_orientation_after_relabelling() {
                 let (lo, hi) = ranges[ci];
                 let len = hi - lo + 1;
                 let off = next(len);
-                for e in lo..=hi {
-                    map[e] = u8::try_from(base + (e - lo + off) % len).unwrap();
+                for (e, slot) in map.iter_mut().enumerate().take(hi + 1).skip(lo) {
+                    *slot = u8::try_from(base + (e - lo + off) % len).unwrap();
                 }
                 base += len;
             }
