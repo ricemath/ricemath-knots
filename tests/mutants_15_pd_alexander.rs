@@ -271,7 +271,7 @@ fn alexander_at_the_crossing_limit() {
             let c = poly.coefficients();
             assert!(c.iter().eq(c.iter().rev()) || c.iter().zip(c.iter().rev()).all(|(a, b)| a == &-b));
             if let Ok(det) = knot_determinant(&pd) {
-                let value = i128::from(poly.evaluate(-1).unwrap_or(0)).unsigned_abs();
+                let value = poly.evaluate(-1).unwrap_or(0).unsigned_abs();
                 assert_eq!(value, u128::from(det));
             }
         }
