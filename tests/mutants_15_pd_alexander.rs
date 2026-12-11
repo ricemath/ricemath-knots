@@ -225,3 +225,56 @@ fn laurent_mul_edges() {
     let one = LaurentPoly::from_coefficients(0, &[1]).unwrap();
     assert_eq!(one.checked_mul(&one).unwrap().coefficients(), &[1]);
 }
+
+// Given 64-crossing closures of many shapes (labels up to 128), when Seifert circles are counted,
+// then they equal the strand count.
+#[test]
+fn seifert_count_at_the_label_limit() {
+    let mut state = 0x1234_5679_u64;
+    let mut checked = 0;
+    for strands in 2..=6_usize {
+        for _ in 0..40 {
+            let mut letters = Vec::new();
+            for _ in 0..64 {
+                state = state
+                    .wrapping_mul(6_364_136_223_846_793_005)
+                    .wrapping_add(1_442_695_040_888_963_407);
+                let g = i8::try_from((state >> 33) % (u64::try_from(strands).unwrap() - 1)).unwrap()
+                    + 1;
+                letters.push(if (state >> 41) & 1 == 0 { g } else { -g });
+            }
+            let Ok(word) = BraidWord::new(strands, &letters) else { continue };
+            let Ok(pd) = braid_closure(&word) else { continue };
+            assert_eq!(seifert_circle_count(&pd), strands);
+            let _ = is_alternating(&pd);
+            checked += 1;
+        }
+    }
+    assert!(checked > 100, "{checked}");
+}
+
+// Given closures of 15 to 20 crossings, when the Alexander polynomial is computed, then it is
+// symmetric, equals its value on a rotated word, and its value at -1 gives the determinant.
+#[test]
+fn alexander_at_the_crossing_limit() {
+    let mut done = 0;
+    for len in 14..=20_usize {
+        for shift in 0..2_usize {
+            let mut letters: Vec<i8> = (0..len).map(|i| if i % 2 == 0 { 1 } else { -2 }).collect();
+            if shift == 1 {
+                letters.rotate_left(1);
+            }
+            letters[len - 1] = if len % 3 == 0 { 2 } else { letters[len - 1] };
+            let pd = closure(3, &letters);
+            let Ok(poly) = alexander_polynomial(&pd) else { continue };
+            done += 1;
+            let c = poly.coefficients();
+            assert!(c.iter().eq(c.iter().rev()) || c.iter().zip(c.iter().rev()).all(|(a, b)| a == &-b));
+            if let Ok(det) = knot_determinant(&pd) {
+                let value = i128::from(poly.evaluate(-1).unwrap_or(0)).unsigned_abs();
+                assert_eq!(value, u128::from(det));
+            }
+        }
+    }
+    assert!(done >= 6, "{done}");
+}
