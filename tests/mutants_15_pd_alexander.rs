@@ -56,7 +56,9 @@ fn fox_counts_follow_the_determinant() {
     ];
     cases.push((3, vec![1, 2, 1, 2]));
     let mut ns: Vec<u32> = (2..130).collect();
-    ns.extend([255, 256, 1000, 4096, 9801, 32768, 46656, 65521, 65534, 65535]);
+    ns.extend([
+        255, 256, 1000, 4096, 9801, 32768, 46656, 65521, 65534, 65535,
+    ]);
     for (strands, letters) in cases {
         let pd = closure(strands, &letters);
         if component_count(&pd) != 1 {
@@ -70,7 +72,11 @@ fn fox_counts_follow_the_determinant() {
                 u128::from(n) * u128::from(g),
                 "{letters:?} n={n}"
             );
-            assert_eq!(is_fox_colorable(&pd, n).unwrap(), g > 1, "{letters:?} n={n}");
+            assert_eq!(
+                is_fox_colorable(&pd, n).unwrap(),
+                g > 1,
+                "{letters:?} n={n}"
+            );
         }
     }
 }
@@ -102,8 +108,12 @@ fn largest_diagram_counts() {
 #[test]
 fn seifert_and_alternating_on_braids() {
     for (strands, letters) in words() {
-        let Ok(word) = BraidWord::new(strands, &letters) else { continue };
-        let Ok(pd) = braid_closure(&word) else { continue };
+        let Ok(word) = BraidWord::new(strands, &letters) else {
+            continue;
+        };
+        let Ok(pd) = braid_closure(&word) else {
+            continue;
+        };
         assert_eq!(seifert_circle_count(&pd), strands);
     }
     assert!(is_alternating(&closure(3, &[1, -2])));
@@ -164,9 +174,15 @@ fn next_edge_walks_components() {
 fn pd_new_round_trip() {
     let mut accepted = 0;
     for (strands, letters) in words() {
-        let Ok(word) = BraidWord::new(strands, &letters) else { continue };
-        let Ok(pd) = braid_closure(&word) else { continue };
-        let Ok(again) = PdCode::new(pd.crossings()) else { continue };
+        let Ok(word) = BraidWord::new(strands, &letters) else {
+            continue;
+        };
+        let Ok(pd) = braid_closure(&word) else {
+            continue;
+        };
+        let Ok(again) = PdCode::new(pd.crossings()) else {
+            continue;
+        };
         accepted += 1;
         assert_eq!(again.crossing_count(), pd.crossing_count());
         assert_eq!(component_count(&again), component_count(&pd));
@@ -186,7 +202,13 @@ fn pd_new_round_trip() {
 // Given role lists with a zero label or a repeated edge, when from_oriented runs, then it fails.
 #[test]
 fn from_oriented_rejects_bad_roles() {
-    let ok = Roles { under_in: 1, under_out: 2, over_in: 2, over_out: 1, positive: true };
+    let ok = Roles {
+        under_in: 1,
+        under_out: 2,
+        over_in: 2,
+        over_out: 1,
+        positive: true,
+    };
     for r in [
         Roles { under_in: 0, ..ok },
         Roles { under_out: 0, ..ok },
@@ -203,12 +225,30 @@ fn from_oriented_rejects_bad_roles() {
 #[test]
 fn sigma_compare_signs() {
     let w = |s, l: &[i8]| BraidWord::new(s, l).unwrap();
-    assert_eq!(sigma_compare(&w(3, &[1]), &w(3, &[])).unwrap(), Ordering::Greater);
-    assert_eq!(sigma_compare(&w(3, &[-1]), &w(3, &[])).unwrap(), Ordering::Less);
-    assert_eq!(sigma_compare(&w(3, &[2]), &w(3, &[])).unwrap(), Ordering::Greater);
-    assert_eq!(sigma_compare(&w(3, &[2]), &w(3, &[1])).unwrap(), Ordering::Less);
-    assert_eq!(sigma_compare(&w(3, &[1]), &w(3, &[1, 1])).unwrap(), Ordering::Less);
-    assert_eq!(sigma_compare(&w(3, &[1, 2]), &w(3, &[1, 2])).unwrap(), Ordering::Equal);
+    assert_eq!(
+        sigma_compare(&w(3, &[1]), &w(3, &[])).unwrap(),
+        Ordering::Greater
+    );
+    assert_eq!(
+        sigma_compare(&w(3, &[-1]), &w(3, &[])).unwrap(),
+        Ordering::Less
+    );
+    assert_eq!(
+        sigma_compare(&w(3, &[2]), &w(3, &[])).unwrap(),
+        Ordering::Greater
+    );
+    assert_eq!(
+        sigma_compare(&w(3, &[2]), &w(3, &[1])).unwrap(),
+        Ordering::Less
+    );
+    assert_eq!(
+        sigma_compare(&w(3, &[1]), &w(3, &[1, 1])).unwrap(),
+        Ordering::Less
+    );
+    assert_eq!(
+        sigma_compare(&w(3, &[1, 2]), &w(3, &[1, 2])).unwrap(),
+        Ordering::Equal
+    );
 }
 
 // Given a zero factor, when checked_mul runs, then the product is zero; low exponents add.
@@ -239,12 +279,17 @@ fn seifert_count_at_the_label_limit() {
                 state = state
                     .wrapping_mul(6_364_136_223_846_793_005)
                     .wrapping_add(1_442_695_040_888_963_407);
-                let g = i8::try_from((state >> 33) % (u64::try_from(strands).unwrap() - 1)).unwrap()
+                let g = i8::try_from((state >> 33) % (u64::try_from(strands).unwrap() - 1))
+                    .unwrap()
                     + 1;
                 letters.push(if (state >> 41) & 1 == 0 { g } else { -g });
             }
-            let Ok(word) = BraidWord::new(strands, &letters) else { continue };
-            let Ok(pd) = braid_closure(&word) else { continue };
+            let Ok(word) = BraidWord::new(strands, &letters) else {
+                continue;
+            };
+            let Ok(pd) = braid_closure(&word) else {
+                continue;
+            };
             assert_eq!(seifert_circle_count(&pd), strands);
             assert_eq!(seifert_circle_count(&mirror(&pd)), strands);
             assert_eq!(is_alternating(&mirror(&pd)), is_alternating(&pd));
@@ -267,10 +312,14 @@ fn alexander_at_the_crossing_limit() {
             }
             letters[len - 1] = if len % 3 == 0 { 2 } else { letters[len - 1] };
             let pd = closure(3, &letters);
-            let Ok(poly) = alexander_polynomial(&pd) else { continue };
+            let Ok(poly) = alexander_polynomial(&pd) else {
+                continue;
+            };
             done += 1;
             let c = poly.coefficients();
-            assert!(c.iter().eq(c.iter().rev()) || c.iter().zip(c.iter().rev()).all(|(a, b)| a == &-b));
+            assert!(
+                c.iter().eq(c.iter().rev()) || c.iter().zip(c.iter().rev()).all(|(a, b)| a == &-b)
+            );
             if let Ok(det) = knot_determinant(&pd) {
                 let value = poly.evaluate(-1).unwrap_or(0).unsigned_abs();
                 assert_eq!(value, u128::from(det));
@@ -294,8 +343,12 @@ fn pd_new_recovers_orientation_after_relabelling() {
     };
     let mut tried = 0;
     for (strands, letters) in words() {
-        let Ok(word) = BraidWord::new(strands, &letters) else { continue };
-        let Ok(pd) = braid_closure(&word) else { continue };
+        let Ok(word) = BraidWord::new(strands, &letters) else {
+            continue;
+        };
+        let Ok(pd) = braid_closure(&word) else {
+            continue;
+        };
         let edges = pd.edge_count();
         // Ranges of the components: contiguous labels with the same component index.
         let mut ranges: Vec<(usize, usize)> = Vec::new();
@@ -326,16 +379,35 @@ fn pd_new_recovers_orientation_after_relabelling() {
             let crossings: Vec<[u8; 4]> = pd
                 .crossings()
                 .iter()
-                .map(|c| [map[usize::from(c[0])], map[usize::from(c[1])], map[usize::from(c[2])], map[usize::from(c[3])]])
+                .map(|c| {
+                    [
+                        map[usize::from(c[0])],
+                        map[usize::from(c[1])],
+                        map[usize::from(c[2])],
+                        map[usize::from(c[3])],
+                    ]
+                })
                 .collect();
-            let Ok(again) = PdCode::new(&crossings) else { continue };
+            let Ok(again) = PdCode::new(&crossings) else {
+                continue;
+            };
             tried += 1;
             assert_eq!(again.component_count(), pd.component_count());
             assert_eq!(writhe(&again), writhe(&pd), "{letters:?}");
             if component_count(&pd) == 1 && pd.crossing_count() <= 12 {
-                assert_eq!(alexander_polynomial(&again).ok(), alexander_polynomial(&pd).ok());
+                assert_eq!(
+                    alexander_polynomial(&again).ok(),
+                    alexander_polynomial(&pd).ok()
+                );
             }
         }
     }
     assert!(tried > 50, "{tried}");
+}
+
+// Given a zero letter, when a braid word is built, then it is refused (so no stored letter is 0).
+#[test]
+fn zero_letter_is_refused() {
+    assert!(BraidWord::new(3, &[1, 0]).is_err());
+    assert!(BraidWord::new(3, &[0]).is_err());
 }
