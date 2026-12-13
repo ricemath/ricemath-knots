@@ -4,17 +4,22 @@ mod common;
 
 use ricemath_knots::{LaurentPoly, PdCode, seifert_circle_count};
 
-// Given 64 disjoint kinks with the last smoothing joining label 128 to 127,
-// when Seifert circles are counted, then each kink contributes two circles.
+// Given a 64-crossing two-strand closure and every cyclic start of its labels,
+// when Seifert circles are counted, then smoothing recovers the two strands.
 #[test]
 fn seifert_union_uses_the_last_label() {
-    let mut crossings: Vec<[u8; 4]> = (0..64_u8)
-        .map(|i| [2 * i + 1, 2 * i + 1, 2 * i + 2, 2 * i + 2])
-        .collect();
-    *crossings.last_mut().unwrap() = [128, 127, 127, 128];
-    let pd = PdCode::new(&crossings).unwrap();
-    // The first 63 smoothings each leave two loops; the last leaves one.
-    assert_eq!(seifert_circle_count(&pd), 2 * 63 + 1);
+    let word = ricemath_knots::BraidWord::new(2, &[1; 64]).unwrap();
+    let original = ricemath_knots::braid_closure(&word).unwrap();
+    for shift in 0..64_u8 {
+        let crossings: Vec<[u8; 4]> = original.crossings().iter().map(|c| {
+            c.map(|e| {
+                let base = if e <= 64 { 0 } else { 64 };
+                base + (e - base - 1 + shift) % 64 + 1
+            })
+        }).collect();
+        let pd = PdCode::new(&crossings).unwrap();
+        assert_eq!(seifert_circle_count(&pd), 2, "shift={shift}");
+    }
 }
 
 // Given a nonzero polynomial at the exponent limit and a zero factor,
