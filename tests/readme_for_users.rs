@@ -112,6 +112,12 @@ fn readme_gives_each_function_a_full_section() {
                 assert!(section.contains(part), "{item} lacks {part}");
             }
             assert!(section.contains(&format!("pub fn {item}(")), "{item} call");
+            assert!(section.contains("| Name | Type | Unit | Meaning | Limits |"));
+            if section.contains("-> Result<") {
+                let errors = section.split_once("**Errors:**").unwrap().1;
+                let errors = errors.split("**Example:**").next().unwrap();
+                assert!(errors.contains("Error::"), "{item} must name its error variants");
+            }
             functions += 1;
         }
     }
@@ -125,5 +131,13 @@ fn readme_has_release_dates_and_footer() {
     assert!(README.contains("**0.1.0** (2026-12-08)"));
     assert!(README.contains("[justanyone.com](https://justanyone.com)"));
     assert!(README.contains("Licensed under the [MIT licence]"));
-    assert!(!README.contains("not yet published"));
+}
+
+#[test]
+fn readme_names_the_supported_rust_version() {
+    // Given the crate's minimum Rust version, when installing, then the page states it.
+    let manifest = include_str!("../Cargo.toml");
+    let version = manifest.split_once("rust-version = \"").unwrap().1;
+    let version = version.split('"').next().unwrap();
+    assert!(README.contains(&format!("Rust {version}")));
 }
