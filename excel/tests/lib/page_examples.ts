@@ -13,6 +13,10 @@ export function cellText(value: Cell): string {
 
 /** Return the cell contents that a formula shows, as the page prints them. */
 export function replay(formula: string, ranges: Readonly<Record<string, number[][]>>): string {
+  if (formula.startsWith("=SUM(") && formula.endsWith(")")) {
+    const inner = replay(`=${formula.slice(5, -1)}`, ranges);
+    return String(inner.split("  ").reduce((sum, cell): number => sum + Number(cell), 0));
+  }
   const match = /^=KNOTS\.([A-Z_]+)\((.*)\)$/.exec(formula);
   const name = match?.[1]?.toLowerCase();
   const wrapper = name === undefined ? undefined : functions[name];
