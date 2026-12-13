@@ -1,205 +1,1258 @@
 # ricemath-knots
 
-This crate calculates exact knot and braid invariants in Rust.
-It is for engineering and scientific work with knot diagrams and braid words.
-It gives the Jones, Alexander, Conway and HOMFLY-PT polynomials, the Kauffman bracket, Fox colourings and Dehornoy handle reduction.
-The input is a planar diagram (PD) code or an Artin braid word, and every result is an exact integer or integer polynomial.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-knots/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-knots/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-knots/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-knots/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-knots/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-knots/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-knots/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-knots/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#vb)
 
-- `no_std`: the default `std` feature is empty.
-- No allocation, no dependencies and no unsafe code (`#![forbid(unsafe_code)]`).
-- No `f32` or `f64` API: all arithmetic is checked integer arithmetic, so an overflow is an error, never a wrong value.
-- No knot table data: every value comes from a diagram that you give.
+Take a piece of string. Tie a knot in it. Join the two ends. You now have a closed loop with a knot in it.
+
+You often need to answer a question about such a loop. Is it really knotted, or can you untie it without a cut? Are two loops the same knot?
+
+This library answers such questions with exact whole numbers. You describe the loop as a list of crossings. The library returns numbers and formulas (called invariants) that stay the same for the same knot.
+
+Mathematicians, students and software authors use it. A person who studies DNA loops or tangled ropes can use it too. For example: you give the list of crossings of a loop that looks like a trefoil (the simplest knot, with three crossings). The Jones polynomial tells you that the loop is not the plain loop.
+
+This crate is the Rust version of the library. It has no dependency, no `unsafe` code and no memory allocation. It works with `no_std`. It has no `f32` or `f64` function: all work uses checked integer arithmetic, so an overflow gives an error and never a wrong value. The crate has no knot table data: every value comes from a diagram that you give.
 
 ## Install
+
+Run this command in your project:
 
 ```sh
 cargo add ricemath-knots
 ```
 
-Or add this line to the `[dependencies]` table of your Cargo.toml:
+Or add this line to the `[dependencies]` table of your `Cargo.toml`:
 
 ```toml
 ricemath-knots = "0.1"
 ```
 
-For `no_std`, set `default-features = false` on the dependency.
+- Versions on crates.io: 0.1.0 and 0.1.1, both released on 2026-12-08.
+- The crate works on every platform that Rust supports. It also works with `no_std`: set `default-features = false` on the dependency.
+- The default `std` feature is empty.
 
-## Example
+Import what you need with a `use` line:
 
-This example closes the Artin braid word `sigma_1^3` to a trefoil and calculates its Jones polynomial.
-Put the body in a function that returns `Result<(), ricemath_knots::Error>`:
+```rust,ignore
+use ricemath_knots::{BraidWord, PdCode, braid_closure, jones_polynomial};
+```
+
+## Quick start
+
+This program makes the trefoil (the simplest knot) from a braid word and prints three facts about it:
 
 ```rust
-use ricemath_knots::{
-    BraidWord, Error, braid_closure, component_count, jones_polynomial, writhe,
-};
-let word = BraidWord::new(2, &[1, 1, 1])?;
-let knot = braid_closure(&word)?;
-let jones = jones_polynomial(&knot)?;
-assert_eq!(component_count(&knot), 1);
-assert_eq!(writhe(&knot), 3);
-assert!(!jones.is_zero());
-Ok::<(), Error>(())
+use ricemath_knots::{BraidWord, Error, braid_closure, component_count, jones_polynomial, writhe};
+
+fn main() -> Result<(), Error> {
+    let word = BraidWord::new(2, &[1, 1, 1])?;
+    let knot = braid_closure(&word)?;
+    let jones = jones_polynomial(&knot)?;
+    println!("components: {}", component_count(&knot));
+    println!("writhe: {}", writhe(&knot));
+    println!("Jones coefficients: {:?}", jones.coefficients());
+    println!("lowest power of s: {:?}", jones.low_exponent());
+    Ok(())
+}
+```
+
+```text
+(output)
+```
+
+This program shows an error. A braid word with 2 strands cannot have the letter 3:
+
+```rust
+use ricemath_knots::BraidWord;
+
+fn main() {
+    // Letter 3 does not exist for 2 strands.
+    match BraidWord::new(2, &[1, 3]) {
+        Ok(word) => println!("word with {} letters", word.len()),
+        Err(error) => println!("error: {error}"),
+    }
+}
+```
+
+```text
+(output)
 ```
 
 Read a coefficient with `jones.coefficient(e)`. The exponent `e` is the power of `s`, where `s = t^(1/2)`.
-In this convention, the trefoil gives `s^2 + s^6 - s^8`.
-
-## What you can calculate
-
-The [guide index](docs/guide/index.md) has task pages and a “Which function do I need?” map.
-
-- [Count components, writhe and linking numbers](docs/guide/component-count-writhe-and-linking-number.md) from PD codes.
-- [Calculate the Kauffman bracket and Jones polynomial](docs/guide/kauffman-bracket-and-jones-polynomial.md) by a state sum.
-- [Calculate Alexander and Conway polynomials and the knot determinant](docs/guide/alexander-conway-polynomials-and-knot-determinant.md).
-- [Calculate the HOMFLY-PT polynomial](docs/guide/homfly-pt-polynomial.md) by descending skein recursion.
-- [Solve the braid word problem and compare Dehornoy order](docs/guide/braid-word-problem-and-dehornoy-order.md) by handle reduction, and make braid closures.
-- [Count Fox colourings and test tricolourability](docs/guide/fox-colourings-and-tricolourability.md) by elimination over a finite field.
-- [Mirror a diagram, count Seifert circles and test alternation](docs/guide/mirror-seifert-circles-and-alternating-diagrams.md).
 
 ## Functions
 
-This table shows every free function that [src/lib.rs](src/lib.rs) re-exports.
-All quantities, coefficients, variables, counts and indices are dimensionless. There are no physical units.
-`pd` is a validated `PdCode`. `a`, `b` and `word` are validated `BraidWord` values.
-A fallible function returns `Result` with the value type below and `Error`.
+The table is the index. Each name links to its section. All numbers are dimensionless: there are no physical units.
 
-| Function | Returns (dimensionless) | Main inputs (dimensionless) | Method or rule |
-|---|---|---|---|
-| `component_count` | `usize`, number of components | `pd` | Empty PD code represents one unknot. |
-| `writhe` | `i32`, signed crossing sum | `pd` | Sum of oriented crossing signs. |
-| `linking_number` | `i32`, linking number | `pd`, zero-based component indices `i`, `j` | Half the signed crossing sum between distinct components. |
-| `braid_closure` | `PdCode`, oriented closure | `word` | Joins final strand positions to initial positions; every position must take part in a letter. |
-| `exponent_sum` | `i32`, signed letter count | `word` | Sum of generator signs, equal to the writhe of a representable closure. |
-| `kauffman_bracket` | `LaurentPoly` in `A` | `pd`, at most 24 crossings | Kauffman state sum; bracket of the unknot is 1; depends on the diagram. |
-| `jones_polynomial` | `LaurentPoly` in `s = t^(1/2)` | `pd`, at most 24 crossings | Writhe-normalized bracket; unknot gives 1. |
-| `all_a_state_circles` | `usize`, circles of the all-A state | `pd` | Smooths every crossing as `(a, b), (c, d)`; the unknot code has one circle. |
-| `all_b_state_circles` | `usize`, circles of the all-B state | `pd` | Smooths every crossing the other way; the unknot code has one circle. |
-| `is_plus_adequate` | `bool`, whether the diagram is plus-adequate | `pd` | No crossing of the all-A state joins a circle to itself. |
-| `is_minus_adequate` | `bool`, whether the diagram is minus-adequate | `pd` | No crossing of the all-B state joins a circle to itself. |
-| `alexander_polynomial` | `LaurentPoly` in `t` | One-component `pd`, at most 20 crossings | Alexander minor; symmetric, with value 1 at `t = 1`. |
-| `conway_polynomial` | `LaurentPoly` in `z` | One-component `pd`, at most 20 crossings | Converts Alexander using `z = t^(1/2) - t^(-1/2)`. |
-| `knot_determinant` | `u64`, knot determinant | One-component `pd`, at most 20 crossings | Absolute value of Alexander at `t = -1`. |
-| `arf_invariant` | `u8`, Arf invariant 0 or 1 | One-component `pd`, at most 20 crossings | Conway coefficient of `z^2` modulo 2. |
-| `homfly_polynomial` | `Poly2` in `v`, `z` | `pd`, at most 20 crossings | Descending skein recursion; `v^-1 P(L+) - v P(L-) = z P(L0)`. |
-| `braid_index_lower_bound` | `usize`, lower bound of the braid index | `pd`, at most 20 crossings | From the `v` span of HOMFLY-PT; not the exact braid index in general. |
-| `handle_reduce` | `BraidWord`, handle-reduced word | `word` | Dehornoy reduction; output must fit 64 letters; not a canonical normal form. |
-| `is_trivial_braid` | `bool`, whether braid is the identity | `word` | Tests whether handle reduction gives the empty word. |
-| `braids_equal` | `bool`, equality in the braid group | `a`, `b` with equal strand counts | Reduces `a^-1 b`. |
-| `sigma_compare` | `core::cmp::Ordering`, Dehornoy order | `a`, `b` with equal strand counts | Smallest generator sign in reduced `a^-1 b` determines order. |
-| `burau_matrix` | `usize`, entries written to `out` | `b`, `out` with at least `b.strands()^2` entries | Unreduced Burau matrix in `t`, row-major, as `LaurentPoly` entries. |
-| `fox_coloring_count` | `u128`, number of Fox `p`-colourings | `pd`, prime `p < 2^16` | Gaussian elimination over `GF(p)`; includes monochromatic colourings. |
-| `is_tricolorable` | `bool`, existence of a nonconstant Fox 3-colouring | `pd` | Checks nullity over `GF(3)` without forming the colouring count. |
-| `fox_coloring_count_mod` | `u128`, number of Fox `n`-colourings | `pd`, modulus `2 <= n < 2^16` | Prime-power elimination and the Chinese remainder theorem; includes constant colourings. |
-| `is_fox_colorable` | `bool`, existence of a nonconstant Fox `n`-colouring | `pd`, modulus `2 <= n < 2^16` | Compares kernel exponents without forming the count. |
-| `mirror` | `PdCode`, mirror image | `pd` | Changes every crossing; preserves labels. |
-| `seifert_circle_count` | `usize`, number of Seifert circles | `pd` | Counts circles after oriented smoothing at every crossing. |
-| `is_alternating` | `bool`, whether the diagram alternates | `pd` | Tests under/over alternation of this diagram; true for the unknot code. |
-| `kink_count` | `usize`, number of Reidemeister I kinks | `pd` | Counts crossings that are kinks in this diagram. |
-| `remove_kinks` | `(PdCode, usize)`, diagram and dropped circles | `pd` | Smooths kinks one at a time until none is left. |
+| Function | What it does |
+|---|---|
+| [`component_count`](#componentcount) | Tells you how many separate loops the diagram has. |
+| [`writhe`](#writhe) | Tells you the sum of the signs of all crossings. |
+| [`linking_number`](#linkingnumber) | Tells you how many times two loops of a link wind around each other. |
+| [`seifert_circle_count`](#seifertcirclecount) | Tells you how many circles you get when you smooth every crossing along the direction of the string. |
+| [`braid_closure`](#braidclosure) | Turns a braid into the diagram of its closed loop. |
+| [`exponent_sum`](#exponentsum) | Tells you the number of positive letters minus the number of negative letters of a braid word. |
+| [`handle_reduce`](#handlereduce) | Makes a braid word shorter without a change of the braid. |
+| [`is_trivial_braid`](#istrivialbraid) | Tells you if a braid does nothing, so that it is the same as no crossings at all. |
+| [`braids_equal`](#braidsequal) | Tells you if two braid words give the same braid, even when they look different. |
+| [`sigma_compare`](#sigmacompare) | Tells you which of two braids is smaller in the Dehornoy order. |
+| [`burau_matrix`](#buraumatrix) | Gives you the Burau matrix of a braid: a table of polynomials that describes the braid. |
+| [`alexander_polynomial`](#alexanderpolynomial) | Gives you the Alexander polynomial, a formula that is the same for the same knot. |
+| [`conway_polynomial`](#conwaypolynomial) | Gives you the Conway polynomial, the same knot formula in another letter. |
+| [`knot_determinant`](#knotdeterminant) | Gives you one whole number of a knot. |
+| [`arf_invariant`](#arfinvariant) | Tells you the Arf invariant of a knot: 0 or 1. |
+| [`kauffman_bracket`](#kauffmanbracket) | Gives you the Kauffman bracket, a raw formula that you make from the diagram. |
+| [`jones_polynomial`](#jonespolynomial) | Gives you the Jones polynomial, a well known knot formula. |
+| [`homfly_polynomial`](#homflypolynomial) | Gives you the HOMFLY-PT polynomial, a formula with two letters. |
+| [`braid_index_lower_bound`](#braidindexlowerbound) | Tells you the least number of strands that a braid needs to make this knot. |
+| [`is_alternating`](#isalternating) | Tells you if the string goes over, under, over, under all along each loop. |
+| [`kink_count`](#kinkcount) | Tells you how many small twists a diagram has. |
+| [`remove_kinks`](#removekinks) | Removes all small twists from a diagram. |
+| [`mirror`](#mirror) | Gives you the mirror image of a diagram. |
+| [`is_plus_adequate`](#isplusadequate) | Tells you if a diagram passes the plus adequacy test. |
+| [`is_minus_adequate`](#isminusadequate) | Tells you if a diagram passes the minus adequacy test. |
+| [`all_a_state_circles`](#allastatecircles) | Tells you how many circles you get when you smooth every crossing the A way. |
+| [`all_b_state_circles`](#allbstatecircles) | Tells you how many circles you get when you smooth every crossing the B way. |
+| [`fox_coloring_count`](#foxcoloringcount) | Tells you how many ways you can colour the edges with numbers modulo a prime so that the colour rule holds at each crossing. |
+| [`fox_coloring_count_mod`](#foxcoloringcountmod) | Tells you the same count for any modulus, not only a prime. |
+| [`is_fox_colorable`](#isfoxcolorable) | Tells you if a diagram has a colouring with at least two different colours modulo `n`. |
+| [`is_tricolorable`](#istricolorable) | Tells you if a diagram can be coloured with three colours and at least two different colours. |
 
-## Inputs, errors and number types
+A function that can fail returns `Result<T, Error>`. Several functions take a `PdCode` or a `BraidWord`. Read these two types first.
 
-`PdCode::new` accepts at most 64 crossings.
-A crossing `[a, b, c, d]` lists edges counterclockwise from the incoming under edge `a`. The outgoing under edge is `c`.
-Each label in `1..=2n` occurs two times. Labels grow consecutively along each component, and they set the orientation and the signs.
-The constructor checks planarity and orientation. `PdCode::from_oriented` accepts explicit `Roles` instead.
-`PdCode::unknot()` has no crossings. The crate does not represent links with crossing-free components.
+### `PdCode` and `BraidWord`
 
-`BraidWord::new` accepts 2 to 16 strands and at most 64 letters.
-A letter is `+i` or `-i` with `1 <= i < strands`. The letter `+i` is a positive Artin generator.
-`braid_closure` requires that every strand position takes part in a letter. Thus it rejects an empty word.
+- `PdCode::new(crossings: &[[u8; 4]]) -> Result<PdCode, Error>` builds a planar diagram code. It accepts at most 64 crossings (`MAX_CROSSINGS`).
+- A crossing `[a, b, c, d]` lists edges counterclockwise from the incoming under edge `a`. The outgoing under edge is `c`.
+- Each label in `1..=2n` occurs two times. Labels grow consecutively along each component, and they set the orientation and the signs.
+- The constructor checks planarity and orientation. `PdCode::from_oriented(roles: &[Roles])` accepts explicit `Roles` instead. A `Roles` value has the fields `under_in`, `under_out`, `over_in`, `over_out` (all `u8` edge labels) and `positive` (`bool`, the sign).
+- `PdCode::unknot()` has no crossings. The crate does not represent links with crossing-free components.
+- `BraidWord::new(strands: usize, letters: &[i8]) -> Result<BraidWord, Error>` accepts 2 to 16 strands (`MAX_STRANDS`) and at most 64 letters (`MAX_LETTERS`).
+- A letter is `+i` or `-i` with `1 <= i < strands`. The letter `+i` is a positive Artin generator.
+- `LaurentPoly` has `i64` coefficients and a span of at most 128 coefficients. Read it with `coefficient(e)`, `coefficients()`, `low_exponent()` and `high_exponent()`.
+- `Poly2` has exponents of `v` in `-32..=31` and of `z` in `-12..=19`. Read it with `coefficient(v_exp, z_exp)`, `v_range()` and `z_range()`.
 
-The `Error` enum is non-exhaustive. It implements `Display` and `core::error::Error`:
+### `component_count`
 
-- `Error::InvalidInput { name, reason }` identifies an invalid PD code or braid word, an invalid component index, unequal braid strand counts, a nonprime or out-of-range `p`, a link given to a knot-only function, or a diagram above the crossing limit of a function.
-- `Error::NoValue { reason }` reports checked arithmetic overflow, a polynomial storage limit or a braid reduction capacity limit. Intermediate overflow can also cause it.
+- **In plain words:** Tells you how many separate loops the diagram has. You need it to know if you have a knot (one loop) or a link (more loops).
 
-Polynomial coefficients are `i64`. A `LaurentPoly` stores a span of at most 128 coefficients.
-A `Poly2` holds exponents of `v` in `-32..=31` and of `z` in `-12..=19`.
-Handle reduction has a work capacity of 4096 letters. `handle_reduce` must also fit its output in 64 letters.
-Bracket state sums and HOMFLY-PT skein recursion have exponential cost. The crossing limits are input limits, not timing guarantees.
+- **Call:**
 
-## Validation and exact equality
-
-The [validation report](docs/validation-report.json) records 1,853 rows across 20 functions: 1,531 exact route O matches and 322 error rows.
-Error rows include constructor rejections before a function call. These counts are cases checked, not an accuracy or coverage guarantee.
-Route O uses Python integer definitions. 425 report rows also match route X (sympy): 37 Alexander polynomial rows and 388 Fox colouring rows.
-Route S uses independent methods, for example Temperley-Lieb, Burau and Hecke algebra. Route P checks closed forms and identities.
-[PLAN.md](PLAN.md) and the [specifications](spec/) describe routes S and P. This report does not record their counts.
-The crate claims no floating-point tolerance and no speed. Results are compared for exact equality.
-
-## Other languages
-
-### JavaScript and WebAssembly
-
-The repository of this crate also contains a WebAssembly module and a JavaScript wrapper for Node and browsers, in `wasm/`.
-The npm package is `@ricemath/knots`. Install it with this command:
-
-```sh
-npm install @ricemath/knots
+```rust,ignore
+pub fn component_count(pd: &PdCode) -> usize
 ```
 
-Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+- **Inputs:**
 
-### Python
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-The repository of this crate also contains a binding over the C library for Python: the package `pyrmathknots` in `python/pyrmathknots`, with a `ctypes` layer.
-The package is unpublished on PyPI.
-Status: complete, not yet published. See [docs/python.md](docs/python.md).
+- **Result:** `usize`, no unit. The number of loops.
 
-### C
+- **Errors:** This function gives no error.
 
-The repository of this crate also contains the C library `capi/` for C, with a generated header and a `no_std` static library.
-Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+- **Example:**
 
-### Go
+```rust
+use ricemath_knots::{BraidWord, braid_closure, component_count};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+println!("{}", component_count(&trefoil));
+```
 
-The repository of this crate also contains a complete port for Go in `go/` (package `knots`, standard library only).
-Status: complete, not yet published.
-Install: `go get ricemath.com/knots@latest`. Documentation: https://pkg.go.dev/ricemath.com/knots.
-See [docs/go.md](docs/go.md).
+```text
+(output)
+```
 
-### Perl
+- **Method:** It follows each loop from edge to edge and counts the loops.
 
-The repository of this crate also contains a complete port for Perl in `perl/`. It is pure Perl and needs no compiler.
-Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+### `writhe`
 
-### Excel (Office add-in)
+- **In plain words:** Tells you the sum of the signs of all crossings. It shows how much the diagram twists. You need it to turn a bracket into a Jones polynomial.
 
-The repository of this crate also contains an Office.js add-in for Excel over the WebAssembly wrapper, in `excel/`.
-Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+- **Call:**
 
-- [Excel add-in](docs/excel.md)
+```rust,ignore
+pub fn writhe(pd: &PdCode) -> i32
+```
 
-### Excel (XLL add-in)
+- **Inputs:**
 
-The repository of this crate also contains an XLL add-in over the C library for 64-bit Excel for Windows desktop, in `excel-xll/`.
-Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-### MATLAB and Octave
+- **Result:** `i32`, no unit. The sum of the crossing signs.
 
-The repository of this crate also contains a binding over the C library for MATLAB and Octave, through one MEX gateway.
-Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+- **Errors:** This function gives no error.
 
-## Citations and licence
+- **Example:**
 
-The [specifications](spec/) record each book and paper below as `read: none` with `locator: missing`.
-These are recorded references. They do not claim that the text was consulted.
-[PROVENANCE.md](PROVENANCE.md) gives the source permissions and the implementation provenance.
+```rust
+use ricemath_knots::{BraidWord, braid_closure, writhe};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+println!("{}", writhe(&trefoil));
+```
 
-- Rolfsen, *Knots and Links*; Lickorish, *An Introduction to Knot Theory*.
-- Birman, *Braids, Links, and Mapping Class Groups*; Dehornoy, Dynnikov, Rolfsen and Wiest, *Ordering Braids*.
-- Artin, *Theorie der Zoepfe* (1925), and *Theory of braids* (1947).
-- Kauffman, *State models and the Jones polynomial* (1987).
-- Jones, *A polynomial invariant for knots via von Neumann algebras* (1985), and *Hecke algebra representations of braid groups and link polynomials* (1987).
-- Alexander, *Topological invariants of knots and links* (1928); Conway, *An enumeration of knots and links, and some of their algebraic properties* (1970).
-- Burau, *Ueber Zopfgruppen und gleichsinnig verdrillte Verkettungen* (1936).
-- Freyd, Yetter, Hoste, Lickorish, Millett and Ocneanu, *A new polynomial invariant of knots and links* (1985).
-- Przytycki and Traczyk, *Invariants of links of Conway type* (1987).
-- Fox, *A quick trip through knot theory* (1962); Przytycki, *3-coloring and other elementary invariants of knots* (1998).
-- Seifert, *Ueber das Geschlecht von Knoten* (1935); Dehornoy, *A fast method for comparing braids* (1997).
-- sympy 1.14.0 (BSD-3-Clause), generator value source only; `read: none`. The recorded locator is routes S and X of `tools/oracle/gen_fixtures.py`; documentation only.
+```text
+(output)
+```
 
-Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
-See [NOTICE](NOTICE) for third-party material.
+- **Method:** It adds the sign of each crossing.
+
+### `linking_number`
+
+- **In plain words:** Tells you how many times two loops of a link wind around each other. You need it when a link has two or more loops.
+
+- **Call:**
+
+```rust,ignore
+pub fn linking_number(pd: &PdCode, i: usize, j: usize) -> Result<i32, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+| `i` | `usize` | none | Index of the first loop, from 0. | Below the loop count; not equal to `j`. |
+| `j` | `usize` | none | Index of the second loop, from 0. | Below the loop count; not equal to `i`. |
+
+- **Result:** `i32`, no unit. Half the sum of the signs of the crossings between loop `i` and loop `j`.
+
+- **Errors:** `i` is not below the loop count. `j` is not below the loop count, or `j` equals `i`. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, linking_number};
+let hopf = braid_closure(&BraidWord::new(2, &[1, 1])?)?;
+println!("{}", linking_number(&hopf, 0, 1)?);
+```
+
+```text
+(output)
+```
+
+- **Method:** It adds the signs of the crossings that join loop `i` and loop `j`, and halves the sum.
+
+### `seifert_circle_count`
+
+- **In plain words:** Tells you how many circles you get when you smooth every crossing along the direction of the string. You need it for questions about the genus and the braid index.
+
+- **Call:**
+
+```rust,ignore
+pub fn seifert_circle_count(pd: &PdCode) -> usize
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+
+- **Result:** `usize`, no unit. The number of Seifert circles.
+
+- **Errors:** This function gives no error.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, seifert_circle_count};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+println!("{}", seifert_circle_count(&trefoil));
+```
+
+```text
+(output)
+```
+
+- **Method:** It joins the edges that meet at each smoothed crossing and counts the groups.
+
+### `braid_closure`
+
+- **In plain words:** Turns a braid into the diagram of its closed loop. You need it when you have a braid and want a knot invariant.
+
+- **Call:**
+
+```rust,ignore
+pub fn braid_closure(b: &BraidWord) -> Result<PdCode, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
+
+- **Result:** `PdCode`. The oriented closure.
+
+- **Errors:** A strand takes part in no letter, so the closure is not a valid diagram. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure};
+let word = BraidWord::new(2, &[1, 1, 1])?;
+let knot = braid_closure(&word)?;
+println!("{} crossings", knot.crossing_count());
+```
+
+```text
+(output)
+```
+
+- **Method:** It joins the top of each strand to its bottom and numbers the edges.
+
+### `exponent_sum`
+
+- **In plain words:** Tells you the number of positive letters minus the number of negative letters of a braid word. You need it as a quick check of a braid.
+
+- **Call:**
+
+```rust,ignore
+pub fn exponent_sum(b: &BraidWord) -> i32
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
+
+- **Result:** `i32`, no unit. Positive letters minus negative letters.
+
+- **Errors:** This function gives no error.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, exponent_sum};
+let word = BraidWord::new(3, &[1, 2, -1, 1])?;
+println!("{}", exponent_sum(&word));
+```
+
+```text
+(output)
+```
+
+- **Method:** It counts the letters by sign.
+
+### `handle_reduce`
+
+- **In plain words:** Makes a braid word shorter without a change of the braid. You need it when you want a simpler word.
+
+- **Call:**
+
+```rust,ignore
+pub fn handle_reduce(b: &BraidWord) -> Result<BraidWord, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
+
+- **Result:** `BraidWord`. The handle-reduced word, with the same strand count.
+
+- **Errors:** The work needs more than 4096 letters. The result has more than 64 letters. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, handle_reduce};
+let word = BraidWord::new(3, &[1, 2, -1])?;
+let reduced = handle_reduce(&word)?;
+println!("{:?}", reduced.letters());
+```
+
+```text
+(output)
+```
+
+- **Method:** It uses Dehornoy handle reduction: it removes handles one at a time.
+
+### `is_trivial_braid`
+
+- **In plain words:** Tells you if a braid does nothing, so that it is the same as no crossings at all. You need it to test a long word.
+
+- **Call:**
+
+```rust,ignore
+pub fn is_trivial_braid(b: &BraidWord) -> Result<bool, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
+
+- **Result:** `bool`. `true` when the braid is the identity.
+
+- **Errors:** The work needs more than 4096 letters. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, is_trivial_braid};
+let word = BraidWord::new(2, &[1, -1])?;
+println!("{}", is_trivial_braid(&word)?);
+```
+
+```text
+(output)
+```
+
+- **Method:** It reduces the word by handle reduction and tests whether no letters stay.
+
+### `braids_equal`
+
+- **In plain words:** Tells you if two braid words give the same braid, even when they look different. You need it to compare two words.
+
+- **Call:**
+
+```rust,ignore
+pub fn braids_equal(a: &BraidWord, b: &BraidWord) -> Result<bool, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
+| `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
+
+- **Result:** `bool`. `true` when the two braids are equal.
+
+- **Errors:** The two words have different numbers of strands. The work needs more than 4096 letters. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braids_equal};
+let a = BraidWord::new(3, &[1, 2, 1])?;
+let b = BraidWord::new(3, &[2, 1, 2])?;
+println!("{}", braids_equal(&a, &b)?);
+```
+
+```text
+(output)
+```
+
+- **Method:** It reduces the word of `a` inverse followed by `b`, and tests whether the result is the identity.
+
+### `sigma_compare`
+
+- **In plain words:** Tells you which of two braids is smaller in the Dehornoy order. You need it to sort braids.
+
+- **Call:**
+
+```rust,ignore
+pub fn sigma_compare(a: &BraidWord, b: &BraidWord) -> Result<Ordering, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
+| `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
+
+- **Result:** `core::cmp::Ordering`: `Less`, `Equal` or `Greater`.
+
+- **Errors:** The two words have different numbers of strands. The work needs more than 4096 letters. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, sigma_compare};
+let a = BraidWord::new(3, &[1, 2])?;
+let b = BraidWord::new(3, &[2, 1])?;
+println!("{:?}", sigma_compare(&a, &b)?);
+```
+
+```text
+(output)
+```
+
+- **Method:** It reduces `a` inverse followed by `b` and reads the sign of the first letter of the result.
+
+### `burau_matrix`
+
+- **In plain words:** Gives you the Burau matrix of a braid: a table of polynomials that describes the braid. You need it for algebra work on braids.
+
+- **Call:**
+
+```rust,ignore
+pub fn burau_matrix(b: &BraidWord, out: &mut [LaurentPoly]) -> Result<usize, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
+| `out` | `&mut [LaurentPoly]` | none | Buffer for the matrix, row by row. | At least strands times strands entries. |
+
+- **Result:** `usize`, no unit. The count of entries written to `out`.
+
+- **Errors:** `out` is too short. A coefficient or a polynomial is too large for its type. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, LaurentPoly, burau_matrix};
+let word = BraidWord::new(2, &[1])?;
+let mut out = [const { LaurentPoly::zero() }; 4];
+println!("{} entries", burau_matrix(&word, &mut out)?);
+```
+
+```text
+(output)
+```
+
+- **Method:** It multiplies one small matrix for each letter.
+
+### `alexander_polynomial`
+
+- **In plain words:** Gives you the Alexander polynomial, a formula that is the same for the same knot. You need it to tell two knots apart.
+
+- **Call:**
+
+```rust,ignore
+pub fn alexander_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | One loop only, 0 to 20 crossings. |
+
+- **Result:** `LaurentPoly` in `t`.
+
+- **Errors:** The diagram is a link. It has more than 20 crossings. A number is too large for its type. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, alexander_polynomial, braid_closure};
+let figure_eight = braid_closure(&BraidWord::new(3, &[1, -2, 1, -2])?)?;
+let alexander = alexander_polynomial(&figure_eight)?;
+println!("{:?} from t^{:?}", alexander.coefficients(), alexander.low_exponent());
+```
+
+```text
+(output)
+```
+
+- **Method:** It builds the Alexander matrix, removes one row and one column, and takes the determinant exactly.
+
+### `conway_polynomial`
+
+- **In plain words:** Gives you the Conway polynomial, the same knot formula in another letter. You need it when you want small whole numbers in front of the powers of `z`.
+
+- **Call:**
+
+```rust,ignore
+pub fn conway_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | One loop only, 0 to 20 crossings. |
+
+- **Result:** `LaurentPoly` in `z`.
+
+- **Errors:** The diagram is a link. It has more than 20 crossings. A number is too large for its type, or the result has too many terms. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, conway_polynomial};
+let figure_eight = braid_closure(&BraidWord::new(3, &[1, -2, 1, -2])?)?;
+let conway = conway_polynomial(&figure_eight)?;
+println!("{:?} from z^{:?}", conway.coefficients(), conway.low_exponent());
+```
+
+```text
+(output)
+```
+
+- **Method:** It computes the Alexander polynomial and writes it in `z`.
+
+### `knot_determinant`
+
+- **In plain words:** Gives you one whole number of a knot. You need it as a quick test: different numbers mean different knots.
+
+- **Call:**
+
+```rust,ignore
+pub fn knot_determinant(pd: &PdCode) -> Result<u64, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | One loop only, 0 to 20 crossings. |
+
+- **Result:** `u64`, no unit. The knot determinant.
+
+- **Errors:** The diagram is a link. It has more than 20 crossings. The number is too large for its type. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, knot_determinant};
+let figure_eight = braid_closure(&BraidWord::new(3, &[1, -2, 1, -2])?)?;
+println!("{}", knot_determinant(&figure_eight)?);
+```
+
+```text
+(output)
+```
+
+- **Method:** It takes the absolute value of the Alexander polynomial at -1.
+
+### `arf_invariant`
+
+- **In plain words:** Tells you the Arf invariant of a knot: 0 or 1. You need it to tell apart some knots that other numbers do not separate.
+
+- **Call:**
+
+```rust,ignore
+pub fn arf_invariant(pd: &PdCode) -> Result<u8, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | One loop only, 0 to 20 crossings. |
+
+- **Result:** `u8`, no unit. 0 or 1.
+
+- **Errors:** The diagram is a link. It has more than 20 crossings. A number is too large for its type. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, arf_invariant, braid_closure};
+let figure_eight = braid_closure(&BraidWord::new(3, &[1, -2, 1, -2])?)?;
+println!("{}", arf_invariant(&figure_eight)?);
+```
+
+```text
+(output)
+```
+
+- **Method:** It reads the coefficient of `z` squared in the Conway polynomial, modulo 2.
+
+### `kauffman_bracket`
+
+- **In plain words:** Gives you the Kauffman bracket, a raw formula that you make from the diagram. You need it as the first step of the Jones polynomial.
+
+- **Call:**
+
+```rust,ignore
+pub fn kauffman_bracket(pd: &PdCode) -> Result<LaurentPoly, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 24 crossings. |
+
+- **Result:** `LaurentPoly` in `A`. Read it with `coefficient(e)`.
+
+- **Errors:** The diagram has more than 24 crossings. A number is too large, or the result has too many terms. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, kauffman_bracket};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+let bracket = kauffman_bracket(&trefoil)?;
+println!("{:?} from A^{:?}", bracket.coefficients(), bracket.low_exponent());
+```
+
+```text
+(output)
+```
+
+- **Method:** It sums over all smoothings of all crossings. That is 2 to the power of the crossing count states.
+
+### `jones_polynomial`
+
+- **In plain words:** Gives you the Jones polynomial, a well known knot formula. You need it to tell a knot from its mirror image, and to tell many knots apart.
+
+- **Call:**
+
+```rust,ignore
+pub fn jones_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 24 crossings. |
+
+- **Result:** `LaurentPoly` in `s`, where `s = t^(1/2)`.
+
+- **Errors:** The diagram has more than 24 crossings. A number is too large, or the result has too many terms. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, jones_polynomial};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+let jones = jones_polynomial(&trefoil)?;
+println!("{:?} from s^{:?}", jones.coefficients(), jones.low_exponent());
+```
+
+```text
+(output)
+```
+
+- **Method:** It computes the bracket and multiplies it by a factor that uses the writhe.
+
+### `homfly_polynomial`
+
+- **In plain words:** Gives you the HOMFLY-PT polynomial, a formula with two letters. It holds more than the Jones and Alexander formulas. You need it for a fine test of two knots.
+
+- **Call:**
+
+```rust,ignore
+pub fn homfly_polynomial(pd: &PdCode) -> Result<Poly2, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 20 crossings. |
+
+- **Result:** `Poly2` in `v` and `z`. Read it with `coefficient(v_exp, z_exp)`.
+
+- **Errors:** The diagram has more than 20 crossings. A coefficient is too large. A power is outside the range. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, homfly_polynomial};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+let homfly = homfly_polynomial(&trefoil)?;
+println!("{:?} {:?}", homfly.v_range(), homfly.z_range());
+```
+
+```text
+(output)
+```
+
+- **Method:** It uses the skein rule: it changes a crossing and smooths it, step by step.
+
+### `braid_index_lower_bound`
+
+- **In plain words:** Tells you the least number of strands that a braid needs to make this knot. The true number is this number or more. You need it to judge how complex a knot is.
+
+- **Call:**
+
+```rust,ignore
+pub fn braid_index_lower_bound(pd: &PdCode) -> Result<usize, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 20 crossings. |
+
+- **Result:** `usize`, no unit. A lower bound of the braid index, not always the exact value.
+
+- **Errors:** The diagram has more than 20 crossings. The HOMFLY-PT polynomial does not fit its type. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, braid_index_lower_bound};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+println!("{}", braid_index_lower_bound(&trefoil)?);
+```
+
+```text
+(output)
+```
+
+- **Method:** It takes the width of the `v` powers of the HOMFLY-PT polynomial, halves it and adds 1.
+
+### `is_alternating`
+
+- **In plain words:** Tells you if the string goes over, under, over, under all along each loop. You need it because alternating knots have simpler rules.
+
+- **Call:**
+
+```rust,ignore
+pub fn is_alternating(pd: &PdCode) -> bool
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+
+- **Result:** `bool`. `true` when the diagram alternates.
+
+- **Errors:** This function gives no error.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, is_alternating};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+println!("{}", is_alternating(&trefoil));
+```
+
+```text
+(output)
+```
+
+- **Method:** It follows each loop and checks that each crossing swaps over and under.
+
+### `kink_count`
+
+- **In plain words:** Tells you how many small twists a diagram has. You need it to see if you can make the diagram simpler.
+
+- **Call:**
+
+```rust,ignore
+pub fn kink_count(pd: &PdCode) -> usize
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+
+- **Result:** `usize`, no unit. The number of kinks.
+
+- **Errors:** This function gives no error.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, kink_count};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+println!("{}", kink_count(&trefoil));
+```
+
+```text
+(output)
+```
+
+- **Method:** It looks for a crossing whose two edges join each other.
+
+### `remove_kinks`
+
+- **In plain words:** Removes all small twists from a diagram. You need it as a first step, because a diagram with fewer crossings runs faster in the other functions.
+
+- **Call:**
+
+```rust,ignore
+pub fn remove_kinks(pd: &PdCode) -> Result<(PdCode, usize), Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+
+- **Result:** `(PdCode, usize)`. The new diagram and the count of kinks removed.
+
+- **Errors:** A smoothing in the work does not give a valid diagram. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, remove_kinks};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+let (clean, dropped) = remove_kinks(&trefoil)?;
+println!("{} crossings, {} circles dropped", clean.crossing_count(), dropped);
+```
+
+```text
+(output)
+```
+
+- **Method:** It smooths the crossing of each kink, one at a time, until none is left.
+
+### `mirror`
+
+- **In plain words:** Gives you the mirror image of a diagram. You need it to test if a knot is the same as its mirror image.
+
+- **Call:**
+
+```rust,ignore
+pub fn mirror(pd: &PdCode) -> PdCode
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+
+- **Result:** `PdCode`. The mirror image.
+
+- **Errors:** This function gives no error.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, mirror, writhe};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+let image = mirror(&trefoil);
+println!("{}", writhe(&image));
+```
+
+```text
+(output)
+```
+
+- **Method:** It swaps the over and under strand at each crossing.
+
+### `is_plus_adequate`
+
+- **In plain words:** Tells you if a diagram passes the plus adequacy test. A diagram that passes it shows its crossing count in the Jones polynomial. You need it to know how good a diagram is.
+
+- **Call:**
+
+```rust,ignore
+pub fn is_plus_adequate(pd: &PdCode) -> bool
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+
+- **Result:** `bool`. `true` when the diagram is plus-adequate.
+
+- **Errors:** This function gives no error.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, is_plus_adequate};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+println!("{}", is_plus_adequate(&trefoil));
+```
+
+```text
+(output)
+```
+
+- **Method:** It smooths each crossing the A way, and tests that the two arcs at each crossing lie on different circles.
+
+### `is_minus_adequate`
+
+- **In plain words:** Tells you if a diagram passes the minus adequacy test. It is the same test with the other smoothing. You need it together with `is_plus_adequate`.
+
+- **Call:**
+
+```rust,ignore
+pub fn is_minus_adequate(pd: &PdCode) -> bool
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+
+- **Result:** `bool`. `true` when the diagram is minus-adequate.
+
+- **Errors:** This function gives no error.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, is_minus_adequate};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+println!("{}", is_minus_adequate(&trefoil));
+```
+
+```text
+(output)
+```
+
+- **Method:** It smooths each crossing the B way, and tests that the two arcs at each crossing lie on different circles.
+
+### `all_a_state_circles`
+
+- **In plain words:** Tells you how many circles you get when you smooth every crossing the A way. You need it for the adequacy tests and for the width of the bracket.
+
+- **Call:**
+
+```rust,ignore
+pub fn all_a_state_circles(pd: &PdCode) -> usize
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+
+- **Result:** `usize`, no unit. The circle count of the all-A state.
+
+- **Errors:** This function gives no error.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, all_a_state_circles, braid_closure};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+println!("{}", all_a_state_circles(&trefoil));
+```
+
+```text
+(output)
+```
+
+- **Method:** It joins the edges of each smoothing and counts the groups.
+
+### `all_b_state_circles`
+
+- **In plain words:** Tells you how many circles you get when you smooth every crossing the B way. You need it together with `all_a_state_circles`.
+
+- **Call:**
+
+```rust,ignore
+pub fn all_b_state_circles(pd: &PdCode) -> usize
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+
+- **Result:** `usize`, no unit. The circle count of the all-B state.
+
+- **Errors:** This function gives no error.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, all_b_state_circles, braid_closure};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+println!("{}", all_b_state_circles(&trefoil));
+```
+
+```text
+(output)
+```
+
+- **Method:** It joins the edges of each smoothing and counts the groups.
+
+### `fox_coloring_count`
+
+- **In plain words:** Tells you how many ways you can colour the edges with numbers modulo a prime so that the colour rule holds at each crossing. You need it to tell knots apart.
+
+- **Call:**
+
+```rust,ignore
+pub fn fox_coloring_count(pd: &PdCode, p: u32) -> Result<u128, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+| `p` | `u32` | none | The modulus. | A prime below 65536. |
+
+- **Result:** `u128`, no unit. The colouring count, with the one-colour colourings.
+
+- **Errors:** `p` is not a prime below 65536. The count does not fit its type. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, fox_coloring_count};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+println!("{}", fox_coloring_count(&trefoil, 3)?);
+```
+
+```text
+(output)
+```
+
+- **Method:** It solves the colour rule as a set of linear equations modulo `p`.
+
+### `fox_coloring_count_mod`
+
+- **In plain words:** Tells you the same count for any modulus, not only a prime. You need it when you work modulo 4, 6 or 9.
+
+- **Call:**
+
+```rust,ignore
+pub fn fox_coloring_count_mod(pd: &PdCode, n: u32) -> Result<u128, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+| `n` | `u32` | none | The modulus. | From 2 to 65535. |
+
+- **Result:** `u128`, no unit. The colouring count.
+
+- **Errors:** `n` is outside the range 2 to 65535. The count does not fit its type. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, fox_coloring_count_mod};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+println!("{}", fox_coloring_count_mod(&trefoil, 4)?);
+```
+
+```text
+(output)
+```
+
+- **Method:** It reduces the equations for each prime power of `n` and combines the results.
+
+### `is_fox_colorable`
+
+- **In plain words:** Tells you if a diagram has a colouring with at least two different colours modulo `n`. You need it for a quick yes or no.
+
+- **Call:**
+
+```rust,ignore
+pub fn is_fox_colorable(pd: &PdCode, n: u32) -> Result<bool, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+| `n` | `u32` | none | The modulus. | From 2 to 65535. |
+
+- **Result:** `bool`. `true` when a Fox colouring with two or more colours exists.
+
+- **Errors:** `n` is outside the range 2 to 65535. Correct the input, or use a smaller diagram or word.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, is_fox_colorable};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+println!("{}", is_fox_colorable(&trefoil, 3)?);
+```
+
+```text
+(output)
+```
+
+- **Method:** It compares the number of colourings with the number of one-colour ones.
+
+### `is_tricolorable`
+
+- **In plain words:** Tells you if a diagram can be coloured with three colours and at least two different colours. You need it to prove that a knot is not the unknot.
+
+- **Call:**
+
+```rust,ignore
+pub fn is_tricolorable(pd: &PdCode) -> bool
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+
+- **Result:** `bool`. `true` when a Fox 3-colouring with two or more colours exists.
+
+- **Errors:** This function gives no error.
+
+- **Example:**
+
+```rust
+use ricemath_knots::{BraidWord, braid_closure, is_tricolorable};
+let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+println!("{}", is_tricolorable(&trefoil));
+```
+
+```text
+(output)
+```
+
+- **Method:** It checks for a colouring modulo 3 that is not constant.
+
+## Errors
+
+The `Error` enum is non-exhaustive. It implements `Display` and `core::error::Error`.
+
+- `Error::InvalidInput { name, reason }`: the input is wrong. Examples: an invalid PD code or braid word, an invalid component index, unequal braid strand counts, a nonprime or out-of-range `p`, a link given to a knot-only function, or a diagram above the crossing limit of a function. Correct the input.
+- `Error::NoValue { reason }`: checked arithmetic overflow, a polynomial storage limit or a braid reduction capacity limit. Intermediate overflow can also cause it. Use a smaller diagram or word.
+
+## Number types
+
+- Counts, indices and sizes are `usize`. Signed sums are `i32`. Determinants are `u64`. Colouring counts are `u128`. The Arf invariant is `u8`.
+- Polynomial coefficients are `i64`. A `LaurentPoly` stores a span of at most 128 coefficients. A `Poly2` holds exponents of `v` in `-32..=31` and of `z` in `-12..=19`.
+- Handle reduction has a work capacity of 4096 letters. `handle_reduce` must also fit its output in 64 letters.
+- Bracket state sums and HOMFLY-PT skein recursion have exponential cost. The crossing limits are input limits, not timing guarantees.
+- All quantities are dimensionless. There are no physical units.
+
+## Accuracy
+
+Every result is an exact integer or an exact integer polynomial, so the crate has no rounding error.
+
+- The [validation report](https://github.com/ricemath/ricemath-knots/blob/main/docs/validation-report.json) records 1,853 cases across 20 functions. 1,531 results match an independent calculation exactly, and 322 cases give the expected error. The largest error is 0, because the comparison is for exact equality.
+- Some of the error cases come from constructor checks that reject an input before a function call.
+- 425 cases also match a second independent calculation (the Alexander polynomial and Fox colourings).
+- These counts are the cases that were checked. They are not a guarantee of coverage. The crate makes no claim about speed.
+
+## Sources
+
+The code is new. It follows the mathematical definitions, and it copies no code from another knot program.
+
+- Methods: Kauffman state sum for the bracket and the Jones polynomial; Alexander minor for the Alexander and Conway polynomials; descending skein recursion for HOMFLY-PT; Dehornoy handle reduction for braids; Gaussian elimination over finite fields for Fox colourings.
+- The books and papers behind these methods are listed as references. The authors did not read them for this crate, and this page does not claim that they did.
+- A free software package (sympy, BSD licence) gave some values for the checks.
+
+See [PROVENANCE.md](https://github.com/ricemath/ricemath-knots/blob/main/PROVENANCE.md) for the table of sources with its "Read" column.
+
+## Release notes
+
+- **0.1.1** (2026-12-08): no change to the functions is recorded in the changelog.
+- **0.1.0** (2026-12-08): the first release. It has diagram facts (`component_count`, `writhe`, `linking_number`), braids (`braid_closure`, `exponent_sum`), the bracket and Jones polynomial, Alexander and Conway polynomials, HOMFLY-PT, Dehornoy reduction, Fox colourings, and diagram moves (`mirror`, `seifert_circle_count`, `is_alternating`).
+
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-knots/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-knots/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-knots/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-knots/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
