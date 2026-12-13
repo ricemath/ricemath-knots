@@ -118,6 +118,8 @@ The table is the index. Each name links to its section. All numbers are dimensio
 | [`is_fox_colorable`](#is_fox_colorable) | Tells you if a diagram has a colouring with at least two different colours modulo `n`. |
 | [`is_tricolorable`](#is_tricolorable) | Tells you if a diagram can be coloured with three colours and at least two different colours. |
 
+Task guides are in the [guide index](https://github.com/ricemath/ricemath-knots/blob/main/docs/guide/index.md).
+
 A function that can fail returns `Result<T, Error>`. Several functions take a `PdCode` or a `BraidWord`. Read these two types first.
 
 ### `PdCode` and `BraidWord`

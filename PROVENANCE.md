@@ -26,3 +26,25 @@ copied.
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library,
 of Numerical Recipes, or of any knot program while writing this repository. Nothing was downloaded.
 Books and papers are cited with `read: none`.
+
+## Citations
+
+Each citation has a source, a locator and a Read value. `none` means that no source text was read. The
+locator is `missing` for every row, because no locator was read.
+
+| Source | Locator | Read |
+|---|---|---|
+| Rolfsen, *Knots and Links*; Lickorish, *An Introduction to Knot Theory* | missing | none |
+| Birman, *Braids, Links, and Mapping Class Groups*; Dehornoy, Dynnikov, Rolfsen and Wiest, *Ordering Braids* | missing | none |
+| Artin, *Theorie der Zoepfe* (1925), and *Theory of braids* (1947) | missing | none |
+| Kauffman, *State models and the Jones polynomial* (1987) | missing | none |
+| Jones, *A polynomial invariant for knots via von Neumann algebras* (1985), and *Hecke algebra representations of braid groups and link polynomials* (1987) | missing | none |
+| Alexander, *Topological invariants of knots and links* (1928); Conway, *An enumeration of knots and links, and some of their algebraic properties* (1970) | missing | none |
+| Burau, *Ueber Zopfgruppen und gleichsinnig verdrillte Verkettungen* (1936) | missing | none |
+| Freyd, Yetter, Hoste, Lickorish, Millett and Ocneanu, *A new polynomial invariant of knots and links* (1985) | missing | none |
+| Przytycki and Traczyk, *Invariants of links of Conway type* (1987) | missing | none |
+| Fox, *A quick trip through knot theory* (1962); Przytycki, *3-coloring and other elementary invariants of knots* (1998) | missing | none |
+| Seifert, *Ueber das Geschlecht von Knoten* (1935); Dehornoy, *A fast method for comparing braids* (1997) | missing | none |
+| sympy 1.14.0 (BSD-3-Clause), generator value source only | routes S and X of `tools/oracle/gen_fixtures.py`; documentation only | none |
+
+Licence of the crate: **MIT OR Apache-2.0**, as declared in `Cargo.toml`. See `NOTICE` for third-party material.
