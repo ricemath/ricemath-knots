@@ -188,6 +188,7 @@ Three helper functions take no detail argument: `rm_knots_error_kind`, `rm_knots
 ### `component_count`
 
 **In plain words:** Tells you how many separate loops the diagram has. You need it to know if you have a knot (one loop) or a link (more loops).
+
 - **Call:** `int32_t rm_knots_component_count(const rm_knots_pd *pd, size_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -197,9 +198,9 @@ Three helper functions take no detail argument: `rm_knots_error_kind`, `rm_knots
 | `out` | `size_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A whole number: the count of loops. The empty diagram gives 1 (the unknot).
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t` Unit: none (dimensionless). Meaning: A whole number: the count of loops. The empty diagram gives 1 (the unknot).
 - **Errors:**
-  - It does not fail. The PD code is checked when you build it.
+  - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
@@ -222,6 +223,7 @@ printf("%zu\n", out);
 ### `writhe`
 
 **In plain words:** Tells you the sum of the signs of all crossings. It shows how much the diagram twists. You need it to turn a bracket into a Jones polynomial.
+
 - **Call:** `int32_t rm_knots_writhe(const rm_knots_pd *pd, int32_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -231,9 +233,9 @@ printf("%zu\n", out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A whole number (positive, zero or negative).
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: A whole number (positive, zero or negative).
 - **Errors:**
-  - It does not fail.
+  - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
@@ -256,6 +258,7 @@ printf("%d\n", (int)out);
 ### `linking_number`
 
 **In plain words:** Tells you how many times two loops of a link wind around each other. You need it when a link has two or more loops.
+
 - **Call:** `int32_t rm_knots_linking_number(const rm_knots_pd *pd, size_t i, size_t j, int32_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -267,7 +270,7 @@ printf("%d\n", (int)out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A whole number: half the sum of the signs of the crossings between the two loops.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: A whole number: half the sum of the signs of the crossings between the two loops.
 - **Errors:**
   - `i` is not below the loop count. `j` is not below the loop count, or `j` equals `i`.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -292,6 +295,7 @@ printf("%d\n", (int)out);
 ### `seifert_circle_count`
 
 **In plain words:** Tells you how many circles you get when you smooth every crossing along the direction of the string. You need it for questions about the genus and the braid index.
+
 - **Call:** `int32_t rm_knots_seifert_circle_count(const rm_knots_pd *pd, size_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -301,9 +305,9 @@ printf("%d\n", (int)out);
 | `out` | `size_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A whole number: the count of circles. The empty diagram gives 1.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t` Unit: none (dimensionless). Meaning: A whole number: the count of circles. The empty diagram gives 1.
 - **Errors:**
-  - It does not fail.
+  - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
@@ -326,6 +330,7 @@ printf("%zu\n", out);
 ### `braid_closure`
 
 **In plain words:** Turns a braid into the diagram of its closed loop. You need it when you have a braid and want a knot invariant.
+
 - **Call:** `int32_t rm_knots_braid_closure(const rm_knots_braid *b, rm_knots_pd *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -335,7 +340,7 @@ printf("%zu\n", out);
 | `out` | `rm_knots_pd *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A PD code of the closure.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`. Unit: none (dimensionless). Meaning: A PD code of the closure.
 - **Errors:**
   - A strand takes part in no letter, so the closure is not a valid diagram.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -360,6 +365,7 @@ show_pd(&out);
 ### `exponent_sum`
 
 **In plain words:** Tells you the number of positive letters minus the number of negative letters of a braid word. You need it as a quick check of a braid.
+
 - **Call:** `int32_t rm_knots_exponent_sum(const rm_knots_braid *b, int32_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -369,9 +375,9 @@ show_pd(&out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A whole number from -64 to 64.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: A whole number from -64 to 64.
 - **Errors:**
-  - It does not fail.
+  - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
@@ -394,6 +400,7 @@ printf("%d\n", (int)out);
 ### `handle_reduce`
 
 **In plain words:** Makes a braid word shorter without a change of the braid. You need it when you want a simpler word.
+
 - **Call:** `int32_t rm_knots_handle_reduce(const rm_knots_braid *b, rm_knots_braid *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -403,7 +410,7 @@ printf("%d\n", (int)out);
 | `out` | `rm_knots_braid *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A new braid word with the same number of strands.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `rm_knots_braid`: `strands`, `len` and `letters`. Unit: none (dimensionless). Meaning: A new braid word with the same number of strands.
 - **Errors:**
   - The work needs more than 4096 letters. The result has more than 64 letters.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -428,6 +435,7 @@ strands=3 letters=
 ### `is_trivial_braid`
 
 **In plain words:** Tells you if a braid does nothing, so that it is the same as no crossings at all. You need it to test a long word.
+
 - **Call:** `int32_t rm_knots_is_trivial_braid(const rm_knots_braid *b, int32_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -437,7 +445,7 @@ strands=3 letters=
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: `true` when the braid is the identity, `false` when it is not.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: `true` when the braid is the identity, `false` when it is not.
 - **Errors:**
   - The work needs more than 4096 letters.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -462,6 +470,7 @@ printf("%d\n", (int)out);
 ### `braids_equal`
 
 **In plain words:** Tells you if two braid words give the same braid, even when they look different. You need it to compare two words.
+
 - **Call:** `int32_t rm_knots_braids_equal(const rm_knots_braid *a, const rm_knots_braid *b, int32_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -472,7 +481,7 @@ printf("%d\n", (int)out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: `true` when both words give the same braid.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: `true` when both words give the same braid.
 - **Errors:**
   - The two words have different numbers of strands. The work needs more than 4096 letters.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -497,6 +506,7 @@ printf("%d\n", (int)out);
 ### `sigma_compare`
 
 **In plain words:** Tells you which of two braids is smaller in the Dehornoy order. You need it to sort braids.
+
 - **Call:** `int32_t rm_knots_sigma_compare(const rm_knots_braid *a, const rm_knots_braid *b, int32_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -507,7 +517,7 @@ printf("%d\n", (int)out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: `Less`, `Equal` or `Greater`.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: `Less`, `Equal` or `Greater`.
 - **Errors:**
   - The two words have different numbers of strands. The work needs more than 4096 letters.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -532,6 +542,7 @@ printf("%d\n", (int)out);
 ### `burau_matrix`
 
 **In plain words:** Gives you the Burau matrix of a braid: a table of polynomials that describes the braid. You need it for algebra work on braids.
+
 - **Call:** `int32_t rm_knots_burau_matrix(const rm_knots_braid *b, uint64_t *workspace, size_t capacity, rm_knots_laurent *out, size_t *written, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -574,6 +585,7 @@ low=1 coeffs=1,-1
 ### `alexander_polynomial`
 
 **In plain words:** Gives you the Alexander polynomial, a formula that is the same for the same knot. You need it to tell two knots apart.
+
 - **Call:** `int32_t rm_knots_alexander_polynomial(const rm_knots_pd *pd, rm_knots_laurent *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -583,7 +595,7 @@ low=1 coeffs=1,-1
 | `out` | `rm_knots_laurent *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A Laurent polynomial in `t`. The unknot gives 1.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`. Unit: none (dimensionless). Meaning: A Laurent polynomial in `t`. The unknot gives 1.
 - **Errors:**
   - The diagram is a link. It has more than 20 crossings. A number is too large for its type.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -608,6 +620,7 @@ low=-1 coeffs=1,-1,1
 ### `conway_polynomial`
 
 **In plain words:** Gives you the Conway polynomial, the same knot formula in another letter. You need it when you want small whole numbers in front of the powers of `z`.
+
 - **Call:** `int32_t rm_knots_conway_polynomial(const rm_knots_pd *pd, rm_knots_laurent *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -617,7 +630,7 @@ low=-1 coeffs=1,-1,1
 | `out` | `rm_knots_laurent *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A polynomial in `z`. The unknot gives 1.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`. Unit: none (dimensionless). Meaning: A polynomial in `z`. The unknot gives 1.
 - **Errors:**
   - The diagram is a link. It has more than 20 crossings. A number is too large for its type, or the result has too many terms.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -642,6 +655,7 @@ low=0 coeffs=1,0,1
 ### `knot_determinant`
 
 **In plain words:** Gives you one whole number of a knot. You need it as a quick test: different numbers mean different knots.
+
 - **Call:** `int32_t rm_knots_knot_determinant(const rm_knots_pd *pd, uint64_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -651,7 +665,7 @@ low=0 coeffs=1,0,1
 | `out` | `uint64_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A whole number. The unknot gives 1.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `uint64_t` Unit: none (dimensionless). Meaning: A whole number. The unknot gives 1.
 - **Errors:**
   - The diagram is a link. It has more than 20 crossings. The number is too large for its type.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -676,6 +690,7 @@ printf("%llu\n", (unsigned long long)out);
 ### `arf_invariant`
 
 **In plain words:** Tells you the Arf invariant of a knot: 0 or 1. You need it to tell apart some knots that other numbers do not separate.
+
 - **Call:** `int32_t rm_knots_arf_invariant(const rm_knots_pd *pd, int32_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -685,7 +700,7 @@ printf("%llu\n", (unsigned long long)out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: 0 or 1.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: 0 or 1.
 - **Errors:**
   - The diagram is a link. It has more than 20 crossings. A number is too large for its type.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -710,6 +725,7 @@ printf("%d\n", (int)out);
 ### `kauffman_bracket`
 
 **In plain words:** Gives you the Kauffman bracket, a raw formula that you make from the diagram. You need it as the first step of the Jones polynomial.
+
 - **Call:** `int32_t rm_knots_kauffman_bracket(const rm_knots_pd *pd, rm_knots_laurent *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -719,7 +735,7 @@ printf("%d\n", (int)out);
 | `out` | `rm_knots_laurent *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A Laurent polynomial in `A`. The unknot gives 1.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`. Unit: none (dimensionless). Meaning: A Laurent polynomial in `A`. The unknot gives 1.
 - **Errors:**
   - The diagram has more than 24 crossings. A number is too large, or the result has too many terms.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -744,6 +760,7 @@ low=-7 coeffs=1,0,0,0,-1,0,0,0,0,0,0,0,-1
 ### `jones_polynomial`
 
 **In plain words:** Gives you the Jones polynomial, a well known knot formula. You need it to tell a knot from its mirror image, and to tell many knots apart.
+
 - **Call:** `int32_t rm_knots_jones_polynomial(const rm_knots_pd *pd, rm_knots_laurent *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -753,7 +770,7 @@ low=-7 coeffs=1,0,0,0,-1,0,0,0,0,0,0,0,-1
 | `out` | `rm_knots_laurent *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A Laurent polynomial in `s`, where `s` squared is `t`. For a knot all powers are even.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`. Unit: none (dimensionless). Meaning: A Laurent polynomial in `s`, where `s` squared is `t`. For a knot all powers are even.
 - **Errors:**
   - The diagram has more than 24 crossings. A number is too large, or the result has too many terms.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -778,6 +795,7 @@ low=2 coeffs=1,0,0,0,1,0,-1
 ### `homfly_polynomial`
 
 **In plain words:** Gives you the HOMFLY-PT polynomial, a formula with two letters. It holds more than the Jones and Alexander formulas. You need it for a fine test of two knots.
+
 - **Call:** `int32_t rm_knots_homfly_polynomial(const rm_knots_pd *pd, rm_knots_poly2 *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -787,7 +805,7 @@ low=2 coeffs=1,0,0,0,1,0,-1
 | `out` | `rm_knots_poly2 *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A polynomial in `v` and `z` with exact whole coefficients. The powers of `v` run from -32 to 31, and the powers of `z` from -12 to 19.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`. Unit: none (dimensionless). Meaning: A polynomial in `v` and `z` with exact whole coefficients. The powers of `v` run from -32 to 31, and the powers of `z` from -12 to 19.
 - **Errors:**
   - The diagram has more than 20 crossings. A coefficient is too large. A power is outside the range.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -814,6 +832,7 @@ v^4 z^0: -1
 ### `braid_index_lower_bound`
 
 **In plain words:** Tells you the least number of strands that a braid needs to make this knot. The true number is this number or more. You need it to judge how complex a knot is.
+
 - **Call:** `int32_t rm_knots_braid_index_lower_bound(const rm_knots_pd *pd, size_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -823,7 +842,7 @@ v^4 z^0: -1
 | `out` | `size_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A whole number, at least 1. The unknot gives 1.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t` Unit: none (dimensionless). Meaning: A whole number, at least 1. The unknot gives 1.
 - **Errors:**
   - The diagram has more than 20 crossings. The HOMFLY-PT polynomial does not fit its type.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -848,6 +867,7 @@ printf("%zu\n", out);
 ### `is_alternating`
 
 **In plain words:** Tells you if the string goes over, under, over, under all along each loop. You need it because alternating knots have simpler rules.
+
 - **Call:** `int32_t rm_knots_is_alternating(const rm_knots_pd *pd, int32_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -857,9 +877,9 @@ printf("%zu\n", out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: `true` or `false`. The empty diagram gives `true`.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: `true` or `false`. The empty diagram gives `true`.
 - **Errors:**
-  - It does not fail.
+  - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
@@ -882,6 +902,7 @@ printf("%d\n", (int)out);
 ### `kink_count`
 
 **In plain words:** Tells you how many small twists a diagram has. You need it to see if you can make the diagram simpler.
+
 - **Call:** `int32_t rm_knots_kink_count(const rm_knots_pd *pd, size_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -891,9 +912,9 @@ printf("%d\n", (int)out);
 | `out` | `size_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A whole number.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t` Unit: none (dimensionless). Meaning: A whole number.
 - **Errors:**
-  - It does not fail.
+  - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
@@ -916,6 +937,7 @@ printf("%zu\n", out);
 ### `remove_kinks`
 
 **In plain words:** Removes all small twists from a diagram. You need it as a first step, because a diagram with fewer crossings runs faster in the other functions.
+
 - **Call:** `int32_t rm_knots_remove_kinks(const rm_knots_pd *pd, rm_knots_pd *out, size_t *out_circles, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -953,6 +975,7 @@ dropped=0
 ### `mirror`
 
 **In plain words:** Gives you the mirror image of a diagram. You need it to test if a knot is the same as its mirror image.
+
 - **Call:** `int32_t rm_knots_mirror(const rm_knots_pd *pd, rm_knots_pd *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -962,9 +985,9 @@ dropped=0
 | `out` | `rm_knots_pd *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A new PD code with each crossing changed from over to under. The labels stay.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`. Unit: none (dimensionless). Meaning: A new PD code with each crossing changed from over to under. The labels stay.
 - **Errors:**
-  - It does not fail.
+  - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
@@ -987,6 +1010,7 @@ show_pd(&out);
 ### `is_plus_adequate`
 
 **In plain words:** Tells you if a diagram passes the plus adequacy test. A diagram that passes it shows its crossing count in the Jones polynomial. You need it to know how good a diagram is.
+
 - **Call:** `int32_t rm_knots_is_plus_adequate(const rm_knots_pd *pd, int32_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -996,9 +1020,9 @@ show_pd(&out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: `true` or `false`.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: `true` or `false`.
 - **Errors:**
-  - It does not fail.
+  - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
@@ -1021,6 +1045,7 @@ printf("%d\n", (int)out);
 ### `is_minus_adequate`
 
 **In plain words:** Tells you if a diagram passes the minus adequacy test. It is the same test with the other smoothing. You need it together with `is_plus_adequate`.
+
 - **Call:** `int32_t rm_knots_is_minus_adequate(const rm_knots_pd *pd, int32_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -1030,9 +1055,9 @@ printf("%d\n", (int)out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: `true` or `false`.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: `true` or `false`.
 - **Errors:**
-  - It does not fail.
+  - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
@@ -1055,6 +1080,7 @@ printf("%d\n", (int)out);
 ### `all_a_state_circles`
 
 **In plain words:** Tells you how many circles you get when you smooth every crossing the A way. You need it for the adequacy tests and for the width of the bracket.
+
 - **Call:** `int32_t rm_knots_all_a_state_circles(const rm_knots_pd *pd, size_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -1064,9 +1090,9 @@ printf("%d\n", (int)out);
 | `out` | `size_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A whole number. The empty diagram gives 1.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t` Unit: none (dimensionless). Meaning: A whole number. The empty diagram gives 1.
 - **Errors:**
-  - It does not fail.
+  - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
@@ -1089,6 +1115,7 @@ printf("%zu\n", out);
 ### `all_b_state_circles`
 
 **In plain words:** Tells you how many circles you get when you smooth every crossing the B way. You need it together with `all_a_state_circles`.
+
 - **Call:** `int32_t rm_knots_all_b_state_circles(const rm_knots_pd *pd, size_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -1098,9 +1125,9 @@ printf("%zu\n", out);
 | `out` | `size_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: A whole number. The empty diagram gives 1.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t` Unit: none (dimensionless). Meaning: A whole number. The empty diagram gives 1.
 - **Errors:**
-  - It does not fail.
+  - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
@@ -1123,6 +1150,7 @@ printf("%zu\n", out);
 ### `fox_coloring_count`
 
 **In plain words:** Tells you how many ways you can colour the edges with numbers modulo a prime so that the colour rule holds at each crossing. You need it to tell knots apart.
+
 - **Call:** `int32_t rm_knots_fox_coloring_count(const rm_knots_pd *pd, uint32_t p, uint64_t *out_lo, uint64_t *out_hi, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -1160,6 +1188,7 @@ lo=9 hi=0
 ### `fox_coloring_count_mod`
 
 **In plain words:** Tells you the same count for any modulus, not only a prime. You need it when you work modulo 4, 6 or 9.
+
 - **Call:** `int32_t rm_knots_fox_coloring_count_mod(const rm_knots_pd *pd, uint32_t n, uint64_t *out_lo, uint64_t *out_hi, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -1197,6 +1226,7 @@ lo=4 hi=0
 ### `is_fox_colorable`
 
 **In plain words:** Tells you if a diagram has a colouring with at least two different colours modulo `n`. You need it for a quick yes or no.
+
 - **Call:** `int32_t rm_knots_is_fox_colorable(const rm_knots_pd *pd, uint32_t n, int32_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -1207,7 +1237,7 @@ lo=4 hi=0
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: `true` or `false`.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: `true` or `false`.
 - **Errors:**
   - `n` is outside the range 2 to 65535.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -1232,6 +1262,7 @@ printf("%d\n", (int)out);
 ### `is_tricolorable`
 
 **In plain words:** Tells you if a diagram can be coloured with three colours and at least two different colours. You need it to prove that a knot is not the unknot.
+
 - **Call:** `int32_t rm_knots_is_tricolorable(const rm_knots_pd *pd, int32_t *out, rm_knots_error_detail *detail);`
 - **Inputs:**
 
@@ -1241,9 +1272,9 @@ printf("%d\n", (int)out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: {'size_t': '`size_t`', 'int32_t': '`int32_t`', 'uint64_t': '`uint64_t`', 'laurent': '`rm_knots_laurent`: `low` is the lowest exponent, `len` the count of coefficients, `coeffs[k]` the coefficient of the power `low + k`.', 'pd': '`rm_knots_pd`: `count` crossings, each `[a, b, c, d]`, and `signs`.', 'braid': '`rm_knots_braid`: `strands`, `len` and `letters`.', 'poly2': '`rm_knots_poly2`: `coeffs[a+32][b+12]` is the coefficient of `v^a z^b`.'} Unit: none (dimensionless). Meaning: `true` or `false`.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: `true` or `false`.
 - **Errors:**
-  - It does not fail.
+  - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
