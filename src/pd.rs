@@ -933,4 +933,18 @@ mod mutant_tests {
         }];
         assert!(successors(&roles).is_none());
     }
+    // Given two disjoint kinks, when walking faces and orientations, then each
+    // vertex has three faces and a head at an outgoing under position is refused.
+    #[test]
+    fn separate_kinks_have_local_faces_and_heads() {
+        let cr = [[1, 1, 2, 2], [3, 3, 4, 4]];
+        let occ = occurrences(&cr).unwrap();
+        assert_eq!(super::faces(&cr, &occ), 6);
+        assert_eq!(direction(&cr, &occ, 4, 6).unwrap(), None);
+        assert_eq!(direction(&cr, &occ, 3, 5).unwrap(), None);
+        let mut head = [super::NONE; super::MAX_EDGES + 1];
+        super::assign(&cr, &occ, &mut head, 3, 4);
+        assert_eq!(head.get(3..=4).unwrap(), &[4, 7]);
+    }
+
 }
