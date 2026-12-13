@@ -300,7 +300,9 @@ macro_rules! println {
 fn expected(n: usize) -> &'static str {
     let readme = include_str!("../README.md");
     let after = readme.split("```rust\n").nth(n + 1).expect("example block");
-    let (_, rest) = after.split_once("```\n\n```text\n").expect("printed result block");
+    let (_, rest) = after
+        .split_once("```\n\n```text\n")
+        .expect("printed result block");
     rest.split_once("```").expect("end of result").0
 }
 
@@ -313,7 +315,9 @@ fn check(n: usize) {
 #[test]
 fn readme_example_0() -> Result<(), ricemath_knots::Error> {
     OUT.with(|o| o.borrow_mut().clear());
-    use ricemath_knots::{BraidWord, Error, braid_closure, component_count, jones_polynomial, writhe};
+    use ricemath_knots::{
+        BraidWord, Error, braid_closure, component_count, jones_polynomial, writhe,
+    };
     fn main() -> Result<(), Error> {
         let word = BraidWord::new(2, &[1, 1, 1])?;
         let knot = braid_closure(&word)?;
@@ -466,7 +470,8 @@ fn readme_example_13() -> Result<(), ricemath_knots::Error> {
     use ricemath_knots::{BraidWord, alexander_polynomial, braid_closure};
     let figure_eight = braid_closure(&BraidWord::new(3, &[1, -2, 1, -2])?)?;
     let alexander = alexander_polynomial(&figure_eight)?;
-    println!("{:?} from t^{:?}", alexander.coefficients(), alexander.low_exponent());
+    let (c, low) = (alexander.coefficients(), alexander.low_exponent());
+    println!("{c:?} from t^{low:?}");
     check(13);
     Ok(())
 }
@@ -477,7 +482,8 @@ fn readme_example_14() -> Result<(), ricemath_knots::Error> {
     use ricemath_knots::{BraidWord, braid_closure, conway_polynomial};
     let figure_eight = braid_closure(&BraidWord::new(3, &[1, -2, 1, -2])?)?;
     let conway = conway_polynomial(&figure_eight)?;
-    println!("{:?} from z^{:?}", conway.coefficients(), conway.low_exponent());
+    let (c, low) = (conway.coefficients(), conway.low_exponent());
+    println!("{c:?} from z^{low:?}");
     check(14);
     Ok(())
 }
@@ -508,7 +514,8 @@ fn readme_example_17() -> Result<(), ricemath_knots::Error> {
     use ricemath_knots::{BraidWord, braid_closure, kauffman_bracket};
     let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
     let bracket = kauffman_bracket(&trefoil)?;
-    println!("{:?} from A^{:?}", bracket.coefficients(), bracket.low_exponent());
+    let (c, low) = (bracket.coefficients(), bracket.low_exponent());
+    println!("{c:?} from A^{low:?}");
     check(17);
     Ok(())
 }
@@ -519,7 +526,8 @@ fn readme_example_18() -> Result<(), ricemath_knots::Error> {
     use ricemath_knots::{BraidWord, braid_closure, jones_polynomial};
     let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
     let jones = jones_polynomial(&trefoil)?;
-    println!("{:?} from s^{:?}", jones.coefficients(), jones.low_exponent());
+    let (c, low) = (jones.coefficients(), jones.low_exponent());
+    println!("{c:?} from s^{low:?}");
     check(18);
     Ok(())
 }
@@ -571,7 +579,8 @@ fn readme_example_23() -> Result<(), ricemath_knots::Error> {
     use ricemath_knots::{BraidWord, braid_closure, remove_kinks};
     let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
     let (clean, dropped) = remove_kinks(&trefoil)?;
-    println!("{} crossings, {} circles dropped", clean.crossing_count(), dropped);
+    let n = clean.crossing_count();
+    println!("{n} crossings, {dropped} circles dropped");
     check(23);
     Ok(())
 }

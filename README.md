@@ -41,7 +41,9 @@ use ricemath_knots::{BraidWord, PdCode, braid_closure, jones_polynomial};
 This program makes the trefoil (the simplest knot) from a braid word and prints three facts about it:
 
 ```rust
-use ricemath_knots::{BraidWord, Error, braid_closure, component_count, jones_polynomial, writhe};
+use ricemath_knots::{
+    BraidWord, Error, braid_closure, component_count, jones_polynomial, writhe,
+};
 fn main() -> Result<(), Error> {
     let word = BraidWord::new(2, &[1, 1, 1])?;
     let knot = braid_closure(&word)?;
@@ -136,25 +138,25 @@ A function that can fail returns `Result<T, Error>`. Several functions take a `P
 
 ### `component_count`
 
-- **In plain words:** Tells you how many separate loops the diagram has. You need it to know if you have a knot (one loop) or a link (more loops).
+**In plain words:** Tells you how many separate loops the diagram has. You need it to know if you have a knot (one loop) or a link (more loops).
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn component_count(pd: &PdCode) -> usize
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-- **Result:** `usize`, no unit. The number of loops.
+**Result:** `usize`, no unit. The number of loops.
 
-- **Errors:** This function gives no error.
+**Errors:** This function gives no error.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, component_count};
@@ -166,29 +168,29 @@ println!("{}", component_count(&trefoil));
 1
 ```
 
-- **Method:** It follows each loop from edge to edge and counts the loops.
+**Method:** It follows each loop from edge to edge and counts the loops.
 
 ### `writhe`
 
-- **In plain words:** Tells you the sum of the signs of all crossings. It shows how much the diagram twists. You need it to turn a bracket into a Jones polynomial.
+**In plain words:** Tells you the sum of the signs of all crossings. It shows how much the diagram twists. You need it to turn a bracket into a Jones polynomial.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn writhe(pd: &PdCode) -> i32
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-- **Result:** `i32`, no unit. The sum of the crossing signs.
+**Result:** `i32`, no unit. The sum of the crossing signs.
 
-- **Errors:** This function gives no error.
+**Errors:** This function gives no error.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, writhe};
@@ -200,19 +202,19 @@ println!("{}", writhe(&trefoil));
 3
 ```
 
-- **Method:** It adds the sign of each crossing.
+**Method:** It adds the sign of each crossing.
 
 ### `linking_number`
 
-- **In plain words:** Tells you how many times two loops of a link wind around each other. You need it when a link has two or more loops.
+**In plain words:** Tells you how many times two loops of a link wind around each other. You need it when a link has two or more loops.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn linking_number(pd: &PdCode, i: usize, j: usize) -> Result<i32, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -220,11 +222,11 @@ pub fn linking_number(pd: &PdCode, i: usize, j: usize) -> Result<i32, Error>
 | `i` | `usize` | none | Index of the first loop, from 0. | Below the loop count; not equal to `j`. |
 | `j` | `usize` | none | Index of the second loop, from 0. | Below the loop count; not equal to `i`. |
 
-- **Result:** `i32`, no unit. Half the sum of the signs of the crossings between loop `i` and loop `j`.
+**Result:** `i32`, no unit. Half the sum of the signs of the crossings between loop `i` and loop `j`.
 
-- **Errors:** `i` is not below the loop count. `j` is not below the loop count, or `j` equals `i`. Correct the input, or use a smaller diagram or word.
+**Errors:** `i` is not below the loop count. `j` is not below the loop count, or `j` equals `i`. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, linking_number};
@@ -236,29 +238,29 @@ println!("{}", linking_number(&hopf, 0, 1)?);
 1
 ```
 
-- **Method:** It adds the signs of the crossings that join loop `i` and loop `j`, and halves the sum.
+**Method:** It adds the signs of the crossings that join loop `i` and loop `j`, and halves the sum.
 
 ### `seifert_circle_count`
 
-- **In plain words:** Tells you how many circles you get when you smooth every crossing along the direction of the string. You need it for questions about the genus and the braid index.
+**In plain words:** Tells you how many circles you get when you smooth every crossing along the direction of the string. You need it for questions about the genus and the braid index.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn seifert_circle_count(pd: &PdCode) -> usize
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-- **Result:** `usize`, no unit. The number of Seifert circles.
+**Result:** `usize`, no unit. The number of Seifert circles.
 
-- **Errors:** This function gives no error.
+**Errors:** This function gives no error.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, seifert_circle_count};
@@ -270,29 +272,29 @@ println!("{}", seifert_circle_count(&trefoil));
 2
 ```
 
-- **Method:** It joins the edges that meet at each smoothed crossing and counts the groups.
+**Method:** It joins the edges that meet at each smoothed crossing and counts the groups.
 
 ### `braid_closure`
 
-- **In plain words:** Turns a braid into the diagram of its closed loop. You need it when you have a braid and want a knot invariant.
+**In plain words:** Turns a braid into the diagram of its closed loop. You need it when you have a braid and want a knot invariant.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn braid_closure(b: &BraidWord) -> Result<PdCode, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 
-- **Result:** `PdCode`. The oriented closure.
+**Result:** `PdCode`. The oriented closure.
 
-- **Errors:** A strand takes part in no letter, so the closure is not a valid diagram. Correct the input, or use a smaller diagram or word.
+**Errors:** A strand takes part in no letter, so the closure is not a valid diagram. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure};
@@ -305,29 +307,29 @@ println!("{} crossings", knot.crossing_count());
 3 crossings
 ```
 
-- **Method:** It joins the top of each strand to its bottom and numbers the edges.
+**Method:** It joins the top of each strand to its bottom and numbers the edges.
 
 ### `exponent_sum`
 
-- **In plain words:** Tells you the number of positive letters minus the number of negative letters of a braid word. You need it as a quick check of a braid.
+**In plain words:** Tells you the number of positive letters minus the number of negative letters of a braid word. You need it as a quick check of a braid.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn exponent_sum(b: &BraidWord) -> i32
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 
-- **Result:** `i32`, no unit. Positive letters minus negative letters.
+**Result:** `i32`, no unit. Positive letters minus negative letters.
 
-- **Errors:** This function gives no error.
+**Errors:** This function gives no error.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, exponent_sum};
@@ -339,29 +341,29 @@ println!("{}", exponent_sum(&word));
 2
 ```
 
-- **Method:** It counts the letters by sign.
+**Method:** It counts the letters by sign.
 
 ### `handle_reduce`
 
-- **In plain words:** Makes a braid word shorter without a change of the braid. You need it when you want a simpler word.
+**In plain words:** Makes a braid word shorter without a change of the braid. You need it when you want a simpler word.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn handle_reduce(b: &BraidWord) -> Result<BraidWord, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 
-- **Result:** `BraidWord`. The handle-reduced word, with the same strand count.
+**Result:** `BraidWord`. The handle-reduced word, with the same strand count.
 
-- **Errors:** The work needs more than 4096 letters. The result has more than 64 letters. Correct the input, or use a smaller diagram or word.
+**Errors:** The work needs more than 4096 letters. The result has more than 64 letters. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, handle_reduce};
@@ -374,29 +376,29 @@ println!("{:?}", reduced.letters());
 [-2, 1, 2]
 ```
 
-- **Method:** It uses Dehornoy handle reduction: it removes handles one at a time.
+**Method:** It uses Dehornoy handle reduction: it removes handles one at a time.
 
 ### `is_trivial_braid`
 
-- **In plain words:** Tells you if a braid does nothing, so that it is the same as no crossings at all. You need it to test a long word.
+**In plain words:** Tells you if a braid does nothing, so that it is the same as no crossings at all. You need it to test a long word.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn is_trivial_braid(b: &BraidWord) -> Result<bool, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 
-- **Result:** `bool`. `true` when the braid is the identity.
+**Result:** `bool`. `true` when the braid is the identity.
 
-- **Errors:** The work needs more than 4096 letters. Correct the input, or use a smaller diagram or word.
+**Errors:** The work needs more than 4096 letters. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, is_trivial_braid};
@@ -408,30 +410,30 @@ println!("{}", is_trivial_braid(&word)?);
 true
 ```
 
-- **Method:** It reduces the word by handle reduction and tests whether no letters stay.
+**Method:** It reduces the word by handle reduction and tests whether no letters stay.
 
 ### `braids_equal`
 
-- **In plain words:** Tells you if two braid words give the same braid, even when they look different. You need it to compare two words.
+**In plain words:** Tells you if two braid words give the same braid, even when they look different. You need it to compare two words.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn braids_equal(a: &BraidWord, b: &BraidWord) -> Result<bool, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `a` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 | `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 
-- **Result:** `bool`. `true` when the two braids are equal.
+**Result:** `bool`. `true` when the two braids are equal.
 
-- **Errors:** The two words have different numbers of strands. The work needs more than 4096 letters. Correct the input, or use a smaller diagram or word.
+**Errors:** The two words have different numbers of strands. The work needs more than 4096 letters. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braids_equal};
@@ -444,30 +446,30 @@ println!("{}", braids_equal(&a, &b)?);
 true
 ```
 
-- **Method:** It reduces the word of `a` inverse followed by `b`, and tests whether the result is the identity.
+**Method:** It reduces the word of `a` inverse followed by `b`, and tests whether the result is the identity.
 
 ### `sigma_compare`
 
-- **In plain words:** Tells you which of two braids is smaller in the Dehornoy order. You need it to sort braids.
+**In plain words:** Tells you which of two braids is smaller in the Dehornoy order. You need it to sort braids.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn sigma_compare(a: &BraidWord, b: &BraidWord) -> Result<Ordering, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `a` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 | `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 
-- **Result:** `core::cmp::Ordering`: `Less`, `Equal` or `Greater`.
+**Result:** `core::cmp::Ordering`: `Less`, `Equal` or `Greater`.
 
-- **Errors:** The two words have different numbers of strands. The work needs more than 4096 letters. Correct the input, or use a smaller diagram or word.
+**Errors:** The two words have different numbers of strands. The work needs more than 4096 letters. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, sigma_compare};
@@ -480,30 +482,30 @@ println!("{:?}", sigma_compare(&a, &b)?);
 Less
 ```
 
-- **Method:** It reduces `a` inverse followed by `b` and reads the sign of the first letter of the result.
+**Method:** It reduces `a` inverse followed by `b` and reads the sign of the first letter of the result.
 
 ### `burau_matrix`
 
-- **In plain words:** Gives you the Burau matrix of a braid: a table of polynomials that describes the braid. You need it for algebra work on braids.
+**In plain words:** Gives you the Burau matrix of a braid: a table of polynomials that describes the braid. You need it for algebra work on braids.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn burau_matrix(b: &BraidWord, out: &mut [LaurentPoly]) -> Result<usize, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 | `out` | `&mut [LaurentPoly]` | none | Buffer for the matrix, row by row. | At least strands times strands entries. |
 
-- **Result:** `usize`, no unit. The count of entries written to `out`.
+**Result:** `usize`, no unit. The count of entries written to `out`.
 
-- **Errors:** `out` is too short. A coefficient or a polynomial is too large for its type. Correct the input, or use a smaller diagram or word.
+**Errors:** `out` is too short. A coefficient or a polynomial is too large for its type. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, LaurentPoly, burau_matrix};
@@ -516,99 +518,101 @@ println!("{} entries", burau_matrix(&word, &mut out)?);
 4 entries
 ```
 
-- **Method:** It multiplies one small matrix for each letter.
+**Method:** It multiplies one small matrix for each letter.
 
 ### `alexander_polynomial`
 
-- **In plain words:** Gives you the Alexander polynomial, a formula that is the same for the same knot. You need it to tell two knots apart.
+**In plain words:** Gives you the Alexander polynomial, a formula that is the same for the same knot. You need it to tell two knots apart.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn alexander_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | One loop only, 0 to 20 crossings. |
 
-- **Result:** `LaurentPoly` in `t`.
+**Result:** `LaurentPoly` in `t`.
 
-- **Errors:** The diagram is a link. It has more than 20 crossings. A number is too large for its type. Correct the input, or use a smaller diagram or word.
+**Errors:** The diagram is a link. It has more than 20 crossings. A number is too large for its type. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, alexander_polynomial, braid_closure};
 let figure_eight = braid_closure(&BraidWord::new(3, &[1, -2, 1, -2])?)?;
 let alexander = alexander_polynomial(&figure_eight)?;
-println!("{:?} from t^{:?}", alexander.coefficients(), alexander.low_exponent());
+let (c, low) = (alexander.coefficients(), alexander.low_exponent());
+println!("{c:?} from t^{low:?}");
 ```
 
 ```text
 [-1, 3, -1] from t^Some(-1)
 ```
 
-- **Method:** It builds the Alexander matrix, removes one row and one column, and takes the determinant exactly.
+**Method:** It builds the Alexander matrix, removes one row and one column, and takes the determinant exactly.
 
 ### `conway_polynomial`
 
-- **In plain words:** Gives you the Conway polynomial, the same knot formula in another letter. You need it when you want small whole numbers in front of the powers of `z`.
+**In plain words:** Gives you the Conway polynomial, the same knot formula in another letter. You need it when you want small whole numbers in front of the powers of `z`.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn conway_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | One loop only, 0 to 20 crossings. |
 
-- **Result:** `LaurentPoly` in `z`.
+**Result:** `LaurentPoly` in `z`.
 
-- **Errors:** The diagram is a link. It has more than 20 crossings. A number is too large for its type, or the result has too many terms. Correct the input, or use a smaller diagram or word.
+**Errors:** The diagram is a link. It has more than 20 crossings. A number is too large for its type, or the result has too many terms. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, conway_polynomial};
 let figure_eight = braid_closure(&BraidWord::new(3, &[1, -2, 1, -2])?)?;
 let conway = conway_polynomial(&figure_eight)?;
-println!("{:?} from z^{:?}", conway.coefficients(), conway.low_exponent());
+let (c, low) = (conway.coefficients(), conway.low_exponent());
+println!("{c:?} from z^{low:?}");
 ```
 
 ```text
 [1, 0, -1] from z^Some(0)
 ```
 
-- **Method:** It computes the Alexander polynomial and writes it in `z`.
+**Method:** It computes the Alexander polynomial and writes it in `z`.
 
 ### `knot_determinant`
 
-- **In plain words:** Gives you one whole number of a knot. You need it as a quick test: different numbers mean different knots.
+**In plain words:** Gives you one whole number of a knot. You need it as a quick test: different numbers mean different knots.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn knot_determinant(pd: &PdCode) -> Result<u64, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | One loop only, 0 to 20 crossings. |
 
-- **Result:** `u64`, no unit. The knot determinant.
+**Result:** `u64`, no unit. The knot determinant.
 
-- **Errors:** The diagram is a link. It has more than 20 crossings. The number is too large for its type. Correct the input, or use a smaller diagram or word.
+**Errors:** The diagram is a link. It has more than 20 crossings. The number is too large for its type. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, knot_determinant};
@@ -620,29 +624,29 @@ println!("{}", knot_determinant(&figure_eight)?);
 5
 ```
 
-- **Method:** It takes the absolute value of the Alexander polynomial at -1.
+**Method:** It takes the absolute value of the Alexander polynomial at -1.
 
 ### `arf_invariant`
 
-- **In plain words:** Tells you the Arf invariant of a knot: 0 or 1. You need it to tell apart some knots that other numbers do not separate.
+**In plain words:** Tells you the Arf invariant of a knot: 0 or 1. You need it to tell apart some knots that other numbers do not separate.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn arf_invariant(pd: &PdCode) -> Result<u8, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | One loop only, 0 to 20 crossings. |
 
-- **Result:** `u8`, no unit. 0 or 1.
+**Result:** `u8`, no unit. 0 or 1.
 
-- **Errors:** The diagram is a link. It has more than 20 crossings. A number is too large for its type. Correct the input, or use a smaller diagram or word.
+**Errors:** The diagram is a link. It has more than 20 crossings. A number is too large for its type. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, arf_invariant, braid_closure};
@@ -654,99 +658,101 @@ println!("{}", arf_invariant(&figure_eight)?);
 1
 ```
 
-- **Method:** It reads the coefficient of `z` squared in the Conway polynomial, modulo 2.
+**Method:** It reads the coefficient of `z` squared in the Conway polynomial, modulo 2.
 
 ### `kauffman_bracket`
 
-- **In plain words:** Gives you the Kauffman bracket, a raw formula that you make from the diagram. You need it as the first step of the Jones polynomial.
+**In plain words:** Gives you the Kauffman bracket, a raw formula that you make from the diagram. You need it as the first step of the Jones polynomial.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn kauffman_bracket(pd: &PdCode) -> Result<LaurentPoly, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 24 crossings. |
 
-- **Result:** `LaurentPoly` in `A`. Read it with `coefficient(e)`.
+**Result:** `LaurentPoly` in `A`. Read it with `coefficient(e)`.
 
-- **Errors:** The diagram has more than 24 crossings. A number is too large, or the result has too many terms. Correct the input, or use a smaller diagram or word.
+**Errors:** The diagram has more than 24 crossings. A number is too large, or the result has too many terms. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, kauffman_bracket};
 let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
 let bracket = kauffman_bracket(&trefoil)?;
-println!("{:?} from A^{:?}", bracket.coefficients(), bracket.low_exponent());
+let (c, low) = (bracket.coefficients(), bracket.low_exponent());
+println!("{c:?} from A^{low:?}");
 ```
 
 ```text
 [1, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, -1] from A^Some(-7)
 ```
 
-- **Method:** It sums over all smoothings of all crossings. That is 2 to the power of the crossing count states.
+**Method:** It sums over all smoothings of all crossings. That is 2 to the power of the crossing count states.
 
 ### `jones_polynomial`
 
-- **In plain words:** Gives you the Jones polynomial, a well known knot formula. You need it to tell a knot from its mirror image, and to tell many knots apart.
+**In plain words:** Gives you the Jones polynomial, a well known knot formula. You need it to tell a knot from its mirror image, and to tell many knots apart.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn jones_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 24 crossings. |
 
-- **Result:** `LaurentPoly` in `s`, where `s = t^(1/2)`.
+**Result:** `LaurentPoly` in `s`, where `s = t^(1/2)`.
 
-- **Errors:** The diagram has more than 24 crossings. A number is too large, or the result has too many terms. Correct the input, or use a smaller diagram or word.
+**Errors:** The diagram has more than 24 crossings. A number is too large, or the result has too many terms. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, jones_polynomial};
 let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
 let jones = jones_polynomial(&trefoil)?;
-println!("{:?} from s^{:?}", jones.coefficients(), jones.low_exponent());
+let (c, low) = (jones.coefficients(), jones.low_exponent());
+println!("{c:?} from s^{low:?}");
 ```
 
 ```text
 [1, 0, 0, 0, 1, 0, -1] from s^Some(2)
 ```
 
-- **Method:** It computes the bracket and multiplies it by a factor that uses the writhe.
+**Method:** It computes the bracket and multiplies it by a factor that uses the writhe.
 
 ### `homfly_polynomial`
 
-- **In plain words:** Gives you the HOMFLY-PT polynomial, a formula with two letters. It holds more than the Jones and Alexander formulas. You need it for a fine test of two knots.
+**In plain words:** Gives you the HOMFLY-PT polynomial, a formula with two letters. It holds more than the Jones and Alexander formulas. You need it for a fine test of two knots.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn homfly_polynomial(pd: &PdCode) -> Result<Poly2, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 20 crossings. |
 
-- **Result:** `Poly2` in `v` and `z`. Read it with `coefficient(v_exp, z_exp)`.
+**Result:** `Poly2` in `v` and `z`. Read it with `coefficient(v_exp, z_exp)`.
 
-- **Errors:** The diagram has more than 20 crossings. A coefficient is too large. A power is outside the range. Correct the input, or use a smaller diagram or word.
+**Errors:** The diagram has more than 20 crossings. A coefficient is too large. A power is outside the range. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, homfly_polynomial};
@@ -759,29 +765,29 @@ println!("{:?} {:?}", homfly.v_range(), homfly.z_range());
 Some((2, 4)) Some((0, 2))
 ```
 
-- **Method:** It uses the skein rule: it changes a crossing and smooths it, step by step.
+**Method:** It uses the skein rule: it changes a crossing and smooths it, step by step.
 
 ### `braid_index_lower_bound`
 
-- **In plain words:** Tells you the least number of strands that a braid needs to make this knot. The true number is this number or more. You need it to judge how complex a knot is.
+**In plain words:** Tells you the least number of strands that a braid needs to make this knot. The true number is this number or more. You need it to judge how complex a knot is.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn braid_index_lower_bound(pd: &PdCode) -> Result<usize, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 20 crossings. |
 
-- **Result:** `usize`, no unit. A lower bound of the braid index, not always the exact value.
+**Result:** `usize`, no unit. A lower bound of the braid index, not always the exact value.
 
-- **Errors:** The diagram has more than 20 crossings. The HOMFLY-PT polynomial does not fit its type. Correct the input, or use a smaller diagram or word.
+**Errors:** The diagram has more than 20 crossings. The HOMFLY-PT polynomial does not fit its type. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, braid_index_lower_bound};
@@ -793,29 +799,29 @@ println!("{}", braid_index_lower_bound(&trefoil)?);
 2
 ```
 
-- **Method:** It takes the width of the `v` powers of the HOMFLY-PT polynomial, halves it and adds 1.
+**Method:** It takes the width of the `v` powers of the HOMFLY-PT polynomial, halves it and adds 1.
 
 ### `is_alternating`
 
-- **In plain words:** Tells you if the string goes over, under, over, under all along each loop. You need it because alternating knots have simpler rules.
+**In plain words:** Tells you if the string goes over, under, over, under all along each loop. You need it because alternating knots have simpler rules.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn is_alternating(pd: &PdCode) -> bool
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-- **Result:** `bool`. `true` when the diagram alternates.
+**Result:** `bool`. `true` when the diagram alternates.
 
-- **Errors:** This function gives no error.
+**Errors:** This function gives no error.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, is_alternating};
@@ -827,29 +833,29 @@ println!("{}", is_alternating(&trefoil));
 true
 ```
 
-- **Method:** It follows each loop and checks that each crossing swaps over and under.
+**Method:** It follows each loop and checks that each crossing swaps over and under.
 
 ### `kink_count`
 
-- **In plain words:** Tells you how many small twists a diagram has. You need it to see if you can make the diagram simpler.
+**In plain words:** Tells you how many small twists a diagram has. You need it to see if you can make the diagram simpler.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn kink_count(pd: &PdCode) -> usize
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-- **Result:** `usize`, no unit. The number of kinks.
+**Result:** `usize`, no unit. The number of kinks.
 
-- **Errors:** This function gives no error.
+**Errors:** This function gives no error.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, kink_count};
@@ -861,64 +867,65 @@ println!("{}", kink_count(&trefoil));
 0
 ```
 
-- **Method:** It looks for a crossing whose two edges join each other.
+**Method:** It looks for a crossing whose two edges join each other.
 
 ### `remove_kinks`
 
-- **In plain words:** Removes all small twists from a diagram. You need it as a first step, because a diagram with fewer crossings runs faster in the other functions.
+**In plain words:** Removes all small twists from a diagram. You need it as a first step, because a diagram with fewer crossings runs faster in the other functions.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn remove_kinks(pd: &PdCode) -> Result<(PdCode, usize), Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-- **Result:** `(PdCode, usize)`. The new diagram and the count of kinks removed.
+**Result:** `(PdCode, usize)`. The new diagram and the count of kinks removed.
 
-- **Errors:** A smoothing in the work does not give a valid diagram. Correct the input, or use a smaller diagram or word.
+**Errors:** A smoothing in the work does not give a valid diagram. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, remove_kinks};
 let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
 let (clean, dropped) = remove_kinks(&trefoil)?;
-println!("{} crossings, {} circles dropped", clean.crossing_count(), dropped);
+let n = clean.crossing_count();
+println!("{n} crossings, {dropped} circles dropped");
 ```
 
 ```text
 3 crossings, 0 circles dropped
 ```
 
-- **Method:** It smooths the crossing of each kink, one at a time, until none is left.
+**Method:** It smooths the crossing of each kink, one at a time, until none is left.
 
 ### `mirror`
 
-- **In plain words:** Gives you the mirror image of a diagram. You need it to test if a knot is the same as its mirror image.
+**In plain words:** Gives you the mirror image of a diagram. You need it to test if a knot is the same as its mirror image.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn mirror(pd: &PdCode) -> PdCode
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-- **Result:** `PdCode`. The mirror image.
+**Result:** `PdCode`. The mirror image.
 
-- **Errors:** This function gives no error.
+**Errors:** This function gives no error.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, mirror, writhe};
@@ -931,29 +938,29 @@ println!("{}", writhe(&image));
 -3
 ```
 
-- **Method:** It swaps the over and under strand at each crossing.
+**Method:** It swaps the over and under strand at each crossing.
 
 ### `is_plus_adequate`
 
-- **In plain words:** Tells you if a diagram passes the plus adequacy test. A diagram that passes it shows its crossing count in the Jones polynomial. You need it to know how good a diagram is.
+**In plain words:** Tells you if a diagram passes the plus adequacy test. A diagram that passes it shows its crossing count in the Jones polynomial. You need it to know how good a diagram is.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn is_plus_adequate(pd: &PdCode) -> bool
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-- **Result:** `bool`. `true` when the diagram is plus-adequate.
+**Result:** `bool`. `true` when the diagram is plus-adequate.
 
-- **Errors:** This function gives no error.
+**Errors:** This function gives no error.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, is_plus_adequate};
@@ -965,29 +972,29 @@ println!("{}", is_plus_adequate(&trefoil));
 true
 ```
 
-- **Method:** It smooths each crossing the A way, and tests that the two arcs at each crossing lie on different circles.
+**Method:** It smooths each crossing the A way, and tests that the two arcs at each crossing lie on different circles.
 
 ### `is_minus_adequate`
 
-- **In plain words:** Tells you if a diagram passes the minus adequacy test. It is the same test with the other smoothing. You need it together with `is_plus_adequate`.
+**In plain words:** Tells you if a diagram passes the minus adequacy test. It is the same test with the other smoothing. You need it together with `is_plus_adequate`.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn is_minus_adequate(pd: &PdCode) -> bool
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-- **Result:** `bool`. `true` when the diagram is minus-adequate.
+**Result:** `bool`. `true` when the diagram is minus-adequate.
 
-- **Errors:** This function gives no error.
+**Errors:** This function gives no error.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, is_minus_adequate};
@@ -999,29 +1006,29 @@ println!("{}", is_minus_adequate(&trefoil));
 true
 ```
 
-- **Method:** It smooths each crossing the B way, and tests that the two arcs at each crossing lie on different circles.
+**Method:** It smooths each crossing the B way, and tests that the two arcs at each crossing lie on different circles.
 
 ### `all_a_state_circles`
 
-- **In plain words:** Tells you how many circles you get when you smooth every crossing the A way. You need it for the adequacy tests and for the width of the bracket.
+**In plain words:** Tells you how many circles you get when you smooth every crossing the A way. You need it for the adequacy tests and for the width of the bracket.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn all_a_state_circles(pd: &PdCode) -> usize
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-- **Result:** `usize`, no unit. The circle count of the all-A state.
+**Result:** `usize`, no unit. The circle count of the all-A state.
 
-- **Errors:** This function gives no error.
+**Errors:** This function gives no error.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, all_a_state_circles, braid_closure};
@@ -1033,29 +1040,29 @@ println!("{}", all_a_state_circles(&trefoil));
 2
 ```
 
-- **Method:** It joins the edges of each smoothing and counts the groups.
+**Method:** It joins the edges of each smoothing and counts the groups.
 
 ### `all_b_state_circles`
 
-- **In plain words:** Tells you how many circles you get when you smooth every crossing the B way. You need it together with `all_a_state_circles`.
+**In plain words:** Tells you how many circles you get when you smooth every crossing the B way. You need it together with `all_a_state_circles`.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn all_b_state_circles(pd: &PdCode) -> usize
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-- **Result:** `usize`, no unit. The circle count of the all-B state.
+**Result:** `usize`, no unit. The circle count of the all-B state.
 
-- **Errors:** This function gives no error.
+**Errors:** This function gives no error.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, all_b_state_circles, braid_closure};
@@ -1067,30 +1074,30 @@ println!("{}", all_b_state_circles(&trefoil));
 3
 ```
 
-- **Method:** It joins the edges of each smoothing and counts the groups.
+**Method:** It joins the edges of each smoothing and counts the groups.
 
 ### `fox_coloring_count`
 
-- **In plain words:** Tells you how many ways you can colour the edges with numbers modulo a prime so that the colour rule holds at each crossing. You need it to tell knots apart.
+**In plain words:** Tells you how many ways you can colour the edges with numbers modulo a prime so that the colour rule holds at each crossing. You need it to tell knots apart.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn fox_coloring_count(pd: &PdCode, p: u32) -> Result<u128, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 | `p` | `u32` | none | The modulus. | A prime below 65536. |
 
-- **Result:** `u128`, no unit. The colouring count, with the one-colour colourings.
+**Result:** `u128`, no unit. The colouring count, with the one-colour colourings.
 
-- **Errors:** `p` is not a prime below 65536. The count does not fit its type. Correct the input, or use a smaller diagram or word.
+**Errors:** `p` is not a prime below 65536. The count does not fit its type. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, fox_coloring_count};
@@ -1102,30 +1109,30 @@ println!("{}", fox_coloring_count(&trefoil, 3)?);
 9
 ```
 
-- **Method:** It solves the colour rule as a set of linear equations modulo `p`.
+**Method:** It solves the colour rule as a set of linear equations modulo `p`.
 
 ### `fox_coloring_count_mod`
 
-- **In plain words:** Tells you the same count for any modulus, not only a prime. You need it when you work modulo 4, 6 or 9.
+**In plain words:** Tells you the same count for any modulus, not only a prime. You need it when you work modulo 4, 6 or 9.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn fox_coloring_count_mod(pd: &PdCode, n: u32) -> Result<u128, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 | `n` | `u32` | none | The modulus. | From 2 to 65535. |
 
-- **Result:** `u128`, no unit. The colouring count.
+**Result:** `u128`, no unit. The colouring count.
 
-- **Errors:** `n` is outside the range 2 to 65535. The count does not fit its type. Correct the input, or use a smaller diagram or word.
+**Errors:** `n` is outside the range 2 to 65535. The count does not fit its type. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, fox_coloring_count_mod};
@@ -1137,30 +1144,30 @@ println!("{}", fox_coloring_count_mod(&trefoil, 4)?);
 4
 ```
 
-- **Method:** It reduces the equations for each prime power of `n` and combines the results.
+**Method:** It reduces the equations for each prime power of `n` and combines the results.
 
 ### `is_fox_colorable`
 
-- **In plain words:** Tells you if a diagram has a colouring with at least two different colours modulo `n`. You need it for a quick yes or no.
+**In plain words:** Tells you if a diagram has a colouring with at least two different colours modulo `n`. You need it for a quick yes or no.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn is_fox_colorable(pd: &PdCode, n: u32) -> Result<bool, Error>
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 | `n` | `u32` | none | The modulus. | From 2 to 65535. |
 
-- **Result:** `bool`. `true` when a Fox colouring with two or more colours exists.
+**Result:** `bool`. `true` when a Fox colouring with two or more colours exists.
 
-- **Errors:** `n` is outside the range 2 to 65535. Correct the input, or use a smaller diagram or word.
+**Errors:** `n` is outside the range 2 to 65535. Correct the input, or use a smaller diagram or word.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, is_fox_colorable};
@@ -1172,29 +1179,29 @@ println!("{}", is_fox_colorable(&trefoil, 3)?);
 true
 ```
 
-- **Method:** It compares the number of colourings with the number of one-colour ones.
+**Method:** It compares the number of colourings with the number of one-colour ones.
 
 ### `is_tricolorable`
 
-- **In plain words:** Tells you if a diagram can be coloured with three colours and at least two different colours. You need it to prove that a knot is not the unknot.
+**In plain words:** Tells you if a diagram can be coloured with three colours and at least two different colours. You need it to prove that a knot is not the unknot.
 
-- **Call:**
+**Call:**
 
 ```rust,ignore
 pub fn is_tricolorable(pd: &PdCode) -> bool
 ```
 
-- **Inputs:**
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-- **Result:** `bool`. `true` when a Fox 3-colouring with two or more colours exists.
+**Result:** `bool`. `true` when a Fox 3-colouring with two or more colours exists.
 
-- **Errors:** This function gives no error.
+**Errors:** This function gives no error.
 
-- **Example:**
+**Example:**
 
 ```rust
 use ricemath_knots::{BraidWord, braid_closure, is_tricolorable};
@@ -1206,7 +1213,7 @@ println!("{}", is_tricolorable(&trefoil));
 true
 ```
 
-- **Method:** It checks for a colouring modulo 3 that is not constant.
+**Method:** It checks for a colouring modulo 3 that is not constant.
 
 ## Errors
 
@@ -1244,7 +1251,7 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-knots/blob/main/PROVENA
 
 ## Release notes
 
-- **0.1.1** (2026-12-08): no change to the functions is recorded in the changelog.
+**0.1.1** (2026-12-08): no change to the functions is recorded in the changelog.
 - **0.1.0** (2026-12-08): the first release. It has diagram facts (`component_count`, `writhe`, `linking_number`), braids (`braid_closure`, `exponent_sum`), the bracket and Jones polynomial, Alexander and Conway polynomials, HOMFLY-PT, Dehornoy reduction, Fox colourings, and diagram moves (`mirror`, `seifert_circle_count`, `is_alternating`).
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-knots/blob/main/CHANGELOG.md).

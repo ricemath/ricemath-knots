@@ -101,13 +101,13 @@ fn readme_gives_each_function_a_full_section() {
             let section = after.split("\n### ").next().unwrap();
             let section = section.split("\n## ").next().unwrap();
             for part in [
-                "- **In plain words:**",
-                "- **Call:**",
-                "- **Inputs:**",
-                "- **Result:**",
-                "- **Errors:**",
-                "- **Example:**",
-                "- **Method:**",
+                "**In plain words:**",
+                "**Call:**",
+                "**Inputs:**",
+                "**Result:**",
+                "**Errors:**",
+                "**Example:**",
+                "**Method:**",
             ] {
                 assert!(section.contains(part), "{item} lacks {part}");
             }
