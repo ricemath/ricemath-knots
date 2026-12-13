@@ -254,56 +254,53 @@ static void ex_is_tricolorable(const struct inputs *in)
     (void)printf("%d\n", (int)out);
 }
 
-struct example {
-    const char *name;
-    void (*run)(const struct inputs *in);
-};
+typedef void (*example_fn)(const struct inputs *in);
 
 int main(void)
 {
     struct inputs in = {{2, 3, {1, 1, 1}}, {2, 1, {1}}, {2, 2, {1, 1}}, {3, 0, {0}}, {3, 6, {1, 2, 1, -2, -1, -2}},
         {0, {{0}}, {0}}, {0, {{0}}, {0}}, {0, {{0}}, {0}}};
-    const struct example examples[] = {
-        {"component_count", ex_component_count},
-        {"writhe", ex_writhe},
-        {"linking_number", ex_linking_number},
-        {"seifert_circle_count", ex_seifert_circle_count},
-        {"braid_closure", ex_braid_closure},
-        {"exponent_sum", ex_exponent_sum},
-        {"handle_reduce", ex_handle_reduce},
-        {"is_trivial_braid", ex_is_trivial_braid},
-        {"braids_equal", ex_braids_equal},
-        {"sigma_compare", ex_sigma_compare},
-        {"burau_matrix", ex_burau_matrix},
-        {"alexander_polynomial", ex_alexander_polynomial},
-        {"conway_polynomial", ex_conway_polynomial},
-        {"knot_determinant", ex_knot_determinant},
-        {"arf_invariant", ex_arf_invariant},
-        {"kauffman_bracket", ex_kauffman_bracket},
-        {"jones_polynomial", ex_jones_polynomial},
-        {"homfly_polynomial", ex_homfly_polynomial},
-        {"braid_index_lower_bound", ex_braid_index_lower_bound},
-        {"is_alternating", ex_is_alternating},
-        {"kink_count", ex_kink_count},
-        {"remove_kinks", ex_remove_kinks},
-        {"mirror", ex_mirror},
-        {"is_plus_adequate", ex_is_plus_adequate},
-        {"is_minus_adequate", ex_is_minus_adequate},
-        {"all_a_state_circles", ex_all_a_state_circles},
-        {"all_b_state_circles", ex_all_b_state_circles},
-        {"fox_coloring_count", ex_fox_coloring_count},
-        {"fox_coloring_count_mod", ex_fox_coloring_count_mod},
-        {"is_fox_colorable", ex_is_fox_colorable},
-        {"is_tricolorable", ex_is_tricolorable},
+    const example_fn examples[] = {
+        ex_component_count,
+        ex_writhe,
+        ex_linking_number,
+        ex_seifert_circle_count,
+        ex_braid_closure,
+        ex_exponent_sum,
+        ex_handle_reduce,
+        ex_is_trivial_braid,
+        ex_braids_equal,
+        ex_sigma_compare,
+        ex_burau_matrix,
+        ex_alexander_polynomial,
+        ex_conway_polynomial,
+        ex_knot_determinant,
+        ex_arf_invariant,
+        ex_kauffman_bracket,
+        ex_jones_polynomial,
+        ex_homfly_polynomial,
+        ex_braid_index_lower_bound,
+        ex_is_alternating,
+        ex_kink_count,
+        ex_remove_kinks,
+        ex_mirror,
+        ex_is_plus_adequate,
+        ex_is_minus_adequate,
+        ex_all_a_state_circles,
+        ex_all_b_state_circles,
+        ex_fox_coloring_count,
+        ex_fox_coloring_count_mod,
+        ex_is_fox_colorable,
+        ex_is_tricolorable,
     };
     check(rm_knots_braid_closure(&in.b3, &in.trefoil, NULL));
     check(rm_knots_braid_closure(&in.b2, &in.hopf, NULL));
     check(rm_knots_braid_closure(&in.b1, &in.kink, NULL));
     for (size_t k = 0; k < sizeof examples / sizeof examples[0]; ++k) {
 #ifdef MARK
-        (void)printf("@@%s\n", examples[k].name);
+        (void)printf("@@%zu\n", k);
 #endif
-        examples[k].run(&in);
+        examples[k](&in);
     }
     return 0;
 }
