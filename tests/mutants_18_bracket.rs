@@ -2,7 +2,7 @@
 
 use ricemath_knots::{BraidWord, Error, braid_closure, kauffman_bracket};
 
-/// Exact mathematics: the trefoil closure of sigma_1^3 has bracket
+/// Exact mathematics: the trefoil closure of `sigma_1^3` has bracket
 /// `A^-7 - A^-3 - A^5`, and its mirror has the exponents negated.
 #[test]
 fn two_strand_trefoil_bracket_exponents() -> Result<(), Error> {
