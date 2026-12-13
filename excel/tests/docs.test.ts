@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { load } from "../../wasm/js/knots.js";
+import { setEngine } from "../src/engine.ts";
+import { braid_closure } from "../src/functions.ts";
+import { pageExamples, pageRanges, replay } from "./lib/page_examples.ts";
 
 const documentUrl = new URL("../../docs/excel.md", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
@@ -56,19 +60,38 @@ await test("document covers all generated ids, required sections and owner steps
     assert.ok(document.includes(`| \`KNOTS.${id}\` |`), `missing function table row ${id}`);
   }
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
-    assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
+    assert.ok(document.includes(`\n## ${section}\n`), `missing section ${section}`);
+  }
+  for (const section of ["Status", "How it works", "Lint and tests", "Example"]) {
+    assert.ok(document.includes(`### ${section}\n`), `missing technical part ${section}`);
+  }
+  for (const { id } of metadata.functions) {
+    assert.ok(document.includes(`\n### \`${id}\`\n`), `missing function section ${id}`);
   }
   assert.match(document, /owner steps/i);
   assert.match(document, /office-addin-manifest validate/);
   assert.doesNotMatch(document, /TODO/);
   const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
   assert.equal(readme.split("- [Excel add-in](docs/excel.md)").length - 1, 1);
+});
+await test("each page example formula gives the cells that the page shows", async (): Promise<void> => {
+  const wasm = process.env.RICEMATH_KNOTS_WASM;
+  assert.ok(wasm, "RICEMATH_KNOTS_WASM must name the wasm module");
+  setEngine(await load(readFileSync(wasm)));
+  const ranges = pageRanges(braid_closure);
+  const examples = pageExamples(readFileSync(documentUrl, "utf8"));
+  assert.ok(examples.length >= 33, "one example for each function and two in the quick start");
+  for (const { id, formula, shown } of examples) {
+    assert.equal(replay(formula, ranges), shown, `example ${id}`);
+  }
 });

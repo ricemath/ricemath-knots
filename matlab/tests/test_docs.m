@@ -22,6 +22,14 @@
 %! assert(err.field, 'j');
 %! [out, err] = ricemath.knots.writhe([1 2 3]);
 %! assert(isempty(out) && err.kind == 1);
+%!test
+%! doc = fileread('docs/matlab.md');
+%! blocks = regexp(doc, ['<!-- example: (\S+) -->\s*```matlab\n([\s\S]*?)```' ...
+%!   '\s*```text\n([\s\S]*?)```'], 'tokens');
+%! assert(numel(blocks) >= 33, 'One example for each function, and the error example');
+%! for idx = 1:numel(blocks)
+%!   assert(strcmp(evalc(blocks{idx}{2}), blocks{idx}{3}), ['Example differs: ' blocks{idx}{1}]);
+%! end
 %!error id=ricemath:knots:invalid_input ricemath.knots.linking_number(zeros(0, 4), 0, 1)
 %!test
 %! for primes = {4, [3 4]}

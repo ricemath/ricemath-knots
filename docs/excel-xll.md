@@ -1,5 +1,7 @@
 # Excel XLL
 
+This page tells how to build, install and check the XLL: a native add-in file for 64-bit Excel for Windows desktop. The main Excel page, with a plain-language section for every function, is [docs/excel.md](https://github.com/ricemath/ricemath-knots/blob/main/docs/excel.md). The formulas are the same for the XLL and for the Office add-in. Choose the XLL when you use Windows desktop Excel and want no web server. Choose the Office add-in for Excel on the web or on Mac. Load only one of them.
+
 ## Status
 
 For **64-bit Excel for Windows desktop only**; not signed and not published. The XLL is never code-signed (owner decision D55). The build has no signing step or certificate placeholder.
