@@ -3,7 +3,6 @@
 #[cfg(test)]
 mod common;
 
-
 /// Counts the Rust blocks of `page`, and checks that each body is in this file.
 fn tested_blocks(page: &str) -> usize {
     let tests = include_str!("doc_examples.rs");
