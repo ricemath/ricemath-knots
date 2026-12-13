@@ -10,7 +10,7 @@ This library answers such questions with exact whole numbers. You describe the l
 
 Mathematicians, students and software authors use it. A person who studies DNA loops or tangled ropes can use it too. For example: you give the list of crossings of a loop that looks like a trefoil (the simplest knot, with three crossings). The Jones polynomial tells you that the loop is not the plain loop.
 
-This crate is the Rust version of the library. It has no dependency, no `unsafe` code and no memory allocation. It works with `no_std`. It has no `f32` or `f64` function: all work uses checked integer arithmetic, so an overflow gives an error and never a wrong value. The crate has no knot table data: every value comes from a diagram that you give.
+This crate is the Rust version of the library. It has no dependency, no `unsafe` code and no memory allocation. It works without the Rust standard library (`no_std`). It has no `f32` or `f64` function: all work uses checked integer arithmetic, so an overflow gives an error and never a wrong value. The crate has no knot table data: every value comes from a diagram that you give.
 
 ## Install
 
@@ -85,6 +85,8 @@ Read a coefficient with `jones.coefficient(e)`. The exponent `e` is the power of
 
 ## Functions
 
+A knot is one closed loop. A link can have several loops. A component is one loop of a link.
+A diagram is a flat drawing that marks which strand goes over at each crossing.
 A polynomial is a sum of powers of a variable. A coefficient is the whole number in front of a power.
 A smoothing cuts and reconnects a crossing so that its two strands no longer cross.
 A prime is a whole number above 1 with no divisors other than 1 and itself.
@@ -263,7 +265,7 @@ pub fn seifert_circle_count(pd: &PdCode) -> usize
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-**Result:** `usize`, no unit. The number of Seifert circles.
+**Result:** `usize`, no unit. The number of circles after smoothing in the direction of travel. The genus counts handles of a surface bounded by the knot. The braid index is the fewest strands in any braid whose closure gives the link.
 
 **Errors:** This function gives no error.
 
@@ -485,7 +487,7 @@ pub fn sigma_compare(a: &BraidWord, b: &BraidWord) -> Result<Ordering, Error>
 | `a` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 | `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 
-**Result:** `core::cmp::Ordering`, no unit: `Less`, `Equal` or `Greater`.
+**Result:** `core::cmp::Ordering`, no unit: `Less`, `Equal` or `Greater`. These compare `a` with `b` in the Dehornoy order, a total order of braids with the same strand count.
 
 **Errors:** `Error::InvalidInput`: the strand counts differ. Use words with the same strand count. `Error::NoValue`: reduction needs more than 4096 letters. Try shorter words for the same braids.
 
@@ -993,7 +995,7 @@ pub fn is_plus_adequate(pd: &PdCode) -> bool
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-**Result:** `bool`, no unit. `true` when the diagram is plus-adequate.
+**Result:** `bool`, no unit. `true` when the two arcs at each crossing belong to different circles in the all-A smoothing. This is the plus adequacy test. A-smoothing joins `(a, b)` and `(c, d)` in each PD crossing.
 
 **Errors:** This function gives no error.
 
@@ -1027,7 +1029,7 @@ pub fn is_minus_adequate(pd: &PdCode) -> bool
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-**Result:** `bool`, no unit. `true` when the diagram is minus-adequate.
+**Result:** `bool`, no unit. `true` when the two arcs at each crossing belong to different circles in the all-B smoothing. This is the minus adequacy test. B-smoothing joins `(a, d)` and `(b, c)` in each PD crossing.
 
 **Errors:** This function gives no error.
 
