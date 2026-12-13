@@ -7,3 +7,4 @@ The requested full scan contains 828 mutants, so a complete run may exceed the s
 The initial kink expectation was wrong (a kink smooths to two circles); I replaced it with cyclic relabellings of a 64-crossing closure. The gate reached formatting and found a blank line, now fixed.
 Focused tests pass in under one second. I interrupted the 828-mutant scan after its baseline and started an exact 28-operator scan with the new integration and private tests; the formatted gate is running again.
 The 28-operator mutation scan failed its baseline with ENOSPC in the temporary build tree; no operator results can be claimed from it. I am retrying the unresolved boundary operators without copying target artifacts and keeping the gate status visible.
+The reduced scan passes its baseline and is producing results; the inner-modulo changes survive as predicted by the enclosing modulo-four operation. The report now inventories all 28 operators and all 20 timeout loop risks.
