@@ -156,7 +156,7 @@ fn readme_is_checked_by_the_user_page_checker() {
     if !checker.is_file() {
         return;
     }
-    for arguments in [vec!["--self-test"], vec![]] {
+    for arguments in [Some("--self-test"), None] {
         let result = std::process::Command::new("python3")
             .arg("-I")
             .arg(&checker)
