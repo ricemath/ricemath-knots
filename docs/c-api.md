@@ -128,11 +128,11 @@ int main(void)
     int32_t writhe = 0;
     int32_t code = rm_knots_writhe(&bad, &writhe, &detail);
     if (code == RM_KNOTS_OK) {
-        printf("writhe: %d\n", (int)writhe);
+        (void)(void)printf("writhe: %d\n", writhe);
         return 0;
     }
-    printf("code=%d kind=%s position=%d\n", (int)code, rm_knots_error_kind_name(code), (int)(code / 256 - 1));
-    printf("field=%s reason=%s\n", detail.field, detail.reason);
+    (void)(void)printf("code=%d kind=%s position=%d\n", code, rm_knots_error_kind_name(code), code / 256 - 1);
+    (void)(void)printf("field=%s reason=%s\n", detail.field, detail.reason);
     return 1;
 }
 ```
@@ -205,12 +205,12 @@ Three helper functions take no detail argument: `rm_knots_error_kind`, `rm_knots
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 size_t out = 0;
-CHECK(rm_knots_component_count(&hopf, &out, NULL));
-printf("%zu\n", out);
+check(rm_knots_component_count(&in->hopf, &out, NULL));
+(void)printf("%zu\n", out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -240,12 +240,12 @@ printf("%zu\n", out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 int32_t out = 0;
-CHECK(rm_knots_writhe(&trefoil, &out, NULL));
-printf("%d\n", (int)out);
+check(rm_knots_writhe(&in->trefoil, &out, NULL));
+(void)printf("%d\n", (int)out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -277,12 +277,12 @@ printf("%d\n", (int)out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 int32_t out = 0;
-CHECK(rm_knots_linking_number(&hopf, 0, 1, &out, NULL));
-printf("%d\n", (int)out);
+check(rm_knots_linking_number(&in->hopf, 0, 1, &out, NULL));
+(void)printf("%d\n", (int)out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -312,12 +312,12 @@ printf("%d\n", (int)out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 size_t out = 0;
-CHECK(rm_knots_seifert_circle_count(&trefoil, &out, NULL));
-printf("%zu\n", out);
+check(rm_knots_seifert_circle_count(&in->trefoil, &out, NULL));
+(void)printf("%zu\n", out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -347,11 +347,11 @@ printf("%zu\n", out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 rm_knots_pd out = {0};
-CHECK(rm_knots_braid_closure(&b3, &out, NULL));
+check(rm_knots_braid_closure(&in->b3, &out, NULL));
 show_pd(&out);
 ```
 
@@ -382,12 +382,12 @@ show_pd(&out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 int32_t out = 0;
-CHECK(rm_knots_exponent_sum(&b3, &out, NULL));
-printf("%d\n", (int)out);
+check(rm_knots_exponent_sum(&in->b3, &out, NULL));
+(void)printf("%d\n", (int)out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -417,11 +417,11 @@ printf("%d\n", (int)out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 rm_knots_braid out = {0};
-CHECK(rm_knots_handle_reduce(&longword, &out, NULL));
+check(rm_knots_handle_reduce(&in->longword, &out, NULL));
 show_braid(&out);
 ```
 
@@ -452,12 +452,12 @@ strands=3 letters=
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 int32_t out = 0;
-CHECK(rm_knots_is_trivial_braid(&longword, &out, NULL));
-printf("%d\n", (int)out);
+check(rm_knots_is_trivial_braid(&in->longword, &out, NULL));
+(void)printf("%d\n", (int)out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -488,12 +488,12 @@ printf("%d\n", (int)out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 int32_t out = 0;
-CHECK(rm_knots_braids_equal(&longword, &empty3, &out, NULL));
-printf("%d\n", (int)out);
+check(rm_knots_braids_equal(&in->longword, &in->empty3, &out, NULL));
+(void)printf("%d\n", (int)out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -524,12 +524,12 @@ printf("%d\n", (int)out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 int32_t out = 0;
-CHECK(rm_knots_sigma_compare(&b3, &b1, &out, NULL));
-printf("%d\n", (int)out);
+check(rm_knots_sigma_compare(&in->b3, &in->b1, &out, NULL));
+(void)printf("%d\n", (int)out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -562,13 +562,13 @@ printf("%d\n", (int)out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 static uint64_t workspace[33280];
 rm_knots_laurent entries[4];
 size_t written = 0;
-CHECK(rm_knots_burau_matrix(&b3, workspace, 4, entries, &written, NULL));
+check(rm_knots_burau_matrix(&in->b3, workspace, 4, entries, &written, NULL));
 for (size_t k = 0; k < written; ++k) { show_laurent(&entries[k]); }
 ```
 
@@ -602,11 +602,11 @@ low=1 coeffs=1,-1
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 rm_knots_laurent out = {0};
-CHECK(rm_knots_alexander_polynomial(&trefoil, &out, NULL));
+check(rm_knots_alexander_polynomial(&in->trefoil, &out, NULL));
 show_laurent(&out);
 ```
 
@@ -637,11 +637,11 @@ low=-1 coeffs=1,-1,1
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 rm_knots_laurent out = {0};
-CHECK(rm_knots_conway_polynomial(&trefoil, &out, NULL));
+check(rm_knots_conway_polynomial(&in->trefoil, &out, NULL));
 show_laurent(&out);
 ```
 
@@ -672,12 +672,12 @@ low=0 coeffs=1,0,1
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 uint64_t out = 0;
-CHECK(rm_knots_knot_determinant(&trefoil, &out, NULL));
-printf("%llu\n", (unsigned long long)out);
+check(rm_knots_knot_determinant(&in->trefoil, &out, NULL));
+(void)printf("%llu\n", (unsigned long long)out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -707,12 +707,12 @@ printf("%llu\n", (unsigned long long)out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 int32_t out = 0;
-CHECK(rm_knots_arf_invariant(&trefoil, &out, NULL));
-printf("%d\n", (int)out);
+check(rm_knots_arf_invariant(&in->trefoil, &out, NULL));
+(void)printf("%d\n", (int)out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -742,11 +742,11 @@ printf("%d\n", (int)out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 rm_knots_laurent out = {0};
-CHECK(rm_knots_kauffman_bracket(&trefoil, &out, NULL));
+check(rm_knots_kauffman_bracket(&in->trefoil, &out, NULL));
 show_laurent(&out);
 ```
 
@@ -777,11 +777,11 @@ low=-7 coeffs=1,0,0,0,-1,0,0,0,0,0,0,0,-1
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 rm_knots_laurent out = {0};
-CHECK(rm_knots_jones_polynomial(&trefoil, &out, NULL));
+check(rm_knots_jones_polynomial(&in->trefoil, &out, NULL));
 show_laurent(&out);
 ```
 
@@ -812,11 +812,11 @@ low=2 coeffs=1,0,0,0,1,0,-1
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 static rm_knots_poly2 out;
-CHECK(rm_knots_homfly_polynomial(&trefoil, &out, NULL));
+check(rm_knots_homfly_polynomial(&in->trefoil, &out, NULL));
 show_poly2(&out);
 ```
 
@@ -849,12 +849,12 @@ v^4 z^0: -1
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 size_t out = 0;
-CHECK(rm_knots_braid_index_lower_bound(&trefoil, &out, NULL));
-printf("%zu\n", out);
+check(rm_knots_braid_index_lower_bound(&in->trefoil, &out, NULL));
+(void)printf("%zu\n", out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -884,12 +884,12 @@ printf("%zu\n", out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 int32_t out = 0;
-CHECK(rm_knots_is_alternating(&trefoil, &out, NULL));
-printf("%d\n", (int)out);
+check(rm_knots_is_alternating(&in->trefoil, &out, NULL));
+(void)printf("%d\n", (int)out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -919,12 +919,12 @@ printf("%d\n", (int)out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 size_t out = 0;
-CHECK(rm_knots_kink_count(&kink, &out, NULL));
-printf("%zu\n", out);
+check(rm_knots_kink_count(&in->kink, &out, NULL));
+(void)printf("%zu\n", out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -955,14 +955,14 @@ printf("%zu\n", out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 rm_knots_pd out = {0};
 size_t dropped = 0;
-CHECK(rm_knots_remove_kinks(&kink, &out, &dropped, NULL));
+check(rm_knots_remove_kinks(&in->kink, &out, &dropped, NULL));
 show_pd(&out);
-printf("dropped=%zu\n", dropped);
+(void)printf("dropped=%zu\n", dropped);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -993,11 +993,11 @@ dropped=0
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 rm_knots_pd out = {0};
-CHECK(rm_knots_mirror(&trefoil, &out, NULL));
+check(rm_knots_mirror(&in->trefoil, &out, NULL));
 show_pd(&out);
 ```
 
@@ -1028,12 +1028,12 @@ show_pd(&out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 int32_t out = 0;
-CHECK(rm_knots_is_plus_adequate(&trefoil, &out, NULL));
-printf("%d\n", (int)out);
+check(rm_knots_is_plus_adequate(&in->trefoil, &out, NULL));
+(void)printf("%d\n", (int)out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -1063,12 +1063,12 @@ printf("%d\n", (int)out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 int32_t out = 0;
-CHECK(rm_knots_is_minus_adequate(&trefoil, &out, NULL));
-printf("%d\n", (int)out);
+check(rm_knots_is_minus_adequate(&in->trefoil, &out, NULL));
+(void)printf("%d\n", (int)out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -1098,12 +1098,12 @@ printf("%d\n", (int)out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 size_t out = 0;
-CHECK(rm_knots_all_a_state_circles(&trefoil, &out, NULL));
-printf("%zu\n", out);
+check(rm_knots_all_a_state_circles(&in->trefoil, &out, NULL));
+(void)printf("%zu\n", out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -1133,12 +1133,12 @@ printf("%zu\n", out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 size_t out = 0;
-CHECK(rm_knots_all_b_state_circles(&trefoil, &out, NULL));
-printf("%zu\n", out);
+check(rm_knots_all_b_state_circles(&in->trefoil, &out, NULL));
+(void)printf("%zu\n", out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -1170,13 +1170,13 @@ printf("%zu\n", out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 uint64_t lo = 0;
 uint64_t hi = 0;
-CHECK(rm_knots_fox_coloring_count(&trefoil, 3, &lo, &hi, NULL));
-printf("lo=%llu hi=%llu\n", (unsigned long long)lo, (unsigned long long)hi);
+check(rm_knots_fox_coloring_count(&in->trefoil, 3, &lo, &hi, NULL));
+(void)printf("lo=%llu hi=%llu\n", (unsigned long long)lo, (unsigned long long)hi);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -1208,13 +1208,13 @@ lo=9 hi=0
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 uint64_t lo = 0;
 uint64_t hi = 0;
-CHECK(rm_knots_fox_coloring_count_mod(&trefoil, 4, &lo, &hi, NULL));
-printf("lo=%llu hi=%llu\n", (unsigned long long)lo, (unsigned long long)hi);
+check(rm_knots_fox_coloring_count_mod(&in->trefoil, 4, &lo, &hi, NULL));
+(void)printf("lo=%llu hi=%llu\n", (unsigned long long)lo, (unsigned long long)hi);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -1245,12 +1245,12 @@ lo=4 hi=0
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 int32_t out = 0;
-CHECK(rm_knots_is_fox_colorable(&trefoil, 5, &out, NULL));
-printf("%d\n", (int)out);
+check(rm_knots_is_fox_colorable(&in->trefoil, 5, &out, NULL));
+(void)printf("%d\n", (int)out);
 ```
 
 <!-- output of capi/examples/functions.c -->
@@ -1280,12 +1280,12 @@ printf("%d\n", (int)out);
   - Status `RM_KNOTS_NO_VALUE` (2): the library has no representable result, for example the number is too large. Use a smaller input.
   - Status `RM_KNOTS_NULL_POINTER` (3): an input or output pointer is `NULL`. Pass a valid pointer.
   - Status `RM_KNOTS_PANIC` (4): a core call panicked. Report it on the issues page.
-- **Example:** the program in `capi/examples/functions.c` uses `trefoil`, `hopf`, `kink` and the braids made at its start. It prints:
+- **Example:** the program `capi/examples/functions.c` has one function for each library function. The example is the body of that function. `in` holds the diagrams `trefoil`, `hopf` and `kink` (closures of braids) and the braids `b3`, `b1`, `b2`, `empty3` and `longword`. It prints:
 
 ```c
 int32_t out = 0;
-CHECK(rm_knots_is_tricolorable(&trefoil, &out, NULL));
-printf("%d\n", (int)out);
+check(rm_knots_is_tricolorable(&in->trefoil, &out, NULL));
+(void)printf("%d\n", (int)out);
 ```
 
 <!-- output of capi/examples/functions.c -->
