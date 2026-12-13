@@ -1,8 +1,7 @@
-// Tests for the npm page wasm/js/README.md of @ricemath/knots. Packs wasm/js with `npm pack`, installs the
-// tarball offline into a temporary folder (as wasm/tests/package.mjs does), runs the first Node example of
-// the page there and compares its output with the comments. Run after wasm/build-npm.sh:
+// Tests for the npm page wasm/js/README.md of @ricemath/knots. Runs each js example of the page against the
+// built wasm/js/knots.js and compares its output with the text block after it. Run after wasm/build-npm.sh:
 //   node --test wasm/tests/readme.mjs
-// Node standard library and npm only; no network.
+// Node standard library only; no network.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,7 +12,6 @@ import { test } from 'node:test';
 
 const jsDir = fileURLToPath(new URL('../js/', import.meta.url));
 const readme = readFileSync(join(jsDir, 'README.md'), 'utf8');
-const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
 const SECTIONS = [
   '# @ricemath/knots, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions', '## Errors',
@@ -77,7 +75,7 @@ test('the functions table names every member of the Functions interface', () => 
 });
 
 test('each js example runs on the built package and prints the text block after it', () => {
-  const pairs = [...readme.matchAll(/^```js\n([\s\S]*?)^```\n\n```text\n([\s\S]*?)^```$/gm)];
+  const pairs = [...readme.matchAll(/^```js\n((?:(?!```)[\s\S])*)^```\n\n```text\n((?:(?!```)[\s\S])*)^```$/gm)];
   const programs = pairs.filter((pair) => /\bload\(\)/.test(pair[1]));
   assert.ok(programs.length >= 33, `only ${programs.length} runnable examples with output`);
   const sectionNames = [...readme.matchAll(/^### `(\w+)`$/gm)].map((match) => match[1]);
