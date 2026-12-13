@@ -1508,7 +1508,7 @@ These counts are the cases that were checked. They do not prove that every input
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-knots/blob/main/CHANGELOG.md) has the rest.
 
-- **0.1.1 (2026-12-11):** the first release of `pyrmathknots` on PyPI. It has all 30 functions of this page, the classes `PdCode`, `BraidWord`, `LaurentPoly`, `Poly2` and `Ordering`, the exception classes, and type hints (`py.typed`).
+- **0.1.1 (2026-12-11):** the first release of `pyrmathknots` on PyPI. It has all 31 functions of this page, the classes `PdCode`, `BraidWord`, `LaurentPoly`, `Poly2` and `Ordering`, the exception classes, and type hints (`py.typed`).
 - **0.1.0 (2026-12-08, Rust crate only):** the first release of the Rust library that the package uses. It has no Python package.
 
 ## Help
