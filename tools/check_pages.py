@@ -40,8 +40,8 @@ def root_functions(root):
     src = open(os.path.join(root, "src/lib.rs"), encoding="utf-8").read()
     names = []
     for block in re.findall(r"^pub use [^;]*;", src, re.M):
-        names += [n for n in re.findall(r"\b([a-z][a-z0-9_]*)\b", block.split("{", 1)[-1])
-                  if n not in ("pub", "use", "crate")]
+        tail = block.split("{", 1)[1] if "{" in block else block.rsplit("::", 1)[-1]
+        names += re.findall(r"\b([a-z][a-z0-9_]*)\b", tail)
     return sorted(set(names))
 
 
