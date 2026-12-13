@@ -26,6 +26,7 @@ Or add this line to the `[dependencies]` table of your `Cargo.toml`:
 ricemath-knots = "0.1"
 ```
 
+- Requires Rust 1.85 or later (edition 2024).
 - Versions on crates.io: 0.1.0 and 0.1.1, both released on 2026-12-08.
 - The crate works on every platform that Rust supports. It also works with `no_std`: set `default-features = false` on the dependency.
 - The default `std` feature is empty.
@@ -84,6 +85,11 @@ Read a coefficient with `jones.coefficient(e)`. The exponent `e` is the power of
 
 ## Functions
 
+A polynomial is a sum of powers of a variable. A coefficient is the whole number in front of a power.
+A smoothing cuts and reconnects a crossing so that its two strands no longer cross.
+A prime is a whole number above 1 with no divisors other than 1 and itself.
+Modulo `n` means that numbers repeat from 0 to `n - 1`.
+
 The table is the index. Each name links to its section. All numbers are dimensionless: there are no physical units.
 
 | Function | What it does |
@@ -124,18 +130,6 @@ Task guides are in the [guide index](https://github.com/ricemath/ricemath-knots/
 
 A function that can fail returns `Result<T, Error>`. Several functions take a `PdCode` or a `BraidWord`. Read these two types first.
 
-### `PdCode` and `BraidWord`
-
-- `PdCode::new(crossings: &[[u8; 4]]) -> Result<PdCode, Error>` builds a planar diagram code. It accepts at most 64 crossings (`MAX_CROSSINGS`).
-- A crossing `[a, b, c, d]` lists edges counterclockwise from the incoming under edge `a`. The outgoing under edge is `c`.
-- Each label in `1..=2n` occurs two times. Labels grow consecutively along each component, and they set the orientation and the signs.
-- The constructor checks planarity and orientation. `PdCode::from_oriented(roles: &[Roles])` accepts explicit `Roles` instead. A `Roles` value has the fields `under_in`, `under_out`, `over_in`, `over_out` (all `u8` edge labels) and `positive` (`bool`, the sign).
-- `PdCode::unknot()` has no crossings. The crate does not represent links with crossing-free components.
-- `BraidWord::new(strands: usize, letters: &[i8]) -> Result<BraidWord, Error>` accepts 2 to 16 strands (`MAX_STRANDS`) and at most 64 letters (`MAX_LETTERS`).
-- A letter is `+i` or `-i` with `1 <= i < strands`. The letter `+i` is a positive Artin generator.
-- `LaurentPoly` has `i64` coefficients and a span of at most 128 coefficients. Read it with `coefficient(e)`, `coefficients()`, `low_exponent()` and `high_exponent()`.
-- `Poly2` has exponents of `v` in `-32..=31` and of `z` in `-12..=19`. Read it with `coefficient(v_exp, z_exp)`, `v_range()` and `z_range()`.
-
 ### `component_count`
 
 **In plain words:** Tells you how many separate loops the diagram has. You need it to know if you have a knot (one loop) or a link (more loops).
@@ -151,6 +145,19 @@ pub fn component_count(pd: &PdCode) -> usize
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+
+`PdCode` means planar diagram code: a checked list of crossings in a flat drawing.
+Its fields are private. Use these methods to build and read it:
+
+- `PdCode::new(crossings: &[[u8; 4]]) -> Result<PdCode, Error>` accepts at most 64 crossings (`MAX_CROSSINGS`).
+- A crossing `[a, b, c, d]` lists edges counterclockwise from the incoming under edge `a`. The outgoing under edge is `c`. An edge label identifies a piece of string between crossings.
+- Each label in `1..=2n` occurs two times, where `n` is the crossing count. Labels grow consecutively along each component (one loop). They set the direction of travel and the crossing signs.
+- The constructor checks that the diagram is planar and has a defined direction on each loop. Invalid labels, a nonplanar code or an undefined direction give `Error::InvalidInput { name: "crossings", reason }`. Correct the crossing list.
+- `PdCode::from_oriented(roles: &[Roles]) -> Result<PdCode, Error>` accepts explicit directions. Invalid roles give `Error::InvalidInput { name: "roles", reason }`. Correct the labels and directions.
+- `Roles` has five public fields. `under_in`, `under_out`, `over_in` and `over_out` are `u8` edge labels. `positive` is a `bool`: `true` for a positive crossing. All fields have no unit.
+- `PdCode::unknot()` has no crossings. It represents one plain loop. The crate does not represent links with crossing-free components.
+- `crossings()` reads the crossing list. `crossing_count()` reads its length. `roles(i)` and `sign(i)` read a crossing's directions and sign. They return `None` if `i` is outside the list.
+
 
 **Result:** `usize`, no unit. The number of loops.
 
@@ -224,7 +231,7 @@ pub fn linking_number(pd: &PdCode, i: usize, j: usize) -> Result<i32, Error>
 
 **Result:** `i32`, no unit. Half the sum of the signs of the crossings between loop `i` and loop `j`.
 
-**Errors:** `i` is not below the loop count. `j` is not below the loop count, or `j` equals `i`. Correct the input, or use a smaller diagram or word.
+**Errors:** `Error::InvalidInput`: `i` or `j` is outside the loop count, or they are equal. Use two different indices below `component_count(pd)`. The error fields `name` and `reason` are static strings. `name` identifies the input. `reason` explains the fault. See [Errors](#errors) for the enum and its other variant.
 
 **Example:**
 
@@ -290,9 +297,22 @@ pub fn braid_closure(b: &BraidWord) -> Result<PdCode, Error>
 |---|---|---|---|---|
 | `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 
-**Result:** `PdCode`. The oriented closure.
+A braid is a set of strands that cross as they go up. A braid word lists those crossings.
+`BraidWord` has private fields. Build it with
+`BraidWord::new(strands: usize, letters: &[i8]) -> Result<BraidWord, Error>`.
+It accepts 2 to 16 strands (`MAX_STRANDS`) and at most 64 letters (`MAX_LETTERS`).
+A letter is `+i` or `-i`, with `1 <= i < strands`.
+The letter `+i` puts the strand at position `i` over its neighbour at position `i + 1`.
+The letter `-i` gives the inverse crossing.
+An invalid strand count gives `Error::InvalidInput { name: "strands", reason }`.
+An invalid letter or too many letters gives `Error::InvalidInput { name: "letters", reason }`.
+Correct the count or the letters. Read the fields with `strands()`, `letters()` and `len()`.
+All counts and letters have no unit.
 
-**Errors:** A strand takes part in no letter, so the closure is not a valid diagram. Correct the input, or use a smaller diagram or word.
+
+**Result:** `PdCode`, no unit. The oriented closure.
+
+**Errors:** `Error::InvalidInput`: a strand position takes part in no letter, or the closure has no valid planar diagram code with a defined direction. Use a word that touches every strand position and gives a supported diagram. Crossing-free components cannot be represented.
 
 **Example:**
 
@@ -359,9 +379,9 @@ pub fn handle_reduce(b: &BraidWord) -> Result<BraidWord, Error>
 |---|---|---|---|---|
 | `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 
-**Result:** `BraidWord`. The handle-reduced word, with the same strand count.
+**Result:** `BraidWord`, no unit. The handle-reduced word, with the same strand count.
 
-**Errors:** The work needs more than 4096 letters. The result has more than 64 letters. Correct the input, or use a smaller diagram or word.
+**Errors:** `Error::NoValue`: the work needs more than 4096 letters, or the result needs more than 64 letters. Try a shorter word for the same braid.
 
 **Example:**
 
@@ -394,9 +414,9 @@ pub fn is_trivial_braid(b: &BraidWord) -> Result<bool, Error>
 |---|---|---|---|---|
 | `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 
-**Result:** `bool`. `true` when the braid is the identity.
+**Result:** `bool`, no unit. `true` when the braid is the identity.
 
-**Errors:** The work needs more than 4096 letters. Correct the input, or use a smaller diagram or word.
+**Errors:** `Error::NoValue`: the work needs more than 4096 letters. Try a shorter word for the same braid.
 
 **Example:**
 
@@ -429,9 +449,9 @@ pub fn braids_equal(a: &BraidWord, b: &BraidWord) -> Result<bool, Error>
 | `a` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 | `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 
-**Result:** `bool`. `true` when the two braids are equal.
+**Result:** `bool`, no unit. `true` when the two braids are equal.
 
-**Errors:** The two words have different numbers of strands. The work needs more than 4096 letters. Correct the input, or use a smaller diagram or word.
+**Errors:** `Error::InvalidInput`: the strand counts differ. Use words with the same strand count. `Error::NoValue`: reduction needs more than 4096 letters. Try shorter words for the same braids.
 
 **Example:**
 
@@ -465,9 +485,9 @@ pub fn sigma_compare(a: &BraidWord, b: &BraidWord) -> Result<Ordering, Error>
 | `a` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 | `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
 
-**Result:** `core::cmp::Ordering`: `Less`, `Equal` or `Greater`.
+**Result:** `core::cmp::Ordering`, no unit: `Less`, `Equal` or `Greater`.
 
-**Errors:** The two words have different numbers of strands. The work needs more than 4096 letters. Correct the input, or use a smaller diagram or word.
+**Errors:** `Error::InvalidInput`: the strand counts differ. Use words with the same strand count. `Error::NoValue`: reduction needs more than 4096 letters. Try shorter words for the same braids.
 
 **Example:**
 
@@ -502,8 +522,19 @@ pub fn burau_matrix(b: &BraidWord, out: &mut [LaurentPoly]) -> Result<usize, Err
 | `out` | `&mut [LaurentPoly]` | none | Buffer for the matrix, row by row. | At least strands times strands entries. |
 
 **Result:** `usize`, no unit. The count of entries written to `out`.
+The first `b.strands() * b.strands()` entries hold the matrix in row order.
+Entries after that range stay unchanged on success. If the function fails, discard the buffer contents.
 
-**Errors:** `out` is too short. A coefficient or a polynomial is too large for its type. Correct the input, or use a smaller diagram or word.
+`LaurentPoly` is a polynomial that can have negative powers. Its fields are private.
+It stores `i64` coefficients (the whole numbers in front of each power).
+It holds a span of at most 128 coefficients, including zeros between nonzero coefficients.
+`coefficients()` reads that span, from the lowest to the highest power.
+`low_exponent()` and `high_exponent()` return `Option<i32>`; both return `None` for zero.
+`coefficient(e)` reads the coefficient at power `e`, or zero outside the span.
+Coefficients and powers have no unit. The Burau matrix uses the variable `t`.
+
+
+**Errors:** `Error::InvalidInput`: `out` is too short. Provide at least `b.strands() * b.strands()` entries. `Error::NoValue`: a coefficient or a polynomial exceeds its storage limit. Try a shorter word for the same braid.
 
 **Example:**
 
@@ -536,9 +567,9 @@ pub fn alexander_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | One loop only, 0 to 20 crossings. |
 
-**Result:** `LaurentPoly` in `t`.
+**Result:** `LaurentPoly` in `t`, no unit. It is symmetric in positive and negative powers, with value 1 at `t = 1`.
 
-**Errors:** The diagram is a link. It has more than 20 crossings. A number is too large for its type. Correct the input, or use a smaller diagram or word.
+**Errors:** `Error::InvalidInput`: the diagram has more than one loop or more than 20 crossings. Use a knot diagram with at most 20 crossings. `Error::NoValue`: an intermediate value or the result exceeds storage, or the Alexander minor cannot be normalized. Try a simpler diagram of the same knot.
 
 **Example:**
 
@@ -572,9 +603,9 @@ pub fn conway_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | One loop only, 0 to 20 crossings. |
 
-**Result:** `LaurentPoly` in `z`.
+**Result:** `LaurentPoly` in `z`, no unit. It uses the variable `z = t^(1/2) - t^(-1/2)`.
 
-**Errors:** The diagram is a link. It has more than 20 crossings. A number is too large for its type, or the result has too many terms. Correct the input, or use a smaller diagram or word.
+**Errors:** `Error::InvalidInput`: the diagram has more than one loop or more than 20 crossings. Use a knot diagram with at most 20 crossings. `Error::NoValue`: an intermediate value or the result exceeds storage, or the Alexander minor cannot be normalized. Try a simpler diagram of the same knot.
 
 **Example:**
 
@@ -610,7 +641,7 @@ pub fn knot_determinant(pd: &PdCode) -> Result<u64, Error>
 
 **Result:** `u64`, no unit. The knot determinant.
 
-**Errors:** The diagram is a link. It has more than 20 crossings. The number is too large for its type. Correct the input, or use a smaller diagram or word.
+**Errors:** `Error::InvalidInput`: the diagram has more than one loop or more than 20 crossings. Use a knot diagram with at most 20 crossings. `Error::NoValue`: an intermediate value or the result exceeds storage, or the Alexander minor cannot be normalized. Try a simpler diagram of the same knot.
 
 **Example:**
 
@@ -644,7 +675,7 @@ pub fn arf_invariant(pd: &PdCode) -> Result<u8, Error>
 
 **Result:** `u8`, no unit. 0 or 1.
 
-**Errors:** The diagram is a link. It has more than 20 crossings. A number is too large for its type. Correct the input, or use a smaller diagram or word.
+**Errors:** `Error::InvalidInput`: the diagram has more than one loop or more than 20 crossings. Use a knot diagram with at most 20 crossings. `Error::NoValue`: an intermediate value or the result exceeds storage, or the Alexander minor cannot be normalized. Try a simpler diagram of the same knot.
 
 **Example:**
 
@@ -676,9 +707,9 @@ pub fn kauffman_bracket(pd: &PdCode) -> Result<LaurentPoly, Error>
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 24 crossings. |
 
-**Result:** `LaurentPoly` in `A`. Read it with `coefficient(e)`.
+**Result:** `LaurentPoly` in `A`, no unit. The unknot has bracket 1. The loop factor is `-A^2 - A^(-2)`. Read a coefficient with `coefficient(e)`.
 
-**Errors:** The diagram has more than 24 crossings. A number is too large, or the result has too many terms. Correct the input, or use a smaller diagram or word.
+**Errors:** `Error::InvalidInput`: the diagram has more than 24 crossings. Use at most 24 crossings. `Error::NoValue`: an intermediate value, a coefficient or the polynomial span exceeds storage. Try a simpler diagram of the same link.
 
 **Example:**
 
@@ -712,9 +743,9 @@ pub fn jones_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 24 crossings. |
 
-**Result:** `LaurentPoly` in `s`, where `s = t^(1/2)`.
+**Result:** `LaurentPoly` in `s`, where `s = t^(1/2)`, no unit. The unknot has value 1. The normalization is `V = (-A^3)^(-w) * bracket`, with `A = t^(-1/4)` and writhe `w`.
 
-**Errors:** The diagram has more than 24 crossings. A number is too large, or the result has too many terms. Correct the input, or use a smaller diagram or word.
+**Errors:** `Error::InvalidInput`: the diagram has more than 24 crossings. Use at most 24 crossings. `Error::NoValue`: an intermediate value, a coefficient or the polynomial span exceeds storage. Try a simpler diagram of the same link.
 
 **Example:**
 
@@ -748,9 +779,15 @@ pub fn homfly_polynomial(pd: &PdCode) -> Result<Poly2, Error>
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 20 crossings. |
 
-**Result:** `Poly2` in `v` and `z`. Read it with `coefficient(v_exp, z_exp)`.
+**Result:** `Poly2` in `v` and `z`, no unit. The unknot has value 1. The crossing rule is `v^(-1) P(L+) - v P(L-) = z P(L0)`. Here `L+` and `L-` differ at one crossing; `L0` smooths that crossing. Read it with `coefficient(v_exp, z_exp)`.
+A polynomial in two variables is a sum of terms such as `2 * v^2 * z^2`.
+`Poly2` has private fields and `i64` coefficients, with no unit.
+It stores powers of `v` in `-32..=31` and powers of `z` in `-12..=19`.
+`v_range()` and `z_range()` return `Option<(i32, i32)>`: the lowest and highest powers.
+They return `None` for the zero polynomial. `coefficient(v_exp, z_exp)` returns zero outside the stored range.
 
-**Errors:** The diagram has more than 20 crossings. A coefficient is too large. A power is outside the range. Correct the input, or use a smaller diagram or word.
+
+**Errors:** `Error::InvalidInput`: the diagram has more than 20 crossings. Use at most 20 crossings. `Error::NoValue`: a coefficient or an intermediate value overflows, or a power falls outside the `Poly2` window. Try a simpler diagram of the same link.
 
 **Example:**
 
@@ -785,7 +822,7 @@ pub fn braid_index_lower_bound(pd: &PdCode) -> Result<usize, Error>
 
 **Result:** `usize`, no unit. A lower bound of the braid index, not always the exact value.
 
-**Errors:** The diagram has more than 20 crossings. The HOMFLY-PT polynomial does not fit its type. Correct the input, or use a smaller diagram or word.
+**Errors:** `Error::InvalidInput`: the diagram has more than 20 crossings. Use at most 20 crossings. `Error::NoValue`: a coefficient or an intermediate value overflows, or a power falls outside the `Poly2` window. Try a simpler diagram of the same link. An empty HOMFLY-PT power range also gives `Error::NoValue`.
 
 **Example:**
 
@@ -817,7 +854,7 @@ pub fn is_alternating(pd: &PdCode) -> bool
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-**Result:** `bool`. `true` when the diagram alternates.
+**Result:** `bool`, no unit. `true` when the diagram alternates.
 
 **Errors:** This function gives no error.
 
@@ -885,9 +922,9 @@ pub fn remove_kinks(pd: &PdCode) -> Result<(PdCode, usize), Error>
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-**Result:** `(PdCode, usize)`. The new diagram and the count of kinks removed.
+**Result:** `(PdCode, usize)`, no unit. The first item is the new diagram. The second counts extra crossing-free circles dropped during smoothing. It does not count the removed kinks.
 
-**Errors:** A smoothing in the work does not give a valid diagram. Correct the input, or use a smaller diagram or word.
+**Errors:** `Error::InvalidInput`: a smoothing cannot form a supported diagram. Use a diagram whose intermediate smoothings have valid labels and directions.
 
 **Example:**
 
@@ -921,7 +958,7 @@ pub fn mirror(pd: &PdCode) -> PdCode
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-**Result:** `PdCode`. The mirror image.
+**Result:** `PdCode`, no unit. The mirror image.
 
 **Errors:** This function gives no error.
 
@@ -956,7 +993,7 @@ pub fn is_plus_adequate(pd: &PdCode) -> bool
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-**Result:** `bool`. `true` when the diagram is plus-adequate.
+**Result:** `bool`, no unit. `true` when the diagram is plus-adequate.
 
 **Errors:** This function gives no error.
 
@@ -990,7 +1027,7 @@ pub fn is_minus_adequate(pd: &PdCode) -> bool
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-**Result:** `bool`. `true` when the diagram is minus-adequate.
+**Result:** `bool`, no unit. `true` when the diagram is minus-adequate.
 
 **Errors:** This function gives no error.
 
@@ -1095,7 +1132,7 @@ pub fn fox_coloring_count(pd: &PdCode, p: u32) -> Result<u128, Error>
 
 **Result:** `u128`, no unit. The colouring count, with the one-colour colourings.
 
-**Errors:** `p` is not a prime below 65536. The count does not fit its type. Correct the input, or use a smaller diagram or word.
+**Errors:** `Error::InvalidInput`: `p` is not a prime below 65536. Use a prime from 2 to 65521. `Error::NoValue`: the count exceeds `u128`. Use a smaller prime, or use `is_fox_colorable` if you only need a yes or no result.
 
 **Example:**
 
@@ -1130,7 +1167,7 @@ pub fn fox_coloring_count_mod(pd: &PdCode, n: u32) -> Result<u128, Error>
 
 **Result:** `u128`, no unit. The colouring count.
 
-**Errors:** `n` is outside the range 2 to 65535. The count does not fit its type. Correct the input, or use a smaller diagram or word.
+**Errors:** `Error::InvalidInput`: `n` is outside 2 to 65535. Use a modulus in that range. `Error::NoValue`: the count exceeds `u128`. Use a smaller modulus, or use `is_fox_colorable` if you only need a yes or no result.
 
 **Example:**
 
@@ -1163,9 +1200,9 @@ pub fn is_fox_colorable(pd: &PdCode, n: u32) -> Result<bool, Error>
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 | `n` | `u32` | none | The modulus. | From 2 to 65535. |
 
-**Result:** `bool`. `true` when a Fox colouring with two or more colours exists.
+**Result:** `bool`, no unit. `true` when a Fox colouring with two or more colours exists.
 
-**Errors:** `n` is outside the range 2 to 65535. Correct the input, or use a smaller diagram or word.
+**Errors:** `Error::InvalidInput`: `n` is outside 2 to 65535. Use a modulus in that range. This function avoids count overflow.
 
 **Example:**
 
@@ -1179,7 +1216,7 @@ println!("{}", is_fox_colorable(&trefoil, 3)?);
 true
 ```
 
-**Method:** It compares the number of colourings with the number of one-colour ones.
+**Method:** It compares prime-power kernel sizes with the one-colour count without forming the full count.
 
 ### `is_tricolorable`
 
@@ -1197,7 +1234,7 @@ pub fn is_tricolorable(pd: &PdCode) -> bool
 |---|---|---|---|---|
 | `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
 
-**Result:** `bool`. `true` when a Fox 3-colouring with two or more colours exists.
+**Result:** `bool`, no unit. `true` when a Fox 3-colouring with two or more colours exists.
 
 **Errors:** This function gives no error.
 
