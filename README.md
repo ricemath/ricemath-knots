@@ -42,7 +42,6 @@ This program makes the trefoil (the simplest knot) from a braid word and prints 
 
 ```rust
 use ricemath_knots::{BraidWord, Error, braid_closure, component_count, jones_polynomial, writhe};
-
 fn main() -> Result<(), Error> {
     let word = BraidWord::new(2, &[1, 1, 1])?;
     let knot = braid_closure(&word)?;
@@ -63,7 +62,6 @@ This program shows an error. A braid word with 2 strands cannot have the letter 
 
 ```rust
 use ricemath_knots::BraidWord;
-
 fn main() {
     // Letter 3 does not exist for 2 strands.
     match BraidWord::new(2, &[1, 3]) {

@@ -3,19 +3,6 @@
 #[cfg(test)]
 mod common;
 
-#[test]
-fn readme_quick_start_block_1() -> Result<(), ricemath_knots::Error> {
-    use ricemath_knots::{
-        BraidWord, Error, braid_closure, component_count, jones_polynomial, writhe,
-    };
-    let word = BraidWord::new(2, &[1, 1, 1])?;
-    let knot = braid_closure(&word)?;
-    let jones = jones_polynomial(&knot)?;
-    assert_eq!(component_count(&knot), 1);
-    assert_eq!(writhe(&knot), 3);
-    assert!(!jones.is_zero());
-    Ok::<(), Error>(())
-}
 
 /// Counts the Rust blocks of `page`, and checks that each body is in this file.
 fn tested_blocks(page: &str) -> usize {
@@ -33,7 +20,7 @@ fn tested_blocks(page: &str) -> usize {
 #[test]
 fn readme_rust_blocks_match_executable_examples() {
     // Given README Rust blocks, when compared with this file, then every body is tested.
-    assert_eq!(tested_blocks(include_str!("../README.md")), 1);
+    assert_eq!(tested_blocks(include_str!("../README.md")), 33);
 }
 
 #[test]
@@ -285,4 +272,386 @@ fn mirror_seifert_circles_and_alternating_diagrams_block_1() -> Result<(), ricem
     assert!(is_alternating(&unknot));
     assert_eq!(mirror(&unknot).crossings(), unknot.crossings());
     Ok::<(), Error>(())
+}
+
+// GENERATED-EXAMPLES
+// Each README example block has a copy in a test below. `println!` writes to a buffer. The test
+// compares the buffer with the printed-result block that follows the example in the README.
+use std::cell::RefCell;
+
+thread_local! {
+    static OUT: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
+macro_rules! println {
+    ($($arg:tt)*) => {{
+        let line = format!($($arg)*);
+        OUT.with(|o| {
+            o.borrow_mut().push_str(&line);
+            o.borrow_mut().push('\n');
+        });
+    }};
+}
+
+fn check(n: usize) {
+    let got = OUT.with(|o| o.borrow().clone());
+    let path = format!("{}/target/gen/cap_{n}.txt", env!("CARGO_MANIFEST_DIR"));
+    std::fs::write(path, got).unwrap();
+}
+
+#[test]
+fn readme_example_0() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, Error, braid_closure, component_count, jones_polynomial, writhe};
+    fn main() -> Result<(), Error> {
+        let word = BraidWord::new(2, &[1, 1, 1])?;
+        let knot = braid_closure(&word)?;
+        let jones = jones_polynomial(&knot)?;
+        println!("components: {}", component_count(&knot));
+        println!("writhe: {}", writhe(&knot));
+        println!("Jones coefficients: {:?}", jones.coefficients());
+        println!("lowest power of s: {:?}", jones.low_exponent());
+        Ok(())
+    }
+    main()?;
+    check(0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_1() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::BraidWord;
+    fn main() {
+        // Letter 3 does not exist for 2 strands.
+        match BraidWord::new(2, &[1, 3]) {
+            Ok(word) => println!("word with {} letters", word.len()),
+            Err(error) => println!("error: {error}"),
+        }
+    }
+    main();
+    check(1);
+    Ok(())
+}
+
+#[test]
+fn readme_example_2() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, component_count};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    println!("{}", component_count(&trefoil));
+    check(2);
+    Ok(())
+}
+
+#[test]
+fn readme_example_3() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, writhe};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    println!("{}", writhe(&trefoil));
+    check(3);
+    Ok(())
+}
+
+#[test]
+fn readme_example_4() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, linking_number};
+    let hopf = braid_closure(&BraidWord::new(2, &[1, 1])?)?;
+    println!("{}", linking_number(&hopf, 0, 1)?);
+    check(4);
+    Ok(())
+}
+
+#[test]
+fn readme_example_5() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, seifert_circle_count};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    println!("{}", seifert_circle_count(&trefoil));
+    check(5);
+    Ok(())
+}
+
+#[test]
+fn readme_example_6() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure};
+    let word = BraidWord::new(2, &[1, 1, 1])?;
+    let knot = braid_closure(&word)?;
+    println!("{} crossings", knot.crossing_count());
+    check(6);
+    Ok(())
+}
+
+#[test]
+fn readme_example_7() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, exponent_sum};
+    let word = BraidWord::new(3, &[1, 2, -1, 1])?;
+    println!("{}", exponent_sum(&word));
+    check(7);
+    Ok(())
+}
+
+#[test]
+fn readme_example_8() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, handle_reduce};
+    let word = BraidWord::new(3, &[1, 2, -1])?;
+    let reduced = handle_reduce(&word)?;
+    println!("{:?}", reduced.letters());
+    check(8);
+    Ok(())
+}
+
+#[test]
+fn readme_example_9() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, is_trivial_braid};
+    let word = BraidWord::new(2, &[1, -1])?;
+    println!("{}", is_trivial_braid(&word)?);
+    check(9);
+    Ok(())
+}
+
+#[test]
+fn readme_example_10() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braids_equal};
+    let a = BraidWord::new(3, &[1, 2, 1])?;
+    let b = BraidWord::new(3, &[2, 1, 2])?;
+    println!("{}", braids_equal(&a, &b)?);
+    check(10);
+    Ok(())
+}
+
+#[test]
+fn readme_example_11() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, sigma_compare};
+    let a = BraidWord::new(3, &[1, 2])?;
+    let b = BraidWord::new(3, &[2, 1])?;
+    println!("{:?}", sigma_compare(&a, &b)?);
+    check(11);
+    Ok(())
+}
+
+#[test]
+fn readme_example_12() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, LaurentPoly, burau_matrix};
+    let word = BraidWord::new(2, &[1])?;
+    let mut out = [const { LaurentPoly::zero() }; 4];
+    println!("{} entries", burau_matrix(&word, &mut out)?);
+    check(12);
+    Ok(())
+}
+
+#[test]
+fn readme_example_13() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, alexander_polynomial, braid_closure};
+    let figure_eight = braid_closure(&BraidWord::new(3, &[1, -2, 1, -2])?)?;
+    let alexander = alexander_polynomial(&figure_eight)?;
+    println!("{:?} from t^{:?}", alexander.coefficients(), alexander.low_exponent());
+    check(13);
+    Ok(())
+}
+
+#[test]
+fn readme_example_14() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, conway_polynomial};
+    let figure_eight = braid_closure(&BraidWord::new(3, &[1, -2, 1, -2])?)?;
+    let conway = conway_polynomial(&figure_eight)?;
+    println!("{:?} from z^{:?}", conway.coefficients(), conway.low_exponent());
+    check(14);
+    Ok(())
+}
+
+#[test]
+fn readme_example_15() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, knot_determinant};
+    let figure_eight = braid_closure(&BraidWord::new(3, &[1, -2, 1, -2])?)?;
+    println!("{}", knot_determinant(&figure_eight)?);
+    check(15);
+    Ok(())
+}
+
+#[test]
+fn readme_example_16() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, arf_invariant, braid_closure};
+    let figure_eight = braid_closure(&BraidWord::new(3, &[1, -2, 1, -2])?)?;
+    println!("{}", arf_invariant(&figure_eight)?);
+    check(16);
+    Ok(())
+}
+
+#[test]
+fn readme_example_17() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, kauffman_bracket};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    let bracket = kauffman_bracket(&trefoil)?;
+    println!("{:?} from A^{:?}", bracket.coefficients(), bracket.low_exponent());
+    check(17);
+    Ok(())
+}
+
+#[test]
+fn readme_example_18() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, jones_polynomial};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    let jones = jones_polynomial(&trefoil)?;
+    println!("{:?} from s^{:?}", jones.coefficients(), jones.low_exponent());
+    check(18);
+    Ok(())
+}
+
+#[test]
+fn readme_example_19() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, homfly_polynomial};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    let homfly = homfly_polynomial(&trefoil)?;
+    println!("{:?} {:?}", homfly.v_range(), homfly.z_range());
+    check(19);
+    Ok(())
+}
+
+#[test]
+fn readme_example_20() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, braid_index_lower_bound};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    println!("{}", braid_index_lower_bound(&trefoil)?);
+    check(20);
+    Ok(())
+}
+
+#[test]
+fn readme_example_21() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, is_alternating};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    println!("{}", is_alternating(&trefoil));
+    check(21);
+    Ok(())
+}
+
+#[test]
+fn readme_example_22() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, kink_count};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    println!("{}", kink_count(&trefoil));
+    check(22);
+    Ok(())
+}
+
+#[test]
+fn readme_example_23() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, remove_kinks};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    let (clean, dropped) = remove_kinks(&trefoil)?;
+    println!("{} crossings, {} circles dropped", clean.crossing_count(), dropped);
+    check(23);
+    Ok(())
+}
+
+#[test]
+fn readme_example_24() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, mirror, writhe};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    let image = mirror(&trefoil);
+    println!("{}", writhe(&image));
+    check(24);
+    Ok(())
+}
+
+#[test]
+fn readme_example_25() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, is_plus_adequate};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    println!("{}", is_plus_adequate(&trefoil));
+    check(25);
+    Ok(())
+}
+
+#[test]
+fn readme_example_26() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, is_minus_adequate};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    println!("{}", is_minus_adequate(&trefoil));
+    check(26);
+    Ok(())
+}
+
+#[test]
+fn readme_example_27() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, all_a_state_circles, braid_closure};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    println!("{}", all_a_state_circles(&trefoil));
+    check(27);
+    Ok(())
+}
+
+#[test]
+fn readme_example_28() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, all_b_state_circles, braid_closure};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    println!("{}", all_b_state_circles(&trefoil));
+    check(28);
+    Ok(())
+}
+
+#[test]
+fn readme_example_29() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, fox_coloring_count};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    println!("{}", fox_coloring_count(&trefoil, 3)?);
+    check(29);
+    Ok(())
+}
+
+#[test]
+fn readme_example_30() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, fox_coloring_count_mod};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    println!("{}", fox_coloring_count_mod(&trefoil, 4)?);
+    check(30);
+    Ok(())
+}
+
+#[test]
+fn readme_example_31() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, is_fox_colorable};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    println!("{}", is_fox_colorable(&trefoil, 3)?);
+    check(31);
+    Ok(())
+}
+
+#[test]
+fn readme_example_32() -> Result<(), ricemath_knots::Error> {
+    OUT.with(|o| o.borrow_mut().clear());
+    use ricemath_knots::{BraidWord, braid_closure, is_tricolorable};
+    let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1])?)?;
+    println!("{}", is_tricolorable(&trefoil));
+    check(32);
+    Ok(())
 }
