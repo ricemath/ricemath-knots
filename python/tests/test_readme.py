@@ -5,13 +5,14 @@ import runpy
 import tomllib
 from pathlib import Path
 
-import pytest
-
 import pyrmathknots
+import pytest
 
 PYTHON_DIR = Path(__file__).resolve().parents[1]
 README = (PYTHON_DIR / "README.md").read_text(encoding="utf-8")
-BLOCKS = re.compile(r"^```python\n((?:(?!```).*\n)*)```\n\n[^\n`]*\n\n```text\n((?:(?!```).*\n)*)```$", re.MULTILINE)
+BLOCKS = re.compile(
+    r"^```python\n((?:(?!```).*\n)*)```\n\n[^\n`]*\n\n```text\n((?:(?!```).*\n)*)```$", re.MULTILINE
+)
 FUNCTIONS = [n for n in pyrmathknots.__all__ if n[0].islower()]
 FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 
@@ -59,7 +60,7 @@ def test_each_function_has_a_section() -> None:
 
 
 def test_readme_links_and_text() -> None:
-    """Given the readme, every link is absolute or in the page, and no repository work text occurs."""
+    """Given the readme, every link is absolute or in the page, and no work text occurs."""
     links = re.findall(r"\]\(\s*([^)\s]*)", README)
     links += re.findall(r"^\s*\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
     links += re.findall(r"(?:href|src)=[\"']([^\"']*)", README)
