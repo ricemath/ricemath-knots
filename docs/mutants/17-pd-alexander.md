@@ -1,9 +1,18 @@
-Previously uncaught: 28; killed by this row: pending measurement; equivalent: 23 (code analysis); unresolved: 5.
+Previously uncaught: 28; verified killed by this row: 0; equivalent: 23 (code analysis); unresolved: 5.
 
 Locations below use the packet's original production line numbers. Production code is unchanged.
 The full cargo-mutants 27.1.0 scan found 828 mutants and passed its baseline, but was interrupted;
 the exact 28-operator retry failed its baseline with `No space left on device`.
-A smaller scan without target copying is pending. No result from either incomplete scan is claimed.
+A smaller 13-operator scan without target copying ended with three MISSED results and ten
+unviable builds while /tmp was full: pd.rs:216:31, pd.rs:243:42, and moves.rs:90 multiplication
+survived. The first two have equivalence arguments below; the last remains unresolved.
+Unviable builds are not counted as kills. Redirecting temporary files into target could not be
+attempted because sandbox setup itself failed with ENOSPC before launching the command.
+
+The focused library and integration tests pass (the integration run took 0.96 seconds total),
+and `cargo clippy --offline --locked -j 2 -p ricemath-knots --lib --tests` passes.
+The gate first stopped on formatting, which was fixed, then failed prerequisite tests while
+/tmp was full; it has not reached GATE GREEN. Full mutation validation remains required.
 
 ## Equivalent operators
 
