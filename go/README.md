@@ -55,12 +55,14 @@ cd ricemath-knots/go
 go build ./...
 ```
 
-To use the package in your own module, add these two lines to your `go.mod`. Replace the path with the path of your checkout:
+To use the package in your own module, make a Go workspace that holds your module and the checkout. Replace the path with the path of your checkout:
 
-```text
-require ricemath.com/knots v0.0.0
-replace ricemath.com/knots => /path/to/ricemath-knots/go
+```sh
+go work init .
+go work use /path/to/ricemath-knots/go
 ```
+
+Then `import knots "ricemath.com/knots"` works in your module.
 
 - **Go version:** Go 1.24 or later.
 - **Dependencies:** none. The package needs no cgo and no other module.

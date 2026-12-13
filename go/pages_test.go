@@ -33,15 +33,15 @@ func runGoProgram(t *testing.T, source string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	mod := fmt.Sprintf("module ex\n\ngo 1.24\n\nrequire ricemath.com/knots v0.0.0\n\nreplace ricemath.com/knots => %s\n", here)
-	for name, text := range map[string]string{"go.mod": mod, "main.go": source} {
+	work := fmt.Sprintf("go 1.24\n\nuse (\n\t.\n\t%s\n)\n", here)
+	for name, text := range map[string]string{"go.mod": "module ex\n\ngo 1.24\n", "go.work": work, "main.go": source} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
 	cmd := exec.Command("go", "run", ".")
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOPROXY=off", "GOWORK=off", "GOTOOLCHAIN=local", "CGO_ENABLED=0")
+	cmd.Env = append(os.Environ(), "GOPROXY=off", "GOWORK="+filepath.Join(dir, "go.work"), "GOTOOLCHAIN=local", "CGO_ENABLED=0")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("go run failed: %v\n%s\n%s", err, out, source)
