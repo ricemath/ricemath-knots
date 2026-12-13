@@ -198,7 +198,7 @@ Three helper functions take no detail argument: `rm_knots_error_kind`, `rm_knots
 | `out` | `size_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t` Unit: none (dimensionless). Meaning: A whole number: the count of loops. The empty diagram gives 1 (the unknot).
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t`. Unit: none (dimensionless). Meaning: A whole number: the count of loops. The empty diagram gives 1 (the unknot).
 - **Errors:**
   - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -233,7 +233,7 @@ printf("%zu\n", out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: A whole number (positive, zero or negative).
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t`. Unit: none (dimensionless). Meaning: A whole number (positive, zero or negative).
 - **Errors:**
   - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -270,7 +270,7 @@ printf("%d\n", (int)out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: A whole number: half the sum of the signs of the crossings between the two loops.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t`. Unit: none (dimensionless). Meaning: A whole number: half the sum of the signs of the crossings between the two loops.
 - **Errors:**
   - `i` is not below the loop count. `j` is not below the loop count, or `j` equals `i`.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -305,7 +305,7 @@ printf("%d\n", (int)out);
 | `out` | `size_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t` Unit: none (dimensionless). Meaning: A whole number: the count of circles. The empty diagram gives 1.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t`. Unit: none (dimensionless). Meaning: A whole number: the count of circles. The empty diagram gives 1.
 - **Errors:**
   - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -375,7 +375,7 @@ show_pd(&out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: A whole number from -64 to 64.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t`. Unit: none (dimensionless). Meaning: A whole number from -64 to 64.
 - **Errors:**
   - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -445,7 +445,7 @@ strands=3 letters=
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: `true` when the braid is the identity, `false` when it is not.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t`. Unit: none (dimensionless). Meaning: 1 when the braid is the identity, 0 when it is not.
 - **Errors:**
   - The work needs more than 4096 letters.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -481,7 +481,7 @@ printf("%d\n", (int)out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: `true` when both words give the same braid.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t`. Unit: none (dimensionless). Meaning: 1 when both words give the same braid.
 - **Errors:**
   - The two words have different numbers of strands. The work needs more than 4096 letters.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -517,7 +517,7 @@ printf("%d\n", (int)out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: `Less`, `Equal` or `Greater`.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t`. Unit: none (dimensionless). Meaning: `Less`, `Equal` or `Greater`.
 - **Errors:**
   - The two words have different numbers of strands. The work needs more than 4096 letters.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -665,7 +665,7 @@ low=0 coeffs=1,0,1
 | `out` | `uint64_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `uint64_t` Unit: none (dimensionless). Meaning: A whole number. The unknot gives 1.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `uint64_t`. Unit: none (dimensionless). Meaning: A whole number. The unknot gives 1.
 - **Errors:**
   - The diagram is a link. It has more than 20 crossings. The number is too large for its type.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -700,7 +700,7 @@ printf("%llu\n", (unsigned long long)out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: 0 or 1.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t`. Unit: none (dimensionless). Meaning: 0 or 1.
 - **Errors:**
   - The diagram is a link. It has more than 20 crossings. A number is too large for its type.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -842,7 +842,7 @@ v^4 z^0: -1
 | `out` | `size_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t` Unit: none (dimensionless). Meaning: A whole number, at least 1. The unknot gives 1.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t`. Unit: none (dimensionless). Meaning: A whole number, at least 1. The unknot gives 1.
 - **Errors:**
   - The diagram has more than 20 crossings. The HOMFLY-PT polynomial does not fit its type.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -877,7 +877,7 @@ printf("%zu\n", out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: `true` or `false`. The empty diagram gives `true`.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t`. Unit: none (dimensionless). Meaning: 1 (true) or 0 (false). The empty diagram gives 1.
 - **Errors:**
   - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -912,7 +912,7 @@ printf("%d\n", (int)out);
 | `out` | `size_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t` Unit: none (dimensionless). Meaning: A whole number.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t`. Unit: none (dimensionless). Meaning: A whole number.
 - **Errors:**
   - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -1020,7 +1020,7 @@ show_pd(&out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: `true` or `false`.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t`. Unit: none (dimensionless). Meaning: 1 (true) or 0 (false).
 - **Errors:**
   - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -1055,7 +1055,7 @@ printf("%d\n", (int)out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: `true` or `false`.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t`. Unit: none (dimensionless). Meaning: 1 (true) or 0 (false).
 - **Errors:**
   - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -1090,7 +1090,7 @@ printf("%d\n", (int)out);
 | `out` | `size_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t` Unit: none (dimensionless). Meaning: A whole number. The empty diagram gives 1.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t`. Unit: none (dimensionless). Meaning: A whole number. The empty diagram gives 1.
 - **Errors:**
   - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -1125,7 +1125,7 @@ printf("%zu\n", out);
 | `out` | `size_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t` Unit: none (dimensionless). Meaning: A whole number. The empty diagram gives 1.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `size_t`. Unit: none (dimensionless). Meaning: A whole number. The empty diagram gives 1.
 - **Errors:**
   - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -1237,7 +1237,7 @@ lo=4 hi=0
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: `true` or `false`.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t`. Unit: none (dimensionless). Meaning: 1 (true) or 0 (false).
 - **Errors:**
   - `n` is outside the range 2 to 65535.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
@@ -1272,7 +1272,7 @@ printf("%d\n", (int)out);
 | `out` | `int32_t *` | none | Output. Not null. Unchanged when the call fails. | Writable, aligned, distinct from all inputs. |
 | `detail` | `rm_knots_error_detail *` | none | Optional error detail. May be `NULL`. Written once. | Aligned, writable, distinct from all other arguments. |
 
-- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t` Unit: none (dimensionless). Meaning: `true` or `false`.
+- **Result:** The function returns an `int32_t` status. On status 0 it writes the result to the output. Type: `int32_t`. Unit: none (dimensionless). Meaning: 1 (true) or 0 (false).
 - **Errors:**
   - This function has no error of its own, apart from the status codes below.
   - Status `RM_KNOTS_INVALID_INPUT` (1): an input is wrong. Read the argument position in the status and `detail.field`. Correct that argument.
