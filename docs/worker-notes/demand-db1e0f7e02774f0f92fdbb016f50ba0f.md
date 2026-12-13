@@ -6,3 +6,4 @@ The existing row already covers many listed mutants; I added last-label union an
 The requested full scan contains 828 mutants, so a complete run may exceed the session budget; focused tests and the gate have been launched. Next I will check the new witnesses and document loop termination precisely.
 The initial kink expectation was wrong (a kink smooths to two circles); I replaced it with cyclic relabellings of a 64-crossing closure. The gate reached formatting and found a blank line, now fixed.
 Focused tests pass in under one second. I interrupted the 828-mutant scan after its baseline and started an exact 28-operator scan with the new integration and private tests; the formatted gate is running again.
+The 28-operator mutation scan failed its baseline with ENOSPC in the temporary build tree; no operator results can be claimed from it. I am retrying the unresolved boundary operators without copying target artifacts and keeping the gate status visible.
