@@ -967,6 +967,7 @@ printf("dropped=%zu\n", dropped);
 
 <!-- output of capi/examples/functions.c -->
 ```text
+(no crossings)
 dropped=0
 ```
 

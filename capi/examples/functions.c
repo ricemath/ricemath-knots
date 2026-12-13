@@ -19,6 +19,7 @@ static void show_laurent(const rm_knots_laurent *p)
 }
 static void show_pd(const rm_knots_pd *d)
 {
+    if (d->count == 0) { (void)puts("(no crossings)"); return; }
     for (uint32_t k = 0; k < d->count; ++k) {
         printf("%s[%u,%u,%u,%u;%d]", k == 0 ? "" : " ", (unsigned)d->crossings[k][0], (unsigned)d->crossings[k][1],
             (unsigned)d->crossings[k][2], (unsigned)d->crossings[k][3], (int)d->signs[k]);
