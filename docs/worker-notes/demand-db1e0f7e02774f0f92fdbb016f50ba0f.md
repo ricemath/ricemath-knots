@@ -4,3 +4,4 @@ I will verify the listed mutants with the available mutation tool or temporary m
 I will document equivalent mutants and loop limits, then run the project gate.
 The existing row already covers many listed mutants; I added last-label union and local face/orientation witnesses and started focused tests. The full mutation scan is running with two workers.
 The requested full scan contains 828 mutants, so a complete run may exceed the session budget; focused tests and the gate have been launched. Next I will check the new witnesses and document loop termination precisely.
+The initial kink expectation was wrong (a kink smooths to two circles); I replaced it with cyclic relabellings of a 64-crossing closure. The gate reached formatting and found a blank line, now fixed.

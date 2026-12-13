@@ -946,5 +946,4 @@ mod mutant_tests {
         super::assign(&cr, &occ, &mut head, 3, 4);
         assert_eq!(head.get(3..=4).unwrap(), &[4, 7]);
     }
-
 }
