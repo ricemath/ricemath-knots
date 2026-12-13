@@ -39,7 +39,7 @@ fn readme_indexes_every_root_function() {
         };
         for item in items.trim_end_matches('}').split(',').map(str::trim) {
             if item.starts_with(char::is_lowercase) {
-                let row = format!("| `{item}` |");
+                let row = format!("| [`{item}`](#{item}) |");
                 assert_eq!(readme.matches(&row).count(), 1, "index row for {item}");
                 assert!(index.contains(&format!("`{item}`")), "guide map for {item}");
                 functions += 1;
@@ -216,6 +216,9 @@ fn readme_and_guide_links_resolve_inside_repository() {
         let text = std::fs::read_to_string(&page).unwrap();
         for after in text.split("](").skip(1) {
             let (target, _) = after.split_once(')').unwrap();
+            if target.starts_with("https://") {
+                continue;
+            }
             let path = target.split('#').next().unwrap();
             let resolved = if path.is_empty() {
                 page.clone()
@@ -293,10 +296,18 @@ macro_rules! println {
     }};
 }
 
+/// Returns the printed-result block that follows the `n`-th Rust example block of the README.
+fn expected(n: usize) -> &'static str {
+    let readme = include_str!("../README.md");
+    let after = readme.split("```rust\n").nth(n + 1).expect("example block");
+    let (_, rest) = after.split_once("```\n\n```text\n").expect("printed result block");
+    rest.split_once("```").expect("end of result").0
+}
+
+/// Checks the text that the running example printed against the block after it.
 fn check(n: usize) {
     let got = OUT.with(|o| o.borrow().clone());
-    let path = format!("{}/target/gen/cap_{n}.txt", env!("CARGO_MANIFEST_DIR"));
-    std::fs::write(path, got).unwrap();
+    assert_eq!(got, expected(n), "printed result of README example {n}");
 }
 
 #[test]

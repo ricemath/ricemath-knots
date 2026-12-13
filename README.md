@@ -55,7 +55,10 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-(output)
+components: 1
+writhe: 3
+Jones coefficients: [1, 0, 0, 0, 1, 0, -1]
+lowest power of s: Some(2)
 ```
 
 This program shows an error. A braid word with 2 strands cannot have the letter 3:
@@ -72,7 +75,7 @@ fn main() {
 ```
 
 ```text
-(output)
+error: invalid input letters: each letter is +-1 ..= +-(strands - 1)
 ```
 
 Read a coefficient with `jones.coefficient(e)`. The exponent `e` is the power of `s`, where `s = t^(1/2)`.
@@ -83,37 +86,37 @@ The table is the index. Each name links to its section. All numbers are dimensio
 
 | Function | What it does |
 |---|---|
-| [`component_count`](#componentcount) | Tells you how many separate loops the diagram has. |
+| [`component_count`](#component_count) | Tells you how many separate loops the diagram has. |
 | [`writhe`](#writhe) | Tells you the sum of the signs of all crossings. |
-| [`linking_number`](#linkingnumber) | Tells you how many times two loops of a link wind around each other. |
-| [`seifert_circle_count`](#seifertcirclecount) | Tells you how many circles you get when you smooth every crossing along the direction of the string. |
-| [`braid_closure`](#braidclosure) | Turns a braid into the diagram of its closed loop. |
-| [`exponent_sum`](#exponentsum) | Tells you the number of positive letters minus the number of negative letters of a braid word. |
-| [`handle_reduce`](#handlereduce) | Makes a braid word shorter without a change of the braid. |
-| [`is_trivial_braid`](#istrivialbraid) | Tells you if a braid does nothing, so that it is the same as no crossings at all. |
-| [`braids_equal`](#braidsequal) | Tells you if two braid words give the same braid, even when they look different. |
-| [`sigma_compare`](#sigmacompare) | Tells you which of two braids is smaller in the Dehornoy order. |
-| [`burau_matrix`](#buraumatrix) | Gives you the Burau matrix of a braid: a table of polynomials that describes the braid. |
-| [`alexander_polynomial`](#alexanderpolynomial) | Gives you the Alexander polynomial, a formula that is the same for the same knot. |
-| [`conway_polynomial`](#conwaypolynomial) | Gives you the Conway polynomial, the same knot formula in another letter. |
-| [`knot_determinant`](#knotdeterminant) | Gives you one whole number of a knot. |
-| [`arf_invariant`](#arfinvariant) | Tells you the Arf invariant of a knot: 0 or 1. |
-| [`kauffman_bracket`](#kauffmanbracket) | Gives you the Kauffman bracket, a raw formula that you make from the diagram. |
-| [`jones_polynomial`](#jonespolynomial) | Gives you the Jones polynomial, a well known knot formula. |
-| [`homfly_polynomial`](#homflypolynomial) | Gives you the HOMFLY-PT polynomial, a formula with two letters. |
-| [`braid_index_lower_bound`](#braidindexlowerbound) | Tells you the least number of strands that a braid needs to make this knot. |
-| [`is_alternating`](#isalternating) | Tells you if the string goes over, under, over, under all along each loop. |
-| [`kink_count`](#kinkcount) | Tells you how many small twists a diagram has. |
-| [`remove_kinks`](#removekinks) | Removes all small twists from a diagram. |
+| [`linking_number`](#linking_number) | Tells you how many times two loops of a link wind around each other. |
+| [`seifert_circle_count`](#seifert_circle_count) | Tells you how many circles you get when you smooth every crossing along the direction of the string. |
+| [`braid_closure`](#braid_closure) | Turns a braid into the diagram of its closed loop. |
+| [`exponent_sum`](#exponent_sum) | Tells you the number of positive letters minus the number of negative letters of a braid word. |
+| [`handle_reduce`](#handle_reduce) | Makes a braid word shorter without a change of the braid. |
+| [`is_trivial_braid`](#is_trivial_braid) | Tells you if a braid does nothing, so that it is the same as no crossings at all. |
+| [`braids_equal`](#braids_equal) | Tells you if two braid words give the same braid, even when they look different. |
+| [`sigma_compare`](#sigma_compare) | Tells you which of two braids is smaller in the Dehornoy order. |
+| [`burau_matrix`](#burau_matrix) | Gives you the Burau matrix of a braid: a table of polynomials that describes the braid. |
+| [`alexander_polynomial`](#alexander_polynomial) | Gives you the Alexander polynomial, a formula that is the same for the same knot. |
+| [`conway_polynomial`](#conway_polynomial) | Gives you the Conway polynomial, the same knot formula in another letter. |
+| [`knot_determinant`](#knot_determinant) | Gives you one whole number of a knot. |
+| [`arf_invariant`](#arf_invariant) | Tells you the Arf invariant of a knot: 0 or 1. |
+| [`kauffman_bracket`](#kauffman_bracket) | Gives you the Kauffman bracket, a raw formula that you make from the diagram. |
+| [`jones_polynomial`](#jones_polynomial) | Gives you the Jones polynomial, a well known knot formula. |
+| [`homfly_polynomial`](#homfly_polynomial) | Gives you the HOMFLY-PT polynomial, a formula with two letters. |
+| [`braid_index_lower_bound`](#braid_index_lower_bound) | Tells you the least number of strands that a braid needs to make this knot. |
+| [`is_alternating`](#is_alternating) | Tells you if the string goes over, under, over, under all along each loop. |
+| [`kink_count`](#kink_count) | Tells you how many small twists a diagram has. |
+| [`remove_kinks`](#remove_kinks) | Removes all small twists from a diagram. |
 | [`mirror`](#mirror) | Gives you the mirror image of a diagram. |
-| [`is_plus_adequate`](#isplusadequate) | Tells you if a diagram passes the plus adequacy test. |
-| [`is_minus_adequate`](#isminusadequate) | Tells you if a diagram passes the minus adequacy test. |
-| [`all_a_state_circles`](#allastatecircles) | Tells you how many circles you get when you smooth every crossing the A way. |
-| [`all_b_state_circles`](#allbstatecircles) | Tells you how many circles you get when you smooth every crossing the B way. |
-| [`fox_coloring_count`](#foxcoloringcount) | Tells you how many ways you can colour the edges with numbers modulo a prime so that the colour rule holds at each crossing. |
-| [`fox_coloring_count_mod`](#foxcoloringcountmod) | Tells you the same count for any modulus, not only a prime. |
-| [`is_fox_colorable`](#isfoxcolorable) | Tells you if a diagram has a colouring with at least two different colours modulo `n`. |
-| [`is_tricolorable`](#istricolorable) | Tells you if a diagram can be coloured with three colours and at least two different colours. |
+| [`is_plus_adequate`](#is_plus_adequate) | Tells you if a diagram passes the plus adequacy test. |
+| [`is_minus_adequate`](#is_minus_adequate) | Tells you if a diagram passes the minus adequacy test. |
+| [`all_a_state_circles`](#all_a_state_circles) | Tells you how many circles you get when you smooth every crossing the A way. |
+| [`all_b_state_circles`](#all_b_state_circles) | Tells you how many circles you get when you smooth every crossing the B way. |
+| [`fox_coloring_count`](#fox_coloring_count) | Tells you how many ways you can colour the edges with numbers modulo a prime so that the colour rule holds at each crossing. |
+| [`fox_coloring_count_mod`](#fox_coloring_count_mod) | Tells you the same count for any modulus, not only a prime. |
+| [`is_fox_colorable`](#is_fox_colorable) | Tells you if a diagram has a colouring with at least two different colours modulo `n`. |
+| [`is_tricolorable`](#is_tricolorable) | Tells you if a diagram can be coloured with three colours and at least two different colours. |
 
 A function that can fail returns `Result<T, Error>`. Several functions take a `PdCode` or a `BraidWord`. Read these two types first.
 
@@ -158,7 +161,7 @@ println!("{}", component_count(&trefoil));
 ```
 
 ```text
-(output)
+1
 ```
 
 - **Method:** It follows each loop from edge to edge and counts the loops.
@@ -192,7 +195,7 @@ println!("{}", writhe(&trefoil));
 ```
 
 ```text
-(output)
+3
 ```
 
 - **Method:** It adds the sign of each crossing.
@@ -228,7 +231,7 @@ println!("{}", linking_number(&hopf, 0, 1)?);
 ```
 
 ```text
-(output)
+1
 ```
 
 - **Method:** It adds the signs of the crossings that join loop `i` and loop `j`, and halves the sum.
@@ -262,7 +265,7 @@ println!("{}", seifert_circle_count(&trefoil));
 ```
 
 ```text
-(output)
+2
 ```
 
 - **Method:** It joins the edges that meet at each smoothed crossing and counts the groups.
@@ -297,7 +300,7 @@ println!("{} crossings", knot.crossing_count());
 ```
 
 ```text
-(output)
+3 crossings
 ```
 
 - **Method:** It joins the top of each strand to its bottom and numbers the edges.
@@ -331,7 +334,7 @@ println!("{}", exponent_sum(&word));
 ```
 
 ```text
-(output)
+2
 ```
 
 - **Method:** It counts the letters by sign.
@@ -366,7 +369,7 @@ println!("{:?}", reduced.letters());
 ```
 
 ```text
-(output)
+[-2, 1, 2]
 ```
 
 - **Method:** It uses Dehornoy handle reduction: it removes handles one at a time.
@@ -400,7 +403,7 @@ println!("{}", is_trivial_braid(&word)?);
 ```
 
 ```text
-(output)
+true
 ```
 
 - **Method:** It reduces the word by handle reduction and tests whether no letters stay.
@@ -436,7 +439,7 @@ println!("{}", braids_equal(&a, &b)?);
 ```
 
 ```text
-(output)
+true
 ```
 
 - **Method:** It reduces the word of `a` inverse followed by `b`, and tests whether the result is the identity.
@@ -472,7 +475,7 @@ println!("{:?}", sigma_compare(&a, &b)?);
 ```
 
 ```text
-(output)
+Less
 ```
 
 - **Method:** It reduces `a` inverse followed by `b` and reads the sign of the first letter of the result.
@@ -508,7 +511,7 @@ println!("{} entries", burau_matrix(&word, &mut out)?);
 ```
 
 ```text
-(output)
+4 entries
 ```
 
 - **Method:** It multiplies one small matrix for each letter.
@@ -543,7 +546,7 @@ println!("{:?} from t^{:?}", alexander.coefficients(), alexander.low_exponent())
 ```
 
 ```text
-(output)
+[-1, 3, -1] from t^Some(-1)
 ```
 
 - **Method:** It builds the Alexander matrix, removes one row and one column, and takes the determinant exactly.
@@ -578,7 +581,7 @@ println!("{:?} from z^{:?}", conway.coefficients(), conway.low_exponent());
 ```
 
 ```text
-(output)
+[1, 0, -1] from z^Some(0)
 ```
 
 - **Method:** It computes the Alexander polynomial and writes it in `z`.
@@ -612,7 +615,7 @@ println!("{}", knot_determinant(&figure_eight)?);
 ```
 
 ```text
-(output)
+5
 ```
 
 - **Method:** It takes the absolute value of the Alexander polynomial at -1.
@@ -646,7 +649,7 @@ println!("{}", arf_invariant(&figure_eight)?);
 ```
 
 ```text
-(output)
+1
 ```
 
 - **Method:** It reads the coefficient of `z` squared in the Conway polynomial, modulo 2.
@@ -681,7 +684,7 @@ println!("{:?} from A^{:?}", bracket.coefficients(), bracket.low_exponent());
 ```
 
 ```text
-(output)
+[1, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, -1] from A^Some(-7)
 ```
 
 - **Method:** It sums over all smoothings of all crossings. That is 2 to the power of the crossing count states.
@@ -716,7 +719,7 @@ println!("{:?} from s^{:?}", jones.coefficients(), jones.low_exponent());
 ```
 
 ```text
-(output)
+[1, 0, 0, 0, 1, 0, -1] from s^Some(2)
 ```
 
 - **Method:** It computes the bracket and multiplies it by a factor that uses the writhe.
@@ -751,7 +754,7 @@ println!("{:?} {:?}", homfly.v_range(), homfly.z_range());
 ```
 
 ```text
-(output)
+Some((2, 4)) Some((0, 2))
 ```
 
 - **Method:** It uses the skein rule: it changes a crossing and smooths it, step by step.
@@ -785,7 +788,7 @@ println!("{}", braid_index_lower_bound(&trefoil)?);
 ```
 
 ```text
-(output)
+2
 ```
 
 - **Method:** It takes the width of the `v` powers of the HOMFLY-PT polynomial, halves it and adds 1.
@@ -819,7 +822,7 @@ println!("{}", is_alternating(&trefoil));
 ```
 
 ```text
-(output)
+true
 ```
 
 - **Method:** It follows each loop and checks that each crossing swaps over and under.
@@ -853,7 +856,7 @@ println!("{}", kink_count(&trefoil));
 ```
 
 ```text
-(output)
+0
 ```
 
 - **Method:** It looks for a crossing whose two edges join each other.
@@ -888,7 +891,7 @@ println!("{} crossings, {} circles dropped", clean.crossing_count(), dropped);
 ```
 
 ```text
-(output)
+3 crossings, 0 circles dropped
 ```
 
 - **Method:** It smooths the crossing of each kink, one at a time, until none is left.
@@ -923,7 +926,7 @@ println!("{}", writhe(&image));
 ```
 
 ```text
-(output)
+-3
 ```
 
 - **Method:** It swaps the over and under strand at each crossing.
@@ -957,7 +960,7 @@ println!("{}", is_plus_adequate(&trefoil));
 ```
 
 ```text
-(output)
+true
 ```
 
 - **Method:** It smooths each crossing the A way, and tests that the two arcs at each crossing lie on different circles.
@@ -991,7 +994,7 @@ println!("{}", is_minus_adequate(&trefoil));
 ```
 
 ```text
-(output)
+true
 ```
 
 - **Method:** It smooths each crossing the B way, and tests that the two arcs at each crossing lie on different circles.
@@ -1025,7 +1028,7 @@ println!("{}", all_a_state_circles(&trefoil));
 ```
 
 ```text
-(output)
+2
 ```
 
 - **Method:** It joins the edges of each smoothing and counts the groups.
@@ -1059,7 +1062,7 @@ println!("{}", all_b_state_circles(&trefoil));
 ```
 
 ```text
-(output)
+3
 ```
 
 - **Method:** It joins the edges of each smoothing and counts the groups.
@@ -1094,7 +1097,7 @@ println!("{}", fox_coloring_count(&trefoil, 3)?);
 ```
 
 ```text
-(output)
+9
 ```
 
 - **Method:** It solves the colour rule as a set of linear equations modulo `p`.
@@ -1129,7 +1132,7 @@ println!("{}", fox_coloring_count_mod(&trefoil, 4)?);
 ```
 
 ```text
-(output)
+4
 ```
 
 - **Method:** It reduces the equations for each prime power of `n` and combines the results.
@@ -1164,7 +1167,7 @@ println!("{}", is_fox_colorable(&trefoil, 3)?);
 ```
 
 ```text
-(output)
+true
 ```
 
 - **Method:** It compares the number of colourings with the number of one-colour ones.
@@ -1198,7 +1201,7 @@ println!("{}", is_tricolorable(&trefoil));
 ```
 
 ```text
-(output)
+true
 ```
 
 - **Method:** It checks for a colouring modulo 3 that is not constant.
