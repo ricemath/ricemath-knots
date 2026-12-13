@@ -146,3 +146,29 @@ fn readme_names_the_supported_rust_version() {
     let version = version.split('"').next().unwrap();
     assert!(README.contains(&format!("Rust {version}")));
 }
+
+#[test]
+fn readme_is_checked_by_the_user_page_checker() {
+    // Given the repository README, when the gate runs this test, then the page checker accepts it.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let checker = root.join("tools/check_pages.py");
+    // The published crate omits the repository-wide page checker and the other language pages.
+    if !checker.is_file() {
+        return;
+    }
+    for arguments in [vec!["--self-test"], vec![]] {
+        let result = std::process::Command::new("python3")
+            .arg("-I")
+            .arg(&checker)
+            .args(arguments)
+            .current_dir(root)
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "page checker failed: {}{}",
+            String::from_utf8_lossy(&result.stdout),
+            String::from_utf8_lossy(&result.stderr)
+        );
+    }
+}
