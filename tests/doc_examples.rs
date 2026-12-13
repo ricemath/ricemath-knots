@@ -403,7 +403,7 @@ fn mirror_seifert_circles_and_alternating_diagrams_block_1() -> Result<(), ricem
 // GENERATED-EXAMPLES
 // Each README example block has a copy in a test below. `println!` writes to a buffer. The test
 // compares the buffer with the printed-result block that follows the example in the README.
-use std::cell::RefCell;
+use core::cell::RefCell;
 
 thread_local! {
     static OUT: RefCell<String> = const { RefCell::new(String::new()) };
@@ -456,7 +456,7 @@ fn readme_example_0() -> Result<(), ricemath_knots::Error> {
 }
 
 #[test]
-fn readme_example_1() -> Result<(), ricemath_knots::Error> {
+fn readme_example_1() {
     use ricemath_knots::BraidWord;
     fn main() {
         // Letter 3 does not exist for 2 strands.
@@ -467,7 +467,6 @@ fn readme_example_1() -> Result<(), ricemath_knots::Error> {
     }
     main();
     check(1);
-    Ok(())
 }
 
 #[test]
