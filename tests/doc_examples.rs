@@ -16,6 +16,95 @@ fn tested_blocks(page: &str) -> usize {
         .count()
 }
 
+/// Extracts each runnable example and the output block immediately after it.
+fn readme_examples(page: &str) -> Vec<(&str, &str)> {
+    page.split("```rust\n")
+        .skip(1)
+        .map(|after| {
+            let (body, after) = after.split_once("```").unwrap();
+            let after = after.trim_start();
+            let output = after.strip_prefix("```text\n").expect("example output");
+            let (output, _) = output.split_once("```").unwrap();
+            (body, output)
+        })
+        .collect()
+}
+
+/// Builds one program from the examples, with a marker between their outputs.
+fn example_program(examples: &[(&str, &str)]) -> (String, String) {
+    use core::fmt::Write;
+    let mut source = String::new();
+    let mut expected = String::new();
+    for (index, (body, output)) in examples.iter().enumerate() {
+        writeln!(source, "fn example_{index}() -> Result<(), ricemath_knots::Error> {{").unwrap();
+        source.push_str(body);
+        if body.contains("fn main() ->") {
+            source.push_str("main()?;\n");
+        } else if body.contains("fn main() {") {
+            source.push_str("main();\n");
+        }
+        source.push_str("Ok(())\n}\n");
+        writeln!(expected, "example {index}").unwrap();
+        expected.push_str(output);
+    }
+    source.push_str("fn main() -> Result<(), ricemath_knots::Error> {\n");
+    for index in 0..examples.len() {
+        writeln!(source, "println!(\"example {index}\"); example_{index}()?;").unwrap();
+    }
+    source.push_str("Ok(())\n}\n");
+    (source, expected)
+}
+
+/// Removes only the scratch directory created by this test.
+struct ExampleDirectory(std::path::PathBuf);
+
+impl Drop for ExampleDirectory {
+    fn drop(&mut self) {
+        std::fs::remove_dir_all(&self.0).unwrap();
+    }
+}
+
+#[test]
+fn readme_examples_print_the_documented_output() {
+    // Given README code and output blocks, when compiled and run, then stdout matches exactly.
+    use std::{fs, process::Command};
+    let examples = readme_examples(include_str!("../README.md"));
+    assert_eq!(examples.len(), 33);
+    let (source, expected) = example_program(&examples);
+    let scratch = ExampleDirectory(std::env::temp_dir().join(format!(
+        "ricemath-readme-examples-{}", std::process::id()
+    )));
+    fs::create_dir(&scratch.0).unwrap();
+    let library = scratch.0.join("libricemath_knots.rlib");
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    let compile_library = Command::new(&rustc)
+        .args(["--edition=2024", "--crate-name=ricemath_knots", "--crate-type=rlib"])
+        .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"))
+        .arg("-o").arg(&library).output().unwrap();
+    assert!(compile_library.status.success(), "{}", String::from_utf8_lossy(&compile_library.stderr));
+    let program = scratch.0.join("examples.rs");
+    let executable = scratch.0.join(format!("examples{}", std::env::consts::EXE_SUFFIX));
+    fs::write(&program, source).unwrap();
+    let compiled = Command::new(rustc)
+        .args(["--edition=2024", "--extern"])
+        .arg(format!("ricemath_knots={}", library.display()))
+        .arg(&program).arg("-o").arg(&executable).output().unwrap();
+    assert!(compiled.status.success(), "{}", String::from_utf8_lossy(&compiled.stderr));
+    let result = Command::new(executable).output().unwrap();
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+    assert_eq!(String::from_utf8(result.stdout).unwrap(), expected);
+}
+
+#[test]
+fn readme_output_extraction_keeps_whitespace_and_example_boundaries() {
+    // Given two examples, when extracting, then output whitespace and order stay intact.
+    let page = "```rust,ignore\nnot a program\n```\n\n```rust\nfn main() {}\n```\n\n```text\n first \n\n```\n\n```rust\nprintln!(\"next\");\n```\n\n```text\nnext\n```\n";
+    let examples = readme_examples(page);
+    assert_eq!(examples, [("fn main() {}\n", " first \n\n"), ("println!(\"next\");\n", "next\n")]);
+    let (_, expected) = example_program(&examples);
+    assert_eq!(expected, "example 0\n first \n\nexample 1\nnext\n");
+}
+
 #[test]
 fn readme_rust_blocks_match_executable_examples() {
     // Given README Rust blocks, when compared with this file, then every body is tested.
