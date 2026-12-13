@@ -1,0 +1,1177 @@
+### `component_count`
+
+**In plain words:** Tells you how many separate loops the diagram has. You need it to know if you have a knot (one loop) or a link (more loops).
+
+- **Call:**
+
+```perl
+my $result = component_count($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 64 crossings |
+
+- **Result:** integer. A whole number: the count of loops. The empty diagram gives 1 (the unknot).
+- **Errors:** None. The function does not throw.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure component_count);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+print component_count($pd), "\n";
+```
+
+```text
+1
+```
+
+- **Method:** It follows each loop from edge to edge and counts the loops.
+
+### `writhe`
+
+**In plain words:** Tells you the sum of the signs of all crossings. It shows how much the diagram twists. You need it to turn a bracket into a Jones polynomial.
+
+- **Call:**
+
+```perl
+my $result = writhe($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 64 crossings |
+
+- **Result:** integer. A whole number (positive, zero or negative).
+- **Errors:** None. The function does not throw.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure writhe);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+print writhe($pd), "\n";
+```
+
+```text
+3
+```
+
+- **Method:** It adds the sign of each crossing.
+
+### `linking_number`
+
+**In plain words:** Tells you how many times two loops of a link wind around each other. You need it when a link has two or more loops.
+
+- **Call:**
+
+```perl
+my $result = linking_number($pd, $i, $j);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 64 crossings |
+| `i` | integer | none (dimensionless) | Number of the first loop. | 0 up to the loop count minus 1; not equal to `j` |
+| `j` | integer | none (dimensionless) | Number of the second loop. | 0 up to the loop count minus 1; not equal to `i` |
+
+- **Result:** integer. A whole number: half the sum of the signs of the crossings between the two loops.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: `i` or `j` is not below the loop count, or `j` equals `i`. Correct: Give two different loop numbers, counted from 0, below the loop count.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure linking_number);
+my $w = BraidWord->new( 2, [ 1, 1 ] );
+my $pd = braid_closure($w);
+print linking_number( $pd, 0, 1 ), "\n";
+```
+
+```text
+1
+```
+
+- **Method:** It adds the signs of the crossings that join loop `i` and loop `j`, and halves the sum.
+
+### `seifert_circle_count`
+
+**In plain words:** Tells you how many circles you get when you smooth every crossing along the direction of the string. You need it for questions about the genus and the braid index.
+
+- **Call:**
+
+```perl
+my $result = seifert_circle_count($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 64 crossings |
+
+- **Result:** integer. A whole number: the count of circles. The empty diagram gives 1.
+- **Errors:** None. The function does not throw.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure seifert_circle_count);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+print seifert_circle_count($pd), "\n";
+```
+
+```text
+2
+```
+
+- **Method:** It joins the edges that meet at each smoothed crossing and counts the groups.
+
+### `braid_closure`
+
+**In plain words:** Turns a braid into the diagram of its closed loop. You need it when you have a braid and want a knot invariant.
+
+- **Call:**
+
+```perl
+my $result = braid_closure($b);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `b` | `BraidWord` object | none (dimensionless) | The braid word. | 2 to 16 strands, 0 to 64 letters; each strand must take part in a letter |
+
+- **Result:** `PdCode` object. A PD code of the closure.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: A strand takes part in no letter. Correct: Use a braid word in which each strand has a letter next to it.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+printf "%d %d\n", $pd->crossing_count, $pd->component_count;
+```
+
+```text
+3 1
+```
+
+- **Method:** It joins the top of each strand to its bottom and numbers the edges.
+
+### `exponent_sum`
+
+**In plain words:** Tells you the number of positive letters minus the number of negative letters of a braid word. You need it as a quick check of a braid.
+
+- **Call:**
+
+```perl
+my $result = exponent_sum($b);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `b` | `BraidWord` object | none (dimensionless) | The braid word. | 2 to 16 strands, 0 to 64 letters |
+
+- **Result:** integer. A whole number from -64 to 64.
+- **Errors:** None. The function does not throw.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord exponent_sum);
+my $w = BraidWord->new( 3, [ 1, -2, 1 ] );
+print exponent_sum($w), "\n";
+```
+
+```text
+1
+```
+
+- **Method:** It counts the letters by sign.
+
+### `handle_reduce`
+
+**In plain words:** Makes a braid word shorter without a change of the braid. You need it when you want a simpler word.
+
+- **Call:**
+
+```perl
+my $result = handle_reduce($b);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `b` | `BraidWord` object | none (dimensionless) | The braid word. | 2 to 16 strands, 0 to 64 letters |
+
+- **Result:** `BraidWord` object. A new braid word with the same number of strands.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::NoValue`. Cause: The work needs more than 4096 letters, or the result has more than 64 letters. Correct: Use a shorter braid word.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord handle_reduce);
+my $w = BraidWord->new( 2, [ 1, -1, 1 ] );
+my $r = handle_reduce($w);
+print join( q{,}, @{ $r->letters } ), "\n";
+```
+
+```text
+1
+```
+
+- **Method:** It uses Dehornoy handle reduction: it removes handles one at a time.
+
+### `is_trivial_braid`
+
+**In plain words:** Tells you if a braid does nothing, so that it is the same as no crossings at all. You need it to test a long word.
+
+- **Call:**
+
+```perl
+my $result = is_trivial_braid($b);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `b` | `BraidWord` object | none (dimensionless) | The braid word. | 2 to 16 strands, 0 to 64 letters |
+
+- **Result:** Perl truth value. `true` when the braid is the identity, `false` when it is not.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::NoValue`. Cause: The work needs more than 4096 letters. Correct: Use a shorter braid word.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord is_trivial_braid);
+my $w = BraidWord->new( 2, [ 1, -1 ] );
+print is_trivial_braid($w) ? "yes" : "no", "\n";
+```
+
+```text
+yes
+```
+
+- **Method:** It reduces the word by handle reduction and tests whether no letters stay.
+
+### `braids_equal`
+
+**In plain words:** Tells you if two braid words give the same braid, even when they look different. You need it to compare two words.
+
+- **Call:**
+
+```perl
+my $result = braids_equal($a, $b);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `BraidWord` object | none (dimensionless) | The first braid word. | 2 to 16 strands, 0 to 64 letters |
+| `b` | `BraidWord` object | none (dimensionless) | The second braid word. | same strand count as `a` |
+
+- **Result:** Perl truth value. `true` when both words give the same braid.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: The two words have different strand counts. Correct: Give two words with the same strand count.
+  - `Math::RiceMath::Knots::Error::NoValue`. Cause: The work needs more than 4096 letters. Correct: Use a shorter braid word.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braids_equal);
+my $w = BraidWord->new( 2, [ 1, 1, -1 ] );
+my $v = BraidWord->new( 2, [ 1 ] );
+print braids_equal( $w, $v ) ? "yes" : "no", "\n";
+```
+
+```text
+yes
+```
+
+- **Method:** It reduces the word of `a` inverse followed by `b`, and tests whether the result is the identity.
+
+### `sigma_compare`
+
+**In plain words:** Tells you which of two braids is smaller in the Dehornoy order. You need it to sort braids.
+
+- **Call:**
+
+```perl
+my $result = sigma_compare($a, $b);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `BraidWord` object | none (dimensionless) | The first braid word. | 2 to 16 strands, 0 to 64 letters |
+| `b` | `BraidWord` object | none (dimensionless) | The second braid word. | same strand count as `a` |
+
+- **Result:** integer: -1, 0 or 1. `Less`, `Equal` or `Greater`.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: The two words have different strand counts. Correct: Give two words with the same strand count.
+  - `Math::RiceMath::Knots::Error::NoValue`. Cause: The work needs more than 4096 letters. Correct: Use a shorter braid word.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord sigma_compare);
+my $w = BraidWord->new( 2, [ 1 ] );
+my $v = BraidWord->new( 2, [ 1, 1 ] );
+print sigma_compare( $w, $v ), "\n";
+```
+
+```text
+-1
+```
+
+- **Method:** It reduces `a` inverse followed by `b` and reads the sign of the first letter of the result.
+
+### `burau_matrix`
+
+**In plain words:** Gives you the Burau matrix of a braid: a table of polynomials that describes the braid. You need it for algebra work on braids.
+
+- **Call:**
+
+```perl
+my @out = (undef) x 4;
+my $count = burau_matrix( $b, \@out );
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `b` | `BraidWord` object | none (dimensionless) | The braid word. | 2 to 16 strands, 0 to 64 letters |
+| `out` | array reference | none (dimensionless) | The table that the function fills, row by row. | at least strands times strands entries |
+
+- **Result:** integer. The count of entries written. The table goes in `out`, row by row.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: `out` has fewer than strands times strands entries. Correct: Give a longer `out`.
+  - `Math::RiceMath::Knots::Error::NoValue`. Cause: A coefficient or a polynomial is too large for its type. Correct: Use a shorter braid word. `out` can be partly written.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord burau_matrix);
+my $w = BraidWord->new( 2, [ 1 ] );
+my @out = (undef) x 4;
+my $count = burau_matrix( $w, \@out );
+print "$count\n";
+for my $p (@out) {
+    printf "%d %s\n", $p->low_exponent // 0, join q{,}, @{ $p->coefficients };
+}
+```
+
+```text
+4
+0 1,-1
+1 1
+0 1
+0 
+```
+
+- **Method:** It multiplies one small matrix for each letter.
+
+### `alexander_polynomial`
+
+**In plain words:** Gives you the Alexander polynomial, a formula that is the same for the same knot. You need it to tell two knots apart.
+
+- **Call:**
+
+```perl
+my $result = alexander_polynomial($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 20 crossings; one loop only |
+
+- **Result:** `LaurentPoly` object. A Laurent polynomial in `t`. The unknot gives 1.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: The diagram is a link (more than one loop). Correct: Give a diagram of a knot, with one loop.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: The diagram has more than 20 crossings. Correct: Give a diagram with at most 20 crossings.
+  - `Math::RiceMath::Knots::Error::NoValue`. Cause: A number is too large for its type. Correct: Use a smaller diagram.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord alexander_polynomial braid_closure);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+my $p = alexander_polynomial($pd);
+printf "low=%d coeffs=%s\n", $p->low_exponent, join q{,}, @{ $p->coefficients };
+```
+
+```text
+low=-1 coeffs=1,-1,1
+```
+
+- **Method:** It builds the Alexander matrix, removes one row and one column, and takes the determinant exactly.
+
+### `conway_polynomial`
+
+**In plain words:** Gives you the Conway polynomial, the same knot formula in another letter. You need it when you want small whole numbers in front of the powers of `z`.
+
+- **Call:**
+
+```perl
+my $result = conway_polynomial($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 20 crossings; one loop only |
+
+- **Result:** `LaurentPoly` object. A polynomial in `z`. The unknot gives 1.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: The diagram is a link (more than one loop). Correct: Give a diagram of a knot, with one loop.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: The diagram has more than 20 crossings. Correct: Give a diagram with at most 20 crossings.
+  - `Math::RiceMath::Knots::Error::NoValue`. Cause: A number is too large for its type, or the result has too many terms. Correct: Use a smaller diagram. The exact result cannot be stored.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure conway_polynomial);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+my $p = conway_polynomial($pd);
+printf "low=%d coeffs=%s\n", $p->low_exponent, join q{,}, @{ $p->coefficients };
+```
+
+```text
+low=0 coeffs=1,0,1
+```
+
+- **Method:** It computes the Alexander polynomial and writes it in `z`.
+
+### `knot_determinant`
+
+**In plain words:** Gives you one whole number of a knot. You need it as a quick test: different numbers mean different knots.
+
+- **Call:**
+
+```perl
+my $result = knot_determinant($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 20 crossings; one loop only |
+
+- **Result:** string of decimal digits. A whole number. The unknot gives 1.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: The diagram is a link (more than one loop). Correct: Give a diagram of a knot, with one loop.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: The diagram has more than 20 crossings. Correct: Give a diagram with at most 20 crossings.
+  - `Math::RiceMath::Knots::Error::NoValue`. Cause: A number is too large for its type. Correct: Use a smaller diagram.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure knot_determinant);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+print knot_determinant($pd), "\n";
+```
+
+```text
+3
+```
+
+- **Method:** It takes the absolute value of the Alexander polynomial at -1.
+
+### `arf_invariant`
+
+**In plain words:** Tells you the Arf invariant of a knot: 0 or 1. You need it to tell apart some knots that other numbers do not separate.
+
+- **Call:**
+
+```perl
+my $result = arf_invariant($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 20 crossings; one loop only |
+
+- **Result:** integer: 0 or 1. 0 or 1.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: The diagram is a link (more than one loop). Correct: Give a diagram of a knot, with one loop.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: The diagram has more than 20 crossings. Correct: Give a diagram with at most 20 crossings.
+  - `Math::RiceMath::Knots::Error::NoValue`. Cause: A number is too large for its type. Correct: Use a smaller diagram.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord arf_invariant braid_closure);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+print arf_invariant($pd), "\n";
+```
+
+```text
+1
+```
+
+- **Method:** It reads the coefficient of `z` squared in the Conway polynomial, modulo 2.
+
+### `kauffman_bracket`
+
+**In plain words:** Gives you the Kauffman bracket, a raw formula that you make from the diagram. You need it as the first step of the Jones polynomial.
+
+- **Call:**
+
+```perl
+my $result = kauffman_bracket($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 24 crossings; a link is allowed |
+
+- **Result:** `LaurentPoly` object. A Laurent polynomial in `A`. The unknot gives 1.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: The diagram has more than 24 crossings. Correct: Give a diagram with at most 24 crossings.
+  - `Math::RiceMath::Knots::Error::NoValue`. Cause: A number is too large for its type, or the result has too many terms. Correct: Use a smaller diagram. The exact result cannot be stored.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure kauffman_bracket);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+my $p = kauffman_bracket($pd);
+printf "low=%d coeffs=%s\n", $p->low_exponent, join q{,}, @{ $p->coefficients };
+```
+
+```text
+low=-7 coeffs=1,0,0,0,-1,0,0,0,0,0,0,0,-1
+```
+
+- **Method:** It sums over all smoothings of all crossings. That is 2 to the power of the crossing count states.
+
+### `jones_polynomial`
+
+**In plain words:** Gives you the Jones polynomial, a well known knot formula. You need it to tell a knot from its mirror image, and to tell many knots apart.
+
+- **Call:**
+
+```perl
+my $result = jones_polynomial($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 24 crossings; a link is allowed |
+
+- **Result:** `LaurentPoly` object. A Laurent polynomial in `s`, where `s` squared is `t`. For a knot all powers are even.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: The diagram has more than 24 crossings. Correct: Give a diagram with at most 24 crossings.
+  - `Math::RiceMath::Knots::Error::NoValue`. Cause: A number is too large for its type, or the result has too many terms. Correct: Use a smaller diagram. The exact result cannot be stored.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure jones_polynomial);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+my $p = jones_polynomial($pd);
+printf "low=%d coeffs=%s\n", $p->low_exponent, join q{,}, @{ $p->coefficients };
+```
+
+```text
+low=2 coeffs=1,0,0,0,1,0,-1
+```
+
+- **Method:** It computes the bracket and multiplies it by a factor that uses the writhe.
+
+### `homfly_polynomial`
+
+**In plain words:** Gives you the HOMFLY-PT polynomial, a formula with two letters. It holds more than the Jones and Alexander formulas. You need it for a fine test of two knots.
+
+- **Call:**
+
+```perl
+my $result = homfly_polynomial($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 20 crossings; a link is allowed |
+
+- **Result:** `Poly2` object. A polynomial in `v` and `z` with exact whole coefficients. The powers of `v` run from -32 to 31, and the powers of `z` from -12 to 19.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: The diagram has more than 20 crossings. Correct: Give a diagram with at most 20 crossings.
+  - `Math::RiceMath::Knots::Error::NoValue`. Cause: A coefficient is too large, or a power is outside the range of `v` (-32 to 31) or `z` (-12 to 19). Correct: Use a smaller diagram.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure homfly_polynomial);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+my $p = homfly_polynomial($pd);
+print join( q{,}, @{ $p->v_range } ), "\n";
+print join( q{,}, @{ $p->z_range } ), "\n";
+print $p->coefficient( 2, 0 ), q{ }, $p->coefficient( 4, 0 ), "\n";
+```
+
+```text
+2,4
+0,2
+2 -1
+```
+
+- **Method:** It uses the skein rule: it changes a crossing and smooths it, step by step.
+
+### `braid_index_lower_bound`
+
+**In plain words:** Tells you the least number of strands that a braid needs to make this knot. The true number is this number or more. You need it to judge how complex a knot is.
+
+- **Call:**
+
+```perl
+my $result = braid_index_lower_bound($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 20 crossings |
+
+- **Result:** integer. A whole number, at least 1. The unknot gives 1.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: The diagram has more than 20 crossings. Correct: Give a diagram with at most 20 crossings.
+  - `Math::RiceMath::Knots::Error::NoValue`. Cause: The HOMFLY-PT polynomial does not fit its type. Correct: Use a smaller diagram.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure braid_index_lower_bound);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+print braid_index_lower_bound($pd), "\n";
+```
+
+```text
+2
+```
+
+- **Method:** It takes the width of the `v` powers of the HOMFLY-PT polynomial, halves it and adds 1.
+
+### `is_alternating`
+
+**In plain words:** Tells you if the string goes over, under, over, under all along each loop. You need it because alternating knots have simpler rules.
+
+- **Call:**
+
+```perl
+my $result = is_alternating($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 64 crossings |
+
+- **Result:** Perl truth value. `true` or `false`. The empty diagram gives `true`.
+- **Errors:** None. The function does not throw.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure is_alternating);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+print is_alternating($pd) ? "yes" : "no", "\n";
+```
+
+```text
+yes
+```
+
+- **Method:** It follows each loop and checks that each crossing swaps over and under.
+
+### `kink_count`
+
+**In plain words:** Tells you how many small twists a diagram has. You need it to see if you can make the diagram simpler.
+
+- **Call:**
+
+```perl
+my $result = kink_count($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 64 crossings |
+
+- **Result:** integer. A whole number.
+- **Errors:** None. The function does not throw.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure kink_count);
+my $w = BraidWord->new( 2, [ 1 ] );
+my $pd = braid_closure($w);
+print kink_count($pd), "\n";
+```
+
+```text
+1
+```
+
+- **Method:** It looks for a crossing whose two edges join each other.
+
+### `remove_kinks`
+
+**In plain words:** Removes all small twists from a diagram. You need it as a first step, because a diagram with fewer crossings runs faster in the other functions.
+
+- **Call:**
+
+```perl
+my ( $pd2, $extra_circles ) = remove_kinks($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 64 crossings |
+
+- **Result:** list of a `PdCode` object and an integer. A pair: the new diagram and the count of kinks that it removed.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - An error object. Cause: A smoothing in the work does not give a valid diagram. Correct: Check the diagram. Read the error text to find the cause.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure remove_kinks);
+my $w = BraidWord->new( 2, [ 1 ] );
+my $pd = braid_closure($w);
+my ( $r, $circles ) = remove_kinks($pd);
+printf "%d %d\n", $r->crossing_count, $circles;
+```
+
+```text
+0 0
+```
+
+- **Method:** It smooths the crossing of each kink, one at a time, until none is left.
+
+### `mirror`
+
+**In plain words:** Gives you the mirror image of a diagram. You need it to test if a knot is the same as its mirror image.
+
+- **Call:**
+
+```perl
+my $result = mirror($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 64 crossings |
+
+- **Result:** `PdCode` object. A new PD code with each crossing changed from over to under. The labels stay.
+- **Errors:** None. The function does not throw.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure mirror writhe);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+my $m = mirror($pd);
+printf "%d %d\n", writhe($pd), writhe($m);
+```
+
+```text
+3 -3
+```
+
+- **Method:** It swaps the over and under strand at each crossing.
+
+### `is_plus_adequate`
+
+**In plain words:** Tells you if a diagram passes the plus adequacy test. A diagram that passes it shows its crossing count in the Jones polynomial. You need it to know how good a diagram is.
+
+- **Call:**
+
+```perl
+my $result = is_plus_adequate($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 64 crossings |
+
+- **Result:** Perl truth value. `true` or `false`.
+- **Errors:** None. The function does not throw.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure is_plus_adequate);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+print is_plus_adequate($pd) ? "yes" : "no", "\n";
+```
+
+```text
+yes
+```
+
+- **Method:** It smooths each crossing the A way, and tests that the two arcs at each crossing lie on different circles.
+
+### `is_minus_adequate`
+
+**In plain words:** Tells you if a diagram passes the minus adequacy test. It is the same test with the other smoothing. You need it together with `is_plus_adequate`.
+
+- **Call:**
+
+```perl
+my $result = is_minus_adequate($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 64 crossings |
+
+- **Result:** Perl truth value. `true` or `false`.
+- **Errors:** None. The function does not throw.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure is_minus_adequate);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+print is_minus_adequate($pd) ? "yes" : "no", "\n";
+```
+
+```text
+yes
+```
+
+- **Method:** It smooths each crossing the B way, and tests that the two arcs at each crossing lie on different circles.
+
+### `all_a_state_circles`
+
+**In plain words:** Tells you how many circles you get when you smooth every crossing the A way. You need it for the adequacy tests and for the width of the bracket.
+
+- **Call:**
+
+```perl
+my $result = all_a_state_circles($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 64 crossings |
+
+- **Result:** integer. A whole number. The empty diagram gives 1.
+- **Errors:** None. The function does not throw.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord all_a_state_circles braid_closure);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+print all_a_state_circles($pd), "\n";
+```
+
+```text
+2
+```
+
+- **Method:** It joins the edges of each smoothing and counts the groups.
+
+### `all_b_state_circles`
+
+**In plain words:** Tells you how many circles you get when you smooth every crossing the B way. You need it together with `all_a_state_circles`.
+
+- **Call:**
+
+```perl
+my $result = all_b_state_circles($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 64 crossings |
+
+- **Result:** integer. A whole number. The empty diagram gives 1.
+- **Errors:** None. The function does not throw.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord all_b_state_circles braid_closure);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+print all_b_state_circles($pd), "\n";
+```
+
+```text
+3
+```
+
+- **Method:** It joins the edges of each smoothing and counts the groups.
+
+### `fox_coloring_count`
+
+**In plain words:** Tells you how many ways you can colour the edges with numbers modulo a prime so that the colour rule holds at each crossing. You need it to tell knots apart.
+
+- **Call:**
+
+```perl
+my $result = fox_coloring_count($pd, $p);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 64 crossings |
+| `p` | integer | none (dimensionless) | The number of colours. | a prime from 2 to 65535 |
+
+- **Result:** integer, or `Math::BigInt` above 2^31. A whole number. It includes the colourings that use one colour only. The unknot gives `p`.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: `p` is not a prime below 65536. Correct: Give a prime from 2 to 65535.
+  - `Math::RiceMath::Knots::Error::NoValue`. Cause: The count does not fit 128 bits. Correct: Use a smaller diagram.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure fox_coloring_count);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+print fox_coloring_count( $pd, 3 ), "\n";
+```
+
+```text
+9
+```
+
+- **Method:** It solves the colour rule as a set of linear equations modulo `p`.
+
+### `fox_coloring_count_mod`
+
+**In plain words:** Tells you the same count for any modulus, not only a prime. You need it when you work modulo 4, 6 or 9.
+
+- **Call:**
+
+```perl
+my $result = fox_coloring_count_mod($pd, $n);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 64 crossings |
+| `n` | integer | none (dimensionless) | The number of colours. | a whole number from 2 to 65535 |
+
+- **Result:** integer, or `Math::BigInt` above 2^31. A whole number. It includes the colourings that use one colour only. The unknot gives `n`.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: `n` is outside the range 2 to 65535. Correct: Give `n` from 2 to 65535.
+  - `Math::RiceMath::Knots::Error::NoValue`. Cause: The count does not fit 128 bits. Correct: Use a smaller diagram.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure fox_coloring_count_mod);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+print fox_coloring_count_mod( $pd, 6 ), "\n";
+```
+
+```text
+18
+```
+
+- **Method:** It reduces the equations for each prime power of `n` and combines the results.
+
+### `is_fox_colorable`
+
+**In plain words:** Tells you if a diagram has a colouring with at least two different colours modulo `n`. You need it for a quick yes or no.
+
+- **Call:**
+
+```perl
+my $result = is_fox_colorable($pd, $n);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 64 crossings |
+| `n` | integer | none (dimensionless) | The number of colours. | a whole number from 2 to 65535 |
+
+- **Result:** Perl truth value. `true` or `false`.
+- **Errors:** The function throws an error object. Catch it with `eval`, as the Errors section shows.
+  - `Math::RiceMath::Knots::Error::InvalidInput`. Cause: `n` is outside the range 2 to 65535. Correct: Give `n` from 2 to 65535.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure is_fox_colorable);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+print is_fox_colorable( $pd, 5 ) ? "yes" : "no", "\n";
+```
+
+```text
+no
+```
+
+- **Method:** It compares the number of colourings with the number of one-colour ones.
+
+### `is_tricolorable`
+
+**In plain words:** Tells you if a diagram can be coloured with three colours and at least two different colours. You need it to prove that a knot is not the unknot.
+
+- **Call:**
+
+```perl
+my $result = is_tricolorable($pd);
+```
+
+Module: `Math::RiceMath::Knots`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pd` | `PdCode` object | none (dimensionless) | The diagram, as a PD code (a checked list of crossings). | 0 to 64 crossings |
+
+- **Result:** Perl truth value. `true` or `false`.
+- **Errors:** None. The function does not throw.
+
+- **Example:**
+
+```perl
+use Math::RiceMath::Knots qw(BraidWord braid_closure is_tricolorable);
+my $w = BraidWord->new( 2, [ 1, 1, 1 ] );
+my $pd = braid_closure($w);
+print is_tricolorable($pd) ? "yes" : "no", "\n";
+```
+
+```text
+yes
+```
+
+- **Method:** It checks for a colouring modulo 3 that is not constant.

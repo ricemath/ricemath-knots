@@ -63,7 +63,7 @@ GOCALL = {
  "fox_coloring_count": "func FoxColoringCount(pd *PdCode, p uint32) (*big.Int, error)", "fox_coloring_count_mod": "func FoxColoringCountMod(pd *PdCode, n uint32) (*big.Int, error)",
  "is_fox_colorable": "func IsFoxColorable(pd *PdCode, n uint32) (bool, error)", "is_tricolorable": "func IsTricolorable(pd *PdCode) bool",
 }
-PERLCALL = {"remove_kinks": "my ( $pd2, $extra_circles ) = remove_kinks($pd);", "burau_matrix": "my @out;\nmy $count = burau_matrix( $b, \\@out );"}
+PERLCALL = {"remove_kinks": "my ( $pd2, $extra_circles ) = remove_kinks($pd);", "burau_matrix": "my @out = (undef) x 4;\nmy $count = burau_matrix( $b, \\@out );"}
 def perlcall(f):
     if f in PERLCALL: return PERLCALL[f]
     args = ", ".join("$" + r[0] for r in IN[f])
@@ -140,7 +140,7 @@ PLEX = {
  "is_trivial_braid": pl_w(2, "1, -1") + YN("is_trivial_braid($w)"),
  "braids_equal": pl_w(2, "1, 1, -1") + pl_w(2, "1", "$v") + YN("braids_equal( $w, $v )"),
  "sigma_compare": pl_w(2, "1") + pl_w(2, "1, 1", "$v") + PR("sigma_compare( $w, $v )"),
- "burau_matrix": pl_w(2, "1") + 'my @out;\nmy $count = burau_matrix( $w, \\@out );\nprint "$count\\n";\nfor my $p (@out) {\n    printf "%d %s\\n", $p->low_exponent // 0, join q{,}, @{ $p->coefficients };\n}\n',
+ "burau_matrix": pl_w(2, "1") + 'my @out = (undef) x 4;\nmy $count = burau_matrix( $w, \\@out );\nprint "$count\\n";\nfor my $p (@out) {\n    printf "%d %s\\n", $p->low_exponent // 0, join q{,}, @{ $p->coefficients };\n}\n',
  "alexander_polynomial": PT + ppoly("alexander_polynomial"), "conway_polynomial": PT + ppoly("conway_polynomial"),
  "knot_determinant": PT + PR("knot_determinant($pd)"), "arf_invariant": PT + PR("arf_invariant($pd)"),
  "kauffman_bracket": PT + ppoly("kauffman_bracket"), "jones_polynomial": PT + ppoly("jones_polynomial"),
