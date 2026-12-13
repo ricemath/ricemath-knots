@@ -6,3 +6,4 @@ C page generated, gate step added, running gate
 - 2026-12-13T23:52:36Z launcher: no commit for 61 s; 376 s elapsed. Files changed so far: capi/examples/functions.c, capi/examples/quick_error.c, docs/c-api.md, docs/worker-notes/demand-f479f5fada8c4d98ae5fe02b443ce1df.md, tools/gate.sh.
 lint-clean; running full gate
 - 2026-12-13T23:55:14Z launcher: no commit for 60 s; 535 s elapsed. Files changed so far: capi/examples/functions.c, capi/examples/quick_error.c, docs/c-api.md, docs/worker-notes/demand-f479f5fada8c4d98ae5fe02b443ce1df.md, tools/gate.sh.
+- 2026-12-13T23:56:19Z launcher: no commit for 63 s; 599 s elapsed. Files changed so far: capi/examples/functions.c, capi/examples/quick_error.c, docs/c-api.md, docs/worker-notes/demand-f479f5fada8c4d98ae5fe02b443ce1df.md, tools/gate.sh.
