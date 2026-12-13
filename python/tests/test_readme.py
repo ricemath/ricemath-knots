@@ -11,7 +11,7 @@ import pyrmathknots
 
 PYTHON_DIR = Path(__file__).resolve().parents[1]
 README = (PYTHON_DIR / "README.md").read_text(encoding="utf-8")
-BLOCKS = re.compile(r"^```python\n(.*?)^```\n\n[^\n`]*\n\n```text\n(.*?)^```$", re.MULTILINE | re.DOTALL)
+BLOCKS = re.compile(r"^```python\n((?:(?!```).*\n)*)```\n\n[^\n`]*\n\n```text\n((?:(?!```).*\n)*)```$", re.MULTILINE)
 FUNCTIONS = [n for n in pyrmathknots.__all__ if n[0].islower()]
 FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 
@@ -48,7 +48,7 @@ def test_readme_sections() -> None:
 
 def test_each_function_has_a_section() -> None:
     """Given the public functions, each has its own section with every field."""
-    assert len(FUNCTIONS) == 30
+    assert len(FUNCTIONS) == 31
     for name in FUNCTIONS:
         match = re.search(rf"^### `{name}`\n(.*?)(?=^### |^## )", README, re.MULTILINE | re.DOTALL)
         assert match is not None, name
@@ -67,7 +67,7 @@ def test_readme_links_and_text() -> None:
     assert all(link.startswith(("https://", "#")) for link in links)
     anchors = set(re.findall(r"^### `(\w+)`$", README, re.MULTILINE))
     assert all(link[1:] in anchors for link in links if link.startswith("#"))
-    for text in ("factory-progress", "dev-0", "owner", "path/to/", "ctypes", "pyo3", "justanyone.com"[:0] + "PLAN.md"):
+    for text in ("factory-progress", "dev-0", "owner", "path/to/", "ctypes", "pyo3", "PLAN.md"):
         assert text not in README
     assert "justanyone.com" in README
 
