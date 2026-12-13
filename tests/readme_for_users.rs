@@ -113,10 +113,15 @@ fn readme_gives_each_function_a_full_section() {
             }
             assert!(section.contains(&format!("pub fn {item}(")), "{item} call");
             assert!(section.contains("| Name | Type | Unit | Meaning | Limits |"));
-            if section.contains("-> Result<") {
+            let call = section.split_once("**Call:**").unwrap().1;
+            let call = call.split("**Inputs:**").next().unwrap();
+            if call.contains("-> Result<") {
                 let errors = section.split_once("**Errors:**").unwrap().1;
                 let errors = errors.split("**Example:**").next().unwrap();
-                assert!(errors.contains("Error::"), "{item} must name its error variants");
+                assert!(
+                    errors.contains("Error::"),
+                    "{item} must name its error variants"
+                );
             }
             functions += 1;
         }
