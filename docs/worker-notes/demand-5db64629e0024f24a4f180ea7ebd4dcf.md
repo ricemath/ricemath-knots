@@ -22,3 +22,4 @@ The editable Python binding build passed. The gate is compiling the release whee
 The release wheel built and all four wheel replay tests passed. The gate is running ctypes package tests next; both initial sandbox blockers were resolved with command environment only.
 Reproduced the retained Node failure: excel/tests/docs.test.ts:73 still expects an old README link. Python (116 tests), MATLAB, and all preceding checks passed. I will update that existing README check within the task's allowed check scope.
 Updated the stale Excel README assertion to require the absolute Excel link exactly once in the Languages line before Install. This preserves the link coverage while matching the new page layout.
+All 13 Excel tests now pass, including the formerly failing documentation assertion and the 2,410-row replay. The final full gate is running on the completed changes.
