@@ -341,6 +341,23 @@ step "C library: example of docs/c-api.md, static and shared library, output as 
   diff -u target/capi/example.expected target/capi/example.static.out
   diff -u target/capi/example.expected target/capi/example.shared.out
 
+step "C library: per-function examples and error example of docs/c-api.md, output as in the document"
+  for prog in functions quick_error; do
+    cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/$prog.c target/release/libricemath_knots_capi.a -ldl -lpthread -lm -o target/capi/$prog
+    cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/$prog.c -L target/release -lricemath_knots_capi -lm -o target/capi/$prog-shared
+    awk -v m1="<!-- output of capi/examples/$prog.c -->" -v m2="<!-- expected output of capi/examples/$prog.c -->" '
+      $0 == m1 || $0 == m2 { marked = 1; next }
+      marked && $0 == "```text" { block = 1; marked = 0; next }
+      block && $0 == "```" { block = 0; next }
+      block { print }
+    ' docs/c-api.md > target/capi/$prog.expected
+    test -s target/capi/$prog.expected
+    target/capi/$prog > target/capi/$prog.static.out || test "$prog" = quick_error
+    LD_LIBRARY_PATH=target/release target/capi/$prog-shared > target/capi/$prog.shared.out || test "$prog" = quick_error
+    diff -u target/capi/$prog.expected target/capi/$prog.static.out
+    diff -u target/capi/$prog.expected target/capi/$prog.shared.out
+  done
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 
