@@ -52,8 +52,7 @@ Math::RiceMath::Knots::Braid - the braid word type
 
 =head1 SYNOPSIS
 
-    my $b = Math::RiceMath::Knots::Braid->new( 3, [ 1, -2 ] );
-    my $i = $b->inverse;    # letters 2, -1
+    my $b = Math::RiceMath::Knots::Braid->new( 3, [ 1, -2 ] ); my $i = $b->inverse;    # letters 2, -1
 
 =head1 DESCRIPTION
 

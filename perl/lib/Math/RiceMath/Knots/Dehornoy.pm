@@ -90,8 +90,7 @@ Math::RiceMath::Knots::Dehornoy - exact braid functions
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Knots qw(BraidWord handle_reduce);
-    my $b = handle_reduce( BraidWord->new( 2, [ 1, -1 ] ) );
+    use Math::RiceMath::Knots qw(BraidWord handle_reduce); my $b = handle_reduce( BraidWord->new( 2, [ 1, -1 ] ) );
 
 =head1 DESCRIPTION
 

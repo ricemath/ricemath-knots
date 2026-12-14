@@ -108,8 +108,7 @@ Math::RiceMath::Knots::Bracket - exact bracket functions
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Knots qw(PdCode kauffman_bracket);
-    my $p = kauffman_bracket(PdCode->unknot);
+    use Math::RiceMath::Knots qw(PdCode kauffman_bracket); my $p = kauffman_bracket(PdCode->unknot);
 
 =head1 DESCRIPTION
 

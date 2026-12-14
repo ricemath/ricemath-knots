@@ -34,8 +34,7 @@ Math::RiceMath::Knots::Diagram - exact diagram functions
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Knots qw(PdCode component_count);
-    print component_count(PdCode->unknot), "\n";
+    use Math::RiceMath::Knots qw(PdCode component_count); print component_count(PdCode->unknot), "\n";
 
 =head1 DESCRIPTION
 

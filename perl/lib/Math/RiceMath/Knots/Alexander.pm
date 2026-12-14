@@ -195,8 +195,7 @@ Math::RiceMath::Knots::Alexander - Alexander and Conway polynomials, determinant
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Knots qw(PdCode alexander_polynomial);
-    my $p = alexander_polynomial(PdCode->unknot);
+    use Math::RiceMath::Knots qw(PdCode alexander_polynomial); my $p = alexander_polynomial(PdCode->unknot);
 
 =head1 DESCRIPTION
 

@@ -73,8 +73,7 @@ Math::RiceMath::Knots::Braids - closure of a braid word and its exponent sum
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Knots qw(BraidWord braid_closure);
-    my $pd = braid_closure( BraidWord->new( 2, [1] ) );
+    use Math::RiceMath::Knots qw(BraidWord braid_closure); my $pd = braid_closure( BraidWord->new( 2, [1] ) );
 
 =head1 DESCRIPTION
 

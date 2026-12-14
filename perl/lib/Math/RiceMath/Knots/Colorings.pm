@@ -264,8 +264,7 @@ Math::RiceMath::Knots::Colorings - Fox colorings of a PD code
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Knots::Colorings;
-    my $count = Math::RiceMath::Knots::Colorings::fox_coloring_count( $pd, 3 );
+    use Math::RiceMath::Knots::Colorings; my $count = Math::RiceMath::Knots::Colorings::fox_coloring_count( $pd, 3 );
 
 =head1 DESCRIPTION
 

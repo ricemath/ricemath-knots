@@ -103,7 +103,8 @@ sub Poly2       { return 'Math::RiceMath::Knots::Poly::Poly2' }
 1;
 
 __END__
- =head1 NAME
+
+=head1 NAME
 
 Math::RiceMath::Knots - exact knot and link invariants and braid operations
 
@@ -136,17 +137,13 @@ Use Perl 5.20 or later. Install with:
 
 =head1 EXPORTS
 
-Nothing is exported by default. Select names from C<@EXPORT_OK>:
+Nothing is exported by default. All names in L</FUNCTIONS> are in C<@EXPORT_OK>. The five capitalized functions return constructor class names and take no arguments. Select exports with:
 
     use Math::RiceMath::Knots qw(PdCode writhe);
 
-All names in L</FUNCTIONS> are in C<@EXPORT_OK>. The five capitalized functions return class names for constructors.
-
 =head1 FUNCTIONS
 
-Arguments are positional. A diagram argument is a checked C<PdCode> object. A braid argument is a checked C<BraidWord> object. A raw array is a constructor argument only. Component and crossing indices start at 0. Edge labels start at 1. All values have no physical unit. Treat object data as read-only.
-
-The short examples below assume that you import each function that they call. Unless an example defines its own input, use this setup:
+Arguments are positional. A diagram argument is a checked C<PdCode> object. A braid argument is a checked C<BraidWord> object. A raw array is a constructor argument only. Component and crossing indices start at 0. Edge labels start at 1. All values have no physical unit. Treat object data as read-only. The short examples below assume that you import each function that they call. Unless an example defines its own input, use this setup:
 
     my $b = BraidWord->new( 2, [ 1, 1, 1 ] );
     my $pd = braid_closure($b);
@@ -297,27 +294,15 @@ C<is_tricolorable($pd)>. Diagram: 0 to 64 crossings. Returns: Boolean. Errors: N
 
 =head1 ERRORS
 
-A failed call throws an object derived from C<Math::RiceMath::Knots::Error>. Capture C<$@> at once after C<eval>. Check C<ref> and C<isa> before reading methods.
-
-C<Math::RiceMath::Knots::Error::InvalidInput> means that an argument breaks a rule. Examples include invalid constructors, component indices, moduli, strand counts, and crossing limits. Methods C<kind>, C<name>, C<reason> and C<message> read fields with those names. C<kind> is C<InvalidInput>. C<name> identifies the argument. Correct the argument.
-
-C<Math::RiceMath::Knots::Error::NoValue> means that arithmetic, polynomial size, or braid work exceeds a limit. C<kind> is C<NoValue>. Methods C<reason> and C<message> explain the failure. C<name> is undefined. Use a smaller input. An intermediate overflow can fail even when the final value would fit.
-
-Both classes inherit C<new> to build an object from named fields. C<InvalidInput-E<gt>throw(name, reason)> and C<NoValue-E<gt>throw(reason)> throw an object. C<stringify> and string conversion return C<message>. A wrong Perl argument type can cause a Perl fault instead of one of these objects.
+A failed call throws an object derived from C<Math::RiceMath::Knots::Error>. Capture C<$@> at once after C<eval>. Check C<ref> and C<isa> before reading methods. C<Math::RiceMath::Knots::Error::InvalidInput> means that an argument breaks a rule. Examples include invalid constructors, component indices, moduli, strand counts, and crossing limits. Methods C<kind>, C<name>, C<reason> and C<message> read fields with those names. C<kind> is C<InvalidInput>. C<name> identifies the argument. Correct the argument. C<Math::RiceMath::Knots::Error::NoValue> means that arithmetic, polynomial size, or braid work exceeds a limit. C<kind> is C<NoValue>. Methods C<reason> and C<message> explain the failure. C<name> is undefined. Use a smaller input. An intermediate overflow can fail even when the final value would fit. Both classes inherit C<new> to build an object from named fields. C<InvalidInput-E<gt>throw(name, reason)> and C<NoValue-E<gt>throw(reason)> throw an object. C<stringify> and string conversion return C<message>. A wrong Perl argument type can cause a Perl fault instead of one of these objects.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Every result is exact. The largest numerical error is 0. There are no floating-point calculations. Do not convert exact results to floating-point numbers. Counts, writhe, linking number and exponent sum are Perl integers. A knot determinant is a string of decimal digits. Fox counts above 2^31 are L<Math::BigInt> objects; smaller counts are integers. Boolean results are Perl truth values. Test them for truth.
-
-C<LaurentPoly> holds at most 128 signed 64-bit coefficients, with signed 32-bit powers. C<Poly2> uses signed 64-bit coefficients. Its v powers are -32 to 31. Its z powers are -12 to 19. Overflow fails instead of rounding or wrapping.
-
-The tests compare exact results and errors with independently generated references. The Kauffman bracket and HOMFLY-PT costs grow fast with the crossing count. Crossing limits do not bound run time. Handle reduction is not a canonical normal form.
+Every result is exact. The largest numerical error is 0. There are no floating-point calculations. Do not convert exact results to floating-point numbers. Counts, writhe, linking number and exponent sum are Perl integers. A knot determinant is a string of decimal digits. Fox counts above 2^31 are L<Math::BigInt> objects; smaller counts are integers. Boolean results are Perl truth values. Test them for truth. C<LaurentPoly> holds at most 128 signed 64-bit coefficients, with signed 32-bit powers. C<Poly2> uses signed 64-bit coefficients. Its v powers are -32 to 31. Its z powers are -12 to 19. Overflow fails instead of rounding or wrapping. The tests compare exact results and errors with independently generated references. The Kauffman bracket and HOMFLY-PT costs grow fast with the crossing count. Crossing limits do not bound run time. Handle reduction is not a canonical normal form.
 
 =head1 SEE ALSO
 
-L<Math::RiceMath>, L<Math::RiceMath::Knots::Braid>, L<Math::RiceMath::Knots::Pd>, L<Math::RiceMath::Knots::Poly>, L<Math::RiceMath::Knots::Diagram>, L<Math::RiceMath::Knots::Braids>, L<Math::RiceMath::Knots::Bracket>, L<Math::RiceMath::Knots::Alexander>, L<Math::RiceMath::Knots::Homfly>, L<Math::RiceMath::Knots::Colorings>, L<Math::RiceMath::Knots::Dehornoy>, L<Math::RiceMath::Knots::Moves>, L<Math::RiceMath::Knots::Error>.
-
-L<Perl guide|https://github.com/ricemath/ricemath-knots/blob/HEAD/docs/perl.md>, L<RiceMath|https://ricemath.com/>.
+L<Math::RiceMath>, L<Math::RiceMath::Knots::Braid>, L<Math::RiceMath::Knots::Pd>, L<Math::RiceMath::Knots::Poly>, L<Math::RiceMath::Knots::Diagram>, L<Math::RiceMath::Knots::Braids>, L<Math::RiceMath::Knots::Bracket>, L<Math::RiceMath::Knots::Alexander>, L<Math::RiceMath::Knots::Homfly>, L<Math::RiceMath::Knots::Colorings>, L<Math::RiceMath::Knots::Dehornoy>, L<Math::RiceMath::Knots::Moves>, L<Math::RiceMath::Knots::Error>. L<Perl guide|https://github.com/ricemath/ricemath-knots/blob/HEAD/docs/perl.md>, L<RiceMath|https://ricemath.com/>.
 
 =head1 SUPPORT
 

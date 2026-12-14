@@ -5,7 +5,6 @@ use Test2::V0;
 use Carp         qw(croak);
 use File::Find   ();
 use File::Spec   ();
-use File::Temp   qw(tempfile);
 use FindBin      ();
 use Pod::Checker ();
 use lib "$FindBin::Bin/../lib";
@@ -48,9 +47,8 @@ for my $file ( sort @modules ) {
     }
 }
 
-my $main = read_text( File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Knots.pm' ) );
-my ($pod) = $main =~ m{^__END__\s*\n(.*)\z}xms;
-$pod //= q{};
+my $main     = read_text( File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Knots.pm' ) );
+my $pod      = ( split m{^__END__\n}xms, $main, 2 )[1] // q{};
 my @required = (
     qw(NAME VERSION SYNOPSIS DESCRIPTION INSTALLATION EXPORTS FUNCTIONS ERRORS),
     'NUMBER TYPES AND ACCURACY',
@@ -72,10 +70,7 @@ my ($synopsis) = $pod =~ m{^=head1\s+SYNOPSIS\s*\n(.*?)^=head1}xms;
 $synopsis //= q{};
 my @code = $synopsis =~ m{^([ \t]+[^\n]*\n)}xmsg;
 ok( scalar @code, 'synopsis has a verbatim code block' );
-my ( $script, $path ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
-print {$script} @code or croak "write synopsis: $!";
-close $script         or croak "close synopsis: $!";
-open my $run, '-|', $^X, '-I', $lib, $path or croak "run synopsis: $!";
+open my $run, '-|', $^X, '-I', $lib, '-e', join( q{}, @code ) or croak "run synopsis: $!";
 my $output = do { local $/ = undef; <$run> };
 ok( close($run), 'synopsis exits successfully' );
 like( $output, qr{\S}xms, 'synopsis prints results' );

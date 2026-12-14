@@ -72,8 +72,7 @@ Math::RiceMath::Knots::Moves - diagram operations
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Knots qw(PdCode mirror);
-    my $m = mirror(PdCode->unknot);
+    use Math::RiceMath::Knots qw(PdCode mirror); my $m = mirror(PdCode->unknot);
 
 =head1 DESCRIPTION
 
