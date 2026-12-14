@@ -495,10 +495,8 @@ test('Given Rust constants, when Ada declarations are read, then every value agr
   }
   assert.equal(values.size, 0, 'Ada has no unmatched numeric constants');
 });
-test('Given a completed Ada build, when the source tree is read, then it has no build products', () => {
-  for (const path of readdirSync('ada', { recursive: true })) {
-    assert.doesNotMatch(path, /\.(?:o|ali|a|lexch|bexch|cgpr|out|spark|xml)$/);
-  }
+test('Given a completed Ada build, when ada/ is read, then it has no build products', () => {
+  for (const p of readdirSync('ada', { recursive: true })) assert.doesNotMatch(p, /\.(?:o|ali|a|lexch|bexch|cgpr|out|spark|xml)$/);
 });
 JSADA
 
