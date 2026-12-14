@@ -118,8 +118,8 @@ Version v0.1.1.
     use warnings;
     use Math::RiceMath::Knots qw(BraidWord braid_closure knot_determinant);
 
-    my $word = BraidWord->new( 2, [ 1, 1, 1 ] );
-    my $pd = braid_closure($word);
+    my $b = BraidWord->new( 2, [ 1, 1, 1 ] );
+    my $pd = braid_closure($b);
     print 'crossings: ', $pd->crossing_count, "\n";
     print 'determinant: ', knot_determinant($pd), "\n";
 
@@ -137,9 +137,7 @@ Nothing is exported by default. All names in L</FUNCTIONS> are in C<@EXPORT_OK>.
 
 =head1 FUNCTIONS
 
-Arguments are positional. A diagram argument is a checked C<PdCode> object. A braid argument is a checked C<BraidWord> object. A raw array is a constructor argument only. Component and crossing indices start at 0. Edge labels start at 1. All values have no physical unit. Treat object data as read-only. The short examples below assume that you import each function that they call. Unless an example defines its own input, use this setup:
-
-    my $b = BraidWord->new( 2, [ 1, 1, 1 ] ); my $pd = braid_closure($b);
+Arguments are positional. A diagram argument is a checked C<PdCode> object. A braid argument is a checked C<BraidWord> object. A raw array is a constructor argument only. Component and crossing indices start at 0. Edge labels start at 1. All values have no physical unit. Treat object data as read-only. Examples use C<$b> and C<$pd> from L</SYNOPSIS>. Import each function used.
 
 =head2 BraidWord
 

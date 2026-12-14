@@ -35,13 +35,11 @@ for my $file ( sort @modules ) {
     is( $checker->num_warnings, 0, "$file has no POD warnings" );
     my $text = read_text($file);
     next if $file eq File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Knots.pm' );
-
     for my $section (qw(NAME SYNOPSIS DESCRIPTION AUTHOR LICENSE)) {
         my ($body) = $text =~ m{^=head1[ \t]+\Q$section\E[ \t]*\n(.*?)(?=^=head1\b|^=cut\b|\z)}xms;
         ok( defined $body && $body =~ m{\S}xms, "$file has nonempty $section" );
     }
 }
-
 my $main     = read_text( File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Knots.pm' ) );
 my $pod      = ( split m{^__END__\n}xms, $main, 2 )[1] // q{};
 my @required = (
@@ -71,6 +69,5 @@ unlike( $output, qr{\A\s*\Q$version\E\s*\z}xms, 'synopsis does more than print V
 $version =~ s{\Av}{}xms;
 my $changes = read_text( File::Spec->catfile( $dist, 'Changes' ) );
 like( $changes, qr{(?<![\d.])v?\Q$version\E(?![\d.])}xms, 'Changes has current version' );
-
 done_testing;
 1;
