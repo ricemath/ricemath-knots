@@ -200,7 +200,7 @@ subtest 'fresh points replay' => sub {
         Fixture::checkout_only( $FRESH_FUNCTIONS, 0 ),
         'functions with fresh rows'
     );
-    ok( !Fixture::in_checkout() || ( $counts{arf_invariant} && $counts{fox_coloring_count_mod} ),
+    ok( Fixture::checkout_only( $counts{arf_invariant} && $counts{fox_coloring_count_mod}, 1 ),
         'arf and coloring mod rows' );
     my $total = 0;
     $total += $_ for values %counts;
