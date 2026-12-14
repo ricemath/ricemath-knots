@@ -101,6 +101,14 @@
 
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
+12. Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`).
+    The crate has no library dependency; tests use AUnit. Keep the Ada steps of
+    `tools/gate.sh` green. Write a lint exception as
+    `pragma Annotate (GNATcheck, Exempt_On, "rule", "reason");` and end its
+    smallest scope with `pragma Annotate (GNATcheck, Exempt_Off, "rule");`.
+    Keep exact integer types. Use `SPARK_Mode => On` except for float arithmetic;
+    each `Off` unit needs a one-line reason. Build only under `target/ada`.
+
 ## 7. Where things are
 
 | Path | Content |

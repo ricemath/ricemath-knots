@@ -397,6 +397,52 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+step "Ada: gate regression tests"
+node --test ada/tests/gate.mjs
+
+# BEGIN ADA
+export ADA_BUILD_ROOT="$PWD/target/ada"
+step "Ada: build with warnings as errors"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -p -j2 -P ada/ricemath_knots.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+
+step "Ada: gnatformat --check"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
+else
+  echo "SKIPPED: gnatformat"
+fi
+
+step "Ada: gnatcheck"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+  gnatcheck -P ada/ricemath_knots.gpr -U -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck"
+fi
+
+step "Ada: SPARK silver proof, level 2"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
+  gnatprove -P ada/ricemath_knots.gpr -j2 --level=2 --mode=silver --checks-as-errors=on --no-subprojects -U
+else
+  echo "SKIPPED: gnatprove"
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1; then
+  if gprls -P aunit >/dev/null 2>&1; then
+    gprbuild -p -j2 -P ada/tests/knots_tests.gpr
+    "$ADA_BUILD_ROOT/bin/run_tests"
+  else
+    echo "SKIPPED: AUnit"
+  fi
+else
+  echo "SKIPPED: AUnit"
+fi
+# END ADA
+
 PERL_FILES="$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)"
 PERL_PMS="$(find perl -type f -name '*.pm' | sort)"
 

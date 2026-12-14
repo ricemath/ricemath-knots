@@ -7,6 +7,8 @@ with Ricemath_Knots;
 package body Knots_Tests is
    type Case_Type is new AUnit.Test_Fixtures.Test_Fixture with null record;
 
+   procedure Equal (Actual, Expected : Integer; Message : String);
+
    procedure Equal (Actual, Expected : Integer; Message : String) is
    begin
       AUnit.Assertions.Assert (Actual = Expected, Message);

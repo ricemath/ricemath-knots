@@ -48,6 +48,6 @@ test('Given Cargo version, when Ada manifests and API are read, then all agree',
   for (const path of ['ada/alire.toml', 'ada/tests/alire.toml']) {
     assert.equal(readFileSync(path, 'utf8').match(/^version = "([^"]+)"/m)[1], version);
   }
-  assert.equal(readFileSync('ada/src/ricemath_knots.ads', 'utf8').match(/Version : constant String := "([^"]+)"/)[1], version);
+  assert.equal(readFileSync('ada/src/ricemath_knots.ads', 'utf8').match(/Version\s*:\s*constant String := "([^"]+)"/)[1], version);
   assert.doesNotMatch(readFileSync('ada/alire.toml', 'utf8'), /depends-on/);
 });

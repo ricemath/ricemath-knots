@@ -3,3 +3,4 @@ I will write AUnit checks first, then implement the error and result declaration
 I will add all Ada gate steps and keep build output under target/ada.
 I will run the focused checks and the project gate, recording missing tools.
 AUnit tests failed first because Ricemath_Knots was absent; added exact fixed-size types and error values, now compiling with strict switches.
+Added all Ada gate steps and missing-tool regression checks; compiling AUnit and checking SPARK silver proofs before the full gate.
