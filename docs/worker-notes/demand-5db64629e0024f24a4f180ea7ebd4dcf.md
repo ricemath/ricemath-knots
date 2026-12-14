@@ -8,3 +8,4 @@ The updated focused suite passes all 57 tests. The full gate continues through t
 The gate stopped at Staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME in /tmp, without changing repository configuration.
 The rerun passed Rust, no_std, documentation, and C checks again, and has reached Go lint with the writable temporary cache. The page checker also reports check_pages: ok.
 Go lint reports zero issues, and Go race tests and benchmark checks pass. The gate is now checking cross builds before the remaining bindings.
+Go lint and tests passed. The isolated Go-module check failed because git archive through the launcher shim produced an invalid tar stream; I will rerun with system Git first on PATH and keep the writable cache.
