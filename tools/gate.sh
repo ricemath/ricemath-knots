@@ -397,7 +397,6 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
-step "Ada: build, format, lint, prove and AUnit"
 # ADA STEPS BEGIN
 export ADA_BUILD_ROOT="$PWD/target/ada"
 step "Ada: build with warnings as errors"
@@ -425,13 +424,9 @@ else
   echo "SKIPPED: gnatprove"
 fi
 step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1; then
-  if gprls -P ada/ricemath_knots.gpr -XADA_TESTS=true --implicit-with=aunit -s >/dev/null 2>&1; then
-    gprbuild -p -j2 -P ada/ricemath_knots.gpr -XADA_TESTS=true --implicit-with=aunit
-    "$ADA_BUILD_ROOT/bin/run_tests"
-  else
-    echo "SKIPPED: AUnit"
-  fi
+if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/ricemath_knots.gpr -XADA_TESTS=true --implicit-with=aunit -s >/dev/null 2>&1; then
+  gprbuild -p -j2 -P ada/ricemath_knots.gpr -XADA_TESTS=true --implicit-with=aunit
+  "$ADA_BUILD_ROOT/bin/run_tests"
 else
   echo "SKIPPED: AUnit"
 fi

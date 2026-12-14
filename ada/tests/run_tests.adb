@@ -3,7 +3,6 @@ with AUnit.Assertions;
 with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
 with Ricemath_Knots;
-
 with AUnit.Test_Suites;
 with Ada.Command_Line;
 with AUnit.Run;
@@ -11,13 +10,6 @@ with AUnit.Reporter.Text;
 
 procedure Run_Tests is
    type Case_Type is new AUnit.Test_Fixtures.Test_Fixture with null record;
-
-   procedure Equal (Actual, Expected : Integer; Message : String);
-
-   procedure Equal (Actual, Expected : Integer; Message : String) is
-   begin
-      AUnit.Assertions.Assert (Actual = Expected, Message);
-   end Equal;
 
    generic
       type Real is digits <>;
@@ -59,22 +51,19 @@ procedure Run_Tests is
         (not Bad.Has_Value and then Display (Bad.Fault) = "invalid input x: r",
          "error result");
       --  Given public constants, when read, then exact Rust values are kept.
-      Equal (Max_Crossings, 64, "Max_Crossings");
-      Equal (Max_Strands, 16, "Max_Strands");
-      Equal (Max_Letters, 64, "Max_Letters");
-      Equal (Laurent_Terms, 128, "Laurent_Terms");
-      Equal (Poly2_V_Min, -32, "Poly2_V_Min");
-      Equal (Poly2_V_Max, 31, "Poly2_V_Max");
-      Equal (Poly2_Z_Min, -12, "Poly2_Z_Min");
-      Equal (Poly2_Z_Max, 19, "Poly2_Z_Max");
-      Equal (Max_Alexander_Crossings, 20, "Max_Alexander_Crossings");
-      Equal (Max_Bracket_Crossings, 24, "Max_Bracket_Crossings");
-      Equal (Max_Homfly_Crossings, 20, "Max_Homfly_Crossings");
-      Equal (Max_Work_Letters, 4096, "Max_Work_Letters");
+      Assert (Max_Crossings = 64, "Max_Crossings");
+      Assert (Max_Strands = 16, "Max_Strands");
+      Assert (Max_Letters = 64, "Max_Letters");
+      Assert (Laurent_Terms = 128, "Laurent_Terms");
+      Assert (Poly2_V_Min = -32, "Poly2_V_Min");
+      Assert (Poly2_V_Max = 31, "Poly2_V_Max");
+      Assert (Poly2_Z_Min = -12, "Poly2_Z_Min");
+      Assert (Poly2_Z_Max = 19, "Poly2_Z_Max");
+      Assert (Max_Alexander_Crossings = 20, "Max_Alexander_Crossings");
+      Assert (Max_Bracket_Crossings = 24, "Max_Bracket_Crossings");
+      Assert (Max_Homfly_Crossings = 20, "Max_Homfly_Crossings");
+      Assert (Max_Work_Letters = 4096, "Max_Work_Letters");
    end Check_Instance;
-
-   procedure Check_Float (Test : in out Case_Type);
-   procedure Check_Long_Float (Test : in out Case_Type);
 
    procedure Check_Float (Test : in out Case_Type) is
       pragma Unreferenced (Test);
@@ -91,8 +80,6 @@ procedure Run_Tests is
    end Check_Long_Float;
 
    package Caller is new AUnit.Test_Caller (Case_Type);
-
-   function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
