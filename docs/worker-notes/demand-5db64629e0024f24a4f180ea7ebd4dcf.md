@@ -32,3 +32,4 @@ Final gate: Python binding lint and unit tests pass. Editable and release packag
 Final gate: editable Python binding and release wheel builds completed. Waiting for installed-package replay and the remaining platform checks.
 Final gate: four wheel replay tests and all 116 ctypes tests pass. MATLAB lint passes and Octave tests are running; Excel and XLL remain.
 Final gate: MATLAB/Octave reports zero failures, all 13 Excel tests pass, and the add-in builds. XLL cross-build passed; its lint and Wine harness are the last checks.
+The final XLL Wine harness could not start because /run/user/1000 is read-only. All earlier gate checks passed, including the retained Excel failure. Rerunning with XDG_RUNTIME_DIR in /tmp as well as the established cache and system Git settings.
