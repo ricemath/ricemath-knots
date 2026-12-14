@@ -397,11 +397,10 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
-step "Ada: gate regression tests"
-node --test ada/tests/gate.mjs
-
 step "Ada: build, format, lint, prove and AUnit"
 bash ada/gate.sh
+step "Ada: gate regression tests"
+node --test ada/tests/gate.mjs
 
 PERL_FILES="$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)"
 PERL_PMS="$(find perl -type f -name '*.pm' | sort)"

@@ -24,6 +24,10 @@ package body Knots_Tests is
       use AUnit.Assertions;
       File  : Ada.Text_IO.File_Type;
       Found : Boolean := False;
+      package Integer_Results is new Results (Integer);
+      Good  : constant Integer_Results.Result := (True, No_Value, 0, 0, 42);
+      Bad   : constant Integer_Results.Result :=
+        (False, Invalid_Input, 1, 1, (Invalid_Input, 1, 1, "r", "x"));
    begin
       --  Given Cargo.toml, when Version is read, then the versions agree.
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "Cargo.toml");
@@ -44,6 +48,11 @@ package body Knots_Tests is
          "empty invalid input text");
       Assert
         (Display ((No_Value, 0, 0, "")) = "no value: ", "empty no value text");
+      --  Given result variants, when read, then only their branch is used.
+      Assert (Good.Has_Value and then Good.Value = 42, "success result");
+      Assert
+        (not Bad.Has_Value and then Display (Bad.Fault) = "invalid input x: r",
+         "error result");
       --  Given public constants, when read, then exact Rust values are kept.
       Equal (Max_Crossings, 64, "Max_Crossings");
       Equal (Max_Strands, 16, "Max_Strands");

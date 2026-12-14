@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 
 const block = readFileSync('ada/gate.sh', 'utf8');
@@ -49,4 +49,24 @@ test('Given Cargo version, when Ada manifests and API are read, then all agree',
   }
   assert.equal(readFileSync('ada/src/ricemath_knots.ads', 'utf8').match(/Version\s*:\s*constant String := "([^"]+)"/)[1], version);
   assert.doesNotMatch(readFileSync('ada/alire.toml', 'utf8'), /depends-on/);
+});
+
+test('Given Rust constants, when Ada declarations are read, then every value agrees', () => {
+  const ada = readFileSync('ada/src/ricemath_knots.ads', 'utf8');
+  const values = new Map([...ada.matchAll(/(\w+)\s*:\s*constant := (-?\d+);/g)]
+    .map((match) => [match[1].toUpperCase(), Number(match[2])]));
+  for (const module of ['pd', 'braid', 'poly', 'alexander', 'bracket', 'homfly', 'dehornoy']) {
+    const rust = readFileSync(`src/${module}.rs`, 'utf8');
+    for (const match of rust.matchAll(/pub const (\w+): \w+ = (-?\d+);/g)) {
+      assert.equal(values.get(match[1]), Number(match[2]), match[1]);
+      values.delete(match[1]);
+    }
+  }
+  assert.equal(values.size, 0, 'Ada must have no unmatched numeric constants');
+});
+
+test('Given a completed Ada build, when the source tree is read, then it has no build products', () => {
+  for (const path of readdirSync('ada', { recursive: true })) {
+    assert.doesNotMatch(path, /\.(?:o|ali|a|lexch|bexch|cgpr|out|spark|xml)$/);
+  }
 });
