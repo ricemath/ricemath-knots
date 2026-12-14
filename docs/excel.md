@@ -274,7 +274,7 @@ Leave the spill cells empty. Older Excel releases can require an array formula.
 
 **Result:** All values have no unit. One row of numeric cells or exact digit text: low exponent, coefficient count, then coefficients in increasing exponent order in `t`. At most 128 terms.
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The diagram is a link. It has more than 20 crossings. A number is too large for its type. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The diagram is a link. It has more than 20 crossings. A number is too large for its type. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors). Use a diagram with one component and at most 20 crossings.
 
 **Example:**
 
@@ -355,7 +355,7 @@ Leave the spill cells empty. Older Excel releases can require an array formula.
 
 **Result:** All values have no unit. A numeric cell. 0 or 1.
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The diagram is a link. It has more than 20 crossings. A number is too large for its type. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The diagram is a link. It has more than 20 crossings. A number is too large for its type. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors). Use a diagram with one component and at most 20 crossings.
 
 **Example:**
 
@@ -382,7 +382,7 @@ Leave the spill cells empty. Older Excel releases can require an array formula.
 
 **Result:** All values have no unit. One numeric row: crossing count c, then 4c labels in row order, then c signs (+1 or -1). Reshape the labels to c-by-4 before reuse.
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: A strand takes part in no letter, so the closure is not a valid diagram. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: A strand takes part in no letter, so the closure is not a valid diagram. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors). Include every strand in at least one crossing.
 
 **Example:**
 
@@ -409,7 +409,7 @@ Leave the spill cells empty. Older Excel releases can require an array formula.
 
 **Result:** All values have no unit. A numeric cell. A whole number, at least 1. The unknot gives 1.
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The diagram has more than 20 crossings. The HOMFLY-PT polynomial does not fit its type. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The diagram has more than 20 crossings. The HOMFLY-PT polynomial does not fit its type. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
 
 **Example:**
 
@@ -437,7 +437,7 @@ Leave the spill cells empty. Older Excel releases can require an array formula.
 
 **Result:** All values have no unit. Office add-in: a TRUE or FALSE cell. XLL: numeric 0 (false) or 1 (true).
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The two words have different numbers of strands. The work needs more than 4096 letters. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The two words have different numbers of strands. The work needs more than 4096 letters. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors). Use the same strand count for both braids.
 
 **Example:**
 
@@ -464,7 +464,7 @@ TRUE
 
 **Result:** All values have no unit. One row of strands-squared Laurent rows in matrix row order. Each entry has low exponent, coefficient count, then coefficients in t; at most 128 terms per entry.
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: `out` is too short. A coefficient or a polynomial is too large for its type. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: A coefficient or a polynomial is too large for its type. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
 
 **Example:**
 
@@ -518,7 +518,7 @@ TRUE
 
 **Result:** All values have no unit. One row of numeric cells or exact digit text: low exponent, coefficient count, then coefficients in increasing exponent order in `z`. At most 128 terms.
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The diagram is a link. It has more than 20 crossings. A number is too large for its type, or the result has too many terms. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The diagram is a link. It has more than 20 crossings. A number is too large for its type, or the result has too many terms. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors). Use a diagram with one component and at most 20 crossings.
 
 **Example:**
 
@@ -573,7 +573,7 @@ TRUE
 
 **Result:** All values have no unit. A numeric cell or exact decimal digit text for a large integer. A whole number. It includes the colourings that use one colour only. The unknot gives `p`.
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: `p` is not a prime below 65536. The count does not fit its type. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: `p` is not a prime below 65536. The count does not fit its type. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors). Use a prime modulus from 2 to 65535.
 
 **Example:**
 
@@ -601,7 +601,7 @@ TRUE
 
 **Result:** All values have no unit. A numeric cell or exact decimal digit text for a large integer. A whole number. It includes the colourings that use one colour only. The unknot gives `n`.
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: `n` is outside the range 2 to 65535. The count does not fit its type. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: `n` is outside the range 2 to 65535. The count does not fit its type. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors). Use an integer modulus from 2 to 65535.
 
 **Example:**
 
@@ -628,7 +628,7 @@ TRUE
 
 **Result:** All values have no unit. One numeric row: strand count, letter count, then signed letters. Remove the letter-count cell before reuse as a braid input.
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The work needs more than 4096 letters. The result has more than 64 letters. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The work needs more than 4096 letters. The result has more than 64 letters. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
 
 **Example:**
 
@@ -655,7 +655,7 @@ TRUE
 
 **Result:** All values have no unit. Office add-in: one row of 2048 coefficients (numbers or digit text), in v=-32..31 order, with z=-12..19 inside each v group. XLL: nonzero term count, then (v exponent, z exponent, coefficient) triples in that order.
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The diagram has more than 20 crossings. A coefficient is too large. A power is outside the range. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The diagram has more than 20 crossings. A coefficient is too large. A power is outside the range. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
 
 **Example:**
 
@@ -710,7 +710,7 @@ TRUE
 
 **Result:** All values have no unit. Office add-in: a TRUE or FALSE cell. XLL: numeric 0 (false) or 1 (true).
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: `n` is outside the range 2 to 65535. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: `n` is outside the range 2 to 65535. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors). Use an integer modulus from 2 to 65535.
 
 **Example:**
 
@@ -845,7 +845,7 @@ FALSE
 
 **Result:** All values have no unit. One row of numeric cells or exact digit text: low exponent, coefficient count, then coefficients in increasing exponent order in `s = t^(1/2)`. At most 128 terms.
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The diagram has more than 24 crossings. A number is too large, or the result has too many terms. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The diagram has more than 24 crossings. A number is too large, or the result has too many terms. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
 
 **Example:**
 
@@ -872,7 +872,7 @@ FALSE
 
 **Result:** All values have no unit. One row of numeric cells or exact digit text: low exponent, coefficient count, then coefficients in increasing exponent order in `A`. At most 128 terms.
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The diagram has more than 24 crossings. A number is too large, or the result has too many terms. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The diagram has more than 24 crossings. A number is too large, or the result has too many terms. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
 
 **Example:**
 
@@ -926,7 +926,7 @@ FALSE
 
 **Result:** All values have no unit. A numeric cell or exact decimal digit text for a large integer. A whole number. The unknot gives 1.
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The diagram is a link. It has more than 20 crossings. The number is too large for its type. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The diagram is a link. It has more than 20 crossings. The number is too large for its type. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors). Use a diagram with one component and at most 20 crossings.
 
 **Example:**
 
@@ -955,7 +955,7 @@ FALSE
 
 **Result:** All values have no unit. A numeric cell. A whole number: half the sum of the signs of the crossings between the two loops.
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: `i` is not below the loop count. `j` is not below the loop count, or `j` equals `i`. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: `i` is not below the loop count. `j` is not below the loop count, or `j` equals `i`. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors). Choose two different component indices below the component count.
 
 **Example:**
 
@@ -1010,7 +1010,7 @@ For this example only, set A1:D2 from `=KNOTS.BRAID_CLOSURE({2,1,1})` and use A1
 
 **Result:** All values have no unit. One numeric row: crossing count c, then 4c labels in row order, then c signs (+1 or -1). Reshape the labels to c-by-4 before reuse. The last cell is the count of dropped crossing-free circles, less one for an empty result. It is not the number of removed kinks.
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: A smoothing in the work does not give a valid diagram. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: A smoothing in the work does not give a valid diagram. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors). Supply a valid oriented diagram whose kink smoothings remain valid.
 
 **Example:**
 
@@ -1065,7 +1065,7 @@ For this example only, set A1:D2 from `=KNOTS.BRAID_CLOSURE({2,1,1})` and use A1
 
 **Result:** All values have no unit. A numeric cell. -1 means less, 0 means equal, 1 means greater.
 
-**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The two words have different numbers of strands. The work needs more than 4096 letters. Correct the modulus, component indices or strand counts where applicable. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors).
+**Errors:** `#NUM!`: correct the range shape, integer labels, diagram or braid rules in the table. Function limits: The two words have different numbers of strands. The work needs more than 4096 letters. Reduce the problem when a work or arithmetic limit is reached. `#VALUE!`: another binding failure; reload the add-in and report a persistent failure. See [Errors](#errors). Use the same strand count for both braids.
 
 **Example:**
 

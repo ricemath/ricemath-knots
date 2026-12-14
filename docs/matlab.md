@@ -167,11 +167,11 @@ All input numbers, including `single`, are converted to double. There is no sing
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..20 crossings; labels 1..2c, each twice; planar and oriented; one component only |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..20 crossings; labels 1..2c, each twice; planar and oriented; one component only |
 
-**Result:** All values have no unit. Scalar struct. `low` is the lowest exponent; `len` is the coefficient count; `coeffs` is a double column of length `len`. Entry k has exponent `low+k-1` in `t`. At most 128 terms.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Scalar struct. `low` is the lowest exponent; `len` is the coefficient count; `coeffs` is a double column of length `len`. Entry k has exponent `low+k-1` in `t`. At most 128 terms.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The diagram is a link. It has more than 20 crossings. A number is too large for its type. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The diagram is a link. It has more than 20 crossings. A number is too large for its type. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail. Use a diagram with one component and at most 20 crossings.
 
 **Example:**
 
@@ -201,9 +201,9 @@ low=-1 len=3 coefficients: 1 -1 1
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
 
-**Result:** All values have no unit. Double scalar. A whole number. The empty diagram gives 1.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar. A whole number. The empty diagram gives 1.
 
 **Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. See [Errors](#errors) for how to catch an error and read its detail.
 
@@ -233,9 +233,9 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
 
-**Result:** All values have no unit. Double scalar. A whole number. The empty diagram gives 1.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar. A whole number. The empty diagram gives 1.
 
 **Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. See [Errors](#errors) for how to catch an error and read its detail.
 
@@ -265,11 +265,11 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..20 crossings; labels 1..2c, each twice; planar and oriented; one component only |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..20 crossings; labels 1..2c, each twice; planar and oriented; one component only |
 
-**Result:** All values have no unit. Double scalar. 0 or 1.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar. 0 or 1.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The diagram is a link. It has more than 20 crossings. A number is too large for its type. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The diagram is a link. It has more than 20 crossings. A number is too large for its type. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail. Use a diagram with one component and at most 20 crossings.
 
 **Example:**
 
@@ -297,11 +297,11 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `b` | Scalar struct: numeric scalar strands, real row or column vector letters | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands; every strand must take part |
+| `b` | Scalar struct: numeric scalar strands, real row or column vector letters; single or double, converted to double | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands; every strand must take part |
 
-**Result:** All values have no unit. Scalar struct: `count` is the crossing count; `crossings` is a count-by-4 double matrix; `signs` is a count-by-1 double column of +1 or -1. Use `out.crossings` as a new PD input.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Scalar struct: `count` is the crossing count; `crossings` is a count-by-4 double matrix; `signs` is a count-by-1 double column of +1 or -1. Use `out.crossings` as a new PD input.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: A strand takes part in no letter, so the closure is not a valid diagram. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component.  See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: A strand takes part in no letter, so the closure is not a valid diagram.  See [Errors](#errors) for how to catch an error and read its detail. Include every strand in at least one crossing.
 
 **Example:**
 
@@ -329,11 +329,11 @@ crossings=3 signs: 1 1 1
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..20 crossings; labels 1..2c, each twice; planar and oriented |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..20 crossings; labels 1..2c, each twice; planar and oriented |
 
-**Result:** All values have no unit. Double scalar. A whole number, at least 1. The unknot gives 1.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar. A whole number, at least 1. The unknot gives 1.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The diagram has more than 20 crossings. The HOMFLY-PT polynomial does not fit its type. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The diagram has more than 20 crossings. The HOMFLY-PT polynomial does not fit its type. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
 
 **Example:**
 
@@ -361,12 +361,12 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `a` | Scalar struct: numeric scalar strands, real row or column vector letters | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands; both strand counts must agree |
-| `b` | Scalar struct: numeric scalar strands, real row or column vector letters | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands; both strand counts must agree |
+| `a` | Scalar struct: numeric scalar strands, real row or column vector letters; single or double, converted to double | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands; both strand counts must agree |
+| `b` | Scalar struct: numeric scalar strands, real row or column vector letters; single or double, converted to double | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands; both strand counts must agree |
 
-**Result:** All values have no unit. Double scalar. 0 means false and 1 means true.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar. 0 means false and 1 means true.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The two words have different numbers of strands. The work needs more than 4096 letters. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The two words have different numbers of strands. The work needs more than 4096 letters. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail. Use the same strand count for both braids.
 
 **Example:**
 
@@ -393,11 +393,11 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `b` | Scalar struct: numeric scalar strands, real row or column vector letters | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands |
+| `b` | Scalar struct: numeric scalar strands, real row or column vector letters; single or double, converted to double | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands |
 
-**Result:** All values have no unit. A strands-squared column of Laurent structs in matrix row order. Each has double fields `low`, `len`, and column `coeffs` in t. The first two fields give the lowest exponent and term count; at most 128 terms per entry.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. A strands-squared column of Laurent structs in matrix row order. Each has double fields `low`, `len`, and column `coeffs` in t. The first two fields give the lowest exponent and term count; at most 128 terms per entry.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: `out` is too short. A coefficient or a polynomial is too large for its type. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: A coefficient or a polynomial is too large for its type. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
 
 **Example:**
 
@@ -425,9 +425,9 @@ entries=4 first low=0 len=4 coefficients: 1 -1 1 -1
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
 
-**Result:** All values have no unit. Double scalar. A whole number: the count of loops. The empty diagram gives 1 (the unknot).
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar. A whole number: the count of loops. The empty diagram gives 1 (the unknot).
 
 **Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. See [Errors](#errors) for how to catch an error and read its detail.
 
@@ -457,11 +457,11 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..20 crossings; labels 1..2c, each twice; planar and oriented; one component only |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..20 crossings; labels 1..2c, each twice; planar and oriented; one component only |
 
-**Result:** All values have no unit. Scalar struct. `low` is the lowest exponent; `len` is the coefficient count; `coeffs` is a double column of length `len`. Entry k has exponent `low+k-1` in `z`. At most 128 terms.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Scalar struct. `low` is the lowest exponent; `len` is the coefficient count; `coeffs` is a double column of length `len`. Entry k has exponent `low+k-1` in `z`. At most 128 terms.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The diagram is a link. It has more than 20 crossings. A number is too large for its type, or the result has too many terms. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The diagram is a link. It has more than 20 crossings. A number is too large for its type, or the result has too many terms. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail. Use a diagram with one component and at most 20 crossings.
 
 **Example:**
 
@@ -491,9 +491,9 @@ low=0 len=3 coefficients: 1 0 1
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `b` | Scalar struct: numeric scalar strands, real row or column vector letters | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands |
+| `b` | Scalar struct: numeric scalar strands, real row or column vector letters; single or double, converted to double | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands |
 
-**Result:** All values have no unit. Double scalar. A whole number from -64 to 64.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar. A whole number from -64 to 64.
 
 **Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. See [Errors](#errors) for how to catch an error and read its detail.
 
@@ -521,12 +521,12 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
-| `p` | Real numeric scalar or array | None | Prime colour modulus | Prime in 2..65535 |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
+| `p` | Real numeric scalar or array; single or double, converted to double | None | Prime colour modulus | Prime in 2..65535 |
 
-**Result:** All values have no unit. Two double outputs, `lo` and `hi`, for the low and high 64-bit words of a 128-bit count. The mathematical count is lo + 2^64*hi. Output arrays follow the scalar-argument broadcast shape.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Two double outputs, `lo` and `hi`, for the low and high 64-bit words of a 128-bit count. The mathematical count is lo + 2^64*hi. Output arrays follow the scalar-argument broadcast shape.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: `p` is not a prime below 65536. The count does not fit its type. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: `p` is not a prime below 65536. The count does not fit its type. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail. Use a prime modulus from 2 to 65535.
 
 **Example:**
 
@@ -554,12 +554,12 @@ lo=9 hi=0
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
-| `n` | Real numeric scalar or array | None | Colour modulus | Integer in 2..65535 |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
+| `n` | Real numeric scalar or array; single or double, converted to double | None | Colour modulus | Integer in 2..65535 |
 
-**Result:** All values have no unit. Two double outputs, `lo` and `hi`, for the low and high 64-bit words of a 128-bit count. The mathematical count is lo + 2^64*hi. Output arrays follow the scalar-argument broadcast shape.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Two double outputs, `lo` and `hi`, for the low and high 64-bit words of a 128-bit count. The mathematical count is lo + 2^64*hi. Output arrays follow the scalar-argument broadcast shape.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: `n` is outside the range 2 to 65535. The count does not fit its type. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: `n` is outside the range 2 to 65535. The count does not fit its type. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail. Use an integer modulus from 2 to 65535.
 
 **Example:**
 
@@ -587,11 +587,11 @@ lo=18 hi=0
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `b` | Scalar struct: numeric scalar strands, real row or column vector letters | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands |
+| `b` | Scalar struct: numeric scalar strands, real row or column vector letters; single or double, converted to double | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands |
 
-**Result:** All values have no unit. Scalar struct: double `strands` is the strand count; `len` is the letter count; `letters` is a double column of signed letters. At most 64 letters.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Scalar struct: double `strands` is the strand count; `len` is the letter count; `letters` is a double column of signed letters. At most 64 letters.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The work needs more than 4096 letters. The result has more than 64 letters. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The work needs more than 4096 letters. The result has more than 64 letters. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
 
 **Example:**
 
@@ -619,11 +619,11 @@ strands=2 letters: 1 1 1
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..20 crossings; labels 1..2c, each twice; planar and oriented |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..20 crossings; labels 1..2c, each twice; planar and oriented |
 
-**Result:** All values have no unit. Scalar struct with double `coeffs`, a 64-by-32 matrix. Entry `coeffs(v+33,z+13)` is the coefficient of v^v z^z, for v=-32..31 and z=-12..19.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Scalar struct with double `coeffs`, a 64-by-32 matrix. Entry `coeffs(e+33,f+13)` is the coefficient of `v^e*z^f`, for e=-32..31 and f=-12..19.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The diagram has more than 20 crossings. A coefficient is too large. A power is outside the range. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The diagram has more than 20 crossings. A coefficient is too large. A power is outside the range. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
 
 **Example:**
 
@@ -651,9 +651,9 @@ nonzero coefficients=3
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
 
-**Result:** All values have no unit. Double scalar. 0 means false and 1 means true.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar. 0 means false and 1 means true.
 
 **Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. See [Errors](#errors) for how to catch an error and read its detail.
 
@@ -683,12 +683,12 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
-| `n` | Real numeric scalar or array | None | Colour modulus | Integer in 2..65535 |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
+| `n` | Real numeric scalar or array; single or double, converted to double | None | Colour modulus | Integer in 2..65535 |
 
-**Result:** All values have no unit. Double scalar or array matching the scalar input broadcast shape. 0 means false and 1 means true.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar or array matching the scalar input broadcast shape. 0 means false and 1 means true.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: `n` is outside the range 2 to 65535. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component.  See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: `n` is outside the range 2 to 65535.  See [Errors](#errors) for how to catch an error and read its detail. Use an integer modulus from 2 to 65535.
 
 **Example:**
 
@@ -716,9 +716,9 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
 
-**Result:** All values have no unit. Double scalar. 0 means false and 1 means true.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar. 0 means false and 1 means true.
 
 **Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. See [Errors](#errors) for how to catch an error and read its detail.
 
@@ -748,9 +748,9 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
 
-**Result:** All values have no unit. Double scalar. 0 means false and 1 means true.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar. 0 means false and 1 means true.
 
 **Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. See [Errors](#errors) for how to catch an error and read its detail.
 
@@ -780,9 +780,9 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
 
-**Result:** All values have no unit. Double scalar. 0 means false and 1 means true.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar. 0 means false and 1 means true.
 
 **Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. See [Errors](#errors) for how to catch an error and read its detail.
 
@@ -812,9 +812,9 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `b` | Scalar struct: numeric scalar strands, real row or column vector letters | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands |
+| `b` | Scalar struct: numeric scalar strands, real row or column vector letters; single or double, converted to double | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands |
 
-**Result:** All values have no unit. Double scalar. 0 means false and 1 means true.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar. 0 means false and 1 means true.
 
 **Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The work needs more than 4096 letters. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
 
@@ -842,11 +842,11 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..24 crossings; labels 1..2c, each twice; planar and oriented |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..24 crossings; labels 1..2c, each twice; planar and oriented |
 
-**Result:** All values have no unit. Scalar struct. `low` is the lowest exponent; `len` is the coefficient count; `coeffs` is a double column of length `len`. Entry k has exponent `low+k-1` in `s = t^(1/2)`. At most 128 terms.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Scalar struct. `low` is the lowest exponent; `len` is the coefficient count; `coeffs` is a double column of length `len`. Entry k has exponent `low+k-1` in `s = t^(1/2)`. At most 128 terms.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The diagram has more than 24 crossings. A number is too large, or the result has too many terms. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The diagram has more than 24 crossings. A number is too large, or the result has too many terms. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
 
 **Example:**
 
@@ -876,11 +876,11 @@ low=2 len=7 coefficients: 1 0 0 0 1 0 -1
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..24 crossings; labels 1..2c, each twice; planar and oriented |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..24 crossings; labels 1..2c, each twice; planar and oriented |
 
-**Result:** All values have no unit. Scalar struct. `low` is the lowest exponent; `len` is the coefficient count; `coeffs` is a double column of length `len`. Entry k has exponent `low+k-1` in `A`. At most 128 terms.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Scalar struct. `low` is the lowest exponent; `len` is the coefficient count; `coeffs` is a double column of length `len`. Entry k has exponent `low+k-1` in `A`. At most 128 terms.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The diagram has more than 24 crossings. A number is too large, or the result has too many terms. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The diagram has more than 24 crossings. A number is too large, or the result has too many terms. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
 
 **Example:**
 
@@ -910,9 +910,9 @@ low=-7 len=13 coefficients: 1 0 0 0 -1 0 0 0 0 0 0 0 -1
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
 
-**Result:** All values have no unit. Double scalar. A whole number.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar. A whole number.
 
 **Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. See [Errors](#errors) for how to catch an error and read its detail.
 
@@ -942,11 +942,11 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..20 crossings; labels 1..2c, each twice; planar and oriented; one component only |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..20 crossings; labels 1..2c, each twice; planar and oriented; one component only |
 
-**Result:** All values have no unit. Double scalar. A whole number. The unknot gives 1.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar. A whole number. The unknot gives 1.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The diagram is a link. It has more than 20 crossings. The number is too large for its type. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The diagram is a link. It has more than 20 crossings. The number is too large for its type. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail. Use a diagram with one component and at most 20 crossings.
 
 **Example:**
 
@@ -974,13 +974,13 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
-| `i` | Real numeric scalar or array | None | First component index | Integer from 0 to component_count(pd)-1; i and j differ |
-| `j` | Real numeric scalar or array | None | Second component index | Integer from 0 to component_count(pd)-1; i and j differ |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
+| `i` | Real numeric scalar or array; single or double, converted to double | None | First component index | Integer from 0 to component_count(pd)-1; i and j differ |
+| `j` | Real numeric scalar or array; single or double, converted to double | None | Second component index | Integer from 0 to component_count(pd)-1; i and j differ |
 
-**Result:** All values have no unit. Double scalar or array matching the scalar input broadcast shape. A whole number: half the sum of the signs of the crossings between the two loops.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar or array matching the scalar input broadcast shape. A whole number: half the sum of the signs of the crossings between the two loops.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: `i` is not below the loop count. `j` is not below the loop count, or `j` equals `i`. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component.  See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: `i` is not below the loop count. `j` is not below the loop count, or `j` equals `i`.  See [Errors](#errors) for how to catch an error and read its detail. Choose two different component indices below the component count.
 
 **Example:**
 
@@ -1009,9 +1009,9 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
 
-**Result:** All values have no unit. Scalar struct: `count` is the crossing count; `crossings` is a count-by-4 double matrix; `signs` is a count-by-1 double column of +1 or -1. Use `out.crossings` as a new PD input.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Scalar struct: `count` is the crossing count; `crossings` is a count-by-4 double matrix; `signs` is a count-by-1 double column of +1 or -1. Use `out.crossings` as a new PD input.
 
 **Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. See [Errors](#errors) for how to catch an error and read its detail.
 
@@ -1043,11 +1043,11 @@ crossings=3 signs: -1 -1 -1
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
 
-**Result:** All values have no unit. Scalar struct: `count` is the crossing count; `crossings` is a count-by-4 double matrix; `signs` is a count-by-1 double column of +1 or -1. Use `out.crossings` as a new PD input. A second double output, `out_circles`, counts dropped crossing-free circles (less one when the result is empty). It is not the number of removed kinks.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Scalar struct: `count` is the crossing count; `crossings` is a count-by-4 double matrix; `signs` is a count-by-1 double column of +1 or -1. Use `out.crossings` as a new PD input. A second double output, `out_circles`, counts dropped crossing-free circles (less one when the result is empty). It is not the number of removed kinks.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: A smoothing in the work does not give a valid diagram. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: A smoothing in the work does not give a valid diagram. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail. Supply a valid oriented diagram whose kink smoothings remain valid.
 
 **Example:**
 
@@ -1075,9 +1075,9 @@ crossings=3 circles=0
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
 
-**Result:** All values have no unit. Double scalar. A whole number: the count of circles. The empty diagram gives 1.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar. A whole number: the count of circles. The empty diagram gives 1.
 
 **Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. See [Errors](#errors) for how to catch an error and read its detail.
 
@@ -1107,12 +1107,12 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `a` | Scalar struct: numeric scalar strands, real row or column vector letters | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands; both strand counts must agree |
-| `b` | Scalar struct: numeric scalar strands, real row or column vector letters | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands; both strand counts must agree |
+| `a` | Scalar struct: numeric scalar strands, real row or column vector letters; single or double, converted to double | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands; both strand counts must agree |
+| `b` | Scalar struct: numeric scalar strands, real row or column vector letters; single or double, converted to double | None | Braid word: strand count and signed crossing letters | 2..16 strands; 0..64 nonzero letters; abs(letter) < strands; both strand counts must agree |
 
-**Result:** All values have no unit. Double scalar. -1 means less, 0 means equal, 1 means greater.
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar. -1 means less, 0 means equal, 1 means greater.
 
-**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The two words have different numbers of strands. The work needs more than 4096 letters. Correct invalid indices, moduli or strand counts. For knot-only calls, supply one component. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail.
+**Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. Function limits: The two words have different numbers of strands. The work needs more than 4096 letters. `ricemath:knots:no_value`: use a smaller diagram or braid when a work, knot-only, arithmetic or polynomial limit is reached. See [Errors](#errors) for how to catch an error and read its detail. Use the same strand count for both braids.
 
 **Example:**
 
@@ -1139,9 +1139,9 @@ fprintf('%g\n', value);
 
 | Name | Type and size | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pd` | Real numeric c-by-4 matrix | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
+| `pd` | Real numeric c-by-4 matrix; single or double, converted to double | None | PD code: four edge labels for each crossing | 0..64 crossings; labels 1..2c, each twice; planar and oriented |
 
-**Result:** All values have no unit. Double scalar. A whole number (positive, zero or negative).
+**Result:** All values have no unit. Numeric outputs use double, including when inputs use single. Double scalar. A whole number (positive, zero or negative).
 
 **Errors:** `ricemath:knots:invalid_input`: correct the input class, shape, integer ranges, diagram labels or braid rules in the table. See [Errors](#errors) for how to catch an error and read its detail.
 
