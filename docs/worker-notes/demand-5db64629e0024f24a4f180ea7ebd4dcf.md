@@ -10,3 +10,5 @@ The rerun passed Rust, no_std, documentation, and C checks again, and has reache
 Go lint reports zero issues, and Go race tests and benchmark checks pass. The gate is now checking cross builds before the remaining bindings.
 Go lint and tests passed. The isolated Go-module check failed because git archive through the launcher shim produced an invalid tar stream; I will rerun with system Git first on PATH and keep the writable cache.
 - 2026-12-14T01:14:24Z launcher: no commit for 60 s; 461 s elapsed. Files changed so far: capi/examples/functions.c, capi/examples/quick_error.c, docs/c-api.md, docs/worker-notes/demand-5db64629e0024f24a4f180ea7ebd4dcf.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py, tests/readme_for_users.rs, tools/gate.sh, wasm/js/README.md, wasm/tests/readme.mjs.
+System Git produces a readable Go archive. The full rerun with system Git and the temporary cache is progressing through the cached checks; no repository configuration was changed.
+The system-Git rerun has passed Go lint and race tests again; waiting for the isolated module and binding checks to finish.
