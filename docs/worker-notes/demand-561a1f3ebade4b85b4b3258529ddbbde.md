@@ -23,3 +23,4 @@ The full gate remains in existing Perl tests. Ada checks passed and the source t
 - 2026-12-14T20:49:16Z launcher: no commit for 60 s; 1007 s elapsed. Files changed so far: AGENTS.md, ada/alire.toml, ada/gate.sh, ada/gnatcheck.rules, ada/ricemath_knots.gpr, ada/src/ricemath_knots.adb, ada/src/ricemath_knots.ads, ada/src/ricemath_knots_float.ads, ada/src/ricemath_knots_long_float.ads, ada/tests/alire.toml, ada/tests/gate.mjs, ada/tests/knots_tests.adb.
 The gate is still active after the Ada step. No new failure has been reported; continuing the required complete validation run.
 Main Perl checks passed. The gate is now testing its standalone Perl distribution; Ada files remain free of build products.
+Standalone Perl tests passed. The gate has reached WebAssembly and the remaining bindings, with no code changes pending.
