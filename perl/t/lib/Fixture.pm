@@ -11,7 +11,7 @@ our $VERSION = 'v0.1.1';
 # Rows of a file that only exists in a repository checkout; none in a tarball.
 sub read_repo_file {
     my ($rel) = @_;
-    my $path = join q{/}, $FindBin::Bin, q{..}, q{..}, $rel;
+    my $path  = join q{/}, $FindBin::Bin, q{..}, q{..}, $rel;
     return -f $path ? @{ read_file($path) } : ();
 }
 

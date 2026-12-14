@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use Test2::V0;
 use File::Spec ();
-use FindBin ();
+use FindBin    ();
 use lib "$FindBin::Bin/../lib", "$FindBin::Bin/lib";
 use Fixture;
 use Math::RiceMath::Knots qw(LaurentPoly Poly2);
@@ -17,8 +17,8 @@ sub error_is {
 }
 
 # Given generated polynomial values, when rebuilt, then every stored coefficient agrees.
-my $rows       = Fixture::read_file(File::Spec->catfile( $FindBin::Bin, 'fixtures', 'exact.tsv' ));
-my $replayed   = 0;
+my $rows     = Fixture::read_file( File::Spec->catfile( $FindBin::Bin, 'fixtures', 'exact.tsv' ) );
+my $replayed = 0;
 my %polynomial = map { $_ => 1 }
     qw(kauffman_bracket jones_polynomial alexander_polynomial conway_polynomial homfly_polynomial);
 for my $r ( @{$rows} ) {

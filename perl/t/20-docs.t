@@ -17,7 +17,7 @@ sub read_text {
 }
 
 my $root = File::Spec->catdir( $FindBin::Bin, '../..' );
-if ( !-f File::Spec->catfile( $root, 'docs', 'perl.md' )
+if (   !-f File::Spec->catfile( $root, 'docs', 'perl.md' )
     || !-f File::Spec->catfile( $FindBin::Bin, File::Spec->updir, 'Makefile.PL' ) )
 {
     plan( skip_all => 'repository checkout required' );

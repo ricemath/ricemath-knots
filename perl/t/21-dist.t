@@ -17,12 +17,12 @@ my $available = -x $make || grep { -x File::Spec->catfile( $_, $make ) } @path;
 plan skip_all => 'make is not installed; distribution checks require make' if !$available;
 
 my $source = File::Spec->catdir( $FindBin::Bin, '..' );
-if ( !-f File::Spec->catfile( $source, File::Spec->updir, 'docs', 'perl.md' )
+if (   !-f File::Spec->catfile( $source, File::Spec->updir, 'docs', 'perl.md' )
     || !-f File::Spec->catfile( $source, 'Makefile.PL' ) )
 {
     plan( skip_all => 'repository checkout required' );
 }
-my $temp   = tempdir( CLEANUP => 1 );
+my $temp = tempdir( CLEANUP => 1 );
 open my $mf, '<', File::Spec->catfile( $source, 'MANIFEST' ) or croak "MANIFEST: $!";
 my @manifest = map {s/\s+\z//xmsr} <$mf>;
 close $mf or croak "MANIFEST: $!";
@@ -70,7 +70,10 @@ run_in_copy( $make, 'dist' );
 my @archives = glob File::Spec->catfile( $temp, '*.tar.gz' );
 is( scalar @archives, 1, 'one distribution tarball' );
 is( [ map { ( File::Spec->splitpath($_) )[2] } @archives ],
-    ['Math-RiceMath-Knots-v0.1.1.tar.gz'], 'tarball name' );
+    ['Math-RiceMath-Knots-v0.1.1.tar.gz'],
+    'tarball name'
+);
+
 if (@archives) {
     my $tar = Archive::Tar->new( $archives[0], 1 );
     ok( $tar, 'tarball can be read' );

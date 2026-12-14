@@ -28,8 +28,9 @@ my %RUN = (
 
 sub replay {
     my ($file) = @_;
-    my $rows   = [ $file =~ m{\Aexact}xms ? Fixture::read_bundled($file) : Fixture::read_repo_file($file) ];
-    my $n      = 0;
+    my $rows = [
+        $file =~ m{\Aexact}xms ? Fixture::read_bundled($file) : Fixture::read_repo_file($file) ];
+    my $n = 0;
     for my $row ( grep { exists $RUN{ $_->{function} } } @{$rows} ) {
         my $got   = eval { $RUN{ $row->{function} }->($row) };
         my $err   = defined $got ? undef : $@;
