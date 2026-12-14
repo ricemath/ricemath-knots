@@ -28,3 +28,4 @@ WebAssembly checks passed. Python formatting, Clippy and pyo3 unit tests passed;
 Python development build completed; the gate is building and replaying its abi3 wheel. Ada implementation and tests remain complete.
 Python wheel and package tests passed. The full gate is now checking the MATLAB/Octave gateway and its tests.
 MATLAB/Octave and Excel checks passed. The gate has reached the final XLL cross build and tests.
+The gate reached the final XLL harness, but Wine could not write its runtime directory under /run/user/1000. Using a private writable XDG_RUNTIME_DIR under target/ for the final validation run.
