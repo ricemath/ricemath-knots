@@ -10,3 +10,4 @@ Full gate cleared prerequisite regressions and all lint stages and is running th
 The full gate passed Rust tests, no_std checks, documentation and C checks, then stopped in the unchanged Go lint stage. I am rerunning that stage directly to capture the failure.
 The Go lint failure was a read-only host cache, not a code finding. Rerunning the declared gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed into target/; no repository configuration changed.
 Gate rerun with writable caches passed all lint stages and standard Rust tests and reached no_std tests. No further implementation changes are needed.
+Writable caches fixed Go lint. The gate then passed Go race tests and cross builds but stopped in its standalone Go archive step; diagnosing that environment failure before the final run.
