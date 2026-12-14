@@ -39,7 +39,7 @@ Use `pkg unload ricemath-knots` and `pkg uninstall ricemath-knots` to unload and
 
 ### MATLAB build
 
-Build the static library above, create `target/matlab`, then run this Linux command in MATLAB (adapt link flags on other platforms). No MATLAB licence is available: the gate does not run MATLAB; `checkcode` remains an owner step (D54). The package builder uses Octave.
+Build the static library above, create `target/matlab`, then run this Linux command in MATLAB (adapt link flags on other platforms). MATLAB is not run by the project checks; run `checkcode` in MATLAB. The package builder uses Octave.
 ```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', 'CFLAGS=$CFLAGS -std=c99', 'matlab/src/mex_core.c', 'target/release/libricemath_knots_capi.a', '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', '-output', 'ricemath_knots_mex');
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
@@ -1171,7 +1171,7 @@ Single precision inputs have already rounded before conversion to double. Use do
 The core uses exact integer arithmetic, with checked overflow. The largest error in
 exact core comparisons is zero. Binding replay compares the converted values exactly.
 This does not bound rounding of a large integer converted to double. MATLAB itself
-is not run by these checks. The core uses exact integers; binary64 boundary conversions can lose precision above 2^53, including coefficients, determinants and either Fox word. Combining words can lose further precision; arbitrary-precision output is unavailable. Fixture replay in `test_docs.m` compares `num2hex` bits after decoding native integer words and converting to double, with no tolerance. It checks full status and detail fields; the producer supplies no reason text. Named coverage assertions detect functions without rows or bindings (currently neither).
+is not run by these checks. The core uses exact integers; binary64 boundary conversions can lose precision above 2^53, including coefficients, determinants and either Fox word. Combining words can lose further precision; arbitrary-precision output is unavailable. Replay compares double values bit for bit, with no tolerance.
 
 ## Release notes
 
@@ -1188,6 +1188,8 @@ Read the [full changelog](https://github.com/ricemath/ricemath-knots/blob/main/C
 Report a problem on the [issues page](https://github.com/ricemath/ricemath-knots/issues).
 
 ## Technical notes
+
+Fixture replay in `test_docs.m` compares `num2hex` bits after decoding native integer words and converting to double, with no tolerance. It checks full status and detail fields; the producer supplies no reason text. Named coverage assertions detect functions without rows or bindings (currently neither).
 
 The `ricemath.knots` functions are not published; no File Exchange upload or registry release exists. Octave 8 or newer is required. One MEX gateway calls the Rust C library. Binary packages require the same platform and Octave ABI as their MEX file.
 

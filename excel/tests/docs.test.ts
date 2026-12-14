@@ -86,7 +86,9 @@ await test("Given each function, When page examples replay, Then outputs match",
   setEngine(knots);
   const trefoil = knots.f64.braidClosure({ strands: 2, letters: [1, 1, 1] }).crossings;
   const hopf = knots.f64.braidClosure({ strands: 2, letters: [1, 1] }).crossings;
-  const blocks = [...document.matchAll(/```excel\n(=KNOTS\.([A-Z_]+)\((.*)\))\n```\s*```text\n([\s\S]*?)```/g)];
+  const blocks = [
+    ...document.matchAll(/```excel\n(=KNOTS\.([A-Z_]+)\((.*)\))\n```\s*```text\n([\s\S]*?)```/g),
+  ];
   assert.equal(blocks.length, Object.keys(functions).length);
   const seen = new Set<string>();
   const started = performance.now();
@@ -98,7 +100,15 @@ await test("Given each function, When page examples replay, Then outputs match",
     seen.add(name);
     const body = document.split(`### ${name}\n`)[1]?.split("\n### ")[0];
     assert.ok(body, `missing section ${name}`);
-    for (const label of ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]) {
+    for (const label of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ]) {
       assert.ok(body.includes(`**${label}:**`), `${name}: ${label}`);
     }
     const args = (inputs.match(/\{[^}]*\}|[^,]+/g) ?? []).map((arg): number | number[][] => {
@@ -112,7 +122,9 @@ await test("Given each function, When page examples replay, Then outputs match",
     assert.ok(fn, formula);
     const value = fn(...args);
     const cells = (Array.isArray(value) ? value.flat() : [value]) as (number | string | boolean)[];
-    const actual = cells.map((cell): string => typeof cell === "boolean" ? (cell ? "TRUE" : "FALSE") : String(cell)).join("  ");
+    const actual = cells
+      .map((cell): string => (typeof cell === "boolean" ? (cell ? "TRUE" : "FALSE") : String(cell)))
+      .join("  ");
     compareOutput(`${actual}\n`, expected);
   }
   assert.ok(performance.now() - started < 60000, "page replay exceeds one minute");
