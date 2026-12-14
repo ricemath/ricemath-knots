@@ -28,3 +28,4 @@ Final gate: Rust, no_std, C, and Go checks pass; Perl validation is running. The
 Final gate: Perl lint and formatting passed, and the first test files pass. Waiting for its existing longer test suite; no further code changes are needed.
 Final gate: five Perl test files have passed; the braid and HOMFLY tests are still running. No failure has appeared.
 Final gate: all 2,828 Perl tests pass. WebAssembly replay and all six npm page tests pass. Python package checks are running before MATLAB, Excel, and XLL.
+Final gate: Python binding lint and unit tests pass. Editable and release package builds are running; no further source change is planned.
