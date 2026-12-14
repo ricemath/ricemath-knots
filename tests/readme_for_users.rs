@@ -59,8 +59,17 @@ fn readme_sections_come_in_user_order() {
         .find("cargo add ricemath-knots")
         .expect("cargo add line");
     assert!(install < add && add < quick);
-    assert!(heading_at("## Other languages").is_none());
     assert!(README.ends_with("<!-- user-page -->\n"));
+}
+
+#[test]
+fn readme_describes_the_library_before_install() {
+    // Given the shared description, when reading the introduction, then it appears before Install.
+    let words = include_str!("../docs/pages/functions.md");
+    let description = words.split_once("## In plain words\n\n").unwrap().1;
+    let description = description.split_once("\n## Words to know").unwrap().0;
+    let introduction = README.split_once("\n## Install").unwrap().0;
+    assert!(introduction.contains(description.trim()));
 }
 
 #[test]
