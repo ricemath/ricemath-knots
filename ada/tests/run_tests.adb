@@ -92,6 +92,8 @@ procedure Run_Tests is
 
    package Caller is new AUnit.Test_Caller (Case_Type);
 
+   function Suite return AUnit.Test_Suites.Access_Test_Suite;
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
