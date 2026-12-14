@@ -24,3 +24,4 @@ The full gate remains in existing Perl tests. Ada checks passed and the source t
 The gate is still active after the Ada step. No new failure has been reported; continuing the required complete validation run.
 Main Perl checks passed. The gate is now testing its standalone Perl distribution; Ada files remain free of build products.
 Standalone Perl tests passed. The gate has reached WebAssembly and the remaining bindings, with no code changes pending.
+WebAssembly checks passed. Python formatting, Clippy and pyo3 unit tests passed; the full gate continues through package builds and remaining bindings.
