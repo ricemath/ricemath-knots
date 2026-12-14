@@ -16,8 +16,9 @@ type pageExample struct{ code, want string }
 func pageExamples(t *testing.T) []pageExample {
 	t.Helper()
 	readme := readGoFile(t, "README.md")
-	var found []pageExample
-	for _, m := range regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```").FindAllStringSubmatch(readme, -1) {
+	matches := regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```").FindAllStringSubmatch(readme, -1)
+	found := make([]pageExample, 0, len(matches))
+	for _, m := range matches {
 		found = append(found, pageExample{m[1], strings.TrimRight(m[2], "\n")})
 	}
 	return found
