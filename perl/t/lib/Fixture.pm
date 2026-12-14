@@ -21,6 +21,17 @@ sub read_data {
     return $name eq 'exact.tsv' ? read_bundled($name) : read_repo_file("tests/data/$name");
 }
 
+# True inside a repository checkout, where the data files outside perl/ exist.
+sub in_checkout {
+    return -d join q{/}, $FindBin::Bin, q{..}, q{..}, 'tests', 'data';
+}
+
+# The first value in a checkout; the second value in an unpacked tarball.
+sub checkout_only {
+    my ( $in_checkout, $standalone ) = @_;
+    return in_checkout() ? $in_checkout : $standalone;
+}
+
 # Rows of a bundled fixture.
 sub read_bundled {
     my ($name) = @_;

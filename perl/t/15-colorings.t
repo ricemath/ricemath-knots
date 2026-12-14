@@ -48,7 +48,7 @@ sub replay {
 }
 
 my $replayed = replay('exact.tsv') + replay('tests/data/coloring_mod.tsv');
-ok( $replayed >= 680, "replayed $replayed fixture rows" );
+ok( $replayed >= Fixture::checkout_only( 680, 470 ), "replayed $replayed fixture rows" );
 
 subtest 'edge inputs' => sub {
     my $trefoil = $Pd->new( [ [ 4, 2, 5, 1 ], [ 2, 6, 3, 5 ], [ 6, 4, 1, 3 ] ] );

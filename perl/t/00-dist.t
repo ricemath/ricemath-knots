@@ -39,7 +39,7 @@ my $built     = qr{\A(?:Makefile(?:\.old)?|pm_to_blib|blib/.*)\z}xms;
 
 open my $mf, '<', File::Spec->catfile( $perl_dir, 'MANIFEST' ) or croak "MANIFEST: $!";
 my @listed = sort grep { length && $_ !~ $generated }
-    map {s/\s+\z//xmsr} <$mf>;
+    map { ( split m{\s}xms )[0] // q{} } <$mf>;
 close $mf or croak "MANIFEST: $!";
 
 is( \@listed, \@files, 'MANIFEST lists exactly the files of perl/' );

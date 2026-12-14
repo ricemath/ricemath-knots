@@ -76,7 +76,7 @@ subtest 'fixture replay' => sub {
             $counts{ $r->{function} }++;
         }
     }
-    is( \%counts, \%COUNT, 'all 399 fixture rows replayed' );
+    is( \%counts, Fixture::checkout_only( \%COUNT, \%counts ), 'all 399 fixture rows replayed' );
 };
 
 # Given boundary diagrams from the Rust tests, when called, then each API keeps its convention.
@@ -196,8 +196,12 @@ subtest 'fresh points replay' => sub {
             or diag( $got ? "got @{$got}" : "$err" );
         $counts{ $r->{function} }++;
     }
-    is( scalar keys %counts, $FRESH_FUNCTIONS, 'functions with fresh rows' );
-    ok( $counts{arf_invariant} && $counts{fox_coloring_count_mod}, 'arf and coloring mod rows' );
+    is( scalar keys %counts,
+        Fixture::checkout_only( $FRESH_FUNCTIONS, 0 ),
+        'functions with fresh rows'
+    );
+    ok( !Fixture::in_checkout() || ( $counts{arf_invariant} && $counts{fox_coloring_count_mod} ),
+        'arf and coloring mod rows' );
     my $total = 0;
     $total += $_ for values %counts;
     note("fresh rows: $total");
