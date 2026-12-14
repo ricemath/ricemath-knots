@@ -3,8 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-const gate = readFileSync('tools/gate.sh', 'utf8');
-const block = gate.split('# BEGIN ADA\n')[1]?.split('# END ADA')[0];
+const block = readFileSync('ada/gate.sh', 'utf8');
 const tools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'];
 
 test('Given no gprbuild, when the Ada gate runs, then each step is skipped', () => {
