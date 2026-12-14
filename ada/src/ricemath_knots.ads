@@ -40,7 +40,16 @@ package Ricemath_Knots with SPARK_Mode => On is
    is (case Fault.Kind is
          when Invalid_Input =>
            "invalid input " & Fault.Name & ": " & Fault.Reason,
-         when No_Value      => "no value: " & Fault.Reason);
+         when No_Value      => "no value: " & Fault.Reason)
+      --  Reserve space for the prefix before concatenating caller text.
+   with
+     Pre =>
+       (case Fault.Kind is
+          when Invalid_Input =>
+            Fault.Reason_Length <= Natural'Last - 16
+            and then Fault.Name_Length
+                     <= Natural'Last - 16 - Fault.Reason_Length,
+          when No_Value      => Fault.Reason_Length <= Natural'Last - 10);
 
    generic
       type Value_Type is private;
