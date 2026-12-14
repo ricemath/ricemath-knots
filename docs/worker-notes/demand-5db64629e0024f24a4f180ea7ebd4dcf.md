@@ -27,3 +27,4 @@ The final full gate has passed formatting, lint, standard Rust tests, and no_std
 Final gate: Rust, no_std, C, and Go checks pass; Perl validation is running. The retained Node failure is fixed and its focused test already passes.
 Final gate: Perl lint and formatting passed, and the first test files pass. Waiting for its existing longer test suite; no further code changes are needed.
 Final gate: five Perl test files have passed; the braid and HOMFLY tests are still running. No failure has appeared.
+Final gate: all 2,828 Perl tests pass. WebAssembly replay and all six npm page tests pass. Python package checks are running before MATLAB, Excel, and XLL.
