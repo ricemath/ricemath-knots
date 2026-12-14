@@ -1,0 +1,4 @@
+I will read the repository plan and public Rust API before adding the Ada port.
+I will write AUnit checks first, then implement the error and result declarations.
+I will add all Ada gate steps and keep build output under target/ada.
+I will run the focused checks and the project gate, recording missing tools.
