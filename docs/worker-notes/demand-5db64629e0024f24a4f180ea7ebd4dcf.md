@@ -15,3 +15,5 @@ The system-Git rerun has passed Go lint and race tests again; waiting for the is
 The isolated Go module passes with system Git. Perl syntax, POD, and critic checks pass; the gate is checking Perl formatting and tests next.
 Perl formatting passed; the first five Perl test files pass. The gate is still running the remaining Perl tests before WebAssembly.
 The Dehornoy Perl tests passed; the remaining Perl tests continue. I am checking that the added README test remains compatible with the published crate file set.
+All 2,828 Perl tests passed. WebAssembly fixture replay passed. Changed the introduction test to read the shared source only when present, so packaged-crate tests do not require an omitted repository file; rerunning focused checks.
+The npm page tests pass, including all example output comparisons. The packaging-safe Rust page suite passes 57 tests. The gate has reached Python binding builds; checking formatting and Clippy for the final test adjustment.
