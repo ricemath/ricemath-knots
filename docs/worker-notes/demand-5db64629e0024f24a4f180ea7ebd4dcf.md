@@ -25,3 +25,4 @@ Updated the stale Excel README assertion to require the absolute Excel link exac
 All 13 Excel tests now pass, including the formerly failing documentation assertion and the 2,410-row replay. The final full gate is running on the completed changes.
 The final full gate has passed formatting, lint, standard Rust tests, and no_std tests on the completed changes. It is continuing through the binding checks.
 Final gate: Rust, no_std, C, and Go checks pass; Perl validation is running. The retained Node failure is fixed and its focused test already passes.
+Final gate: Perl lint and formatting passed, and the first test files pass. Waiting for its existing longer test suite; no further code changes are needed.
