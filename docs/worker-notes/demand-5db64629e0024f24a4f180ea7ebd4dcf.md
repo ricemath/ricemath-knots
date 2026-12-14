@@ -40,3 +40,4 @@ Review of the final diff confirms changes stay in the allowed existing README ch
 The runtime-override retry has again passed Rust, C, and Go and is running Perl tests. Retained page content and examples remain intact; no changes are made to work around the Wine sandbox failure.
 The retry remains in the existing Perl suite, with five test files passing. The earlier complete run already passed every check before Wine; final reporting will identify the XLL harness as sandbox-blocked if that remains the only failure.
 The retry's Perl Dehornoy tests passed; HOMFLY and documentation tests remain in that suite. No new source issue has appeared.
+The retry passed Perl (2,828 tests), wasm replay, npm page examples, and Python unit tests. About five minutes remain in the session; the final platform checks are pending, with Wine already confirmed blocked by the sandbox.
