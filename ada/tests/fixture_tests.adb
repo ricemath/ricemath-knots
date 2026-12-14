@@ -115,10 +115,18 @@ is
       Assert (Exact ("-").Is_Empty, "absent exact vector");
       Assert (Exact ("-4;5") = Exact ("-04;+5"), "integer comparison");
       Assert
-        (Exact (Integer_Value'Image (Integer_Value'First)).Length = 1,
+        (Exact
+           (Ada.Strings.Fixed.Trim
+              (Integer_Value'Image (Integer_Value'First), Ada.Strings.Both))
+           .Length
+         = 1,
          "signed 128-bit minimum");
       Assert
-        (Exact (Integer_Value'Image (Integer_Value'Last)).Length = 1,
+        (Exact
+           (Ada.Strings.Fixed.Trim
+              (Integer_Value'Image (Integer_Value'Last), Ada.Strings.Both))
+           .Length
+         = 1,
          "signed 128-bit maximum");
    end Check_Reader;
 
