@@ -66,9 +66,9 @@ No production code was changed.
 | alexander.rs:87, `inverse` | `>` to `>=` | No: shifting exponent zero leaves zero forever and there is no break. |
 | colorings.rs:302, `mod_pow` | `>` to `==` | No at exponent zero: the unchanged zero exponent continues satisfying the mutated condition. |
 | colorings.rs:302, `mod_pow` | `>` to `>=` | No: exponent zero remains zero after every shift. |
-| colorings.rs:414, `coloring_mod` | `%` to `+` | Yes for this mutation: the inner loop is skipped and the outer prime eventually equals n, divides it, and terminates. |
-| colorings.rs:414, `coloring_mod` | `%` to `/` | No: once remaining reaches zero the quotient condition remains true while no iteration bound exists. |
-| colorings.rs:414, `coloring_mod` | `==` to `!=` | No: zero is still not divisible according to the changed condition, so remaining can stay zero indefinitely. |
+| colorings.rs:414, `coloring_mod` | `%` to `+` | No: a positive sum never equals zero, remaining never decreases, and the shortcut repeatedly resets prime to remaining. |
+| colorings.rs:414, `coloring_mod` | `%` to `/` | No: when prime equals remaining the quotient is 1, so no division occurs and the outer shortcut repeatedly resets prime. |
+| colorings.rs:414, `coloring_mod` | `==` to `!=` | No: a dividing candidate is skipped, and when prime equals remaining the inner loop stays empty while the outer shortcut resets prime. |
 | colorings.rs:429, `coloring_mod` | `+=` to `*=` | No: the candidate starts at 2 and multiplying it by 1 never advances to an odd factor. |
 | colorings.rs:481, `kernel_exponent` | `+=` to `*=` | No: rank remains zero, and a zero-valuation unit pivot can remain available indefinitely. |
 | colorings.rs:488, `valuation` | `&&` to `\|\|` | No: zero remains divisible by prime and repeated division leaves it zero. |
