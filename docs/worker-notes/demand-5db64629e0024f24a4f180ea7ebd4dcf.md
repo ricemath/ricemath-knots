@@ -39,3 +39,4 @@ The direct installed Wine binary also cannot create its server directory under r
 Review of the final diff confirms changes stay in the allowed existing README checks plus the required notes. The source fix is complete; the only known full-gate blocker is Wine's unavailable writable runtime directory.
 The runtime-override retry has again passed Rust, C, and Go and is running Perl tests. Retained page content and examples remain intact; no changes are made to work around the Wine sandbox failure.
 The retry remains in the existing Perl suite, with five test files passing. The earlier complete run already passed every check before Wine; final reporting will identify the XLL harness as sandbox-blocked if that remains the only failure.
+The retry's Perl Dehornoy tests passed; HOMFLY and documentation tests remain in that suite. No new source issue has appeared.
