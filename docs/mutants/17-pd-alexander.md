@@ -79,7 +79,7 @@ No production code was changed.
 | dehornoy.rs:100, `reduce_buf` | `+` to `-` | No iteration limit in the outer reduction loop; bounded inner slices and the letter capacity alone do not bound reduction steps. |
 | moves.rs:148, `find` | `==` to `!=` | No: a root points to itself and the changed condition no longer returns there. |
 | pd.rs:191, `pieces` | `==` to `!=` | No: a self-parent root repeats forever without a step counter. |
-| pd.rs:243, `assign` | `/` to `%` | Yes: every iteration fills a previously NONE head slot, so at most 129 slots can be visited. |
-| pd.rs:243, `assign` | `*` to `+` | Yes: the same visited-slot check bounds iterations even when the successor calculation is wrong. |
+| pd.rs:243, `assign` | `/` to `%` | No: an invalid successor can produce edge 0 and head NONE, so assigning NONE to head[0] fails to mark it visited and the loop can repeat. |
+| pd.rs:243, `assign` | `*` to `+` | No: an out-of-range dart can produce edge 0 and head NONE, leaving the visited sentinel unchanged on every iteration. |
 | pd.rs:593, `next_edge` | `<<` to `>>` | No local loop exists; caller component walks can repeat incorrectly with no iteration counter. |
 | pd.rs:597, `next_edge` | `-` to `/` | No local loop exists; caller component walks can repeat incorrectly with no iteration counter. |
