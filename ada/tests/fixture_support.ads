@@ -42,6 +42,8 @@ is
       X_Rows     : Natural := 0;
       Failures   : Strings.Vector;
    end record;
+   procedure Finish (Result : Report);
+
    --  The callback returns encoded values or the core error kind and name.
    --  Failures include the source line and case. No match is a failure.
    function Replay

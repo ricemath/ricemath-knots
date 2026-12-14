@@ -257,6 +257,7 @@ is
             and R.X_Rows = 1
             and R.Failures.Is_Empty,
             "exact and error replay");
+         Finish (R);
       end;
       --  Given changed O and X, when replayed, then collect both failures.
       Write (Header & Bad & Good);
@@ -272,6 +273,20 @@ is
               (To_String (R.Failures.First_Element), "line 2")
             > 0,
             "replay failure names line");
+         begin
+            Finish (R);
+            Assert (False, "failed replay accepted");
+         exception
+            when E : Fixture_Error =>
+               Assert
+                 (Ada.Strings.Fixed.Index
+                    (Ada.Exceptions.Exception_Message (E), "route O")
+                  > 0
+                  and then Ada.Strings.Fixed.Index
+                             (Ada.Exceptions.Exception_Message (E), "route X")
+                           > 0,
+                  "all failed rows reported");
+         end;
       end;
    end Check_Replay;
 end Fixture_Tests;

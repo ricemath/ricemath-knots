@@ -193,6 +193,18 @@ is
       end if;
    end Check_Row;
 
+   procedure Finish (Result : Report) is
+      Message : Unbounded_String := To_Unbounded_String ("failed rows:");
+   begin
+      if not Result.Failures.Is_Empty then
+         for Failure of Result.Failures loop
+            Append (Message, Ada.Characters.Latin_1.LF);
+            Append (Message, Failure);
+         end loop;
+         raise Fixture_Error with To_String (Message);
+      end if;
+   end Finish;
+
    function Replay
      (Data     : Table;
       Name     : String;
