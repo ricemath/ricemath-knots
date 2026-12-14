@@ -1,4 +1,5 @@
 with Ada.Text_IO;
+with Fixture_Tests;
 with AUnit.Assertions;
 with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
@@ -79,6 +80,8 @@ procedure Run_Tests is
 
    package Caller is new AUnit.Test_Caller (Case_Type);
 
+   package Fixtures is new AUnit.Test_Caller (Fixture_Tests.Case_Type);
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -88,6 +91,11 @@ procedure Run_Tests is
       Result.Add_Test (Caller.Create ("Float contracts", Check_Float'Access));
       Result.Add_Test
         (Caller.Create ("Long_Float contracts", Check_Long_Float'Access));
+      Result.Add_Test
+        (Fixtures.Create
+           ("fixture reader", Fixture_Tests.Check_Reader'Access));
+      Result.Add_Test
+        (Fixtures.Create ("exact replay", Fixture_Tests.Check_Replay'Access));
       return Result;
    end Suite;
 
