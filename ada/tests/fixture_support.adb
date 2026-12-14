@@ -8,6 +8,13 @@ is
    use type Ada.Containers.Count_Type;
    use type Integers.Vector;
 
+   function Split (Text : String; Separator : Character) return Strings.Vector;
+   function Location (Path : String; Line : Positive) return String;
+   procedure Add_Line (Data : in out Table; Text : String; Line : Positive);
+   function Error_OK (Expected : String; Got : Outcome) return Boolean;
+   procedure Check_Row
+     (Data : Table; Item : Row; Got : Outcome; Result : in out Report);
+
    function Split (Text : String; Separator : Character) return Strings.Vector
    is
       Result : Strings.Vector;
@@ -104,7 +111,7 @@ is
             Token : constant String := To_String (Part);
             First : Positive := Token'First;
          begin
-            --  Ada based literals and underscores are not decimal TSV integers.
+            --  TSV integers have decimal digits, without underscores or bases.
             if Token'Length = 0 then
                raise Constraint_Error;
             end if;
@@ -155,6 +162,8 @@ is
         Location (To_String (Data.Name), Item.Line)
         & " case="
         & Field (Item, Column (Data, "case"));
+      procedure Fail (Reason : String);
+
       procedure Fail (Reason : String) is
       begin
          Result.Failures.Append (To_Unbounded_String (At_Row & ": " & Reason));

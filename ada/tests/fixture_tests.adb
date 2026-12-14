@@ -11,6 +11,13 @@ package body Fixture_Tests
   with SPARK_Mode => On
 is
    use type Ada.Containers.Count_Type;
+   use type Strings.Vector;
+   use type Rows.Vector;
+   use type Integers.Vector;
+
+   procedure Write (Text : String);
+   procedure Reject (Text : String; Line : String);
+   function Evaluate (Item : Row) return Outcome;
    Tab     : constant Character := Ada.Characters.Latin_1.HT;
    Scratch : constant String := "target/ada/reader-test.tsv";
 
@@ -29,8 +36,8 @@ is
       begin
          declare
             T : constant Table := Read (Scratch);
+            pragma Unreferenced (T);
          begin
-            Assert (T.Rows.Length >= 0, "read completed");
             Accepted := True;
          end;
       exception
@@ -104,7 +111,7 @@ is
       Reject ("# comment" & LF & "a" & Tab & "b" & LF & "x", "3");
       Reject ("a" & LF & "x" & Tab & "y", "2");
       Reject ("# comment" & LF, "2");
-      Reject (LF, "1");
+      Reject (String'(1 => LF), "1");
       Assert (Exact ("-").Is_Empty, "absent exact vector");
       Assert (Exact ("-4;5") = Exact ("-04;+5"), "integer comparison");
       Assert
