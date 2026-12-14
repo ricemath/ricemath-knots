@@ -81,7 +81,7 @@ catch err
 end
 ```
 ```text
-PENDING
+ricemath:knots:invalid_input
 ```
 
 ## Functions
@@ -152,7 +152,7 @@ fprintf(' %g', value.coeffs);
 fprintf('\n');
 ```
 ```text
-PENDING
+low=-1 len=3 coefficients: 1 -1 1
 ```
 
 **Method:** It builds the Alexander matrix, removes one row and one column, and takes the determinant exactly.
@@ -184,7 +184,7 @@ value = ricemath.knots.all_a_state_circles(pd);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+2
 ```
 
 **Method:** It joins the edges of each smoothing and counts the groups.
@@ -216,7 +216,7 @@ value = ricemath.knots.all_b_state_circles(pd);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+3
 ```
 
 **Method:** It joins the edges of each smoothing and counts the groups.
@@ -248,7 +248,7 @@ value = ricemath.knots.arf_invariant(pd);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+1
 ```
 
 **Method:** It reads the coefficient of `z` squared in the Conway polynomial, modulo 2.
@@ -280,7 +280,7 @@ fprintf(' %g', value.signs);
 fprintf('\n');
 ```
 ```text
-PENDING
+crossings=3 signs: 1 1 1
 ```
 
 **Method:** It joins the top of each strand to its bottom and numbers the edges.
@@ -312,7 +312,7 @@ value = ricemath.knots.braid_index_lower_bound(pd);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+2
 ```
 
 **Method:** It takes the width of the `v` powers of the HOMFLY-PT polynomial, halves it and adds 1.
@@ -344,7 +344,7 @@ value = ricemath.knots.braids_equal(a, b);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+1
 ```
 
 **Method:** It reduces the word of `a` inverse followed by `b`, and tests whether the result is the identity.
@@ -376,7 +376,7 @@ fprintf(' %g', value(1).coeffs);
 fprintf('\n');
 ```
 ```text
-PENDING
+entries=4 first low=0 len=4 coefficients: 1 -1 1 -1
 ```
 
 **Method:** It multiplies one small matrix for each letter.
@@ -408,7 +408,7 @@ value = ricemath.knots.component_count(pd);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+1
 ```
 
 **Method:** It follows each loop from edge to edge and counts the loops.
@@ -442,7 +442,7 @@ fprintf(' %g', value.coeffs);
 fprintf('\n');
 ```
 ```text
-PENDING
+low=0 len=3 coefficients: 1 0 1
 ```
 
 **Method:** It computes the Alexander polynomial and writes it in `z`.
@@ -472,7 +472,7 @@ value = ricemath.knots.exponent_sum(b);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+3
 ```
 
 **Method:** It counts the letters by sign.
@@ -505,7 +505,7 @@ pd = d.crossings;
 fprintf('lo=%g hi=%g\n', lo, hi);
 ```
 ```text
-PENDING
+lo=9 hi=0
 ```
 
 **Method:** It solves the colour rule as a set of linear equations modulo `p`.
@@ -538,7 +538,7 @@ pd = d.crossings;
 fprintf('lo=%g hi=%g\n', lo, hi);
 ```
 ```text
-PENDING
+lo=18 hi=0
 ```
 
 **Method:** It reduces the equations for each prime power of `n` and combines the results.
@@ -570,7 +570,7 @@ fprintf(' %g', value.letters);
 fprintf('\n');
 ```
 ```text
-PENDING
+strands=2 letters: 1 1 1
 ```
 
 **Method:** It uses Dehornoy handle reduction: it removes handles one at a time.
@@ -602,7 +602,7 @@ value = ricemath.knots.homfly_polynomial(pd);
 fprintf('nonzero coefficients=%g\n', nnz(value.coeffs));
 ```
 ```text
-PENDING
+nonzero coefficients=3
 ```
 
 **Method:** It uses the skein rule: it changes a crossing and smooths it, step by step.
@@ -634,7 +634,7 @@ value = ricemath.knots.is_alternating(pd);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+1
 ```
 
 **Method:** It follows each loop and checks that each crossing swaps over and under.
@@ -667,7 +667,7 @@ value = ricemath.knots.is_fox_colorable(pd, 6);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+1
 ```
 
 **Method:** It compares the number of colourings with the number of one-colour ones.
@@ -699,7 +699,7 @@ value = ricemath.knots.is_minus_adequate(pd);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+1
 ```
 
 **Method:** It smooths each crossing the B way, and tests that the two arcs at each crossing lie on different circles.
@@ -731,7 +731,7 @@ value = ricemath.knots.is_plus_adequate(pd);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+1
 ```
 
 **Method:** It smooths each crossing the A way, and tests that the two arcs at each crossing lie on different circles.
@@ -763,7 +763,7 @@ value = ricemath.knots.is_tricolorable(pd);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+1
 ```
 
 **Method:** It checks for a colouring modulo 3 that is not constant.
@@ -793,7 +793,7 @@ value = ricemath.knots.is_trivial_braid(b);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+0
 ```
 
 **Method:** It reduces the word by handle reduction and tests whether no letters stay.
@@ -827,7 +827,7 @@ fprintf(' %g', value.coeffs);
 fprintf('\n');
 ```
 ```text
-PENDING
+low=2 len=7 coefficients: 1 0 0 0 1 0 -1
 ```
 
 **Method:** It computes the bracket and multiplies it by a factor that uses the writhe.
@@ -861,7 +861,7 @@ fprintf(' %g', value.coeffs);
 fprintf('\n');
 ```
 ```text
-PENDING
+low=-7 len=13 coefficients: 1 0 0 0 -1 0 0 0 0 0 0 0 -1
 ```
 
 **Method:** It sums over all smoothings of all crossings. That is 2 to the power of the crossing count states.
@@ -893,7 +893,7 @@ value = ricemath.knots.kink_count(pd);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+0
 ```
 
 **Method:** It looks for a crossing whose two edges join each other.
@@ -925,7 +925,7 @@ value = ricemath.knots.knot_determinant(pd);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+3
 ```
 
 **Method:** It takes the absolute value of the Alexander polynomial at -1.
@@ -960,7 +960,7 @@ value = ricemath.knots.linking_number(pd, 0, 1);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+1
 ```
 
 **Method:** It adds the signs of the crossings that join loop `i` and loop `j`, and halves the sum.
@@ -994,7 +994,7 @@ fprintf(' %g', value.signs);
 fprintf('\n');
 ```
 ```text
-PENDING
+crossings=3 signs: -1 -1 -1
 ```
 
 **Method:** It swaps the over and under strand at each crossing.
@@ -1026,7 +1026,7 @@ pd = d.crossings;
 fprintf('crossings=%g circles=%g\n', value.count, circles);
 ```
 ```text
-PENDING
+crossings=3 circles=0
 ```
 
 **Method:** It smooths the crossing of each kink, one at a time, until none is left.
@@ -1058,7 +1058,7 @@ value = ricemath.knots.seifert_circle_count(pd);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+2
 ```
 
 **Method:** It joins the edges that meet at each smoothed crossing and counts the groups.
@@ -1090,7 +1090,7 @@ value = ricemath.knots.sigma_compare(a, b);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+0
 ```
 
 **Method:** It reduces `a` inverse followed by `b` and reads the sign of the first letter of the result.
@@ -1122,7 +1122,7 @@ value = ricemath.knots.writhe(pd);
 fprintf('%g\n', value);
 ```
 ```text
-PENDING
+3
 ```
 
 **Method:** It adds the sign of each crossing.
@@ -1150,7 +1150,7 @@ PENDING
 fprintf('%s\n', ricemath.knots.version());
 ```
 ```text
-PENDING
+0.1.1
 ```
 
 **Method:** It reads the C library version string.

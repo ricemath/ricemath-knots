@@ -248,7 +248,7 @@ Leave the spill cells empty. Older Excel releases can require an array formula.
 =KNOTS.ALEXANDER_POLYNOMIAL(A1:D3)
 ```
 ```text
-PENDING
+-1  3  1  -1  1
 ```
 
 **Method:** It builds the Alexander matrix, removes one row and one column, and takes the determinant exactly.
@@ -275,7 +275,7 @@ PENDING
 =KNOTS.ALL_A_STATE_CIRCLES(A1:D3)
 ```
 ```text
-PENDING
+2
 ```
 
 **Method:** It joins the edges of each smoothing and counts the groups.
@@ -302,7 +302,7 @@ PENDING
 =KNOTS.ALL_B_STATE_CIRCLES(A1:D3)
 ```
 ```text
-PENDING
+3
 ```
 
 **Method:** It joins the edges of each smoothing and counts the groups.
@@ -329,7 +329,7 @@ PENDING
 =KNOTS.ARF_INVARIANT(A1:D3)
 ```
 ```text
-PENDING
+1
 ```
 
 **Method:** It reads the coefficient of `z` squared in the Conway polynomial, modulo 2.
@@ -356,7 +356,7 @@ PENDING
 =KNOTS.BRAID_CLOSURE({2,1,1,1})
 ```
 ```text
-PENDING
+3  4  2  5  1  2  6  3  5  6  4  1  3  1  1  1
 ```
 
 **Method:** It joins the top of each strand to its bottom and numbers the edges.
@@ -383,7 +383,7 @@ PENDING
 =KNOTS.BRAID_INDEX_LOWER_BOUND(A1:D3)
 ```
 ```text
-PENDING
+2
 ```
 
 **Method:** It takes the width of the `v` powers of the HOMFLY-PT polynomial, halves it and adds 1.
@@ -411,7 +411,7 @@ PENDING
 =KNOTS.BRAIDS_EQUAL({2,1,1,1},{2,1,1,1})
 ```
 ```text
-PENDING
+TRUE
 ```
 
 **Method:** It reduces the word of `a` inverse followed by `b`, and tests whether the result is the identity.
@@ -438,7 +438,7 @@ PENDING
 =KNOTS.BURAU_MATRIX({2,1,1,1})
 ```
 ```text
-PENDING
+0  4  1  -1  1  -1  1  3  1  -1  1  0  3  1  -1  1  1  2  1  -1
 ```
 
 **Method:** It multiplies one small matrix for each letter.
@@ -465,7 +465,7 @@ PENDING
 =KNOTS.COMPONENT_COUNT(A1:D3)
 ```
 ```text
-PENDING
+1
 ```
 
 **Method:** It follows each loop from edge to edge and counts the loops.
@@ -492,7 +492,7 @@ PENDING
 =KNOTS.CONWAY_POLYNOMIAL(A1:D3)
 ```
 ```text
-PENDING
+0  3  1  0  1
 ```
 
 **Method:** It computes the Alexander polynomial and writes it in `z`.
@@ -519,7 +519,7 @@ PENDING
 =KNOTS.EXPONENT_SUM({2,1,1,1})
 ```
 ```text
-PENDING
+3
 ```
 
 **Method:** It counts the letters by sign.
@@ -547,7 +547,7 @@ PENDING
 =KNOTS.FOX_COLORING_COUNT(A1:D3,3)
 ```
 ```text
-PENDING
+9
 ```
 
 **Method:** It solves the colour rule as a set of linear equations modulo `p`.
@@ -575,7 +575,7 @@ PENDING
 =KNOTS.FOX_COLORING_COUNT_MOD(A1:D3,6)
 ```
 ```text
-PENDING
+18
 ```
 
 **Method:** It reduces the equations for each prime power of `n` and combines the results.
@@ -602,7 +602,7 @@ PENDING
 =KNOTS.HANDLE_REDUCE({2,1,1,1})
 ```
 ```text
-PENDING
+2  3  1  1  1
 ```
 
 **Method:** It uses Dehornoy handle reduction: it removes handles one at a time.
@@ -629,7 +629,7 @@ PENDING
 =KNOTS.HOMFLY_POLYNOMIAL(A1:D3)
 ```
 ```text
-PENDING
+0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  2  0  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  -1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
 ```
 
 **Method:** It uses the skein rule: it changes a crossing and smooths it, step by step.
@@ -656,7 +656,7 @@ PENDING
 =KNOTS.IS_ALTERNATING(A1:D3)
 ```
 ```text
-PENDING
+TRUE
 ```
 
 **Method:** It follows each loop and checks that each crossing swaps over and under.
@@ -684,7 +684,7 @@ PENDING
 =KNOTS.IS_FOX_COLORABLE(A1:D3,6)
 ```
 ```text
-PENDING
+TRUE
 ```
 
 **Method:** It compares the number of colourings with the number of one-colour ones.
@@ -711,7 +711,7 @@ PENDING
 =KNOTS.IS_MINUS_ADEQUATE(A1:D3)
 ```
 ```text
-PENDING
+TRUE
 ```
 
 **Method:** It smooths each crossing the B way, and tests that the two arcs at each crossing lie on different circles.
@@ -738,7 +738,7 @@ PENDING
 =KNOTS.IS_PLUS_ADEQUATE(A1:D3)
 ```
 ```text
-PENDING
+TRUE
 ```
 
 **Method:** It smooths each crossing the A way, and tests that the two arcs at each crossing lie on different circles.
@@ -765,7 +765,7 @@ PENDING
 =KNOTS.IS_TRICOLORABLE(A1:D3)
 ```
 ```text
-PENDING
+TRUE
 ```
 
 **Method:** It checks for a colouring modulo 3 that is not constant.
@@ -792,7 +792,7 @@ PENDING
 =KNOTS.IS_TRIVIAL_BRAID({2,1,1,1})
 ```
 ```text
-PENDING
+FALSE
 ```
 
 **Method:** It reduces the word by handle reduction and tests whether no letters stay.
@@ -819,7 +819,7 @@ PENDING
 =KNOTS.JONES_POLYNOMIAL(A1:D3)
 ```
 ```text
-PENDING
+2  7  1  0  0  0  1  0  -1
 ```
 
 **Method:** It computes the bracket and multiplies it by a factor that uses the writhe.
@@ -846,7 +846,7 @@ PENDING
 =KNOTS.KAUFFMAN_BRACKET(A1:D3)
 ```
 ```text
-PENDING
+-7  13  1  0  0  0  -1  0  0  0  0  0  0  0  -1
 ```
 
 **Method:** It sums over all smoothings of all crossings. That is 2 to the power of the crossing count states.
@@ -873,7 +873,7 @@ PENDING
 =KNOTS.KINK_COUNT(A1:D3)
 ```
 ```text
-PENDING
+0
 ```
 
 **Method:** It looks for a crossing whose two edges join each other.
@@ -900,7 +900,7 @@ PENDING
 =KNOTS.KNOT_DETERMINANT(A1:D3)
 ```
 ```text
-PENDING
+3
 ```
 
 **Method:** It takes the absolute value of the Alexander polynomial at -1.
@@ -926,10 +926,10 @@ PENDING
 **Example:**
 
 ```excel
-=KNOTS.LINKING_NUMBER(A1:D3,0,1)
+=KNOTS.LINKING_NUMBER(A1:D2,0,1)
 ```
 ```text
-PENDING
+1
 ```
 For this example only, set A1:D2 from `=KNOTS.BRAID_CLOSURE({2,1,1})` and use A1:D2 in the formula.
 
@@ -957,7 +957,7 @@ For this example only, set A1:D2 from `=KNOTS.BRAID_CLOSURE({2,1,1})` and use A1
 =KNOTS.MIRROR(A1:D3)
 ```
 ```text
-PENDING
+3  1  4  2  5  5  2  6  3  3  6  4  1  -1  -1  -1
 ```
 
 **Method:** It swaps the over and under strand at each crossing.
@@ -984,7 +984,7 @@ PENDING
 =KNOTS.REMOVE_KINKS(A1:D3)
 ```
 ```text
-PENDING
+3  4  2  5  1  2  6  3  5  6  4  1  3  1  1  1  0
 ```
 
 **Method:** It smooths the crossing of each kink, one at a time, until none is left.
@@ -1011,7 +1011,7 @@ PENDING
 =KNOTS.SEIFERT_CIRCLE_COUNT(A1:D3)
 ```
 ```text
-PENDING
+2
 ```
 
 **Method:** It joins the edges that meet at each smoothed crossing and counts the groups.
@@ -1039,7 +1039,7 @@ PENDING
 =KNOTS.SIGMA_COMPARE({2,1,1,1},{2,1,1,1})
 ```
 ```text
-PENDING
+0
 ```
 
 **Method:** It reduces `a` inverse followed by `b` and reads the sign of the first letter of the result.
@@ -1066,7 +1066,7 @@ PENDING
 =KNOTS.WRITHE(A1:D3)
 ```
 ```text
-PENDING
+3
 ```
 
 **Method:** It adds the sign of each crossing.
