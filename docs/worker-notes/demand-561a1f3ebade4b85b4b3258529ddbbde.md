@@ -26,3 +26,4 @@ Main Perl checks passed. The gate is now testing its standalone Perl distributio
 Standalone Perl tests passed. The gate has reached WebAssembly and the remaining bindings, with no code changes pending.
 WebAssembly checks passed. Python formatting, Clippy and pyo3 unit tests passed; the full gate continues through package builds and remaining bindings.
 Python development build completed; the gate is building and replaying its abi3 wheel. Ada implementation and tests remain complete.
+Python wheel and package tests passed. The full gate is now checking the MATLAB/Octave gateway and its tests.
