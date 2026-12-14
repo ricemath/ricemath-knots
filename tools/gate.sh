@@ -493,7 +493,7 @@ test('Given Rust constants, when Ada declarations are read, then every value agr
       values.delete(match[1]);
     }
   }
-  assert.equal(values.size, 0, 'Ada must have no unmatched numeric constants');
+  assert.equal(values.size, 0, 'Ada has no unmatched numeric constants');
 });
 test('Given a completed Ada build, when the source tree is read, then it has no build products', () => {
   for (const path of readdirSync('ada', { recursive: true })) {
