@@ -43,7 +43,8 @@ for my $file ( sort @modules ) {
     next if $file eq File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Knots.pm' );
 
     for my $section (qw(NAME SYNOPSIS DESCRIPTION AUTHOR LICENSE)) {
-        like( $text, qr{^=head1\s+\Q$section\E\s*\n\s*\S}xms, "$file has $section" );
+        my ($body) = $text =~ m{^=head1[ \t]+\Q$section\E[ \t]*\n(.*?)(?=^=head1\b|^=cut\b|\z)}xms;
+        ok( defined $body && $body =~ m{\S}xms, "$file has nonempty $section" );
     }
 }
 
@@ -55,13 +56,15 @@ my @required = (
     'NUMBER TYPES AND ACCURACY',
     'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE'
 );
+my $section_end = qr{(?=^=head[12]\b|^=cut\b|\z)}xms;
 my @headings = $pod =~ m{^=head1\s+([^\n]+)}xmsg;
 
 # Given the public API, when headings are read, then sections are ordered and exports covered.
 is( \@headings, \@required, 'all required main sections in order' );
 like( $pod, qr{https://justanyone[.]com}xms, 'author homepage is present' );
 for my $name (@Math::RiceMath::Knots::EXPORT_OK) {
-    like( $pod, qr{^=head2\s+\Q$name\E\s*\n\s*\S}xms, "nonempty documentation for $name" );
+    my ($body) = $pod =~ m{^=head2[ \t]+\Q$name\E[ \t]*\n(.*?)$section_end}xms;
+    ok( defined $body && $body =~ m{\S}xms, "nonempty documentation for $name" );
 }
 
 # Given the synopsis, when executed by Perl, then it succeeds and prints calculated results.

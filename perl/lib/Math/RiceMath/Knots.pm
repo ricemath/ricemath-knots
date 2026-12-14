@@ -232,7 +232,7 @@ Errors: None for checked inputs.
 =head2 linking_number
 
 Tells you how many times two loops of a link wind around each other.
-Call: C<linking_number($pd, $i, $j)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings. C<i>: integer; below the loop count. C<j>: integer; below the loop count; not equal to C<i>.
+Call: C<linking_number($pd, $i, $j)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings. C<i>: integer; 0 to loop count minus 1. C<j>: integer; 0 to loop count minus 1; not equal to C<i>.
 Returns: Integer. Half the sum of the signs of the crossings between loop C<i> and loop C<j>. No unit.
 Errors: C<InvalidInput>: C<i> is not below the loop count (error name C<i>), or C<j> is not below the loop count or equals C<i> (error name C<j>).
 
@@ -255,7 +255,8 @@ Call: C<braid_closure($b)>. Inputs: C<b>: BraidWord object; 2 to 16 strands, 0 t
 Returns: PdCode object. The checked diagram of the closure.
 Errors: C<InvalidInput>: A strand takes part in no letter (error name C<b>). An empty word has this fault.
 
-    print $pd->crossing_count, q{ }, $pd->component_count, "\n";
+    my $closed = braid_closure($b);
+    print $closed->crossing_count, q{ }, $closed->component_count, "\n";
 
 =head2 exponent_sum
 
@@ -442,7 +443,7 @@ Errors: None for checked inputs.
 
 =head2 is_plus_adequate
 
-Tells you if a diagram passes the plus adequacy test. A diagram that passes it shows its crossing count in the Jones polynomial.
+Tells you if a diagram passes the plus adequacy test.
 Call: C<is_plus_adequate($pd)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings.
 Returns: Boolean.
 Errors: None for checked inputs.
