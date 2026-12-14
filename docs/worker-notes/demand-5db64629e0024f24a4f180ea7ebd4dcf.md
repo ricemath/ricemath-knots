@@ -13,3 +13,4 @@ Go lint and tests passed. The isolated Go-module check failed because git archiv
 System Git produces a readable Go archive. The full rerun with system Git and the temporary cache is progressing through the cached checks; no repository configuration was changed.
 The system-Git rerun has passed Go lint and race tests again; waiting for the isolated module and binding checks to finish.
 The isolated Go module passes with system Git. Perl syntax, POD, and critic checks pass; the gate is checking Perl formatting and tests next.
+Perl formatting passed; the first five Perl test files pass. The gate is still running the remaining Perl tests before WebAssembly.
