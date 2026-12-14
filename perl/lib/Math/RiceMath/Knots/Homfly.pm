@@ -88,11 +88,8 @@ Math::RiceMath::Knots::Homfly - exact HOMFLY-PT invariants
 
 =head1 SYNOPSIS
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Knots qw(PdCode homfly_polynomial);
-    my $pd = PdCode->unknot;
-    my $p = homfly_polynomial($pd);
+    my $p = homfly_polynomial(PdCode->unknot);
 
 =head1 DESCRIPTION
 
