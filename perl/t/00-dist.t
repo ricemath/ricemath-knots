@@ -8,7 +8,7 @@ use Carp       qw(croak);
 use File::Find ();
 use File::Spec ();
 use FindBin    ();
-use version     ();
+use version    ();
 use lib "$FindBin::Bin/../lib";
 
 my $perl_dir = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
@@ -48,7 +48,7 @@ for my $name (@listed) {
 }
 
 my $cargo = File::Spec->catfile( $perl_dir, File::Spec->updir, 'Cargo.toml' );
-ok( lives { require Math::RiceMath::Knots }, 'module loads' );
+ok( lives { require Math::RiceMath::Knots },             'module loads' );
 ok( version::is_strict($Math::RiceMath::Knots::VERSION), 'VERSION is strict' );
 if ( -f $cargo ) {
     open my $cf, '<', $cargo or croak "Cargo.toml: $!";
