@@ -30,3 +30,4 @@ Changes
 LICENSE
 README.md
 t/fixtures/exact.tsv
+t/22-pod.t

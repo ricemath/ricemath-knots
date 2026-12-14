@@ -427,4 +427,12 @@ The list of the diagram with one crossing smoothed and the count of extra loops.
 
 (Roles) The four labels in PD order.
 
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0, at your option.
+
 =cut

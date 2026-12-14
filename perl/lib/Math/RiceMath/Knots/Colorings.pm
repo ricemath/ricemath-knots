@@ -267,6 +267,10 @@ Math::RiceMath::Knots::Colorings - Fox colorings of a PD code
     use Math::RiceMath::Knots::Colorings;
     my $count = Math::RiceMath::Knots::Colorings::fox_coloring_count( $pd, 3 );
 
+=head1 DESCRIPTION
+
+Counts Fox colourings and tests for nonconstant colourings of checked diagrams.
+
 =head1 FUNCTIONS
 
 =head2 fox_coloring_count
@@ -288,5 +292,13 @@ C<2 E<lt>= $n E<lt> 2^16>. C<InvalidInput> (C<n>) outside the range; C<NoValue> 
 
 C<is_fox_colorable($pd, $n)> is 1 when a Fox coloring modulo C<$n> uses more than one
 color, else 0. C<InvalidInput> (C<n>) outside the range.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0, at your option.
 
 =cut
