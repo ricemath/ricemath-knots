@@ -213,8 +213,10 @@ See L<Math::RiceMath::Knots::Poly> for methods.
 =head2 component_count
 
 Tells you how many separate loops the diagram has.
+
 Call: C<component_count($pd)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings.
 Returns: Integer. Count of loops. No unit. The empty diagram gives 1.
+
 Errors: None for checked inputs.
 
     my $pd = braid_closure( BraidWord->new( 2, [ 1, 1 ] ) );
@@ -223,8 +225,10 @@ Errors: None for checked inputs.
 =head2 writhe
 
 Tells you the sum of the signs of all crossings. It shows how much the diagram twists.
+
 Call: C<writhe($pd)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings.
 Returns: Integer. Sum of the crossing signs. No unit. It can be negative.
+
 Errors: None for checked inputs.
 
     print writhe($pd), "\n";
@@ -232,8 +236,10 @@ Errors: None for checked inputs.
 =head2 linking_number
 
 Tells you how many times two loops of a link wind around each other.
+
 Call: C<linking_number($pd, $i, $j)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings. C<i>: integer; 0 to loop count minus 1. C<j>: integer; 0 to loop count minus 1; not equal to C<i>.
 Returns: Integer. Half the sum of the signs of the crossings between loop C<i> and loop C<j>. No unit.
+
 Errors: C<InvalidInput>: C<i> is not below the loop count (error name C<i>), or C<j> is not below the loop count or equals C<i> (error name C<j>).
 
     my $pd = braid_closure( BraidWord->new( 2, [ 1, 1 ] ) );
@@ -242,8 +248,10 @@ Errors: C<InvalidInput>: C<i> is not below the loop count (error name C<i>), or 
 =head2 seifert_circle_count
 
 Tells you how many circles you get when you smooth every crossing along the direction of the string.
+
 Call: C<seifert_circle_count($pd)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings.
 Returns: Integer. Count of circles. No unit. The empty diagram gives 1.
+
 Errors: None for checked inputs.
 
     print seifert_circle_count($pd), "\n";
@@ -251,8 +259,10 @@ Errors: None for checked inputs.
 =head2 braid_closure
 
 Turns a braid into the diagram of its closed loop.
+
 Call: C<braid_closure($b)>. Inputs: C<b>: BraidWord object; 2 to 16 strands, 0 to 64 letters.
 Returns: PdCode object. The checked diagram of the closure.
+
 Errors: C<InvalidInput>: A strand takes part in no letter (error name C<b>). An empty word has this fault.
 
     my $closed = braid_closure($b);
@@ -261,8 +271,10 @@ Errors: C<InvalidInput>: A strand takes part in no letter (error name C<b>). An 
 =head2 exponent_sum
 
 Tells you the number of positive letters minus the number of negative letters of a braid word.
+
 Call: C<exponent_sum($b)>. Inputs: C<b>: BraidWord object; 2 to 16 strands, 0 to 64 letters.
 Returns: Integer. Positive letters minus negative letters. No unit. From -64 to 64.
+
 Errors: None for checked inputs.
 
     my $w = BraidWord->new( 3, [ 1, -1, 2 ] );
@@ -271,8 +283,10 @@ Errors: None for checked inputs.
 =head2 handle_reduce
 
 Makes a braid word shorter without a change of the braid.
+
 Call: C<handle_reduce($b)>. Inputs: C<b>: BraidWord object; 2 to 16 strands, 0 to 64 letters.
 Returns: BraidWord object. A new word for the same braid, with the same strand count. It has at most 64 letters.
+
 Errors: C<NoValue>: The work needs more than 4096 letters, or the result has more than 64 letters.
 
     my $w = BraidWord->new( 3, [ 1, -1, 2 ] );
@@ -282,8 +296,10 @@ Errors: C<NoValue>: The work needs more than 4096 letters, or the result has mor
 =head2 is_trivial_braid
 
 Tells you if a braid does nothing, so that it is the same as no crossings at all.
+
 Call: C<is_trivial_braid($b)>. Inputs: C<b>: BraidWord object; 2 to 16 strands, 0 to 64 letters.
 Returns: Boolean. True when the braid is the identity.
+
 Errors: C<NoValue>: The work needs more than 4096 letters.
 
     my $w = BraidWord->new( 2, [ 1, -1 ] );
@@ -292,8 +308,10 @@ Errors: C<NoValue>: The work needs more than 4096 letters.
 =head2 braids_equal
 
 Tells you if two braid words give the same braid, even when they look different.
+
 Call: C<braids_equal($a, $b)>. Inputs: C<a>: BraidWord object; 2 to 16 strands, 0 to 64 letters. C<b>: BraidWord object; same strand count as C<a>.
 Returns: Boolean. True when both words give the same braid.
+
 Errors: C<InvalidInput>: The words have different strand counts (error name C<b>). C<NoValue>: The work needs more than 4096 letters.
 
     my $a = BraidWord->new( 3, [ 1, 2, 1 ] );
@@ -303,8 +321,10 @@ Errors: C<InvalidInput>: The words have different strand counts (error name C<b>
 =head2 sigma_compare
 
 Tells you which of two braids is smaller in the Dehornoy order.
+
 Call: C<sigma_compare($a, $b)>. Inputs: C<a>: BraidWord object; 2 to 16 strands, 0 to 64 letters. C<b>: BraidWord object; same strand count as C<a>.
 Returns: Integer. -1 when C<a> is smaller, 0 when equal, 1 when C<a> is greater. No unit.
+
 Errors: C<InvalidInput>: The words have different strand counts (error name C<b>). C<NoValue>: The work needs more than 4096 letters.
 
     my $a = BraidWord->new( 3, [1] );
@@ -314,8 +334,10 @@ Errors: C<InvalidInput>: The words have different strand counts (error name C<b>
 =head2 burau_matrix
 
 Gives you the Burau matrix of a braid: a table of polynomials that describes the braid.
+
 Call: C<burau_matrix($b, \@out)>. Inputs: C<b>: BraidWord object; 2 to 16 strands, 0 to 64 letters. C<out>: array reference; at least strands times strands entries.
 Returns: Integer. The count of entries written (strands times strands). The table goes in C<out>, row by row. Extra entries of C<out> stay as they were.
+
 Errors: C<InvalidInput>: C<out> is too short (error name C<out>). C<NoValue>: A coefficient or a polynomial is too large for its type.
 
     my $w   = BraidWord->new( 2, [1] );
@@ -326,8 +348,10 @@ Errors: C<InvalidInput>: C<out> is too short (error name C<out>). C<NoValue>: A 
 =head2 alexander_polynomial
 
 Gives you the Alexander polynomial, a formula that is the same for the same knot.
+
 Call: C<alexander_polynomial($pd)>. Inputs: C<pd>: PdCode object; a knot (one loop), 0 to 20 crossings.
 Returns: LaurentPoly object in C<t>. Symmetric. The value at C<t = 1> is 1. The unknot gives 1.
+
 Errors: C<InvalidInput>: The diagram is a link, or it has more than 20 crossings (error name C<pd>). C<NoValue>: A number is too large for its type, or the result cannot be put in normal form.
 
     my $p = alexander_polynomial($pd);
@@ -336,8 +360,10 @@ Errors: C<InvalidInput>: The diagram is a link, or it has more than 20 crossings
 =head2 conway_polynomial
 
 Gives you the Conway polynomial, the same knot formula in another letter.
+
 Call: C<conway_polynomial($pd)>. Inputs: C<pd>: PdCode object; a knot (one loop), 0 to 20 crossings.
 Returns: LaurentPoly object in C<z>. The unknot gives 1.
+
 Errors: C<InvalidInput>: The diagram is a link, or it has more than 20 crossings (error name C<pd>). C<NoValue>: A number is too large for its type, or the result has too many terms.
 
     my $p = conway_polynomial($pd);
@@ -346,8 +372,10 @@ Errors: C<InvalidInput>: The diagram is a link, or it has more than 20 crossings
 =head2 knot_determinant
 
 Gives you one whole number of a knot.
+
 Call: C<knot_determinant($pd)>. Inputs: C<pd>: PdCode object; a knot (one loop), 0 to 20 crossings.
 Returns: String of decimal digits. A whole number, at least 1. The unknot gives 1. Do not convert it to a float.
+
 Errors: C<InvalidInput>: The diagram is a link, or it has more than 20 crossings (error name C<pd>). C<NoValue>: The number is too large for its type.
 
     print knot_determinant($pd), "\n";
@@ -355,8 +383,10 @@ Errors: C<InvalidInput>: The diagram is a link, or it has more than 20 crossings
 =head2 arf_invariant
 
 Tells you the Arf invariant of a knot: 0 or 1.
+
 Call: C<arf_invariant($pd)>. Inputs: C<pd>: PdCode object; a knot (one loop), 0 to 20 crossings.
 Returns: Integer. 0 or 1.
+
 Errors: C<InvalidInput>: The diagram is a link, or it has more than 20 crossings (error name C<pd>). C<NoValue>: A number is too large for its type.
 
     print arf_invariant($pd), "\n";
@@ -364,8 +394,10 @@ Errors: C<InvalidInput>: The diagram is a link, or it has more than 20 crossings
 =head2 kauffman_bracket
 
 Gives you the Kauffman bracket, a raw formula that you make from the diagram.
+
 Call: C<kauffman_bracket($pd)>. Inputs: C<pd>: PdCode object; 0 to 24 crossings; a link is allowed.
 Returns: LaurentPoly object in C<A>. The unknot gives 1.
+
 Errors: C<InvalidInput>: The diagram has more than 24 crossings (error name C<pd>). C<NoValue>: A number is too large, or the result has too many terms.
 
     my $p = kauffman_bracket($pd);
@@ -374,8 +406,10 @@ Errors: C<InvalidInput>: The diagram has more than 24 crossings (error name C<pd
 =head2 jones_polynomial
 
 Gives you the Jones polynomial, a well known knot formula.
+
 Call: C<jones_polynomial($pd)>. Inputs: C<pd>: PdCode object; 0 to 24 crossings; a link is allowed.
 Returns: LaurentPoly object in C<s>, where C<s> squared is C<t>. For a knot all powers are even.
+
 Errors: C<InvalidInput>: The diagram has more than 24 crossings (error name C<pd>). C<NoValue>: A number is too large, or the result has too many terms.
 
     my $p = jones_polynomial($pd);
@@ -384,8 +418,10 @@ Errors: C<InvalidInput>: The diagram has more than 24 crossings (error name C<pd
 =head2 homfly_polynomial
 
 Gives you the HOMFLY-PT polynomial, a formula with two letters. It holds more than the Jones and Alexander formulas.
+
 Call: C<homfly_polynomial($pd)>. Inputs: C<pd>: PdCode object; 0 to 20 crossings; a link is allowed.
 Returns: Poly2 object in C<v> and C<z>. The powers of C<v> run from -32 to 31, and the powers of C<z> from -12 to 19.
+
 Errors: C<InvalidInput>: The diagram has more than 20 crossings (error name C<pd>). C<NoValue>: A coefficient is too large, or a power is outside the range.
 
     my $p = homfly_polynomial($pd);
@@ -394,8 +430,10 @@ Errors: C<InvalidInput>: The diagram has more than 20 crossings (error name C<pd
 =head2 braid_index_lower_bound
 
 Tells you the least number of strands that a braid needs to make this knot. The true number is this number or more.
+
 Call: C<braid_index_lower_bound($pd)>. Inputs: C<pd>: PdCode object; 0 to 20 crossings; a link is allowed.
 Returns: Integer. A whole number, at least 1. The unknot gives 1. No unit (a count of strands).
+
 Errors: C<InvalidInput>: The diagram has more than 20 crossings (error name C<pd>). C<NoValue>: The HOMFLY-PT polynomial does not fit its type, or it has no C<v> range.
 
     print braid_index_lower_bound($pd), "\n";
@@ -403,8 +441,10 @@ Errors: C<InvalidInput>: The diagram has more than 20 crossings (error name C<pd
 =head2 is_alternating
 
 Tells you if the string goes over, under, over, under all along each loop.
+
 Call: C<is_alternating($pd)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings.
 Returns: Boolean. The empty diagram gives true.
+
 Errors: None for checked inputs.
 
     print is_alternating($pd) ? "yes" : "no", "\n";
@@ -412,8 +452,10 @@ Errors: None for checked inputs.
 =head2 kink_count
 
 Tells you how many small twists a diagram has.
+
 Call: C<kink_count($pd)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings.
 Returns: Integer. Count of kinks. No unit.
+
 Errors: None for checked inputs.
 
     my $pd = PdCode->new( [ [ 1, 1, 2, 2 ] ] );
@@ -422,8 +464,10 @@ Errors: None for checked inputs.
 =head2 remove_kinks
 
 Removes all small twists from a diagram.
+
 Call: C<my ($new, $extra) = remove_kinks($pd)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings.
 Returns: A list of two values: a PdCode object (the diagram without kinks) and an integer (the count of extra crossing-free circles that the removal leaves out of the diagram). Call it in list context.
+
 Errors: C<InvalidInput>: A smoothing in the work does not give a valid diagram.
 
     my $pd = PdCode->new( [ [ 1, 1, 2, 2 ] ] );
@@ -433,8 +477,10 @@ Errors: C<InvalidInput>: A smoothing in the work does not give a valid diagram.
 =head2 mirror
 
 Gives you the mirror image of a diagram.
+
 Call: C<mirror($pd)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings.
 Returns: PdCode object. A new diagram with each crossing changed. The labels stay.
+
 Errors: None for checked inputs.
 
     my $m = mirror($pd);
@@ -444,8 +490,10 @@ Errors: None for checked inputs.
 =head2 is_plus_adequate
 
 Tells you if a diagram passes the plus adequacy test.
+
 Call: C<is_plus_adequate($pd)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings.
 Returns: Boolean.
+
 Errors: None for checked inputs.
 
     print is_plus_adequate($pd) ? "yes" : "no", "\n";
@@ -453,8 +501,10 @@ Errors: None for checked inputs.
 =head2 is_minus_adequate
 
 Tells you if a diagram passes the minus adequacy test. It is the same test with the other smoothing.
+
 Call: C<is_minus_adequate($pd)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings.
 Returns: Boolean.
+
 Errors: None for checked inputs.
 
     print is_minus_adequate($pd) ? "yes" : "no", "\n";
@@ -462,8 +512,10 @@ Errors: None for checked inputs.
 =head2 all_a_state_circles
 
 Tells you how many circles you get when you smooth every crossing the A way.
+
 Call: C<all_a_state_circles($pd)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings.
 Returns: Integer. Count of circles. No unit. The empty diagram gives 1.
+
 Errors: None for checked inputs.
 
     print all_a_state_circles($pd), "\n";
@@ -471,8 +523,10 @@ Errors: None for checked inputs.
 =head2 all_b_state_circles
 
 Tells you how many circles you get when you smooth every crossing the B way.
+
 Call: C<all_b_state_circles($pd)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings.
 Returns: Integer. Count of circles. No unit. The empty diagram gives 1.
+
 Errors: None for checked inputs.
 
     print all_b_state_circles($pd), "\n";
@@ -480,8 +534,10 @@ Errors: None for checked inputs.
 =head2 fox_coloring_count
 
 Tells you how many ways you can colour the edges with numbers modulo a prime so that the colour rule holds at each crossing.
+
 Call: C<fox_coloring_count($pd, $p)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings. C<p>: integer; a prime from 2 to 65535.
 Returns: Integer, or a Math::BigInt object above 2^31. The count of colourings, with the one-colour ones. The unknot gives C<p>.
+
 Errors: C<InvalidInput>: C<p> is not a prime below 65536 (error name C<p>). C<NoValue>: The count does not fit 128 bits.
 
     print fox_coloring_count( $pd, 3 ), "\n";
@@ -489,8 +545,10 @@ Errors: C<InvalidInput>: C<p> is not a prime below 65536 (error name C<p>). C<No
 =head2 fox_coloring_count_mod
 
 Tells you the same count for any modulus, not only a prime.
+
 Call: C<fox_coloring_count_mod($pd, $n)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings. C<n>: integer; 2 to 65535; not only a prime.
 Returns: Integer, or a Math::BigInt object above 2^31. The count of colourings, with the one-colour ones. The unknot gives C<n>.
+
 Errors: C<InvalidInput>: C<n> is outside 2 to 65535 (error name C<n>). C<NoValue>: The count does not fit 128 bits.
 
     print fox_coloring_count_mod( $pd, 4 ), "\n";
@@ -498,8 +556,10 @@ Errors: C<InvalidInput>: C<n> is outside 2 to 65535 (error name C<n>). C<NoValue
 =head2 is_fox_colorable
 
 Tells you if a diagram has a colouring with at least two different colours modulo C<n>.
+
 Call: C<is_fox_colorable($pd, $n)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings. C<n>: integer; 2 to 65535.
 Returns: Boolean. True when a colouring with two or more colours exists.
+
 Errors: C<InvalidInput>: C<n> is outside 2 to 65535 (error name C<n>).
 
     print is_fox_colorable( $pd, 5 ) ? "yes" : "no", "\n";
@@ -507,8 +567,10 @@ Errors: C<InvalidInput>: C<n> is outside 2 to 65535 (error name C<n>).
 =head2 is_tricolorable
 
 Tells you if a diagram can be coloured with three colours and at least two different colours.
+
 Call: C<is_tricolorable($pd)>. Inputs: C<pd>: PdCode object; 0 to 64 crossings.
 Returns: Boolean.
+
 Errors: None for checked inputs.
 
     print is_tricolorable($pd) ? "yes" : "no", "\n";

@@ -57,7 +57,7 @@ my @required = (
     'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE'
 );
 my $section_end = qr{(?=^=head[12]\b|^=cut\b|\z)}xms;
-my @headings = $pod =~ m{^=head1\s+([^\n]+)}xmsg;
+my @headings    = $pod =~ m{^=head1\s+([^\n]+)}xmsg;
 
 # Given the public API, when headings are read, then sections are ordered and exports covered.
 is( \@headings, \@required, 'all required main sections in order' );
