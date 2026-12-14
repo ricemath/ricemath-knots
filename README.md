@@ -14,6 +14,12 @@ This crate is the Rust version of the library. It has no dependency, no `unsafe`
 
 ## Install
 
+### Perl
+
+Install the module from CPAN with `cpanm Math::RiceMath::Knots`. Read the [Perl install guide](docs/perl.md).
+
+### Rust
+
 Run this command in your project:
 
 ```sh
