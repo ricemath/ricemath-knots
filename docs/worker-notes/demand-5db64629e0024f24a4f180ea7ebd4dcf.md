@@ -18,3 +18,4 @@ The Dehornoy Perl tests passed; the remaining Perl tests continue. I am checking
 All 2,828 Perl tests passed. WebAssembly fixture replay passed. Changed the introduction test to read the shared source only when present, so packaged-crate tests do not require an omitted repository file; rerunning focused checks.
 The npm page tests pass, including all example output comparisons. The packaging-safe Rust page suite passes 57 tests. The gate has reached Python binding builds; checking formatting and Clippy for the final test adjustment.
 Python binding Clippy and unit tests pass. Final Rust-test formatting and Clippy pass as well; the full gate is still running the Python package checks.
+The editable Python binding build passed. The gate is compiling the release wheel and will replay its fixtures; no new failure has appeared.
