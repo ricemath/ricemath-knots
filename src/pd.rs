@@ -923,6 +923,19 @@ mod mutant_tests {
     }
 
     #[test]
+    fn outgoing_under_darts_do_not_start_a_direction() {
+        // Given a one-edge strand, when either forbidden dart is tried, then it is refused
+        // before the one-edge closure error (the other guard does not cover these starts).
+        let cr = [[1, 2, 1, 2]];
+        let occ = occurrences(&cr).unwrap();
+        assert_eq!(direction(&cr, &occ, 1, 2).unwrap(), None);
+        let cr = [[2, 1, 2, 1]];
+        let occ = occurrences(&cr).unwrap();
+        // Edge 2 starts at dart 2; edge 1 has no under pass and closes in one step.
+        assert_eq!(direction(&cr, &occ, 2, 2).unwrap(), None);
+    }
+
+    #[test]
     fn zero_incoming_id_is_rejected_before_relabeling() {
         let roles = [Roles {
             under_in: 0,
