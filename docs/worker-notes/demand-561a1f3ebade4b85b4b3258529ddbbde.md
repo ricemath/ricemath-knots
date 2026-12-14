@@ -7,3 +7,4 @@ Focused Ada validation passed: both AUnit instances, six Node scenarios, formatt
 Kept the optional Ada checks in ada/gate.sh because the existing gate guard disallows tool skips in tools/gate.sh. Combined library and AUnit modes in one GPR project to retain the six-file budget.
 The final six-file layout passes the focused Ada gate. The full gate now passes its prerequisite tests and has reached the Rust lint checks; no Ada source-tree build products were created.
 Full gate cleared prerequisite regressions and all lint stages and is running the Rust tests. The final Ada layout is 397 lines across six logical files (the package spec/body pair counts as one).
+The full gate passed Rust tests, no_std checks, documentation and C checks, then stopped in the unchanged Go lint stage. I am rerunning that stage directly to capture the failure.
