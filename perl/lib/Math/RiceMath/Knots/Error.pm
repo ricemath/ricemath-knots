@@ -59,7 +59,8 @@ Math::RiceMath::Knots::Error - error classes of the knots port
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Knots::Error; Math::RiceMath::Knots::Error::InvalidInput->throw( 'pd', 'reason' );
+    use Math::RiceMath::Knots::Error;
+    Math::RiceMath::Knots::Error::InvalidInput->throw( 'pd', 'reason' );
 
 =head1 DESCRIPTION
 

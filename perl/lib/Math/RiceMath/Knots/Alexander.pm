@@ -199,10 +199,6 @@ Math::RiceMath::Knots::Alexander - Alexander and Conway polynomials, determinant
 
 =head1 DESCRIPTION
 
-Exact Alexander and Conway polynomials, determinants and Arf invariants of knots.
-
-=head1 FUNCTIONS
-
 Port of the Rust module C<alexander>. A diagram must be a knot with at most 20 crossings,
 else an C<InvalidInput> error named C<pd> is thrown. An overflow is a C<NoValue> error.
 

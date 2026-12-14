@@ -131,22 +131,17 @@ This library calculates exact invariants of knots and links from diagrams. It al
 
 =head1 INSTALLATION
 
-Use Perl 5.20 or later. Install with:
-
-    cpanm Math::RiceMath::Knots
+Use Perl 5.20 or later. Install with C<cpanm Math::RiceMath::Knots>.
 
 =head1 EXPORTS
 
-Nothing is exported by default. All names in L</FUNCTIONS> are in C<@EXPORT_OK>. The five capitalized functions return constructor class names and take no arguments. Select exports with:
-
-    use Math::RiceMath::Knots qw(PdCode writhe);
+Nothing is exported by default. All names in L</FUNCTIONS> are in C<@EXPORT_OK>. The five capitalized functions return constructor class names and take no arguments. Select exports with C<use Math::RiceMath::Knots qw(PdCode writhe);>.
 
 =head1 FUNCTIONS
 
 Arguments are positional. A diagram argument is a checked C<PdCode> object. A braid argument is a checked C<BraidWord> object. A raw array is a constructor argument only. Component and crossing indices start at 0. Edge labels start at 1. All values have no physical unit. Treat object data as read-only. The short examples below assume that you import each function that they call. Unless an example defines its own input, use this setup:
 
-    my $b = BraidWord->new( 2, [ 1, 1, 1 ] );
-    my $pd = braid_closure($b);
+    my $b = BraidWord->new( 2, [ 1, 1, 1 ] ); my $pd = braid_closure($b);
 
 =head2 BraidWord
 

@@ -112,10 +112,6 @@ Math::RiceMath::Knots::Bracket - exact bracket functions
 
 =head1 DESCRIPTION
 
-Exact bracket and Jones polynomials, smoothing circles and adequacy tests.
-
-=head1 FUNCTIONS
-
 C<kauffman_bracket(pd)> returns the bracket in A; C<jones_polynomial(pd)>
 normalizes it in sqrt(t). Both throw C<InvalidInput:pd> above 24 crossings and
 C<NoValue> on overflow. C<all_a_state_circles(pd)>, C<all_b_state_circles(pd)>

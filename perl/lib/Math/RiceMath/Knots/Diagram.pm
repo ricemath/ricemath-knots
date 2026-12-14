@@ -38,10 +38,6 @@ Math::RiceMath::Knots::Diagram - exact diagram functions
 
 =head1 DESCRIPTION
 
-Component counts, crossing signs and linking numbers of checked diagrams.
-
-=head1 FUNCTIONS
-
 C<component_count(pd)> counts components (empty: one); C<writhe(pd)> sums signs.
 C<linking_number(pd,i,j)> halves intercomponent signs; invalid indices throw
 C<InvalidInput:i> or C<InvalidInput:j>, checked in order.

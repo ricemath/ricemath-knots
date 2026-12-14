@@ -94,10 +94,6 @@ Math::RiceMath::Knots::Dehornoy - exact braid functions
 
 =head1 DESCRIPTION
 
-Exact braid reduction, equality, Dehornoy order and Burau matrices.
-
-=head1 FUNCTIONS
-
 C<handle_reduce(b)> returns at most 64 letters; C<is_trivial_braid(b)> tests identity;
 C<braids_equal(a,b)> tests equality; C<sigma_compare(a,b)> gives -1/0/1.
 Strand mismatch: C<InvalidInput:b>; above 4096 work letters: C<NoValue>.

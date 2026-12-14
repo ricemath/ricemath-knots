@@ -31,13 +31,10 @@ File::Find::find(
 # Given all shipped modules, when POD is checked, then syntax and standard sections pass.
 ok( scalar @modules, 'distribution contains modules' );
 for my $file ( sort @modules ) {
-    my $diagnostics = q{};
-    open my $sink, '>', \$diagnostics or croak "POD diagnostics: $!";
     my $checker = Pod::Checker->new( -warnings => 2 );
-    $checker->parse_from_file( $file, $sink );
-    close $sink or croak "POD diagnostics: $!";
-    is( $checker->num_errors,   0, "$file has no POD errors" )   or diag($diagnostics);
-    is( $checker->num_warnings, 0, "$file has no POD warnings" ) or diag($diagnostics);
+    $checker->parse_from_file($file);
+    is( $checker->num_errors,   0, "$file has no POD errors" );
+    is( $checker->num_warnings, 0, "$file has no POD warnings" );
     my $text = read_text($file);
     next if $file eq File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Knots.pm' );
 
