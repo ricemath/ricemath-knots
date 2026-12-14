@@ -139,6 +139,7 @@
 %!   body = regexp(doc, ['### ' name '\n([\s\S]*?)(?=\n### |\n## |$)'], ...
 %!                 'tokens', 'once');
 %!   assert(~isempty(body), name);
+%!   assert(~isempty(strfind(body{1}, '<!-- replay -->')), [name ': replay block']);
 %!   for label = {'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method'}
 %!     assert(~isempty(strfind(body{1}, ['**' label{1} ':**'])), [name ': ' label{1}]);
 %!   end
