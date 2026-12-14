@@ -11,3 +11,4 @@ The full gate passed Rust tests, no_std checks, documentation and C checks, then
 The Go lint failure was a read-only host cache, not a code finding. Rerunning the declared gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed into target/; no repository configuration changed.
 Gate rerun with writable caches passed all lint stages and standard Rust tests and reached no_std tests. No further implementation changes are needed.
 Writable caches fixed Go lint. The gate then passed Go race tests and cross builds but stopped in its standalone Go archive step; diagnosing that environment failure before the final run.
+The model-worker git shim truncates binary archive output. The final declared gate run uses native /usr/bin/git for read-only archive operations and writable caches; no source or gate behavior changed.
