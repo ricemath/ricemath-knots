@@ -11,7 +11,7 @@ else
 fi
 step "Ada: gnatformat --check"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
-  gnatformat --check --no-project ada/src/*.ads ada/src/*.adb ada/tests/*.adb
+  gnatformat --check --no-project ada/src/*.ad? ada/tests/*.adb
 else
   echo "SKIPPED: gnatformat"
 fi
