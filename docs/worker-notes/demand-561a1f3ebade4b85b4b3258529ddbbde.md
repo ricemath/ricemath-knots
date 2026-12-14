@@ -18,3 +18,4 @@ Diagnosed archive failure: the launcher git shim truncates binary archive output
 - 2026-12-14T20:45:14Z launcher: no commit for 60 s; 765 s elapsed. Files changed so far: AGENTS.md, ada/alire.toml, ada/gate.sh, ada/gnatcheck.rules, ada/ricemath_knots.gpr, ada/src/ricemath_knots.adb, ada/src/ricemath_knots.ads, ada/src/ricemath_knots_float.ads, ada/src/ricemath_knots_long_float.ads, ada/tests/alire.toml, ada/tests/gate.mjs, ada/tests/knots_tests.adb.
 Validation rerun uses writable caches and system git only for the archive stream. Rust and C checks passed again; waiting for remaining Go, Ada and binding checks.
 Full gate passed the standalone Go module check and every available Ada step, including both AUnit instances and six regression tests. Remaining binding checks are running.
+Ada validation is complete in the main gate. Existing Perl tests are still running; no source changes are needed.
