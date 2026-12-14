@@ -1295,6 +1295,28 @@ check(rm_knots_is_tricolorable(&in->trefoil, &out, NULL));
 
 - **Method:** It checks for a colouring modulo 3 that is not constant.
 
+## Prebuilt archives
+
+Prebuilt C archives are on the releases page: https://github.com/ricemath/ricemath-knots/releases
+
+Each archive has this name: `ricemath-knots-capi-<version>-<target>.tar.gz`. On Windows the name ends in `.zip`.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive has the header `include/ricemath_knots.h`, a shared library and a static library in `lib/`, and the licence files.
+
+Each release has a file `SHA256SUMS.txt`. Download it with the archives. Then run this command in the same folder:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Errors
 
 Status 0 is success. Otherwise it is `kind + 256 * (position + 1)`, with zero-based
