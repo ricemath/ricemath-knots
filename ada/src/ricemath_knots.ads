@@ -36,7 +36,10 @@ package Ricemath_Knots with SPARK_Mode => On is
       end case;
    end record;
 
-   function Display (Fault : Error) return String;
+   function Display (Fault : Error) return String is
+     (case Fault.Kind is
+         when Invalid_Input => "invalid input " & Fault.Name & ": " & Fault.Reason,
+         when No_Value => "no value: " & Fault.Reason);
 
    generic
       type Value_Type is private;
