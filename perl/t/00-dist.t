@@ -13,6 +13,14 @@ use lib "$FindBin::Bin/../lib";
 
 my $perl_dir = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 
+sub slurp_raw {
+    my ($path) = @_;
+    open my $fh, '<:raw', $path or croak "$path: $!";
+    my $bytes = do { local $/ = undef; <$fh> };
+    close $fh or croak "$path: $!";
+    return $bytes;
+}
+
 my @files;
 File::Find::find(
     {   no_chdir => 1,
@@ -25,10 +33,12 @@ File::Find::find(
     },
     $perl_dir
 );
-@files = sort grep { !m{\A(?:META\.(?:yml|json)|MYMETA\.(?:yml|json)|Makefile|Makefile\.old|pm_to_blib|blib/.*)\z}xms } @files;
+my $generated = qr{\A(?:MY)?META\.(?:yml|json)\z}xms;
+my $built     = qr{\A(?:Makefile(?:\.old)?|pm_to_blib|blib/.*)\z}xms;
+@files = sort grep { $_ !~ $generated && $_ !~ $built } @files;
 
 open my $mf, '<', File::Spec->catfile( $perl_dir, 'MANIFEST' ) or croak "MANIFEST: $!";
-my @listed = sort grep { length && !m{\A(?:META\.(?:yml|json)|MYMETA\.(?:yml|json))\z}xms }
+my @listed = sort grep { length && $_ !~ $generated }
     map {s/\s+\z//xmsr} <$mf>;
 close $mf or croak "MANIFEST: $!";
 
@@ -58,12 +68,7 @@ if ( -d $source_fixtures ) {
     closedir $dh or croak "fixtures: $!";
     ok( scalar @names, 'fixtures are bundled' );
     for my $name (@names) {
-        my @pair = map {
-            open my $fh, '<:raw', File::Spec->catfile( $_, $name ) or croak "$name: $!";
-            my $bytes = do { local $/ = undef; <$fh> };
-            close $fh or croak "$name: $!";
-            $bytes;
-        } $bundled, $source_fixtures;
+        my @pair = map { slurp_raw( File::Spec->catfile( $_, $name ) ) } $bundled, $source_fixtures;
         ok( $pair[0] eq $pair[1], "fixture $name equals tests/fixtures" );
     }
 }
