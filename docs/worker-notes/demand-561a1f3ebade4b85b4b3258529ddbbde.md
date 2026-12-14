@@ -8,3 +8,5 @@ Ada build, formatting, SPARK proof, both AUnit cases, and all six Node regressio
 The prerequisite regression forbids inline optional-tool skips; retained the Ada subgate and kept six Ada file groups (spec/body count together).
 All 73 prerequisite regressions pass with the subgate. Combined Display into the spec, leaving six physical Ada files.
 Final Ada layout has six files and the full task delta is 389 lines. All focused checks pass; the full gate is running.
+The full gate has passed Rust workspace tests, no_std tests, and doctests; waiting for the binding checks.
+Full gate hit a read-only Staticcheck cache; rerunning with XDG cache and runtime paths under target/.
