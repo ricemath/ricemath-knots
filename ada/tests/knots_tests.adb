@@ -1,6 +1,7 @@
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Caller;
+with AUnit.Test_Fixtures;
 with Ricemath_Knots;
 
 package body Knots_Tests is
