@@ -25,3 +25,4 @@ Standalone Perl and WebAssembly checks passed. The gate is now building and chec
 Python pyo3, wheel and ctypes tests passed. The gate has reached the MATLAB checks.
 MATLAB/Octave checks passed; the gate is now checking the Excel add-in TypeScript, lint and formatting.
 Full gate passed every stage through XLL build and lint, then Wine failed because /run/user/1000/wine is read-only. Preparing a writable runtime directory for the final harness check.
+Finished: reduced the Ada scaffold from 12 to six logical files; build, formatting, SPARK silver proof, both AUnit instances and six Node regressions pass. gnatcheck is unavailable. The full gate passed all earlier stages but its final XLL UDF harness cannot run because Wine uses read-only /run/user/1000/wine even with writable runtime overrides. No task code remains unwritten.
