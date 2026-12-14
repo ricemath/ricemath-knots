@@ -5,8 +5,10 @@ validated public inputs; changing running time alone is not a changed result.
 The earlier report's three claimed kills are not assumed to be kills here.
 The full 828-mutant scan was started, then interrupted because it exceeds the
 session budget; its completed prefix reported the first two PD entries below
-as MISSED and `pieces` as TIMEOUT. A separate run selects precisely the listed
-28 mutants. Full-scan reconciliation remains pending.
+as MISSED and `pieces` as TIMEOUT. A separate cargo-mutants 27.1.0 run selected precisely the listed 28 mutants
+by original file, line, column, and replacement, using all package tests with
+two workers: 28 tested in four minutes, 28 MISSED, zero caught, zero TIMEOUT.
+Full-scan reconciliation remains pending.
 
 ## Equivalent mutants
 
