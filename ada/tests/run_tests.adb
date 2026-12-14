@@ -1,10 +1,108 @@
+with Ada.Text_IO;
+with AUnit.Assertions;
+with AUnit.Test_Caller;
+with AUnit.Test_Fixtures;
+with Ricemath_Knots;
+
+with AUnit.Test_Suites;
 with Ada.Command_Line;
 with AUnit.Run;
 with AUnit.Reporter.Text;
-with Knots_Tests;
 
 procedure Run_Tests is
-   function Run is new AUnit.Run.Test_Runner_With_Status (Knots_Tests.Suite);
+   type Case_Type is new AUnit.Test_Fixtures.Test_Fixture with null record;
+
+   procedure Equal (Actual, Expected : Integer; Message : String);
+
+   procedure Equal (Actual, Expected : Integer; Message : String) is
+   begin
+      AUnit.Assertions.Assert (Actual = Expected, Message);
+   end Equal;
+
+   generic
+      type Real is digits <>;
+   procedure Check_Instance;
+
+   procedure Check_Instance is
+      package Knots is new Ricemath_Knots (Real);
+      use Knots;
+      use AUnit.Assertions;
+      File  : Ada.Text_IO.File_Type;
+      Found : Boolean := False;
+      package Integer_Results is new Results (Integer);
+      Good  : constant Integer_Results.Result := (True, No_Value, 0, 0, 42);
+      Bad   : constant Integer_Results.Result :=
+        (False, Invalid_Input, 1, 1, (Invalid_Input, 1, 1, "r", "x"));
+   begin
+      --  Given Cargo.toml, when Version is read, then the versions agree.
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "Cargo.toml");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         if Ada.Text_IO.Get_Line (File) = "version = """ & Version & """" then
+            Found := True;
+         end if;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Found, "Version must equal Cargo.toml");
+      --  Given each error variant, when displayed, then Rust text is returned.
+      Assert
+        (Display ((Invalid_Input, 2, 1, "x", "pd")) = "invalid input pd: x",
+         "InvalidInput text");
+      Assert (Display ((No_Value, 0, 1, "r")) = "no value: r", "NoValue text");
+      Assert
+        (Display ((Invalid_Input, 0, 0, "", "")) = "invalid input : ",
+         "empty invalid input text");
+      Assert
+        (Display ((No_Value, 0, 0, "")) = "no value: ", "empty no value text");
+      --  Given result variants, when read, then only their branch is used.
+      Assert (Good.Has_Value and then Good.Value = 42, "success result");
+      Assert
+        (not Bad.Has_Value and then Display (Bad.Fault) = "invalid input x: r",
+         "error result");
+      --  Given public constants, when read, then exact Rust values are kept.
+      Equal (Max_Crossings, 64, "Max_Crossings");
+      Equal (Max_Strands, 16, "Max_Strands");
+      Equal (Max_Letters, 64, "Max_Letters");
+      Equal (Laurent_Terms, 128, "Laurent_Terms");
+      Equal (Poly2_V_Min, -32, "Poly2_V_Min");
+      Equal (Poly2_V_Max, 31, "Poly2_V_Max");
+      Equal (Poly2_Z_Min, -12, "Poly2_Z_Min");
+      Equal (Poly2_Z_Max, 19, "Poly2_Z_Max");
+      Equal (Max_Alexander_Crossings, 20, "Max_Alexander_Crossings");
+      Equal (Max_Bracket_Crossings, 24, "Max_Bracket_Crossings");
+      Equal (Max_Homfly_Crossings, 20, "Max_Homfly_Crossings");
+      Equal (Max_Work_Letters, 4096, "Max_Work_Letters");
+   end Check_Instance;
+
+   procedure Check_Float (Test : in out Case_Type);
+   procedure Check_Long_Float (Test : in out Case_Type);
+
+   procedure Check_Float (Test : in out Case_Type) is
+      pragma Unreferenced (Test);
+      procedure Check is new Check_Instance (Float);
+   begin
+      Check;
+   end Check_Float;
+
+   procedure Check_Long_Float (Test : in out Case_Type) is
+      pragma Unreferenced (Test);
+      procedure Check is new Check_Instance (Long_Float);
+   begin
+      Check;
+   end Check_Long_Float;
+
+   package Caller is new AUnit.Test_Caller (Case_Type);
+
+   function Suite return AUnit.Test_Suites.Access_Test_Suite is
+      Result : constant AUnit.Test_Suites.Access_Test_Suite :=
+        new AUnit.Test_Suites.Test_Suite;
+   begin
+      Result.Add_Test (Caller.Create ("Float contracts", Check_Float'Access));
+      Result.Add_Test
+        (Caller.Create ("Long_Float contracts", Check_Long_Float'Access));
+      return Result;
+   end Suite;
+
+   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
    use type AUnit.Status;
 begin
