@@ -14,7 +14,15 @@ The Perl module `Math::RiceMath::Knots` has this library. It is pure Perl: it ne
 
 ## Install
 
-The module is not on CPAN. It is in this repository, in the folder `perl/`. Use it from a checkout:
+Install the module from CPAN with `cpanm`:
+
+```sh
+cpanm Math::RiceMath::Knots
+```
+
+Read the [Math::RiceMath::Knots documentation on MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Knots).
+
+You can also use the module from this repository, in the folder `perl/`:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-knots

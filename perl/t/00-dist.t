@@ -73,6 +73,40 @@ if ( -d $source_fixtures ) {
     }
 }
 
+my $workflow
+    = File::Spec->catfile( $perl_dir, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
+if (   -f File::Spec->catfile( $perl_dir, File::Spec->updir, '.git' )
+    || -f File::Spec->catfile( $perl_dir, File::Spec->updir, '.git', 'HEAD' ) )
+{
+    ok( -f $workflow, 'CPAN workflow exists in a repository clone' );
+    my $yaml = slurp_raw($workflow);
+    like( $yaml, qr{tags:\s*\["v\*",\s*"perl-v\*"\]}xms, 'workflow runs on v* and perl-v* tags' );
+    like( $yaml, qr{workflow_dispatch:}xms,              'workflow supports manual test runs' );
+    like( $yaml, qr{environment:\s*cpan}xms,             'publish job uses the cpan environment' );
+    like(
+        $yaml,
+        qr{if:\s*github\.event_name\s*==\s*'push'}xms,
+        'publish requires a tag push event'
+    );
+    like( $yaml, qr{startsWith\(github\.ref,\s*'refs/tags/v'\)}xms, 'publish accepts v tags' );
+    like(
+        $yaml,
+        qr{startsWith\(github\.ref,\s*'refs/tags/perl-v'\)}xms,
+        'publish accepts perl-v tags'
+    );
+    like( $yaml, qr{cpan-upload}xms, 'workflow uploads with cpan-upload' );
+    like(
+        $yaml,
+        qr{fastapi\.metacpan\.org/v1/release/}xms,
+        'workflow checks MetaCPAN for duplicate releases'
+    );
+    like(
+        $yaml,
+        qr{archive_version="\$\(basename\s+"\$archive"\s+\.tar\.gz\)"}xms,
+        'workflow compares tag and archive versions'
+    );
+}
+
 done_testing;
 
 1;
