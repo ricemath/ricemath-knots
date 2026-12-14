@@ -15,3 +15,5 @@ Gate rerun passed Rust, no_std, docs and C checks; Go linters are using writable
 Go staticcheck, golangci-lint and race tests passed with task-local caches. The full gate is checking cross builds before the Ada integration.
 The gate passed Go cross builds, then its existing git-archive portability check failed because tar received an invalid archive. Diagnosing the read-only archive command; Ada focused checks remain green.
 Diagnosed archive failure: the launcher git shim truncates binary archive output. System git produces a valid archive. Rerunning with a shell function using system git only for the read-only archive command.
+- 2026-12-14T20:45:14Z launcher: no commit for 60 s; 765 s elapsed. Files changed so far: AGENTS.md, ada/alire.toml, ada/gate.sh, ada/gnatcheck.rules, ada/ricemath_knots.gpr, ada/src/ricemath_knots.adb, ada/src/ricemath_knots.ads, ada/src/ricemath_knots_float.ads, ada/src/ricemath_knots_long_float.ads, ada/tests/alire.toml, ada/tests/gate.mjs, ada/tests/knots_tests.adb.
+Validation rerun uses writable caches and system git only for the archive stream. Rust and C checks passed again; waiting for remaining Go, Ada and binding checks.
