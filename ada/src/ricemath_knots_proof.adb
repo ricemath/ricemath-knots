@@ -1,4 +1,6 @@
-package body Ricemath_Knots_Proof with SPARK_Mode => On is
+package body Ricemath_Knots_Proof
+  with SPARK_Mode => On
+is
    function Clamp_Crossings (N : Integer) return Natural is
    begin
       if N < 0 then
