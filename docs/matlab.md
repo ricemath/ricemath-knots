@@ -86,6 +86,40 @@ ricemath:knots:invalid_input
 
 ## Functions
 
+- **Knot:** a closed loop of string in space. It does not cross itself in space.
+- **Link:** several closed loops that may be tangled together. A knot is a link with one loop.
+- **Component:** one loop of a link.
+- **Unknot:** the plain loop with no knot.
+- **Diagram:** a flat drawing of a knot or link. At each place where the string crosses itself, one part goes over and one part goes under.
+- **Crossing:** a place in a diagram where one part of the string passes over another part.
+- **Edge:** a piece of string between two undercrossings. Each edge has a number (a label).
+- **PD code:** a list of crossings. Each crossing is four edge labels. PD means "planar diagram".
+- **Orientation:** a direction of travel along each loop.
+- **Writhe:** the sum of the signs of all crossings. A crossing has the sign +1 or -1, by the way the two parts turn.
+- **Braid:** several strands that go up and cross each other. They never turn back.
+- **Braid word:** a list of numbers that tells which neighbouring strands cross, and in which way.
+- **Closure of a braid:** the loop that you get when you join the top ends of a braid to its bottom ends.
+- **Mirror image:** the diagram with every crossing changed from over to under.
+- **Kink:** a small twist in a loop. It makes one extra crossing that you can remove.
+- **Smoothing:** the cut and reconnect of a crossing so that the two parts do not cross.
+- **Seifert circle:** a circle that you get when you smooth every crossing of an oriented diagram.
+- **Invariant:** a number or formula that does not change when you move the string without a cut.
+- **Polynomial:** a sum of powers of a letter, for example 2t - 3 + t^2. The library gives the whole number in front of each power.
+- **Laurent polynomial:** a polynomial that may also have negative powers, for example t^-1 + 1.
+- **Alexander, Conway, Jones and HOMFLY-PT polynomials, Kauffman bracket:** known invariants. Each one is a polynomial that you compute from a diagram.
+- **Determinant of a knot:** a whole number that you get from the Alexander polynomial.
+- **Arf invariant:** 0 or 1. It is a property of a knot.
+- **Fox colouring:** a way to give each edge a number modulo n, so that a rule holds at each crossing. The rule is: twice the over edge equals the sum of the two under edges, modulo n.
+- **Modulo n:** you count in a circle of n numbers, from 0 to n-1.
+- **Prime:** a whole number above 1 that only 1 and itself divide.
+- **Tricolourable:** a diagram that has a Fox colouring modulo 3 with at least two different numbers.
+- **Adequate diagram:** a diagram that passes a simple test on its smoothings. The functions below give the test.
+- **Handle reduction:** a step-by-step method that makes a braid word shorter. It does not change the braid.
+- **Burau matrix:** a table of Laurent polynomials that a braid word gives.
+- **Dehornoy order:** a way to say that one braid is smaller than another.
+- **Crossing limit:** the largest number of crossings that a function accepts. It protects you from a very long run.
+
+
 Prefix calls with `ricemath.knots.`. Numeric inputs are converted to double; numeric results and fields are double, including booleans 0/1. All quantities are dimensionless. `pd` is real n-by-4, at most 64 crossings; `zeros(0, 4)` is one unknot. Labels determine orientation ([C API](https://github.com/ricemath/ricemath-knots/blob/main/docs/c-api.md)); pass returned `.crossings` to diagram calls. Braids have `strands` (2..16), real vector `letters` (at most 64, nonzero, absolute value below strands; empty allowed). Indices are zero-based. Integer arrays broadcast by equal element counts; the last nonscalar determines shape. Struct results need scalar parameters.
 
 All input numbers, including `single`, are converted to double. There is no single precision output.
@@ -1176,10 +1210,10 @@ is not run by these checks. The core uses exact integers; binary64 boundary conv
 ## Release notes
 
 The bindings are supplied in this checkout. They have no registry package.
-The core 0.1.0 functions include diagram counts, braid operations, knot polynomials,
-colourings and diagram changes. These functions are available through these bindings.
-The changelog lists the C and WebAssembly interfaces under Unreleased.
-These interfaces support the MATLAB and Excel calls.
+- **Unreleased in the changelog:** C and WebAssembly interfaces. These interfaces
+  support the MATLAB and Excel calls in this checkout.
+- **0.1.0 core:** diagram counts, braid operations, knot polynomials, colourings
+  and diagram changes. These functions are available through the bindings.
 
 Read the [full changelog](https://github.com/ricemath/ricemath-knots/blob/main/CHANGELOG.md).
 

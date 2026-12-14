@@ -129,3 +129,20 @@ await test("Given each function, When page examples replay, Then outputs match",
   }
   assert.ok(performance.now() - started < 60000, "page replay exceeds one minute");
 });
+
+await test("Given user pages, When the gate checks them, Then page policy passes", (): void => {
+  for (const page of ["matlab", "excel"]) {
+    const document = readFileSync(new URL(`../../docs/${page}.md`, import.meta.url), "utf8");
+    assert.ok(document.trimEnd().endsWith("<!-- user-page -->"));
+    assert.doesNotMatch(document, /\]\((?!https:\/\/|#)/);
+  }
+  const result = spawnSync("python3", ["-I", "tools/check_pages.py"], {
+    encoding: "utf8",
+    timeout: 10000,
+    cwd: new URL("../../", import.meta.url),
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  const xll = readFileSync(new URL("../../docs/excel-xll.md", import.meta.url), "utf8");
+  assert.ok(xll.includes("https://github.com/ricemath/ricemath-knots/blob/main/docs/excel.md"));
+  assert.ok(xll.includes("justanyone.com"));
+});

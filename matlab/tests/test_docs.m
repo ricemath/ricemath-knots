@@ -143,7 +143,8 @@
 %!     assert(~isempty(strfind(body{1}, ['**' label{1} ':**'])), [name ': ' label{1}]);
 %!   end
 %! end
-%! blocks = regexp(doc, '<!-- replay -->\s*```matlab\n([\s\S]*?)```\s*```text\n([\s\S]*?)```', 'tokens');
+%! blocks = regexp(doc, ...
+%!   '<!-- replay -->\s*```matlab\n([\s\S]*?)```\s*```text\n([\s\S]*?)```', 'tokens');
 %! assert(numel(blocks) == numel(names) + 1, 'One example per function and a caught error');
 %! started = tic();
 %! for block = blocks
