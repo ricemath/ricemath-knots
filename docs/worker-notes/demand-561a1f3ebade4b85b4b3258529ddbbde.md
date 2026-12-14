@@ -12,3 +12,5 @@ Full workspace tests and doctests passed; the gate is now checking no_std and th
 Full gate stopped at staticcheck because its default cache is read-only. Rerunning with cache environment variables pointing under target/, without changing the gate policy.
 - 2026-12-14T20:42:12Z launcher: no commit for 60 s; 583 s elapsed. Files changed so far: AGENTS.md, ada/alire.toml, ada/gate.sh, ada/gnatcheck.rules, ada/ricemath_knots.gpr, ada/src/ricemath_knots.adb, ada/src/ricemath_knots.ads, ada/src/ricemath_knots_float.ads, ada/src/ricemath_knots_long_float.ads, ada/tests/alire.toml, ada/tests/gate.mjs, ada/tests/knots_tests.adb.
 Gate rerun passed Rust, no_std, docs and C checks; Go linters are using writable task-local caches.
+Go staticcheck, golangci-lint and race tests passed with task-local caches. The full gate is checking cross builds before the Ada integration.
+The gate passed Go cross builds, then its existing git-archive portability check failed because tar received an invalid archive. Diagnosing the read-only archive command; Ada focused checks remain green.
