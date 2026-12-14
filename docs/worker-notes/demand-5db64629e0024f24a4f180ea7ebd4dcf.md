@@ -41,3 +41,4 @@ The runtime-override retry has again passed Rust, C, and Go and is running Perl 
 The retry remains in the existing Perl suite, with five test files passing. The earlier complete run already passed every check before Wine; final reporting will identify the XLL harness as sandbox-blocked if that remains the only failure.
 The retry's Perl Dehornoy tests passed; HOMFLY and documentation tests remain in that suite. No new source issue has appeared.
 The retry passed Perl (2,828 tests), wasm replay, npm page examples, and Python unit tests. About five minutes remain in the session; the final platform checks are pending, with Wine already confirmed blocked by the sandbox.
+The retry's Python wheel replay passes; ctypes tests are almost finished. The final source and test changes are complete, with the XLL runtime limitation recorded for handoff if the last check cannot start.
