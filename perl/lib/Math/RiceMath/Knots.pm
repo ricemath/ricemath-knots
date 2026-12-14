@@ -114,16 +114,11 @@ Version v0.1.1.
 
 =head1 SYNOPSIS
 
-    use strict;
-    use warnings;
+    use strict; use warnings;
     use Math::RiceMath::Knots qw(BraidWord braid_closure knot_determinant);
 
-    my $word = BraidWord->new( 2, [ 1, 1, 1 ] );
-    my $pd = braid_closure($word);
-    print 'crossings: ', $pd->crossing_count, "\n";
-    print 'determinant: ', knot_determinant($pd), "\n";
-
-This prints C<crossings: 3> and C<determinant: 3> on separate lines.
+    my $word = BraidWord->new( 2, [ 1, 1, 1 ] ); my $pd = braid_closure($word);
+    print 'crossings: ', $pd->crossing_count, "\n", 'determinant: ', knot_determinant($pd), "\n";
 
 =head1 DESCRIPTION
 
@@ -177,7 +172,7 @@ C<linking_number($pd, $i, $j)>. Diagram: 0 to 64 crossings. C<i>: integer; 0 to 
 
 =head2 seifert_circle_count
 
-C<seifert_circle_count($pd)>. Diagram: 0 to 64 crossings. Returns: Integer. Count of circles. The empty diagram gives 1. Errors: None for checked inputs. Example: C<print seifert_circle_count($pd);>.
+Counts circles after oriented smoothing. C<seifert_circle_count($pd)>. Diagram: 0 to 64 crossings. Returns: Integer. Count of circles. The empty diagram gives 1. Errors: None for checked inputs. Example: C<print seifert_circle_count($pd);>.
 
 =head2 braid_closure
 
@@ -221,7 +216,7 @@ C<knot_determinant($pd)>. Diagram: a knot (one loop), 0 to 20 crossings. Returns
 
 =head2 arf_invariant
 
-C<arf_invariant($pd)>. Diagram: a knot (one loop), 0 to 20 crossings. Returns: Integer. 0 or 1. Errors: C<InvalidInput>: The diagram is a link, or it has more than 20 crossings (error name C<pd>). C<NoValue>: A number is too large for its type. Example: C<print arf_invariant($pd);>.
+Gives the Arf invariant of a knot. C<arf_invariant($pd)>. Diagram: a knot (one loop), 0 to 20 crossings. Returns: Integer. 0 or 1. Errors: C<InvalidInput>: The diagram is a link, or it has more than 20 crossings (error name C<pd>). C<NoValue>: A number is too large for its type. Example: C<print arf_invariant($pd);>.
 
 =head2 kauffman_bracket
 
@@ -241,35 +236,35 @@ C<braid_index_lower_bound($pd)>. Diagram: 0 to 20 crossings; a link is allowed. 
 
 =head2 is_alternating
 
-C<is_alternating($pd)>. Diagram: 0 to 64 crossings. Returns: Boolean. The empty diagram gives true. Errors: None for checked inputs. Example: C<print is_alternating($pd);>.
+Tests whether each loop alternates over and under passes. C<is_alternating($pd)>. Diagram: 0 to 64 crossings. Returns: Boolean. The empty diagram gives true. Errors: None for checked inputs. Example: C<print is_alternating($pd);>.
 
 =head2 kink_count
 
-C<kink_count($pd)>. Diagram: 0 to 64 crossings. Returns: Integer. Count of kinks. Errors: None for checked inputs. Example: C<print kink_count($pd);>.
+Counts small twists in the diagram. C<kink_count($pd)>. Diagram: 0 to 64 crossings. Returns: Integer. Count of kinks. Errors: None for checked inputs. Example: C<print kink_count($pd);>.
 
 =head2 remove_kinks
 
-C<my ($new, $extra) = remove_kinks($pd)>. Diagram: 0 to 64 crossings. Returns: A list of two values: a PdCode object (the diagram without kinks) and an integer (the count of extra crossing-free circles that the removal leaves out of the diagram). Call it in list context. Errors: C<InvalidInput>: A smoothing in the work does not give a valid diagram. Example: C<my ($out, $extra) = remove_kinks($pd);>.
+Removes all small twists from the diagram. C<my ($new, $extra) = remove_kinks($pd)>. Diagram: 0 to 64 crossings. Returns: A list of two values: a PdCode object (the diagram without kinks) and an integer (the count of extra crossing-free circles that the removal leaves out of the diagram). Call it in list context. Errors: C<InvalidInput>: A smoothing in the work does not give a valid diagram. Example: C<my ($out, $extra) = remove_kinks($pd);>.
 
 =head2 mirror
 
-C<mirror($pd)>. Diagram: 0 to 64 crossings. Returns: PdCode object. A new diagram with each crossing changed. The labels stay. Errors: None for checked inputs. Example: C<my $m = mirror($pd);>.
+Switches every crossing to give the mirror image. C<mirror($pd)>. Diagram: 0 to 64 crossings. Returns: PdCode object. A new diagram with each crossing changed. The labels stay. Errors: None for checked inputs. Example: C<my $m = mirror($pd);>.
 
 =head2 is_plus_adequate
 
-C<is_plus_adequate($pd)>. Diagram: 0 to 64 crossings. Returns: Boolean. Errors: None for checked inputs. Example: C<print is_plus_adequate($pd);>.
+Tests whether each crossing joins distinct circles in the all-A smoothing. C<is_plus_adequate($pd)>. Diagram: 0 to 64 crossings. Returns: Boolean. Errors: None for checked inputs. Example: C<print is_plus_adequate($pd);>.
 
 =head2 is_minus_adequate
 
-C<is_minus_adequate($pd)>. Diagram: 0 to 64 crossings. Returns: Boolean. Errors: None for checked inputs. Example: C<print is_minus_adequate($pd);>.
+Tests whether each crossing joins distinct circles in the all-B smoothing. C<is_minus_adequate($pd)>. Diagram: 0 to 64 crossings. Returns: Boolean. Errors: None for checked inputs. Example: C<print is_minus_adequate($pd);>.
 
 =head2 all_a_state_circles
 
-C<all_a_state_circles($pd)>. Diagram: 0 to 64 crossings. Returns: Integer. Count of circles. The empty diagram gives 1. Errors: None for checked inputs. Example: C<print all_a_state_circles($pd);>.
+Counts circles after all-A smoothing. C<all_a_state_circles($pd)>. Diagram: 0 to 64 crossings. Returns: Integer. Count of circles. The empty diagram gives 1. Errors: None for checked inputs. Example: C<print all_a_state_circles($pd);>.
 
 =head2 all_b_state_circles
 
-C<all_b_state_circles($pd)>. Diagram: 0 to 64 crossings. Returns: Integer. Count of circles. The empty diagram gives 1. Errors: None for checked inputs. Example: C<print all_b_state_circles($pd);>.
+Counts circles after all-B smoothing. C<all_b_state_circles($pd)>. Diagram: 0 to 64 crossings. Returns: Integer. Count of circles. The empty diagram gives 1. Errors: None for checked inputs. Example: C<print all_b_state_circles($pd);>.
 
 =head2 fox_coloring_count
 
@@ -281,11 +276,11 @@ C<fox_coloring_count_mod($pd, $n)>. Diagram: 0 to 64 crossings. C<n>: integer; 2
 
 =head2 is_fox_colorable
 
-C<is_fox_colorable($pd, $n)>. Diagram: 0 to 64 crossings. C<n>: integer; 2 to 65535. Returns: Boolean. True when a colouring with two or more colours exists. Errors: C<InvalidInput>: C<n> is outside 2 to 65535 (error name C<n>). Example: C<print is_fox_colorable($pd, 3);>.
+Tests whether a colouring modulo C<n> uses at least two colours. C<is_fox_colorable($pd, $n)>. Diagram: 0 to 64 crossings. C<n>: integer; 2 to 65535. Returns: Boolean. True when a colouring with two or more colours exists. Errors: C<InvalidInput>: C<n> is outside 2 to 65535 (error name C<n>). Example: C<print is_fox_colorable($pd, 3);>.
 
 =head2 is_tricolorable
 
-C<is_tricolorable($pd)>. Diagram: 0 to 64 crossings. Returns: Boolean. Errors: None for checked inputs. Example: C<print is_tricolorable($pd);>.
+Tests whether a Fox 3-colouring uses at least two colours. C<is_tricolorable($pd)>. Diagram: 0 to 64 crossings. Returns: Boolean. Errors: None for checked inputs. Example: C<print is_tricolorable($pd);>.
 
 =head1 ERRORS
 
