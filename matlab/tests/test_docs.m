@@ -99,7 +99,7 @@
 %! assert(sort(strsplit(strtrim(bound), '\n')), sort(names));
 %! rows = strsplit(strtrim(fileread(getenv('RICEMATH_KNOTS_RESULTS'))), '\n');
 %! for name = names
-%!   assert(~isempty(strfind(fileread('docs/matlab.md'), ['rm_knots_' name{1}])), name{1});
+%!   assert(~isempty(strfind(fileread('docs/matlab.md'), ['### ' name{1}])), name{1});
 %! end
 %! seen = false(size(names));
 %! started = tic();
@@ -130,3 +130,25 @@
 %! assert(all(seen), ['Functions without rows: ' strjoin(names(~seen), ', ')]);
 %! assert(str2double(rows{end}(5:end)), numel(rows)-1);
 %! assert(toc(started) < 60, 'Replay exceeds one minute');
+%!test
+%! % Given each public call, the page must explain it and replay its example.
+%! doc = fileread('docs/matlab.md');
+%! names = dir('matlab/generated/+ricemath/+knots/*.m');
+%! for item = names.'
+%!   name = item.name(1:end-2);
+%!   body = regexp(doc, ['### ' name '\n([\s\S]*?)(?=\n### |\n## |$)'], ...
+%!                 'tokens', 'once');
+%!   assert(~isempty(body), name);
+%!   assert(~isempty(strfind(body{1}, '<!-- replay -->')), [name ': replay block']);
+%!   for label = {'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method'}
+%!     assert(~isempty(strfind(body{1}, ['**' label{1} ':**'])), [name ': ' label{1}]);
+%!   end
+%! end
+%! blocks = regexp(doc, ...
+%!   '<!-- replay -->\s*```matlab\n([\s\S]*?)```\s*```text\n([\s\S]*?)```', 'tokens');
+%! assert(numel(blocks) == numel(names) + 1, 'One example per function and a caught error');
+%! started = tic();
+%! for block = blocks
+%!   assert(strcmp(evalc(block{1}{1}), block{1}{2}), block{1}{1});
+%! end
+%! assert(toc(started) < 60, 'Page examples exceed one minute');

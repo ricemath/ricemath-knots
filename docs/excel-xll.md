@@ -1,16 +1,20 @@
 # Excel XLL
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-knots/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-knots/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-knots/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-knots/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-knots/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-knots/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-knots/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-knots/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#vb)
+
 ## Status
 
 For **64-bit Excel for Windows desktop only**; not signed and not published. The XLL is never code-signed (owner decision D55). The build has no signing step or certificate placeholder.
 
 ## Which route
 
+Read the [main Excel page](https://github.com/ricemath/ricemath-knots/blob/main/docs/excel.md) for every function, input limits, examples and the Office add-in choice.
+
 Use the Office.js add-in where custom functions are supported on web, Mac and Windows. This XLL runs on Windows desktop without a web server; native calls are intended for faster calculation on large sheets, but speed has not been measured. Both routes register `KNOTS.<ID>`: load only one route.
 
 ## Functions
 
-All arguments and results are dimensionless. `pd` is an n-by-4 numeric range of PD edge labels (integers in 1..128), with at most 64 crossings. See [the C guide](c-api.md#data-layout-and-limits) for orientation and planarity rules. The core empty diagram is the unknot; the harness can pass a zero-row range, but an empty worksheet cell is not that range.
+All arguments and results are dimensionless. `pd` is an n-by-4 numeric range of PD edge labels (integers in 1..128), with at most 64 crossings. See [the main Excel page](https://github.com/ricemath/ricemath-knots/blob/main/docs/excel.md#functions) for orientation and planarity rules. The core empty diagram is the unknot; the harness can pass a zero-row range, but an empty worksheet cell is not that range.
 
 `b`, `a` and `other` are numeric ranges flattened row-major: strand count (2..16), then at most 64 signed generator indices, with no letter-count cell. Letters are nonzero with absolute value below the strand count; closure requires every strand position to participate. `n` is an integer modulus in 2..65535 (prime for `FOX_COLORING_COUNT`). `i` and `j` are distinct zero-based component indices.
 
@@ -85,11 +89,13 @@ It links `excel-xll/src/xll.c` as a shared library against `target/x86_64-pc-win
 4. Windows SmartScreen or Excel may warn about an unsigned add-in. The XLL is never signed (D55). Follow the owner's trust policy: Unblock does not sign the binary or override organization policy.
 5. Load only this XLL or the Office.js route. For a valid PD range, try `=KNOTS.WRITHE(A1:D3)`.
 
-## The declarations
+## Technical notes
+
+### The declarations
 
 `excel-xll/src/xll_abi.h` contains this project's own declarations, written from the public reference under MIT OR Apache-2.0. No Microsoft SDK file is in the tree or fetched by the build; mingw Windows headers supply platform types only. No Microsoft SDK code is copied. Compile-time size checks pin 64-bit pointers, the 32-byte `XLOPER12` layout and its tag offset at byte 24. The Wine callback mock does not replace an installation check in actual Excel.
 
-## Lint and tests
+### Lint and tests
 
 The gate uses C11, `-O2`, `-Icapi/include`, `-Iexcel-xll/src` and GCC flags:
 
@@ -119,3 +125,8 @@ KNOTS.KNOT_DETERMINANT: 3
 KNOTS.SEIFERT_CIRCLE_COUNT: 2
 KNOTS.WRITHE (three columns): #NUM!
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-knots/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-knots/blob/main/LICENSE-APACHE), at your option.
