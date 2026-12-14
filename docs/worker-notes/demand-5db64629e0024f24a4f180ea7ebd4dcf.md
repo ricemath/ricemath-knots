@@ -37,3 +37,4 @@ Wine still selects /run/user/1000 despite XDG_RUNTIME_DIR. Testing a temporary T
 Wine's TMPDIR and runtime-directory overrides did not change its read-only server path. Testing the direct Wine binary to distinguish wrapper behavior from an unavailable sandbox capability. No gate or test has been weakened.
 The direct installed Wine binary also cannot create its server directory under read-only /run/user/1000. The remaining issue is sandbox runtime support, outside the task paths; preserving the gate and recording the limitation.
 Review of the final diff confirms changes stay in the allowed existing README checks plus the required notes. The source fix is complete; the only known full-gate blocker is Wine's unavailable writable runtime directory.
+The runtime-override retry has again passed Rust, C, and Go and is running Perl tests. Retained page content and examples remain intact; no changes are made to work around the Wine sandbox failure.
