@@ -51,13 +51,14 @@ my @required = (
     'NUMBER TYPES AND ACCURACY',
     'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE'
 );
-my @headings = $pod =~ m{^=head1\s+([^\n]+)}xmsg;
+my $section_end = qr{(?=^=head[12]\b|^=cut\b|\z)}xms;
+my @headings    = $pod =~ m{^=head1\s+([^\n]+)}xmsg;
 
 # Given the public API, when headings are read, then sections are ordered and exports covered.
 is( \@headings, \@required, 'all required main sections in order' );
 like( $pod, qr{https://justanyone[.]com}xms, 'author homepage is present' );
 for my $name (@Math::RiceMath::Knots::EXPORT_OK) {
-    my ($body) = $pod =~ m{^=head2[ \t]+\Q$name\E[ \t]*\n(.*?)(?=^=head[12]\b|^=cut\b|\z)}xms;
+    my ($body) = $pod =~ m{^=head2[ \t]+\Q$name\E[ \t]*\n(.*?)$section_end}xms;
     ok( defined $body && $body =~ m{\S}xms, "nonempty documentation for $name" );
 }
 
