@@ -441,11 +441,9 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
-
 const block = readFileSync('tools/gate.sh', 'utf8')
   .split('# ADA STEPS BEGIN\n')[1].split('# ADA STEPS END')[0];
 const tools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'];
-
 test('Given no gprbuild, when the Ada gate runs, then each step is skipped', () => {
   assert.ok(block);
   const run = spawnSync('/bin/bash', ['-c', `
@@ -459,7 +457,6 @@ printf 'GATE GREEN\\n'
   for (const tool of tools) assert.ok(run.stdout.includes(`SKIPPED: ${tool}\n`));
   assert.ok(run.stdout.endsWith('GATE GREEN\n'));
 });
-
 test('Given a failed Ada build, when the gate runs, then it fails', () => {
   const run = spawnSync('/bin/bash', ['-c', `
 set -euo pipefail
@@ -470,7 +467,6 @@ ${block}
 `], { encoding: 'utf8', timeout: 1000 });
   assert.equal(run.status, 42, run.stderr);
 });
-
 test('Given Ada build paths, when configured, then outputs stay under target/ada', () => {
   const project = readFileSync('ada/ricemath_knots.gpr', 'utf8');
     assert.match(project, /external\s*\(\s*"ADA_BUILD_ROOT"/);
@@ -479,14 +475,12 @@ test('Given Ada build paths, when configured, then outputs stay under target/ada
       assert.match(line, /use Build_Root &/);
     }
 });
-
 test('Given Cargo version, when Ada manifests and API are read, then all agree', () => {
   const version = readFileSync('Cargo.toml', 'utf8').match(/^version = "([^"]+)"/m)[1];
   assert.equal(readFileSync('ada/alire.toml', 'utf8').match(/^version = "([^"]+)"/m)[1], version);
   assert.equal(readFileSync('ada/src/ricemath_knots.ads', 'utf8').match(/Version\s*:\s*constant String := "([^"]+)"/)[1], version);
   assert.doesNotMatch(readFileSync('ada/alire.toml', 'utf8'), /depends-on/);
 });
-
 test('Given Rust constants, when Ada declarations are read, then every value agrees', () => {
   const ada = readFileSync('ada/src/ricemath_knots.ads', 'utf8');
   const values = new Map([...ada.matchAll(/(\w+)\s*:\s*constant := (-?\d+);/g)]
@@ -500,7 +494,6 @@ test('Given Rust constants, when Ada declarations are read, then every value agr
   }
   assert.equal(values.size, 0, 'Ada must have no unmatched numeric constants');
 });
-
 test('Given a completed Ada build, when the source tree is read, then it has no build products', () => {
   for (const path of readdirSync('ada', { recursive: true })) {
     assert.doesNotMatch(path, /\.(?:o|ali|a|lexch|bexch|cgpr|out|spark|xml)$/);
