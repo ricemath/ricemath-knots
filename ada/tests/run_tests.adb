@@ -21,9 +21,10 @@ procedure Run_Tests is
 
    generic
       type Real is digits <>;
-   procedure Check_Instance;
+   procedure Check_Instance (Test : in out Case_Type);
 
-   procedure Check_Instance is
+   procedure Check_Instance (Test : in out Case_Type) is
+      pragma Unreferenced (Test);
       package Knots is new Ricemath_Knots (Real);
       use Knots;
       use AUnit.Assertions;
@@ -73,22 +74,8 @@ procedure Run_Tests is
       Equal (Max_Work_Letters, 4096, "Max_Work_Letters");
    end Check_Instance;
 
-   procedure Check_Float (Test : in out Case_Type);
-   procedure Check_Long_Float (Test : in out Case_Type);
-
-   procedure Check_Float (Test : in out Case_Type) is
-      pragma Unreferenced (Test);
-      procedure Check is new Check_Instance (Float);
-   begin
-      Check;
-   end Check_Float;
-
-   procedure Check_Long_Float (Test : in out Case_Type) is
-      pragma Unreferenced (Test);
-      procedure Check is new Check_Instance (Long_Float);
-   begin
-      Check;
-   end Check_Long_Float;
+   procedure Check_Float is new Check_Instance (Float);
+   procedure Check_Long_Float is new Check_Instance (Long_Float);
 
    package Caller is new AUnit.Test_Caller (Case_Type);
 
