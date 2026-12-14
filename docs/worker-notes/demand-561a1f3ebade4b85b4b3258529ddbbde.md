@@ -17,3 +17,5 @@ Final gate passed standalone Go and every Ada step, including Float/Long_Float A
 The gate cleared Perl syntax, documentation, lint and formatting checks and is running Perl tests. The Ada file count and implementation remain unchanged.
 The full gate is still in the existing Perl test suite; no failure has been reported. Waiting for the declared gate to complete.
 The gate remains in the unchanged Perl fixture tests without a reported failure; all task-specific checks have passed.
+- 2026-12-14T21:11:44Z launcher: no commit for 60 s; 794 s elapsed. Files changed so far: AGENTS.md, ada/alire.toml, ada/gate.sh, ada/gnatcheck.rules, ada/ricemath_knots.gpr, ada/src/ricemath_knots.adb, ada/src/ricemath_knots.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-561a1f3ebade4b85b4b3258529ddbbde.md, tools/gate.sh.
+Perl repository tests passed. The gate is now verifying the standalone CPAN tarball, which reruns the Perl suite outside the checkout.
