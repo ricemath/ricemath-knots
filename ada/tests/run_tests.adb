@@ -12,8 +12,6 @@ with AUnit.Reporter.Text;
 procedure Run_Tests is
    type Case_Type is new AUnit.Test_Fixtures.Test_Fixture with null record;
 
-   procedure Equal (Actual, Expected : Integer; Message : String);
-
    procedure Equal (Actual, Expected : Integer; Message : String) is
    begin
       AUnit.Assertions.Assert (Actual = Expected, Message);
