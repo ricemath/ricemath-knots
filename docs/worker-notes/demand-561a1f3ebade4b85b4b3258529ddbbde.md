@@ -24,3 +24,4 @@ Standalone Perl tarball tests are still running without a reported failure. No f
 Standalone Perl and WebAssembly checks passed. The gate is now building and checking the Python pyo3 binding.
 Python pyo3, wheel and ctypes tests passed. The gate has reached the MATLAB checks.
 MATLAB/Octave checks passed; the gate is now checking the Excel add-in TypeScript, lint and formatting.
+Full gate passed every stage through XLL build and lint, then Wine failed because /run/user/1000/wine is read-only. Preparing a writable runtime directory for the final harness check.
