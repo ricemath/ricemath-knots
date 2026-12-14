@@ -19,3 +19,4 @@ Diagnosed archive failure: the launcher git shim truncates binary archive output
 Validation rerun uses writable caches and system git only for the archive stream. Rust and C checks passed again; waiting for remaining Go, Ada and binding checks.
 Full gate passed the standalone Go module check and every available Ada step, including both AUnit instances and six regression tests. Remaining binding checks are running.
 Ada validation is complete in the main gate. Existing Perl tests are still running; no source changes are needed.
+The full gate remains in existing Perl tests. Ada checks passed and the source tree is clean; monitoring validation without changing test selection.
