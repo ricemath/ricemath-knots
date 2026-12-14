@@ -85,3 +85,13 @@ No production code was changed.
 | pd.rs:243, `assign` | `*` to `+` | No: an out-of-range dart can produce edge 0 and head NONE, leaving the visited sentinel unchanged on every iteration. |
 | pd.rs:593, `next_edge` | `<<` to `>>` | No local loop exists; caller component walks can repeat incorrectly with no iteration counter. |
 | pd.rs:597, `next_edge` | `-` to `/` | No local loop exists; caller component walks can repeat incorrectly with no iteration counter. |
+
+## Validation limits
+
+The new integration file passes in 0.07 seconds; host no_std unit tests also
+pass. The unchanged gate passed all checks through XLL lint, then Wine failed
+because its server directory under `/run/user/1000/wine` is read-only. Redirecting
+XDG_RUNTIME_DIR did not change that Wine path; no GATE GREEN result is claimed.
+Writable caches and file-based transport of the Git archive were necessary to
+reach that last check. The full 828-mutant run still needs external tool time;
+NEEDS_INPUT.json requests its structured outcome data for reconciliation.
