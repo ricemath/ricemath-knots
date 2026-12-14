@@ -56,10 +56,10 @@ sub run_row {
 # Given generated rows, when each API runs, then both independent routes match exactly.
 subtest 'fixture replay' => sub {
     my %counts;
-    for my $file ( 'tests/fixtures/exact.tsv',
-        map {"tests/data/$_.tsv"} qw(adequacy arf braid_index burau coloring_mod kinks) )
+    for my $file ( 'exact.tsv',
+        map {"$_.tsv"} qw(adequacy arf braid_index burau coloring_mod kinks) )
     {
-        for my $r ( @{ Fixture::read_file("$FindBin::Bin/../../$file") } ) {
+        for my $r ( $file eq 'exact.tsv' ? Fixture::read_bundled($file) : Fixture::read_repo_file("tests/data/$file") ) {
             next if !exists $COUNT{ $r->{function} };
             my $got   = eval { run_row($r) };
             my $err   = $@;
@@ -187,7 +187,7 @@ sub fresh_same {
 # Given the generated fresh points, when each exported function runs, then every row equals the generator.
 subtest 'fresh points replay' => sub {
     my %counts;
-    my $rows = Fixture::read_file("$FindBin::Bin/../../tests/sverif/generated/fresh_points.tsv");
+    my $rows = [ Fixture::read_repo_file('tests/sverif/generated/fresh_points.tsv') ];
     for my $r ( @{$rows} ) {
         next if !$EXPORTED{ $r->{function} };
         my $got = eval { fresh_row($r) };

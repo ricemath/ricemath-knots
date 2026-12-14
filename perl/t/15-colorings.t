@@ -28,7 +28,7 @@ my %RUN = (
 
 sub replay {
     my ($file) = @_;
-    my $rows   = Fixture::read_file("$FindBin::Bin/../../$file");
+    my $rows   = [ $file =~ m{\Aexact}xms ? Fixture::read_bundled($file) : Fixture::read_repo_file($file) ];
     my $n      = 0;
     for my $row ( grep { exists $RUN{ $_->{function} } } @{$rows} ) {
         my $got   = eval { $RUN{ $row->{function} }->($row) };
@@ -46,7 +46,7 @@ sub replay {
     return $n;
 }
 
-my $replayed = replay('tests/fixtures/exact.tsv') + replay('tests/data/coloring_mod.tsv');
+my $replayed = replay('exact.tsv') + replay('tests/data/coloring_mod.tsv');
 ok( $replayed >= 680, "replayed $replayed fixture rows" );
 
 subtest 'edge inputs' => sub {

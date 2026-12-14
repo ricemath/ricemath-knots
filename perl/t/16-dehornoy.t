@@ -43,10 +43,10 @@ sub run_row {
 
 sub replay {
     my %counts;
-    for my $file ( 'tests/fixtures/exact.tsv',
-        map {"tests/data/$_.tsv"} qw(adequacy arf braid_index burau coloring_mod kinks) )
+    for my $file ( 'exact.tsv',
+        map {"$_.tsv"} qw(adequacy arf braid_index burau coloring_mod kinks) )
     {
-        for my $r ( @{ Fixture::read_file("$FindBin::Bin/../../$file") } ) {
+        for my $r ( $file eq 'exact.tsv' ? Fixture::read_bundled($file) : Fixture::read_repo_file("tests/data/$file") ) {
             next if !exists $MODULE{ $r->{function} };
             my $got   = eval { run_row($r) };
             my $err   = $@;
