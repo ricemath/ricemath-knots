@@ -36,3 +36,4 @@ The final XLL Wine harness could not start because /run/user/1000 is read-only. 
 Wine still selects /run/user/1000 despite XDG_RUNTIME_DIR. Testing a temporary TMPDIR for the harness while the final gate rerun continues; the source fix and all preceding checks remain passing.
 Wine's TMPDIR and runtime-directory overrides did not change its read-only server path. Testing the direct Wine binary to distinguish wrapper behavior from an unavailable sandbox capability. No gate or test has been weakened.
 The direct installed Wine binary also cannot create its server directory under read-only /run/user/1000. The remaining issue is sandbox runtime support, outside the task paths; preserving the gate and recording the limitation.
+Review of the final diff confirms changes stay in the allowed existing README checks plus the required notes. The source fix is complete; the only known full-gate blocker is Wine's unavailable writable runtime directory.
