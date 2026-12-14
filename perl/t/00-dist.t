@@ -102,7 +102,7 @@ if (   -f File::Spec->catfile( $perl_dir, File::Spec->updir, '.git' )
     );
     like(
         $yaml,
-        qr{archive_version="\$\{archive_version##\*-v\}"}xms,
+        qr{archive_version="\$\(basename "\$archive" \.tar\.gz\)"}xms,
         'workflow compares tag and archive versions'
     );
 }
