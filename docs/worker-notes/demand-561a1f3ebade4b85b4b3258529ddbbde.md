@@ -15,3 +15,4 @@ The model-worker git shim truncates binary archive output. The final declared ga
 Final full-gate run with native read-only Git cleared repository guards, lint stages, Rust tests and validation report checks. Waiting for the remaining language gates.
 Final gate passed standalone Go and every Ada step, including Float/Long_Float AUnit and Node regressions; gnatcheck emitted its required skip. The gate is now checking the remaining bindings.
 The gate cleared Perl syntax, documentation, lint and formatting checks and is running Perl tests. The Ada file count and implementation remain unchanged.
+The full gate is still in the existing Perl test suite; no failure has been reported. Waiting for the declared gate to complete.
