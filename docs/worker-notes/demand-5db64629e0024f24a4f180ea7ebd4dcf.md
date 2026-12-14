@@ -42,3 +42,4 @@ The retry remains in the existing Perl suite, with five test files passing. The 
 The retry's Perl Dehornoy tests passed; HOMFLY and documentation tests remain in that suite. No new source issue has appeared.
 The retry passed Perl (2,828 tests), wasm replay, npm page examples, and Python unit tests. About five minutes remain in the session; the final platform checks are pending, with Wine already confirmed blocked by the sandbox.
 The retry's Python wheel replay passes; ctypes tests are almost finished. The final source and test changes are complete, with the XLL runtime limitation recorded for handoff if the last check cannot start.
+The runtime-override retry passed all 116 Python tests, MATLAB/Octave, and all 13 Excel tests. It is at the final XLL checks; the retained Node assertion remains passing.
