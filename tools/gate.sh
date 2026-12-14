@@ -440,27 +440,22 @@ import test from 'node:test';
 const block = readFileSync('tools/gate.sh', 'utf8')
   .split('# ADA STEPS BEGIN\n')[1].split('# ADA STEPS END')[0];
 const tools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'];
-test('Given no gprbuild, when the Ada gate runs, then each step is skipped', () => {
-  assert.ok(block);
-  const run = spawnSync('/bin/bash', ['-c', `
+const runAda = (mock, suffix = '') => spawnSync('/bin/bash', ['-c', `
 set -euo pipefail
 step() { :; }
-command() { return 1; }
+${mock}
 ${block}
-printf 'GATE GREEN\\n'
+${suffix}
 `], { encoding: 'utf8', timeout: 1000 });
+test('Given no gprbuild, when the Ada gate runs, then each step is skipped', () => {
+  assert.ok(block);
+  const run = runAda('command() { return 1; }', "printf 'GATE GREEN\\n'");
   assert.equal(run.status, 0, run.stderr);
   for (const tool of tools) assert.ok(run.stdout.includes(`SKIPPED: ${tool}\n`));
   assert.ok(run.stdout.endsWith('GATE GREEN\n'));
 });
 test('Given a failed Ada build, when the gate runs, then it fails', () => {
-  const run = spawnSync('/bin/bash', ['-c', `
-set -euo pipefail
-step() { :; }
-command() { return 0; }
-gprbuild() { return 42; }
-${block}
-`], { encoding: 'utf8', timeout: 1000 });
+  const run = runAda('command() { return 0; }; gprbuild() { return 42; }');
   assert.equal(run.status, 42, run.stderr);
 });
 test('Given Ada build paths, when configured, then outputs stay under target/ada', () => {
