@@ -9,3 +9,4 @@ Ada helper now runs from the main gate after Go. AUnit, format and proof passed;
 Both AUnit instances pass with result-variant checks. Six Node checks pass, including Rust constant parity and no Ada build products. Waiting for the full project gate.
 Full gate has passed prerequisites, source checks, formatting and Clippy; Rust workspace tests are running. No code changes remain pending.
 Full workspace tests and doctests passed; the gate is now checking no_std and the language bindings. Ada implementation and focused checks are complete.
+Full gate stopped at staticcheck because its default cache is read-only. Rerunning with cache environment variables pointing under target/, without changing the gate policy.
