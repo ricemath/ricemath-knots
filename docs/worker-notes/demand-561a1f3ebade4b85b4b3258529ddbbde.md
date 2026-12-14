@@ -14,3 +14,4 @@ Full gate stopped at staticcheck because its default cache is read-only. Rerunni
 Gate rerun passed Rust, no_std, docs and C checks; Go linters are using writable task-local caches.
 Go staticcheck, golangci-lint and race tests passed with task-local caches. The full gate is checking cross builds before the Ada integration.
 The gate passed Go cross builds, then its existing git-archive portability check failed because tar received an invalid archive. Diagnosing the read-only archive command; Ada focused checks remain green.
+Diagnosed archive failure: the launcher git shim truncates binary archive output. System git produces a valid archive. Rerunning with a shell function using system git only for the read-only archive command.
