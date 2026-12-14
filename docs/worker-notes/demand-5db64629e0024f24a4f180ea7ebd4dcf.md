@@ -12,3 +12,4 @@ Go lint and tests passed. The isolated Go-module check failed because git archiv
 - 2026-12-14T01:14:24Z launcher: no commit for 60 s; 461 s elapsed. Files changed so far: capi/examples/functions.c, capi/examples/quick_error.c, docs/c-api.md, docs/worker-notes/demand-5db64629e0024f24a4f180ea7ebd4dcf.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py, tests/readme_for_users.rs, tools/gate.sh, wasm/js/README.md, wasm/tests/readme.mjs.
 System Git produces a readable Go archive. The full rerun with system Git and the temporary cache is progressing through the cached checks; no repository configuration was changed.
 The system-Git rerun has passed Go lint and race tests again; waiting for the isolated module and binding checks to finish.
+The isolated Go module passes with system Git. Perl syntax, POD, and critic checks pass; the gate is checking Perl formatting and tests next.
