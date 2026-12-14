@@ -27,8 +27,6 @@ File::Find::find(
     },
     $lib
 );
-
-# Given all shipped modules, when POD is checked, then syntax and standard sections pass.
 ok( scalar @modules, 'distribution contains modules' );
 for my $file ( sort @modules ) {
     my $checker = Pod::Checker->new( -warnings => 2 );
@@ -53,16 +51,13 @@ my @required = (
 );
 my $section_end = qr{(?=^=head[12]\b|^=cut\b|\z)}xms;
 my @headings    = $pod =~ m{^=head1\s+([^\n]+)}xmsg;
-
-# Given the public API, when headings are read, then sections are ordered and exports covered.
 is( \@headings, \@required, 'all required main sections in order' );
 like( $pod, qr{https://justanyone[.]com}xms, 'author homepage is present' );
+
 for my $name (@Math::RiceMath::Knots::EXPORT_OK) {
     my ($body) = $pod =~ m{^=head2[ \t]+\Q$name\E[ \t]*\n(.*?)$section_end}xms;
     ok( defined $body && $body =~ m{\S}xms, "nonempty documentation for $name" );
 }
-
-# Given the synopsis, when executed by Perl, then it succeeds and prints calculated results.
 my ($synopsis) = $pod =~ m{^=head1\s+SYNOPSIS\s*\n(.*?)^=head1}xms;
 $synopsis //= q{};
 my @code = $synopsis =~ m{^([ \t]+[^\n]*\n)}xmsg;
@@ -73,8 +68,6 @@ ok( close($run), 'synopsis exits successfully' );
 like( $output, qr{\S}xms, 'synopsis prints results' );
 my $version = $Math::RiceMath::Knots::VERSION;
 unlike( $output, qr{\A\s*\Q$version\E\s*\z}xms, 'synopsis does more than print VERSION' );
-
-# Given the shipped Changes file, when read, then it records the current version.
 $version =~ s{\Av}{}xms;
 my $changes = read_text( File::Spec->catfile( $dist, 'Changes' ) );
 like( $changes, qr{(?<![\d.])v?\Q$version\E(?![\d.])}xms, 'Changes has current version' );

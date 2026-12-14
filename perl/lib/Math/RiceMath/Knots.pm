@@ -114,11 +114,14 @@ Version v0.1.1.
 
 =head1 SYNOPSIS
 
-    use strict; use warnings;
+    use strict;
+    use warnings;
     use Math::RiceMath::Knots qw(BraidWord braid_closure knot_determinant);
 
-    my $word = BraidWord->new( 2, [ 1, 1, 1 ] ); my $pd = braid_closure($word);
-    print 'crossings: ', $pd->crossing_count, "\n", 'determinant: ', knot_determinant($pd), "\n";
+    my $word = BraidWord->new( 2, [ 1, 1, 1 ] );
+    my $pd = braid_closure($word);
+    print 'crossings: ', $pd->crossing_count, "\n";
+    print 'determinant: ', knot_determinant($pd), "\n";
 
 =head1 DESCRIPTION
 
