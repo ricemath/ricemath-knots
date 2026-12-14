@@ -3,7 +3,6 @@ with Interfaces;
 generic
    type Real is digits <>;
 package Ricemath_Knots with SPARK_Mode => On is
-   --  The formal type selects an instance. All knot values remain exact.
    subtype Real_Type is Real;
    Version                 : constant String := "0.1.1";
    Max_Crossings           : constant := 64;
@@ -54,7 +53,6 @@ package Ricemath_Knots with SPARK_Mode => On is
    generic
       type Value_Type is private;
    package Results is
-      --  A failed result carries the full error. It has no value to read.
       type Result
         (Has_Value     : Boolean := False;
          Kind          : Error_Kind := No_Value;
@@ -80,7 +78,6 @@ package Ricemath_Knots with SPARK_Mode => On is
       Positive  : Boolean := False;
    end record;
 
-   --  Validating constructors and arithmetic belong to the next port rows.
    type Pd_Code is private;
    type Braid_Word is private;
    type Laurent_Poly is private;
