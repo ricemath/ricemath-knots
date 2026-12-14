@@ -34,3 +34,4 @@ Final gate: four wheel replay tests and all 116 ctypes tests pass. MATLAB lint p
 Final gate: MATLAB/Octave reports zero failures, all 13 Excel tests pass, and the add-in builds. XLL cross-build passed; its lint and Wine harness are the last checks.
 The final XLL Wine harness could not start because /run/user/1000 is read-only. All earlier gate checks passed, including the retained Excel failure. Rerunning with XDG_RUNTIME_DIR in /tmp as well as the established cache and system Git settings.
 Wine still selects /run/user/1000 despite XDG_RUNTIME_DIR. Testing a temporary TMPDIR for the harness while the final gate rerun continues; the source fix and all preceding checks remain passing.
+Wine's TMPDIR and runtime-directory overrides did not change its read-only server path. Testing the direct Wine binary to distinguish wrapper behavior from an unavailable sandbox capability. No gate or test has been weakened.
