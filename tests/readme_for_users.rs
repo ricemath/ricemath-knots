@@ -65,7 +65,13 @@ fn readme_sections_come_in_user_order() {
 #[test]
 fn readme_describes_the_library_before_install() {
     // Given the shared description, when reading the introduction, then it appears before Install.
-    let words = include_str!("../docs/pages/functions.md");
+    let reference = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("docs/pages/functions.md");
+    // The published crate omits the shared text for the repository's language pages.
+    if !reference.is_file() {
+        return;
+    }
+    let words = std::fs::read_to_string(reference).unwrap();
     let description = words.split_once("## In plain words\n\n").unwrap().1;
     let description = description.split_once("\n## Words to know").unwrap().0;
     let introduction = README.split_once("\n## Install").unwrap().0;
