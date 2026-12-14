@@ -6,3 +6,4 @@ AUnit tests failed first because Ricemath_Knots was absent; added exact fixed-si
 Added all Ada gate steps and missing-tool regression checks; compiling AUnit and checking SPARK silver proofs before the full gate.
 AUnit and silver proof pass. Full gate exposed an existing prerequisite test that counts literal tool guards; adjusting Ada capability checks within tools/gate.sh, without changing existing tests.
 Ada helper now runs from the main gate after Go. AUnit, format and proof passed; gnatcheck is absent and emits its required skip line. Added result-variant and source-tree checks.
+Both AUnit instances pass with result-variant checks. Six Node checks pass, including Rust constant parity and no Ada build products. Waiting for the full project gate.
