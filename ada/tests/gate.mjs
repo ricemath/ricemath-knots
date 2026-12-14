@@ -57,7 +57,7 @@ test('Given Rust constants, when Ada declarations are read, then every value agr
     .map((match) => [match[1].toUpperCase(), Number(match[2])]));
   for (const module of ['pd', 'braid', 'poly', 'alexander', 'bracket', 'homfly', 'dehornoy']) {
     const rust = readFileSync(`src/${module}.rs`, 'utf8');
-    for (const match of rust.matchAll(/pub const (\w+): \w+ = (-?\d+);/g)) {
+    for (const match of rust.matchAll(/^pub const (\w+): \w+ = (-?\d+);/gm)) {
       assert.equal(values.get(match[1]), Number(match[2]), match[1]);
       values.delete(match[1]);
     }
