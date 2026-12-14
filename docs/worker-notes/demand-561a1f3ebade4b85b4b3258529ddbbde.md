@@ -8,3 +8,4 @@ AUnit and silver proof pass. Full gate exposed an existing prerequisite test tha
 Ada helper now runs from the main gate after Go. AUnit, format and proof passed; gnatcheck is absent and emits its required skip line. Added result-variant and source-tree checks.
 Both AUnit instances pass with result-variant checks. Six Node checks pass, including Rust constant parity and no Ada build products. Waiting for the full project gate.
 Full gate has passed prerequisites, source checks, formatting and Clippy; Rust workspace tests are running. No code changes remain pending.
+Full workspace tests and doctests passed; the gate is now checking no_std and the language bindings. Ada implementation and focused checks are complete.
