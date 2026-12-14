@@ -151,17 +151,21 @@ Rules for all functions:
 
 ### `ComponentCount`
 
-- **In plain words:** Tells you how many separate loops the diagram has. You need it to know if you have a knot (one loop) or a link (more loops).
-- **Call:** `knots.ComponentCount(pd *PdCode) int`
-- **Inputs:**
+**In plain words:** Tells you how many separate loops the diagram has. You need it to know if you have a knot (one loop) or a link (more loops).
+
+**Call:** `knots.ComponentCount(pd *PdCode) int`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 64 crossings |
 
-- **Result:** `int`. Count of loops. No unit. The empty diagram gives 1.
-- **Errors:** None. The function returns no error value.
-- **Example:**
+**Result:** `int`. Count of loops. No unit. The empty diagram gives 1.
+
+**Errors:** None. The function returns no error value.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1})
@@ -173,21 +177,25 @@ fmt.Println(knots.ComponentCount(&pd))
 2
 ```
 
-- **Method:** It follows each loop from edge to edge and counts the loops.
+**Method:** It follows each loop from edge to edge and counts the loops.
 
 ### `Writhe`
 
-- **In plain words:** Tells you the sum of the signs of all crossings. It shows how much the diagram twists. You need it to turn a bracket into a Jones polynomial.
-- **Call:** `knots.Writhe(pd *PdCode) int32`
-- **Inputs:**
+**In plain words:** Tells you the sum of the signs of all crossings. It shows how much the diagram twists. You need it to turn a bracket into a Jones polynomial.
+
+**Call:** `knots.Writhe(pd *PdCode) int32`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 64 crossings |
 
-- **Result:** `int32`. Sum of the crossing signs. No unit. It can be negative.
-- **Errors:** None. The function returns no error value.
-- **Example:**
+**Result:** `int32`. Sum of the crossing signs. No unit. It can be negative.
+
+**Errors:** None. The function returns no error value.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -199,13 +207,15 @@ fmt.Println(knots.Writhe(&pd))
 3
 ```
 
-- **Method:** It adds the sign of each crossing.
+**Method:** It adds the sign of each crossing.
 
 ### `LinkingNumber`
 
-- **In plain words:** Tells you how many times two loops of a link wind around each other. You need it when a link has two or more loops.
-- **Call:** `knots.LinkingNumber(pd *PdCode, i, j int) (int32, error)`
-- **Inputs:**
+**In plain words:** Tells you how many times two loops of a link wind around each other. You need it when a link has two or more loops.
+
+**Call:** `knots.LinkingNumber(pd *PdCode, i, j int) (int32, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -213,10 +223,13 @@ fmt.Println(knots.Writhe(&pd))
 | `i` | `int` | none (index from 0) | The number of the first loop. | below the loop count |
 | `j` | `int` | none (index from 0) | The number of the second loop. | below the loop count; not equal to `i` |
 
-- **Result:** `int32`. Half the sum of the signs of the crossings between loop `i` and loop `j`. No unit.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: `i` is not below the loop count (error name `i`), or `j` is not below the loop count or equals `i` (error name `j`). To correct: Give two different loop numbers, each below the loop count.
-- **Example:**
+**Result:** `int32`. Half the sum of the signs of the crossings between loop `i` and loop `j`. No unit.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: `i` is not below the loop count (error name `i`), or `j` is not below the loop count or equals `i` (error name `j`). To correct: Give two different loop numbers, each below the loop count.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1})
@@ -229,21 +242,25 @@ fmt.Println(n)
 1
 ```
 
-- **Method:** It adds the signs of the crossings that join loop `i` and loop `j`, and halves the sum.
+**Method:** It adds the signs of the crossings that join loop `i` and loop `j`, and halves the sum.
 
 ### `SeifertCircleCount`
 
-- **In plain words:** Tells you how many circles you get when you smooth every crossing along the direction of the string. You need it for questions about the genus and the braid index.
-- **Call:** `knots.SeifertCircleCount(pd *PdCode) int`
-- **Inputs:**
+**In plain words:** Tells you how many circles you get when you smooth every crossing along the direction of the string. You need it for questions about the genus and the braid index.
+
+**Call:** `knots.SeifertCircleCount(pd *PdCode) int`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 64 crossings |
 
-- **Result:** `int`. Count of circles. No unit. The empty diagram gives 1.
-- **Errors:** None. The function returns no error value.
-- **Example:**
+**Result:** `int`. Count of circles. No unit. The empty diagram gives 1.
+
+**Errors:** None. The function returns no error value.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -255,22 +272,27 @@ fmt.Println(knots.SeifertCircleCount(&pd))
 2
 ```
 
-- **Method:** It joins the edges that meet at each smoothed crossing and counts the groups.
+**Method:** It joins the edges that meet at each smoothed crossing and counts the groups.
 
 ### `BraidClosure`
 
-- **In plain words:** Turns a braid into the diagram of its closed loop. You need it when you have a braid and want a knot invariant.
-- **Call:** `knots.BraidClosure(b *BraidWord) (PdCode, error)`
-- **Inputs:**
+**In plain words:** Turns a braid into the diagram of its closed loop. You need it when you have a braid and want a knot invariant.
+
+**Call:** `knots.BraidClosure(b *BraidWord) (PdCode, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `b` | `*knots.BraidWord` | none (a braid) | The braid word. | 2 to 16 strands, 0 to 64 letters |
 
-- **Result:** `PdCode`. The checked diagram of the closure.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: A strand takes part in no letter (error name `b`). An empty word has this fault. To correct: Use every strand in at least one letter, or build the word with fewer strands.
-- **Example:**
+**Result:** `PdCode`. The checked diagram of the closure.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: A strand takes part in no letter (error name `b`). An empty word has this fault. To correct: Use every strand in at least one letter, or build the word with fewer strands.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -282,21 +304,25 @@ fmt.Println(pd.CrossingCount(), pd.ComponentCount())
 3 1
 ```
 
-- **Method:** It joins the top of each strand to its bottom and numbers the edges.
+**Method:** It joins the top of each strand to its bottom and numbers the edges.
 
 ### `ExponentSum`
 
-- **In plain words:** Tells you the number of positive letters minus the number of negative letters of a braid word. You need it as a quick check of a braid.
-- **Call:** `knots.ExponentSum(b *BraidWord) int32`
-- **Inputs:**
+**In plain words:** Tells you the number of positive letters minus the number of negative letters of a braid word. You need it as a quick check of a braid.
+
+**Call:** `knots.ExponentSum(b *BraidWord) int32`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `b` | `*knots.BraidWord` | none (a braid) | The braid word. | 2 to 16 strands, 0 to 64 letters |
 
-- **Result:** `int32`. Positive letters minus negative letters. No unit. From -64 to 64.
-- **Errors:** None. The function returns no error value.
-- **Example:**
+**Result:** `int32`. Positive letters minus negative letters. No unit. From -64 to 64.
+
+**Errors:** None. The function returns no error value.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(3, []int8{1, -1, 2})
@@ -307,22 +333,27 @@ fmt.Println(knots.ExponentSum(&w))
 1
 ```
 
-- **Method:** It counts the letters by sign.
+**Method:** It counts the letters by sign.
 
 ### `HandleReduce`
 
-- **In plain words:** Makes a braid word shorter without a change of the braid. You need it when you want a simpler word.
-- **Call:** `knots.HandleReduce(b *BraidWord) (BraidWord, error)`
-- **Inputs:**
+**In plain words:** Makes a braid word shorter without a change of the braid. You need it when you want a simpler word.
+
+**Call:** `knots.HandleReduce(b *BraidWord) (BraidWord, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `b` | `*knots.BraidWord` | none (a braid) | The braid word. | 2 to 16 strands, 0 to 64 letters |
 
-- **Result:** `BraidWord`. A new word for the same braid, with the same strand count. It has at most 64 letters.
-- **Errors:**
-  - `errors.Is(err, knots.ErrNoValue)`. Cause: The work needs more than 4096 letters, or the result has more than 64 letters. To correct: Start with a shorter word.
-- **Example:**
+**Result:** `BraidWord`. A new word for the same braid, with the same strand count. It has at most 64 letters.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrNoValue)`. Cause: The work needs more than 4096 letters, or the result has more than 64 letters. To correct: Start with a shorter word.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(3, []int8{1, -1, 2})
@@ -334,22 +365,27 @@ fmt.Println(r.Letters())
 [2]
 ```
 
-- **Method:** It uses Dehornoy handle reduction: it removes handles one at a time.
+**Method:** It uses Dehornoy handle reduction: it removes handles one at a time.
 
 ### `IsTrivialBraid`
 
-- **In plain words:** Tells you if a braid does nothing, so that it is the same as no crossings at all. You need it to test a long word.
-- **Call:** `knots.IsTrivialBraid(b *BraidWord) (bool, error)`
-- **Inputs:**
+**In plain words:** Tells you if a braid does nothing, so that it is the same as no crossings at all. You need it to test a long word.
+
+**Call:** `knots.IsTrivialBraid(b *BraidWord) (bool, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `b` | `*knots.BraidWord` | none (a braid) | The braid word. | 2 to 16 strands, 0 to 64 letters |
 
-- **Result:** `bool`. `true` when the braid is the identity.
-- **Errors:**
-  - `errors.Is(err, knots.ErrNoValue)`. Cause: The work needs more than 4096 letters. To correct: Start with a shorter word.
-- **Example:**
+**Result:** `bool`. `true` when the braid is the identity.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrNoValue)`. Cause: The work needs more than 4096 letters. To correct: Start with a shorter word.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, -1})
@@ -361,24 +397,29 @@ fmt.Println(ok)
 true
 ```
 
-- **Method:** It reduces the word by handle reduction and tests whether no letters stay.
+**Method:** It reduces the word by handle reduction and tests whether no letters stay.
 
 ### `BraidsEqual`
 
-- **In plain words:** Tells you if two braid words give the same braid, even when they look different. You need it to compare two words.
-- **Call:** `knots.BraidsEqual(a, b *BraidWord) (bool, error)`
-- **Inputs:**
+**In plain words:** Tells you if two braid words give the same braid, even when they look different. You need it to compare two words.
+
+**Call:** `knots.BraidsEqual(a, b *BraidWord) (bool, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `a` | `*knots.BraidWord` | none (a braid) | The first braid word. | 2 to 16 strands, 0 to 64 letters |
 | `b` | `*knots.BraidWord` | none (a braid) | The braid word. | same strand count as `a` |
 
-- **Result:** `bool`. `true` when both words give the same braid.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: The words have different strand counts (error name `b`). To correct: Give two words with the same strand count.
-  - `errors.Is(err, knots.ErrNoValue)`. Cause: The work needs more than 4096 letters. To correct: Start with shorter words.
-- **Example:**
+**Result:** `bool`. `true` when both words give the same braid.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: The words have different strand counts (error name `b`). To correct: Give two words with the same strand count.
+- `errors.Is(err, knots.ErrNoValue)`. Cause: The work needs more than 4096 letters. To correct: Start with shorter words.
+
+**Example:**
 
 ```go
 a, _ := knots.NewBraidWord(3, []int8{1, 2, 1})
@@ -391,24 +432,29 @@ fmt.Println(ok)
 true
 ```
 
-- **Method:** It reduces the word of `a` inverse followed by `b`, and tests whether the result is the identity.
+**Method:** It reduces the word of `a` inverse followed by `b`, and tests whether the result is the identity.
 
 ### `SigmaCompare`
 
-- **In plain words:** Tells you which of two braids is smaller in the Dehornoy order. You need it to sort braids.
-- **Call:** `knots.SigmaCompare(a, b *BraidWord) (int, error)`
-- **Inputs:**
+**In plain words:** Tells you which of two braids is smaller in the Dehornoy order. You need it to sort braids.
+
+**Call:** `knots.SigmaCompare(a, b *BraidWord) (int, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `a` | `*knots.BraidWord` | none (a braid) | The first braid word. | 2 to 16 strands, 0 to 64 letters |
 | `b` | `*knots.BraidWord` | none (a braid) | The braid word. | same strand count as `a` |
 
-- **Result:** `int`. -1 when `a` is smaller, 0 when equal, 1 when `a` is greater. No unit.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: The words have different strand counts (error name `b`). To correct: Give two words with the same strand count.
-  - `errors.Is(err, knots.ErrNoValue)`. Cause: The work needs more than 4096 letters. To correct: Start with shorter words.
-- **Example:**
+**Result:** `int`. -1 when `a` is smaller, 0 when equal, 1 when `a` is greater. No unit.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: The words have different strand counts (error name `b`). To correct: Give two words with the same strand count.
+- `errors.Is(err, knots.ErrNoValue)`. Cause: The work needs more than 4096 letters. To correct: Start with shorter words.
+
+**Example:**
 
 ```go
 a, _ := knots.NewBraidWord(3, []int8{1})
@@ -421,24 +467,29 @@ fmt.Println(order)
 1
 ```
 
-- **Method:** It reduces `a` inverse followed by `b` and reads the sign of the first letter of the result.
+**Method:** It reduces `a` inverse followed by `b` and reads the sign of the first letter of the result.
 
 ### `BurauMatrix`
 
-- **In plain words:** Gives you the Burau matrix of a braid: a table of polynomials that describes the braid. You need it for algebra work on braids.
-- **Call:** `knots.BurauMatrix(b *BraidWord, out []LaurentPoly) (int, error)`
-- **Inputs:**
+**In plain words:** Gives you the Burau matrix of a braid: a table of polynomials that describes the braid. You need it for algebra work on braids.
+
+**Call:** `knots.BurauMatrix(b *BraidWord, out []LaurentPoly) (int, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `b` | `*knots.BraidWord` | none (a braid) | The braid word. | 2 to 16 strands, 0 to 64 letters |
 | `out` | `[]knots.LaurentPoly` | none (a buffer) | The buffer for the table. | at least strands times strands entries |
 
-- **Result:** `int`. The count of entries written (strands times strands). The table goes in `out`, row by row. `out` can be partly written when an error occurs.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: `out` is too short (error name `out`). To correct: Give a buffer of at least strands times strands entries.
-  - `errors.Is(err, knots.ErrNoValue)`. Cause: A coefficient or a polynomial is too large for its type. To correct: Use a shorter word.
-- **Example:**
+**Result:** `int`. The count of entries written (strands times strands). The table goes in `out`, row by row. `out` can be partly written when an error occurs.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: `out` is too short (error name `out`). To correct: Give a buffer of at least strands times strands entries.
+- `errors.Is(err, knots.ErrNoValue)`. Cause: A coefficient or a polynomial is too large for its type. To correct: Use a shorter word.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1})
@@ -452,23 +503,28 @@ fmt.Println(n, low, out[0].Coefficients())
 4 0 [1 -1]
 ```
 
-- **Method:** It multiplies one small matrix for each letter.
+**Method:** It multiplies one small matrix for each letter.
 
 ### `AlexanderPolynomial`
 
-- **In plain words:** Gives you the Alexander polynomial, a formula that is the same for the same knot. You need it to tell two knots apart.
-- **Call:** `knots.AlexanderPolynomial(pd *PdCode) (LaurentPoly, error)`
-- **Inputs:**
+**In plain words:** Gives you the Alexander polynomial, a formula that is the same for the same knot. You need it to tell two knots apart.
+
+**Call:** `knots.AlexanderPolynomial(pd *PdCode) (LaurentPoly, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | a knot (one loop), 0 to 20 crossings |
 
-- **Result:** `LaurentPoly` in `t`. Symmetric. The value at `t = 1` is 1. The unknot gives 1.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: The diagram is a link, or it has more than 20 crossings (error name `pd`). To correct: Give a knot with at most 20 crossings.
-  - `errors.Is(err, knots.ErrNoValue)`. Cause: A number is too large for its type, or the result cannot be put in normal form. To correct: Use a diagram with fewer crossings.
-- **Example:**
+**Result:** `LaurentPoly` in `t`. Symmetric. The value at `t = 1` is 1. The unknot gives 1.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: The diagram is a link, or it has more than 20 crossings (error name `pd`). To correct: Give a knot with at most 20 crossings.
+- `errors.Is(err, knots.ErrNoValue)`. Cause: A number is too large for its type, or the result cannot be put in normal form. To correct: Use a diagram with fewer crossings.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -482,23 +538,28 @@ fmt.Println(low, p.Coefficients())
 -1 [1 -1 1]
 ```
 
-- **Method:** It builds the Alexander matrix, removes one row and one column, and takes the determinant exactly.
+**Method:** It builds the Alexander matrix, removes one row and one column, and takes the determinant exactly.
 
 ### `ConwayPolynomial`
 
-- **In plain words:** Gives you the Conway polynomial, the same knot formula in another letter. You need it when you want small whole numbers in front of the powers of `z`.
-- **Call:** `knots.ConwayPolynomial(pd *PdCode) (LaurentPoly, error)`
-- **Inputs:**
+**In plain words:** Gives you the Conway polynomial, the same knot formula in another letter. You need it when you want small whole numbers in front of the powers of `z`.
+
+**Call:** `knots.ConwayPolynomial(pd *PdCode) (LaurentPoly, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | a knot (one loop), 0 to 20 crossings |
 
-- **Result:** `LaurentPoly` in `z`. The unknot gives 1.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: The diagram is a link, or it has more than 20 crossings (error name `pd`). To correct: Give a knot with at most 20 crossings.
-  - `errors.Is(err, knots.ErrNoValue)`. Cause: A number is too large for its type, or the result has too many terms. To correct: Use a diagram with fewer crossings.
-- **Example:**
+**Result:** `LaurentPoly` in `z`. The unknot gives 1.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: The diagram is a link, or it has more than 20 crossings (error name `pd`). To correct: Give a knot with at most 20 crossings.
+- `errors.Is(err, knots.ErrNoValue)`. Cause: A number is too large for its type, or the result has too many terms. To correct: Use a diagram with fewer crossings.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -512,23 +573,28 @@ fmt.Println(low, p.Coefficients())
 0 [1 0 1]
 ```
 
-- **Method:** It computes the Alexander polynomial and writes it in `z`.
+**Method:** It computes the Alexander polynomial and writes it in `z`.
 
 ### `KnotDeterminant`
 
-- **In plain words:** Gives you one whole number of a knot. You need it as a quick test: different numbers mean different knots.
-- **Call:** `knots.KnotDeterminant(pd *PdCode) (uint64, error)`
-- **Inputs:**
+**In plain words:** Gives you one whole number of a knot. You need it as a quick test: different numbers mean different knots.
+
+**Call:** `knots.KnotDeterminant(pd *PdCode) (uint64, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | a knot (one loop), 0 to 20 crossings |
 
-- **Result:** `uint64`. A whole number, at least 1. The unknot gives 1.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: The diagram is a link, or it has more than 20 crossings (error name `pd`). To correct: Give a knot with at most 20 crossings.
-  - `errors.Is(err, knots.ErrNoValue)`. Cause: The number is too large for its type. To correct: Use a diagram with fewer crossings.
-- **Example:**
+**Result:** `uint64`. A whole number, at least 1. The unknot gives 1.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: The diagram is a link, or it has more than 20 crossings (error name `pd`). To correct: Give a knot with at most 20 crossings.
+- `errors.Is(err, knots.ErrNoValue)`. Cause: The number is too large for its type. To correct: Use a diagram with fewer crossings.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -541,23 +607,28 @@ fmt.Println(d)
 3
 ```
 
-- **Method:** It takes the absolute value of the Alexander polynomial at -1.
+**Method:** It takes the absolute value of the Alexander polynomial at -1.
 
 ### `ArfInvariant`
 
-- **In plain words:** Tells you the Arf invariant of a knot: 0 or 1. You need it to tell apart some knots that other numbers do not separate.
-- **Call:** `knots.ArfInvariant(pd *PdCode) (uint8, error)`
-- **Inputs:**
+**In plain words:** Tells you the Arf invariant of a knot: 0 or 1. You need it to tell apart some knots that other numbers do not separate.
+
+**Call:** `knots.ArfInvariant(pd *PdCode) (uint8, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | a knot (one loop), 0 to 20 crossings |
 
-- **Result:** `uint8`. 0 or 1.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: The diagram is a link, or it has more than 20 crossings (error name `pd`). To correct: Give a knot with at most 20 crossings.
-  - `errors.Is(err, knots.ErrNoValue)`. Cause: A number is too large for its type. To correct: Use a diagram with fewer crossings.
-- **Example:**
+**Result:** `uint8`. 0 or 1.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: The diagram is a link, or it has more than 20 crossings (error name `pd`). To correct: Give a knot with at most 20 crossings.
+- `errors.Is(err, knots.ErrNoValue)`. Cause: A number is too large for its type. To correct: Use a diagram with fewer crossings.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -570,23 +641,28 @@ fmt.Println(a)
 1
 ```
 
-- **Method:** It reads the coefficient of `z` squared in the Conway polynomial, modulo 2.
+**Method:** It reads the coefficient of `z` squared in the Conway polynomial, modulo 2.
 
 ### `KauffmanBracket`
 
-- **In plain words:** Gives you the Kauffman bracket, a raw formula that you make from the diagram. You need it as the first step of the Jones polynomial.
-- **Call:** `knots.KauffmanBracket(pd *PdCode) (LaurentPoly, error)`
-- **Inputs:**
+**In plain words:** Gives you the Kauffman bracket, a raw formula that you make from the diagram. You need it as the first step of the Jones polynomial.
+
+**Call:** `knots.KauffmanBracket(pd *PdCode) (LaurentPoly, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 24 crossings; a link is allowed |
 
-- **Result:** `LaurentPoly` in `A`. The unknot gives 1.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: The diagram has more than 24 crossings (error name `pd`). To correct: Give a diagram with at most 24 crossings.
-  - `errors.Is(err, knots.ErrNoValue)`. Cause: A number is too large, or the result has too many terms. To correct: Use a diagram with fewer crossings.
-- **Example:**
+**Result:** `LaurentPoly` in `A`. The unknot gives 1.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: The diagram has more than 24 crossings (error name `pd`). To correct: Give a diagram with at most 24 crossings.
+- `errors.Is(err, knots.ErrNoValue)`. Cause: A number is too large, or the result has too many terms. To correct: Use a diagram with fewer crossings.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -600,23 +676,28 @@ fmt.Println(low, p.Coefficients())
 -7 [1 0 0 0 -1 0 0 0 0 0 0 0 -1]
 ```
 
-- **Method:** It sums over all smoothings of all crossings. That is 2 to the power of the crossing count states.
+**Method:** It sums over all smoothings of all crossings. That is 2 to the power of the crossing count states.
 
 ### `JonesPolynomial`
 
-- **In plain words:** Gives you the Jones polynomial, a well known knot formula. You need it to tell a knot from its mirror image, and to tell many knots apart.
-- **Call:** `knots.JonesPolynomial(pd *PdCode) (LaurentPoly, error)`
-- **Inputs:**
+**In plain words:** Gives you the Jones polynomial, a well known knot formula. You need it to tell a knot from its mirror image, and to tell many knots apart.
+
+**Call:** `knots.JonesPolynomial(pd *PdCode) (LaurentPoly, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 24 crossings; a link is allowed |
 
-- **Result:** `LaurentPoly` in `s`, where `s` squared is `t`. For a knot all powers are even.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: The diagram has more than 24 crossings (error name `pd`). To correct: Give a diagram with at most 24 crossings.
-  - `errors.Is(err, knots.ErrNoValue)`. Cause: A number is too large, or the result has too many terms. To correct: Use a diagram with fewer crossings.
-- **Example:**
+**Result:** `LaurentPoly` in `s`, where `s` squared is `t`. For a knot all powers are even.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: The diagram has more than 24 crossings (error name `pd`). To correct: Give a diagram with at most 24 crossings.
+- `errors.Is(err, knots.ErrNoValue)`. Cause: A number is too large, or the result has too many terms. To correct: Use a diagram with fewer crossings.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -630,23 +711,28 @@ fmt.Println(low, p.Coefficients())
 2 [1 0 0 0 1 0 -1]
 ```
 
-- **Method:** It computes the bracket and multiplies it by a factor that uses the writhe.
+**Method:** It computes the bracket and multiplies it by a factor that uses the writhe.
 
 ### `HomflyPolynomial`
 
-- **In plain words:** Gives you the HOMFLY-PT polynomial, a formula with two letters. It holds more than the Jones and Alexander formulas. You need it for a fine test of two knots.
-- **Call:** `knots.HomflyPolynomial(pd *PdCode) (Poly2, error)`
-- **Inputs:**
+**In plain words:** Gives you the HOMFLY-PT polynomial, a formula with two letters. It holds more than the Jones and Alexander formulas. You need it for a fine test of two knots.
+
+**Call:** `knots.HomflyPolynomial(pd *PdCode) (Poly2, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 20 crossings; a link is allowed |
 
-- **Result:** `Poly2` in `v` and `z`. The powers of `v` run from -32 to 31, and the powers of `z` from -12 to 19.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: The diagram has more than 20 crossings (error name `pd`). To correct: Give a diagram with at most 20 crossings.
-  - `errors.Is(err, knots.ErrNoValue)`. Cause: A coefficient is too large, or a power is outside the range. To correct: Use a diagram with fewer crossings.
-- **Example:**
+**Result:** `Poly2` in `v` and `z`. The powers of `v` run from -32 to 31, and the powers of `z` from -12 to 19.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: The diagram has more than 20 crossings (error name `pd`). To correct: Give a diagram with at most 20 crossings.
+- `errors.Is(err, knots.ErrNoValue)`. Cause: A coefficient is too large, or a power is outside the range. To correct: Use a diagram with fewer crossings.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -659,23 +745,28 @@ fmt.Println(p.Coefficient(-2, 0), p.Coefficient(-4, 0), p.Coefficient(-2, 2))
 0 0 0
 ```
 
-- **Method:** It uses the skein rule: it changes a crossing and smooths it, step by step.
+**Method:** It uses the skein rule: it changes a crossing and smooths it, step by step.
 
 ### `BraidIndexLowerBound`
 
-- **In plain words:** Tells you the least number of strands that a braid needs to make this knot. The true number is this number or more. You need it to judge how complex a knot is.
-- **Call:** `knots.BraidIndexLowerBound(pd *PdCode) (int, error)`
-- **Inputs:**
+**In plain words:** Tells you the least number of strands that a braid needs to make this knot. The true number is this number or more. You need it to judge how complex a knot is.
+
+**Call:** `knots.BraidIndexLowerBound(pd *PdCode) (int, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 20 crossings; a link is allowed |
 
-- **Result:** `int`. A whole number, at least 1. The unknot gives 1. No unit (a count of strands).
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: The diagram has more than 20 crossings (error name `pd`). To correct: Give a diagram with at most 20 crossings.
-  - `errors.Is(err, knots.ErrNoValue)`. Cause: The HOMFLY-PT polynomial does not fit its type, or it has no `v` range. To correct: Use a diagram with fewer crossings.
-- **Example:**
+**Result:** `int`. A whole number, at least 1. The unknot gives 1. No unit (a count of strands).
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: The diagram has more than 20 crossings (error name `pd`). To correct: Give a diagram with at most 20 crossings.
+- `errors.Is(err, knots.ErrNoValue)`. Cause: The HOMFLY-PT polynomial does not fit its type, or it has no `v` range. To correct: Use a diagram with fewer crossings.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -688,21 +779,25 @@ fmt.Println(n)
 2
 ```
 
-- **Method:** It takes the width of the `v` powers of the HOMFLY-PT polynomial, halves it and adds 1.
+**Method:** It takes the width of the `v` powers of the HOMFLY-PT polynomial, halves it and adds 1.
 
 ### `IsAlternating`
 
-- **In plain words:** Tells you if the string goes over, under, over, under all along each loop. You need it because alternating knots have simpler rules.
-- **Call:** `knots.IsAlternating(pd *PdCode) bool`
-- **Inputs:**
+**In plain words:** Tells you if the string goes over, under, over, under all along each loop. You need it because alternating knots have simpler rules.
+
+**Call:** `knots.IsAlternating(pd *PdCode) bool`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 64 crossings |
 
-- **Result:** `bool`. The empty diagram gives `true`.
-- **Errors:** None. The function returns no error value.
-- **Example:**
+**Result:** `bool`. The empty diagram gives `true`.
+
+**Errors:** None. The function returns no error value.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -714,21 +809,25 @@ fmt.Println(knots.IsAlternating(&pd))
 true
 ```
 
-- **Method:** It follows each loop and checks that each crossing swaps over and under.
+**Method:** It follows each loop and checks that each crossing swaps over and under.
 
 ### `KinkCount`
 
-- **In plain words:** Tells you how many small twists a diagram has. You need it to see if you can make the diagram simpler.
-- **Call:** `knots.KinkCount(pd *PdCode) int`
-- **Inputs:**
+**In plain words:** Tells you how many small twists a diagram has. You need it to see if you can make the diagram simpler.
+
+**Call:** `knots.KinkCount(pd *PdCode) int`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 64 crossings |
 
-- **Result:** `int`. Count of kinks. No unit.
-- **Errors:** None. The function returns no error value.
-- **Example:**
+**Result:** `int`. Count of kinks. No unit.
+
+**Errors:** None. The function returns no error value.
+
+**Example:**
 
 ```go
 pd, _ := knots.NewPdCode([][4]uint8{{1, 1, 2, 2}})
@@ -739,22 +838,27 @@ fmt.Println(knots.KinkCount(&pd))
 1
 ```
 
-- **Method:** It looks for a crossing whose two edges join each other.
+**Method:** It looks for a crossing whose two edges join each other.
 
 ### `RemoveKinks`
 
-- **In plain words:** Removes all small twists from a diagram. You need it as a first step, because a diagram with fewer crossings runs faster in the other functions.
-- **Call:** `knots.RemoveKinks(pd *PdCode) (PdCode, int, error)`
-- **Inputs:**
+**In plain words:** Removes all small twists from a diagram. You need it as a first step, because a diagram with fewer crossings runs faster in the other functions.
+
+**Call:** `knots.RemoveKinks(pd *PdCode) (PdCode, int, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 64 crossings |
 
-- **Result:** `PdCode` (the diagram without kinks) and `int` (the count of extra crossing-free circles that the removal leaves out of the diagram). No unit.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: A smoothing in the work does not give a valid diagram. To correct: Build the diagram with its constructor first. A diagram that the constructor accepts does not give this error.
-- **Example:**
+**Result:** `PdCode` (the diagram without kinks) and `int` (the count of extra crossing-free circles that the removal leaves out of the diagram). No unit.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: A smoothing in the work does not give a valid diagram. To correct: Build the diagram with its constructor first. A diagram that the constructor accepts does not give this error.
+
+**Example:**
 
 ```go
 pd, _ := knots.NewPdCode([][4]uint8{{1, 1, 2, 2}})
@@ -766,21 +870,25 @@ fmt.Println(out.CrossingCount(), extra)
 0 0
 ```
 
-- **Method:** It smooths the crossing of each kink, one at a time, until none is left.
+**Method:** It smooths the crossing of each kink, one at a time, until none is left.
 
 ### `Mirror`
 
-- **In plain words:** Gives you the mirror image of a diagram. You need it to test if a knot is the same as its mirror image.
-- **Call:** `knots.Mirror(pd *PdCode) PdCode`
-- **Inputs:**
+**In plain words:** Gives you the mirror image of a diagram. You need it to test if a knot is the same as its mirror image.
+
+**Call:** `knots.Mirror(pd *PdCode) PdCode`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 64 crossings |
 
-- **Result:** `PdCode`. A new diagram with each crossing changed. The labels stay.
-- **Errors:** None. The function returns no error value.
-- **Example:**
+**Result:** `PdCode`. A new diagram with each crossing changed. The labels stay.
+
+**Errors:** None. The function returns no error value.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -795,21 +903,25 @@ fmt.Println(m.Crossings())
 [[1 4 2 5] [5 2 6 3] [3 6 4 1]]
 ```
 
-- **Method:** It swaps the over and under strand at each crossing.
+**Method:** It swaps the over and under strand at each crossing.
 
 ### `IsPlusAdequate`
 
-- **In plain words:** Tells you if a diagram passes the plus adequacy test. A diagram that passes it shows its crossing count in the Jones polynomial. You need it to know how good a diagram is.
-- **Call:** `knots.IsPlusAdequate(pd *PdCode) bool`
-- **Inputs:**
+**In plain words:** Tells you if a diagram passes the plus adequacy test. A diagram that passes it shows its crossing count in the Jones polynomial. You need it to know how good a diagram is.
+
+**Call:** `knots.IsPlusAdequate(pd *PdCode) bool`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 64 crossings |
 
-- **Result:** `bool`.
-- **Errors:** None. The function returns no error value.
-- **Example:**
+**Result:** `bool`.
+
+**Errors:** None. The function returns no error value.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -821,21 +933,25 @@ fmt.Println(knots.IsPlusAdequate(&pd))
 true
 ```
 
-- **Method:** It smooths each crossing the A way, and tests that the two arcs at each crossing lie on different circles.
+**Method:** It smooths each crossing the A way, and tests that the two arcs at each crossing lie on different circles.
 
 ### `IsMinusAdequate`
 
-- **In plain words:** Tells you if a diagram passes the minus adequacy test. It is the same test with the other smoothing. You need it together with `is_plus_adequate`.
-- **Call:** `knots.IsMinusAdequate(pd *PdCode) bool`
-- **Inputs:**
+**In plain words:** Tells you if a diagram passes the minus adequacy test. It is the same test with the other smoothing. You need it together with `is_plus_adequate`.
+
+**Call:** `knots.IsMinusAdequate(pd *PdCode) bool`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 64 crossings |
 
-- **Result:** `bool`.
-- **Errors:** None. The function returns no error value.
-- **Example:**
+**Result:** `bool`.
+
+**Errors:** None. The function returns no error value.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -847,21 +963,25 @@ fmt.Println(knots.IsMinusAdequate(&pd))
 true
 ```
 
-- **Method:** It smooths each crossing the B way, and tests that the two arcs at each crossing lie on different circles.
+**Method:** It smooths each crossing the B way, and tests that the two arcs at each crossing lie on different circles.
 
 ### `AllAStateCircles`
 
-- **In plain words:** Tells you how many circles you get when you smooth every crossing the A way. You need it for the adequacy tests and for the width of the bracket.
-- **Call:** `knots.AllAStateCircles(pd *PdCode) int`
-- **Inputs:**
+**In plain words:** Tells you how many circles you get when you smooth every crossing the A way. You need it for the adequacy tests and for the width of the bracket.
+
+**Call:** `knots.AllAStateCircles(pd *PdCode) int`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 64 crossings |
 
-- **Result:** `int`. Count of circles. No unit. The empty diagram gives 1.
-- **Errors:** None. The function returns no error value.
-- **Example:**
+**Result:** `int`. Count of circles. No unit. The empty diagram gives 1.
+
+**Errors:** None. The function returns no error value.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -873,21 +993,25 @@ fmt.Println(knots.AllAStateCircles(&pd))
 2
 ```
 
-- **Method:** It joins the edges of each smoothing and counts the groups.
+**Method:** It joins the edges of each smoothing and counts the groups.
 
 ### `AllBStateCircles`
 
-- **In plain words:** Tells you how many circles you get when you smooth every crossing the B way. You need it together with `all_a_state_circles`.
-- **Call:** `knots.AllBStateCircles(pd *PdCode) int`
-- **Inputs:**
+**In plain words:** Tells you how many circles you get when you smooth every crossing the B way. You need it together with `all_a_state_circles`.
+
+**Call:** `knots.AllBStateCircles(pd *PdCode) int`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 64 crossings |
 
-- **Result:** `int`. Count of circles. No unit. The empty diagram gives 1.
-- **Errors:** None. The function returns no error value.
-- **Example:**
+**Result:** `int`. Count of circles. No unit. The empty diagram gives 1.
+
+**Errors:** None. The function returns no error value.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -899,24 +1023,29 @@ fmt.Println(knots.AllBStateCircles(&pd))
 3
 ```
 
-- **Method:** It joins the edges of each smoothing and counts the groups.
+**Method:** It joins the edges of each smoothing and counts the groups.
 
 ### `FoxColoringCount`
 
-- **In plain words:** Tells you how many ways you can colour the edges with numbers modulo a prime so that the colour rule holds at each crossing. You need it to tell knots apart.
-- **Call:** `knots.FoxColoringCount(pd *PdCode, p uint32) (*big.Int, error)`
-- **Inputs:**
+**In plain words:** Tells you how many ways you can colour the edges with numbers modulo a prime so that the colour rule holds at each crossing. You need it to tell knots apart.
+
+**Call:** `knots.FoxColoringCount(pd *PdCode, p uint32) (*big.Int, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 64 crossings |
 | `p` | `uint32` | none (a whole number) | The prime modulus. | a prime from 2 to 65535 |
 
-- **Result:** `*big.Int`. The count of colourings, with the one-colour ones. The unknot gives `p`.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: `p` is not a prime below 65536 (error name `p`). To correct: Give a prime from 2 to 65535.
-  - `errors.Is(err, knots.ErrNoValue)`. Cause: The count does not fit 128 bits. To correct: Use a diagram with fewer crossings.
-- **Example:**
+**Result:** `*big.Int`. The count of colourings, with the one-colour ones. The unknot gives `p`.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: `p` is not a prime below 65536 (error name `p`). To correct: Give a prime from 2 to 65535.
+- `errors.Is(err, knots.ErrNoValue)`. Cause: The count does not fit 128 bits. To correct: Use a diagram with fewer crossings.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -929,24 +1058,29 @@ fmt.Println(n)
 9
 ```
 
-- **Method:** It solves the colour rule as a set of linear equations modulo `p`.
+**Method:** It solves the colour rule as a set of linear equations modulo `p`.
 
 ### `FoxColoringCountMod`
 
-- **In plain words:** Tells you the same count for any modulus, not only a prime. You need it when you work modulo 4, 6 or 9.
-- **Call:** `knots.FoxColoringCountMod(pd *PdCode, n uint32) (*big.Int, error)`
-- **Inputs:**
+**In plain words:** Tells you the same count for any modulus, not only a prime. You need it when you work modulo 4, 6 or 9.
+
+**Call:** `knots.FoxColoringCountMod(pd *PdCode, n uint32) (*big.Int, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 64 crossings |
 | `n` | `uint32` | none (a whole number) | The modulus. | 2 to 65535; not only a prime |
 
-- **Result:** `*big.Int`. The count of colourings, with the one-colour ones. The unknot gives `n`.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: `n` is outside 2 to 65535 (error name `n`). To correct: Give `n` from 2 to 65535.
-  - `errors.Is(err, knots.ErrNoValue)`. Cause: The count does not fit 128 bits. To correct: Use a diagram with fewer crossings.
-- **Example:**
+**Result:** `*big.Int`. The count of colourings, with the one-colour ones. The unknot gives `n`.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: `n` is outside 2 to 65535 (error name `n`). To correct: Give `n` from 2 to 65535.
+- `errors.Is(err, knots.ErrNoValue)`. Cause: The count does not fit 128 bits. To correct: Use a diagram with fewer crossings.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -959,23 +1093,28 @@ fmt.Println(n)
 4
 ```
 
-- **Method:** It reduces the equations for each prime power of `n` and combines the results.
+**Method:** It reduces the equations for each prime power of `n` and combines the results.
 
 ### `IsFoxColorable`
 
-- **In plain words:** Tells you if a diagram has a colouring with at least two different colours modulo `n`. You need it for a quick yes or no.
-- **Call:** `knots.IsFoxColorable(pd *PdCode, n uint32) (bool, error)`
-- **Inputs:**
+**In plain words:** Tells you if a diagram has a colouring with at least two different colours modulo `n`. You need it for a quick yes or no.
+
+**Call:** `knots.IsFoxColorable(pd *PdCode, n uint32) (bool, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 64 crossings |
 | `n` | `uint32` | none (a whole number) | The modulus. | 2 to 65535 |
 
-- **Result:** `bool`. `true` when a colouring with two or more colours exists.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: `n` is outside 2 to 65535 (error name `n`). To correct: Give `n` from 2 to 65535.
-- **Example:**
+**Result:** `bool`. `true` when a colouring with two or more colours exists.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: `n` is outside 2 to 65535 (error name `n`). To correct: Give `n` from 2 to 65535.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -988,21 +1127,25 @@ fmt.Println(ok)
 false
 ```
 
-- **Method:** It compares the number of colourings with the number of one-colour ones.
+**Method:** It compares the number of colourings with the number of one-colour ones.
 
 ### `IsTricolorable`
 
-- **In plain words:** Tells you if a diagram can be coloured with three colours and at least two different colours. You need it to prove that a knot is not the unknot.
-- **Call:** `knots.IsTricolorable(pd *PdCode) bool`
-- **Inputs:**
+**In plain words:** Tells you if a diagram can be coloured with three colours and at least two different colours. You need it to prove that a knot is not the unknot.
+
+**Call:** `knots.IsTricolorable(pd *PdCode) bool`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `pd` | `*knots.PdCode` | none (a diagram) | The diagram. | 0 to 64 crossings |
 
-- **Result:** `bool`.
-- **Errors:** None. The function returns no error value.
-- **Example:**
+**Result:** `bool`.
+
+**Errors:** None. The function returns no error value.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -1014,22 +1157,27 @@ fmt.Println(knots.IsTricolorable(&pd))
 true
 ```
 
-- **Method:** It checks for a colouring modulo 3 that is not constant.
+**Method:** It checks for a colouring modulo 3 that is not constant.
 
 ### `NewPdCode`
 
-- **In plain words:** Builds a PD code from a list of crossings. You need it as the first step for most functions above.
-- **Call:** `knots.NewPdCode(crossings [][4]uint8) (PdCode, error)`
-- **Inputs:**
+**In plain words:** Builds a PD code from a list of crossings. You need it as the first step for most functions above.
+
+**Call:** `knots.NewPdCode(crossings [][4]uint8) (PdCode, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `crossings` | `[][4]uint8` | none (edge labels) | The crossings. Each has four edge labels. | 0 to 64 crossings; each label from 1 to 2n appears twice |
 
-- **Result:** `PdCode`. The checked diagram.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: More than 64 crossings, a label that is not used twice, a diagram that is not flat, or labels that give no direction for a loop (error name `crossings`). To correct: Correct the labels.
-- **Example:**
+**Result:** `PdCode`. The checked diagram.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: More than 64 crossings, a label that is not used twice, a diagram that is not flat, or labels that give no direction for a loop (error name `crossings`). To correct: Correct the labels.
+
+**Example:**
 
 ```go
 pd, err := knots.NewPdCode([][4]uint8{{3, 2, 4, 1}, {2, 3, 1, 4}})
@@ -1040,22 +1188,27 @@ fmt.Println(pd.CrossingCount(), err)
 2 <nil>
 ```
 
-- **Method:** It checks the rules and finds the direction and sign of each crossing from the labels.
+**Method:** It checks the rules and finds the direction and sign of each crossing from the labels.
 
 ### `PdCodeFromOriented`
 
-- **In plain words:** Builds a PD code when you already know the direction of each strand. You need it when your data has the role of each strand.
-- **Call:** `knots.PdCodeFromOriented(roles []Roles) (PdCode, error)`
-- **Inputs:**
+**In plain words:** Builds a PD code when you already know the direction of each strand. You need it when your data has the role of each strand.
+
+**Call:** `knots.PdCodeFromOriented(roles []Roles) (PdCode, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `roles` | `[]knots.Roles` | none | One `Roles` value for each crossing: `UnderIn`, `UnderOut`, `OverIn`, `OverOut` (labels, `uint8`) and `Positive` (`bool`). | 0 to 64 crossings; each label not 0 |
 
-- **Result:** `PdCode`. The checked diagram, with new labels.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: The roles break a rule of the PD code, or they do not agree with each other (error name `roles`). To correct: Correct the roles.
-- **Example:**
+**Result:** `PdCode`. The checked diagram, with new labels.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: The roles break a rule of the PD code, or they do not agree with each other (error name `roles`). To correct: Correct the roles.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1})
@@ -1070,22 +1223,27 @@ fmt.Println(new.CrossingCount(), err)
 2 <nil>
 ```
 
-- **Method:** It checks the roles and renumbers the edges.
+**Method:** It checks the roles and renumbers the edges.
 
 ### `Switched`
 
-- **In plain words:** Changes one crossing from over to under. You need it to see what happens when one crossing changes.
-- **Call:** `(pd *PdCode) Switched(crossing int) (PdCode, error)`
-- **Inputs:**
+**In plain words:** Changes one crossing from over to under. You need it to see what happens when one crossing changes.
+
+**Call:** `(pd *PdCode) Switched(crossing int) (PdCode, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `crossing` | `int` | none (index from 0) | The crossing to change. | below the crossing count |
 
-- **Result:** `PdCode`. A new diagram.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: `crossing` is not below the crossing count (error name `crossing`). To correct: Give an index below `CrossingCount()`.
-- **Example:**
+**Result:** `PdCode`. A new diagram.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: `crossing` is not below the crossing count (error name `crossing`). To correct: Give an index below `CrossingCount()`.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -1098,22 +1256,27 @@ fmt.Println(knots.Writhe(&pd), knots.Writhe(&s))
 3 1
 ```
 
-- **Method:** It swaps the over and under strand at that crossing.
+**Method:** It swaps the over and under strand at that crossing.
 
 ### `Smoothed`
 
-- **In plain words:** Removes one crossing by a cut and a reconnect along the direction of the string. You need it to simplify a diagram step by step.
-- **Call:** `(pd *PdCode) Smoothed(crossing int) (PdCode, int, error)`
-- **Inputs:**
+**In plain words:** Removes one crossing by a cut and a reconnect along the direction of the string. You need it to simplify a diagram step by step.
+
+**Call:** `(pd *PdCode) Smoothed(crossing int) (PdCode, int, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `crossing` | `int` | none (index from 0) | The crossing to remove. | below the crossing count |
 
-- **Result:** `PdCode` (the new diagram) and `int` (the count of extra crossing-free circles). No unit.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: `crossing` is not below the crossing count, or the result is not a valid diagram (error name `crossing` or `roles`). To correct: Give an index below `CrossingCount()`.
-- **Example:**
+**Result:** `PdCode` (the new diagram) and `int` (the count of extra crossing-free circles). No unit.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: `crossing` is not below the crossing count, or the result is not a valid diagram (error name `crossing` or `roles`). To correct: Give an index below `CrossingCount()`.
+
+**Example:**
 
 ```go
 w, _ := knots.NewBraidWord(2, []int8{1, 1, 1})
@@ -1126,23 +1289,28 @@ fmt.Println(s.CrossingCount(), extra)
 2 0
 ```
 
-- **Method:** It joins the strands at the crossing so that they do not cross.
+**Method:** It joins the strands at the crossing so that they do not cross.
 
 ### `NewBraidWord`
 
-- **In plain words:** Builds a braid word. You need it as the first step for the functions on braids.
-- **Call:** `knots.NewBraidWord(strands int, letters []int8) (BraidWord, error)`
-- **Inputs:**
+**In plain words:** Builds a braid word. You need it as the first step for the functions on braids.
+
+**Call:** `knots.NewBraidWord(strands int, letters []int8) (BraidWord, error)`
+
+**Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `strands` | `int` | none (a count) | The number of strands. | 2 to 16 |
 | `letters` | `[]int8` | none | The letters. Letter `k` makes strand `k` and strand `k+1` cross. The sign gives the way. | 0 to 64 letters; size from 1 to `strands` minus 1 |
 
-- **Result:** `BraidWord`. The checked word.
-- **Errors:**
-  - `errors.Is(err, knots.ErrInvalidInput)`. Cause: `strands` is outside 2 to 16 (name `strands`), there are more than 64 letters (name `letters`), or a letter is 0 or too large (name `letters`). To correct: Correct the strands or the letters.
-- **Example:**
+**Result:** `BraidWord`. The checked word.
+
+**Errors:**
+
+- `errors.Is(err, knots.ErrInvalidInput)`. Cause: `strands` is outside 2 to 16 (name `strands`), there are more than 64 letters (name `letters`), or a letter is 0 or too large (name `letters`). To correct: Correct the strands or the letters.
+
+**Example:**
 
 ```go
 w, err := knots.NewBraidWord(3, []int8{1, -2, 1})
@@ -1153,7 +1321,7 @@ fmt.Println(w.Strands(), w.Letters(), err)
 3 [1 -2 1] <nil>
 ```
 
-- **Method:** It checks each rule and stores the word.
+**Method:** It checks each rule and stores the word.
 
 ### Types of the package
 
