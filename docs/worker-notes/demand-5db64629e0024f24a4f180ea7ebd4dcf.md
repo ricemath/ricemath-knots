@@ -14,3 +14,4 @@ System Git produces a readable Go archive. The full rerun with system Git and th
 The system-Git rerun has passed Go lint and race tests again; waiting for the isolated module and binding checks to finish.
 The isolated Go module passes with system Git. Perl syntax, POD, and critic checks pass; the gate is checking Perl formatting and tests next.
 Perl formatting passed; the first five Perl test files pass. The gate is still running the remaining Perl tests before WebAssembly.
+The Dehornoy Perl tests passed; the remaining Perl tests continue. I am checking that the added README test remains compatible with the published crate file set.
