@@ -3,3 +3,4 @@ I will preserve the page criteria and change only the permitted documentation an
 I will run focused checks, then the full project gate, and record the result.
 The focused Rust page and example tests pass (56 tests); the full gate is running to locate the retained failure.
 Added a direct check that the shared library description precedes Install and removed the obsolete Other languages check as requested; the initial Rust tests passed.
+The gate passed workspace Rust tests and doctests. A standalone npm page test needs the generated wasm file, which the gate builds before that test; no page changes are justified by that standalone prerequisite failure.
