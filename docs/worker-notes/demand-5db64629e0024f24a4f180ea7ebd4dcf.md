@@ -24,3 +24,4 @@ Reproduced the retained Node failure: excel/tests/docs.test.ts:73 still expects 
 Updated the stale Excel README assertion to require the absolute Excel link exactly once in the Languages line before Install. This preserves the link coverage while matching the new page layout.
 All 13 Excel tests now pass, including the formerly failing documentation assertion and the 2,410-row replay. The final full gate is running on the completed changes.
 The final full gate has passed formatting, lint, standard Rust tests, and no_std tests on the completed changes. It is continuing through the binding checks.
+Final gate: Rust, no_std, C, and Go checks pass; Perl validation is running. The retained Node failure is fixed and its focused test already passes.
