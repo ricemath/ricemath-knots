@@ -1,0 +1,77 @@
+//! Checks the C release workflow file and the prebuilt archives section of the C API document.
+
+use std::fs;
+use std::path::Path;
+
+fn read(rel: &str) -> String {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(rel);
+    fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()))
+}
+
+/// Returns the problems found in a workflow text. An empty list means the text is good.
+fn problems(text: &str) -> Vec<String> {
+    let mut bad = Vec::new();
+    for needle in [
+        "tags: [\"v*\", \"c-v*\"]",
+        "workflow_dispatch:",
+        "SHA256SUMS.txt",
+        "x86_64-unknown-linux-gnu",
+        "aarch64-unknown-linux-gnu",
+        "x86_64-apple-darwin",
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-msvc",
+    ] {
+        if !text.contains(needle) {
+            bad.push(format!("missing {needle}"));
+        }
+    }
+    for line in text.lines() {
+        let t = line.trim_start().trim_start_matches("- ");
+        if let Some(rest) = t.strip_prefix("uses:") {
+            let spec = rest.split_whitespace().next().unwrap_or("");
+            let sha = spec.rsplit('@').next().unwrap_or("");
+            if !spec.contains('@') || sha.len() != 40 || !sha.bytes().all(|b| b.is_ascii_hexdigit())
+            {
+                bad.push(format!("unpinned action: {line}"));
+            }
+        }
+    }
+    let release = text.split("\n  release:\n").nth(1).unwrap_or("");
+    let cond = release
+        .lines()
+        .find(|l| l.trim_start().starts_with("if:"))
+        .unwrap_or("");
+    if !cond.contains("github.event_name == 'push'") {
+        bad.push("release job is not gated on push".to_string());
+    }
+    bad
+}
+
+#[test]
+fn workflow_passes_the_checks() {
+    let text = read(".github/workflows/c-release.yml");
+    assert_eq!(problems(&text), Vec::<String>::new());
+}
+
+#[test]
+fn removing_the_push_gate_fails() {
+    let text =
+        read(".github/workflows/c-release.yml").replace("github.event_name == 'push' && ", "");
+    assert!(problems(&text).iter().any(|p| p.contains("gated on push")));
+}
+
+#[test]
+fn removing_an_action_pin_fails() {
+    let text = read(".github/workflows/c-release.yml")
+        .replace("@3d3c42e5aac5ba805825da76410c181273ba90b1", "@v7");
+    assert!(problems(&text).iter().any(|p| p.contains("unpinned")));
+}
+
+#[test]
+fn document_has_the_archives_section() {
+    let doc = read("docs/c-api.md");
+    assert!(doc.contains("## Prebuilt archives"));
+    assert!(doc.contains("https://github.com/ricemath/ricemath-knots/releases"));
+    assert!(doc.contains("ricemath-knots-capi-<version>-<target>"));
+    assert!(doc.contains("sha256sum -c SHA256SUMS.txt"));
+}
