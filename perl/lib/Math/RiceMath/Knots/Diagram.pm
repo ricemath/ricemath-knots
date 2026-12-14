@@ -32,10 +32,30 @@ __END__
 
 Math::RiceMath::Knots::Diagram - exact diagram functions
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Knots qw(PdCode component_count);
+    my $pd = PdCode->unknot;
+    print component_count($pd), "\n";
+
+=head1 DESCRIPTION
+
+Component counts, crossing signs and linking numbers of checked diagrams.
+
 =head1 FUNCTIONS
 
 C<component_count(pd)> counts components (empty: one); C<writhe(pd)> sums signs.
 C<linking_number(pd,i,j)> halves intercomponent signs; invalid indices throw
 C<InvalidInput:i> or C<InvalidInput:j>, checked in order.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0, at your option.
 
 =cut

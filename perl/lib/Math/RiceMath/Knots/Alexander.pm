@@ -193,6 +193,18 @@ __END__
 
 Math::RiceMath::Knots::Alexander - Alexander and Conway polynomials, determinant, Arf invariant
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Knots qw(PdCode alexander_polynomial);
+    my $pd = PdCode->unknot;
+    my $p = alexander_polynomial($pd);
+
+=head1 DESCRIPTION
+
+Exact Alexander and Conway polynomials, determinants and Arf invariants of knots.
+
 =head1 FUNCTIONS
 
 Port of the Rust module C<alexander>. A diagram must be a knot with at most 20 crossings,
@@ -213,5 +225,13 @@ The absolute value of the Alexander polynomial at C<t = -1>, as a digit string.
 =head2 arf_invariant
 
 The Arf invariant, 0 or 1.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0, at your option.
 
 =cut

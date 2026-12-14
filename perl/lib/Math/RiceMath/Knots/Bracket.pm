@@ -106,6 +106,18 @@ __END__
 
 Math::RiceMath::Knots::Bracket - exact bracket functions
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Knots qw(PdCode kauffman_bracket);
+    my $pd = PdCode->unknot;
+    my $p = kauffman_bracket($pd);
+
+=head1 DESCRIPTION
+
+Exact bracket and Jones polynomials, smoothing circles and adequacy tests.
+
 =head1 FUNCTIONS
 
 C<kauffman_bracket(pd)> returns the bracket in A; C<jones_polynomial(pd)>
@@ -113,5 +125,13 @@ normalizes it in sqrt(t). Both throw C<InvalidInput:pd> above 24 crossings and
 C<NoValue> on overflow. C<all_a_state_circles(pd)>, C<all_b_state_circles(pd)>
 count circles; C<is_plus_adequate(pd)>, C<is_minus_adequate(pd)> test distinct
 smoothing circles. These four accept all valid diagrams.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0, at your option.
 
 =cut

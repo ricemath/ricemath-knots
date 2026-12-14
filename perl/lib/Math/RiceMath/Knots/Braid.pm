@@ -87,4 +87,12 @@ True for the empty word.
 
 The letters in reverse order, each negated.
 
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0, at your option.
+
 =cut
