@@ -31,3 +31,4 @@ Final gate: all 2,828 Perl tests pass. WebAssembly replay and all six npm page t
 Final gate: Python binding lint and unit tests pass. Editable and release package builds are running; no further source change is planned.
 Final gate: editable Python binding and release wheel builds completed. Waiting for installed-package replay and the remaining platform checks.
 Final gate: four wheel replay tests and all 116 ctypes tests pass. MATLAB lint passes and Octave tests are running; Excel and XLL remain.
+Final gate: MATLAB/Octave reports zero failures, all 13 Excel tests pass, and the add-in builds. XLL cross-build passed; its lint and Wine harness are the last checks.
