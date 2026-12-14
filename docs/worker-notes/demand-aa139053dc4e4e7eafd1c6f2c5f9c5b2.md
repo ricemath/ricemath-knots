@@ -17,3 +17,4 @@ Fix prealloc lint in go/pages_test.go found var; rerun gate.
 - 2026-12-14T01:01:53Z launcher: no commit for 60 s; 1157 s elapsed. Files changed so far: docs/worker-notes/demand-aa139053dc4e4e7eafd1c6f2c5f9c5b2.md, go/docs_test.go, go/pages_test.go, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 - 2026-12-14T01:02:56Z launcher: no commit for 61 s; 1220 s elapsed. Files changed so far: docs/worker-notes/demand-aa139053dc4e4e7eafd1c6f2c5f9c5b2.md, go/docs_test.go, go/pages_test.go, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 - 2026-12-14T01:04:01Z launcher: no commit for 60 s; 1285 s elapsed. Files changed so far: docs/worker-notes/demand-aa139053dc4e4e7eafd1c6f2c5f9c5b2.md, go/docs_test.go, go/pages_test.go, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
+Fixed prealloc, link check for # links, section order test, replace-check skip; gate running.
