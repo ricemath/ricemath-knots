@@ -15,6 +15,12 @@ sub read_repo_file {
     return -f $path ? @{ read_file($path) } : ();
 }
 
+# Rows of the bundled fixture, or of a data file of the repository checkout.
+sub read_data {
+    my ($name) = @_;
+    return $name eq 'exact.tsv' ? read_bundled($name) : read_repo_file("tests/data/$name");
+}
+
 # Rows of a bundled fixture.
 sub read_bundled {
     my ($name) = @_;
