@@ -18,6 +18,7 @@ is
    procedure Write (Text : String);
    procedure Reject (Text : String; Line : String);
    function Evaluate (Item : Row) return Outcome;
+   procedure Reject_Integer (Text : String);
    Tab     : constant Character := Ada.Characters.Latin_1.HT;
    Scratch : constant String := "target/ada/reader-test.tsv";
 
@@ -50,6 +51,23 @@ is
       end;
       Assert (not Accepted, "bad fixture accepted");
    end Reject;
+
+   procedure Reject_Integer (Text : String) is
+      Accepted : Boolean := False;
+   begin
+      begin
+         declare
+            Values : constant Integers.Vector := Exact (Text);
+            pragma Unreferenced (Values);
+         begin
+            Accepted := True;
+         end;
+      exception
+         when Fixture_Error =>
+            null;
+      end;
+      Assert (not Accepted, "invalid decimal accepted: " & Text);
+   end Reject_Integer;
 
    procedure Check_Reader (Test : in out Case_Type) is
       pragma Unreferenced (Test);
@@ -144,6 +162,58 @@ is
          return (Success, Null_Unbounded_String, Exact ("7"));
       end if;
    end Evaluate;
+
+   procedure Check_Guards (Test : in out Case_Type) is
+      pragma Unreferenced (Test);
+      LF     : constant Character := Ada.Characters.Latin_1.LF;
+      Header : constant String :=
+        "function" & Tab & "case" & Tab & "error" & Tab & "o" & Tab & "x" & LF;
+      function Line (Name, Error, O, X : String) return String;
+      function Line (Name, Error, O, X : String) return String
+      is ("f" & Tab & Name & Tab & Error & Tab & O & Tab & X & LF);
+   begin
+      --  Given malformed decimals, when parsed, then each is rejected.
+      Reject_Integer ("");
+      Reject_Integer (";");
+      Reject_Integer ("1;");
+      Reject_Integer ("1;-");
+      Reject_Integer ("1_0");
+      Reject_Integer ("16#ff#");
+      Reject_Integer ("1.0");
+      Reject_Integer (" 1");
+      Reject_Integer ("+");
+      Reject_Integer ("170141183460469231731687303715884105728");
+      Reject_Integer ("-170141183460469231731687303715884105729");
+      --  Given wrong error kinds or names, when replayed, then all fail.
+      Write
+        (Header
+         & Line ("invalid", "InvalidInput:roles", "-", "-")
+         & Line ("limit", "InvalidInput:pd", "-", "-")
+         & Line ("invalid", "NoValue", "-", "-")
+         & Line ("good", "NoValue", "-", "-")
+         & Line ("limit", "-", "7", "-")
+         & Line ("good", "-", "7", "-")
+         & Line ("limit", "unknown", "-", "-"));
+      declare
+         R : constant Report := Replay (Read (Scratch), "f", Evaluate'Access);
+      begin
+         Assert
+           (R.Rows = 7 and R.Failures.Length = 6 and R.X_Rows = 0,
+            "error guards and absent X");
+      end;
+      --  Given an unknown column, when requested, then fail explicitly.
+      declare
+         T     : constant Table := Read (Scratch);
+         Index : Positive;
+         pragma Unreferenced (Index);
+      begin
+         Index := Column (T, "missing");
+         Assert (False, "unknown column accepted");
+      exception
+         when Fixture_Error =>
+            null;
+      end;
+   end Check_Guards;
 
    procedure Check_Replay (Test : in out Case_Type) is
       pragma Unreferenced (Test);

@@ -5,5 +5,6 @@ package Fixture_Tests
 is
    type Case_Type is new AUnit.Test_Fixtures.Test_Fixture with null record;
    procedure Check_Reader (Test : in out Case_Type);
+   procedure Check_Guards (Test : in out Case_Type);
    procedure Check_Replay (Test : in out Case_Type);
 end Fixture_Tests;
