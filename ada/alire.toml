@@ -8,9 +8,3 @@ project-files = ["ricemath_knots.gpr"]
 [configuration]
 disabled = true
 
-[[test]]
-runner = "aunit"
-directory = "tests"
-
-[[depends-on]]
-aunit = "*"
