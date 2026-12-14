@@ -1,10 +1,14 @@
+with Ada.Command_Line;
 with AUnit.Run;
 with AUnit.Reporter.Text;
 with Knots_Tests;
 
 procedure Run_Tests is
-   procedure Run is new AUnit.Run.Test_Runner (Knots_Tests.Suite);
+   function Run is new AUnit.Run.Test_Runner_With_Status (Knots_Tests.Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
+   use type AUnit.Status;
 begin
-   Run (Reporter);
+   if Run (Reporter) /= AUnit.Success then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
 end Run_Tests;

@@ -1,0 +1,103 @@
+with Interfaces;
+
+generic
+   type Real is digits <>;
+package Ricemath_Knots with SPARK_Mode => On is
+   --  The formal type selects an instance. All knot values remain exact.
+   subtype Real_Type is Real;
+   Version : constant String := "0.1.1";
+   Max_Crossings : constant := 64;
+   Max_Strands : constant := 16;
+   Max_Letters : constant := 64;
+   Laurent_Terms : constant := 128;
+   Poly2_V_Min : constant := -32;
+   Poly2_V_Max : constant := 31;
+   Poly2_Z_Min : constant := -12;
+   Poly2_Z_Max : constant := 19;
+   Max_Alexander_Crossings : constant := 20;
+   Max_Bracket_Crossings : constant := 24;
+   Max_Homfly_Crossings : constant := 20;
+   Max_Work_Letters : constant := 4096;
+
+   type Error_Kind is (Invalid_Input, No_Value);
+   --  Length discriminants store caller text without a heap allocation.
+   type Error
+     (Kind : Error_Kind; Name_Length, Reason_Length : Natural)
+   is record
+      Reason : String (1 .. Reason_Length);
+      case Kind is
+         when Invalid_Input =>
+            Name : String (1 .. Name_Length);
+         when No_Value =>
+            null;
+      end case;
+   end record;
+
+   function Display (Fault : Error) return String;
+
+   generic
+      type Value_Type is private;
+   package Results is
+      --  A failed result carries the full error. It has no value to read.
+      type Result
+        (Has_Value : Boolean := False;
+         Kind : Error_Kind := No_Value;
+         Name_Length : Natural := 0;
+         Reason_Length : Natural := 0)
+      is record
+         case Has_Value is
+            when True =>
+               Value : Value_Type;
+            when False =>
+               Fault : Error (Kind, Name_Length, Reason_Length);
+         end case;
+      end record;
+   end Results;
+
+   subtype Edge_Label is Interfaces.Unsigned_8;
+   type Roles is record
+      Under_In : Edge_Label := 0;
+      Under_Out : Edge_Label := 0;
+      Over_In : Edge_Label := 0;
+      Over_Out : Edge_Label := 0;
+      Positive : Boolean := False;
+   end record;
+
+   --  Validating constructors and arithmetic belong to the next port rows.
+   type Pd_Code is private;
+   type Braid_Word is private;
+   type Laurent_Poly is private;
+   type Poly2 is private;
+
+private
+   type Crossing is array (Natural range 0 .. 3) of Edge_Label;
+   type Crossing_Array is array (Natural range 0 .. Max_Crossings - 1)
+     of Crossing;
+   type Component_Bits is array (Natural range 0 .. 127) of Boolean;
+   type Pd_Code is record
+      Crossings : Crossing_Array := (others => (others => 0));
+      Count : Natural range 0 .. Max_Crossings := 0;
+      Positive : Interfaces.Unsigned_64 := 0;
+      Starts : Component_Bits := (others => False);
+   end record;
+   type Letter_Array is array (Natural range 0 .. Max_Letters - 1)
+     of Interfaces.Integer_8;
+   type Braid_Word is record
+      Strands : Natural range 2 .. Max_Strands := 2;
+      Length : Natural range 0 .. Max_Letters := 0;
+      Letters : Letter_Array := (others => 0);
+   end record;
+   type Coefficients is array (Natural range 0 .. Laurent_Terms - 1)
+     of Interfaces.Integer_64;
+   type Laurent_Poly is record
+      Low : Interfaces.Integer_32 := 0;
+      Length : Natural range 0 .. Laurent_Terms := 0;
+      Coeffs : Coefficients := (others => 0);
+   end record;
+   type Coefficients_2 is array
+     (Integer range Poly2_V_Min .. Poly2_V_Max,
+      Integer range Poly2_Z_Min .. Poly2_Z_Max) of Interfaces.Integer_64;
+   type Poly2 is record
+      Coeffs : Coefficients_2 := (others => (others => 0));
+   end record;
+end Ricemath_Knots;
