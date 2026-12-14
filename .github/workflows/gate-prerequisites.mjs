@@ -364,3 +364,28 @@ test('Given no python/pyproject.toml, when the gate checks the version, then it 
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.match(result.stderr, /gate: ERROR: version: cannot read python\/pyproject\.toml/);
 });
+
+// Each tool of the gate must come from the setup script or from the runner image.
+const imageTools = new Set('c++ cargo cc g++ gcc go node perl podchecker prove python3 rustup'.split(' '));
+const setupSources = {
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
+  perlcritic: 'libperl-critic-perl', perltidy: 'Perl-Tidy-20250105', wine: 'wine', ruff: 'ruff==',
+  'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', gofumpt: 'gofumpt@v', goimports: 'goimports@v',
+  'golangci-lint': 'golangci-lint/v2/cmd/golangci-lint@v', staticcheck: 'staticcheck@v',
+  tsc: 'typescript@5.9.3', eslint: 'eslint@', prettier: 'prettier@',
+  mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
+};
+const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+for (const name of tools) {
+  test(`Given the setup script, when tool ${name} is checked, then the setup installs it or the image has it`, () => {
+    if (imageTools.has(name)) return;
+    const needle = setupSources[name];
+    assert.ok(needle, `no setup source is known for tool ${name}`);
+    assert.ok(setup.includes(needle), `setup does not install tool ${name}`);
+  });
+}
+test('Given the setup script, when read, then it fixes the Perl::Tidy version used by the CI step', () => {
+  const ci = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(setup, /Perl-Tidy-20250105/);
+  assert.match(ci, /perltidy, v20250105/);
+});

@@ -22,6 +22,8 @@ jobs:
           cache: false
       - run: bash .github/workflows/gate-setup.sh
       - run: node --test .github/workflows/gate-prerequisites.mjs
+      - name: Check the Perl::Tidy version
+        run: perltidy --version | grep -q 'perltidy, v20250105'
       - run: nice -n 10 tools/gate.sh
       - name: npm package test (no publish)
         run: |
