@@ -4,7 +4,8 @@ use strict;
 use warnings;
 
 use Test2::V0;
-use FindBin ();
+use File::Spec ();
+use FindBin    ();
 use lib "$FindBin::Bin/../lib", "$FindBin::Bin/lib";
 use Fixture;
 use Math::RiceMath::Knots::Braid;
@@ -22,7 +23,7 @@ sub caught {
 }
 
 # Replay of the fixture rows that run the PdCode constructor and component_count.
-my $rows     = Fixture::read_file("$FindBin::Bin/../../tests/fixtures/exact.tsv");
+my $rows     = Fixture::read_file( File::Spec->catfile( $FindBin::Bin, 'fixtures', 'exact.tsv' ) );
 my $replayed = 0;
 for my $row ( grep { $_->{function} eq 'component_count' } @{$rows} ) {
     my $got   = eval { [ $Pd->new( Fixture::crossings( $row->{pd} ) )->component_count ] };

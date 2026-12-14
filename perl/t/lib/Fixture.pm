@@ -3,9 +3,40 @@ package Fixture;
 use strict;
 use warnings;
 
-use Carp qw(croak);
+use Carp    qw(croak);
+use FindBin ();
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
+
+# Rows of a file that only exists in a repository checkout; none in a tarball.
+sub read_repo_file {
+    my ($rel) = @_;
+    my $path  = join q{/}, $FindBin::Bin, q{..}, q{..}, $rel;
+    return -f $path ? @{ read_file($path) } : ();
+}
+
+# Rows of the bundled fixture, or of a data file of the repository checkout.
+sub read_data {
+    my ($name) = @_;
+    return $name eq 'exact.tsv' ? read_bundled($name) : read_repo_file("tests/data/$name");
+}
+
+# True inside a repository checkout, where the data files outside perl/ exist.
+sub in_checkout {
+    return -d join q{/}, $FindBin::Bin, q{..}, q{..}, 'tests', 'data';
+}
+
+# The first value in a checkout; the second value in an unpacked tarball.
+sub checkout_only {
+    my ( $in_checkout, $standalone ) = @_;
+    return in_checkout() ? $in_checkout : $standalone;
+}
+
+# Rows of a bundled fixture.
+sub read_bundled {
+    my ($name) = @_;
+    return @{ read_file( join q{/}, $FindBin::Bin, 'fixtures', $name ) };
+}
 
 sub read_file {
     my ($path) = @_;

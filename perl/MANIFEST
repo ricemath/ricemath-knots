@@ -26,3 +26,7 @@ t/17-homfly.t
 examples/example.pl
 t/20-docs.t
 t/21-dist.t
+Changes
+LICENSE
+README.md
+t/fixtures/exact.tsv

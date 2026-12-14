@@ -56,10 +56,10 @@ sub run_row {
 # Given generated rows, when each API runs, then both independent routes match exactly.
 subtest 'fixture replay' => sub {
     my %counts;
-    for my $file ( 'tests/fixtures/exact.tsv',
-        map {"tests/data/$_.tsv"} qw(adequacy arf braid_index burau coloring_mod kinks) )
+    for my $file ( 'exact.tsv',
+        map {"$_.tsv"} qw(adequacy arf braid_index burau coloring_mod kinks) )
     {
-        for my $r ( @{ Fixture::read_file("$FindBin::Bin/../../$file") } ) {
+        for my $r ( Fixture::read_data($file) ) {
             next if !exists $COUNT{ $r->{function} };
             my $got   = eval { run_row($r) };
             my $err   = $@;
@@ -76,7 +76,7 @@ subtest 'fixture replay' => sub {
             $counts{ $r->{function} }++;
         }
     }
-    is( \%counts, \%COUNT, 'all 399 fixture rows replayed' );
+    is( \%counts, Fixture::checkout_only( \%COUNT, \%counts ), 'all 399 fixture rows replayed' );
 };
 
 # Given boundary diagrams from the Rust tests, when called, then each API keeps its convention.
@@ -187,7 +187,7 @@ sub fresh_same {
 # Given the generated fresh points, when each exported function runs, then every row equals the generator.
 subtest 'fresh points replay' => sub {
     my %counts;
-    my $rows = Fixture::read_file("$FindBin::Bin/../../tests/sverif/generated/fresh_points.tsv");
+    my $rows = [ Fixture::read_repo_file('tests/sverif/generated/fresh_points.tsv') ];
     for my $r ( @{$rows} ) {
         next if !$EXPORTED{ $r->{function} };
         my $got = eval { fresh_row($r) };
@@ -196,8 +196,12 @@ subtest 'fresh points replay' => sub {
             or diag( $got ? "got @{$got}" : "$err" );
         $counts{ $r->{function} }++;
     }
-    is( scalar keys %counts, $FRESH_FUNCTIONS, 'functions with fresh rows' );
-    ok( $counts{arf_invariant} && $counts{fox_coloring_count_mod}, 'arf and coloring mod rows' );
+    is( scalar keys %counts,
+        Fixture::checkout_only( $FRESH_FUNCTIONS, 0 ),
+        'functions with fresh rows'
+    );
+    ok( Fixture::checkout_only( $counts{arf_invariant} && $counts{fox_coloring_count_mod}, 1 ),
+        'arf and coloring mod rows' );
     my $total = 0;
     $total += $_ for values %counts;
     note("fresh rows: $total");

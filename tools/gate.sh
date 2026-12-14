@@ -433,6 +433,16 @@ done
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball builds and passes outside the repository"
+cpan_src="$(mktemp -d)"
+cpan_out="$(mktemp -d)"
+cp -R perl/. "$cpan_src/"
+(cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist \
+  && test -f Math-RiceMath-Knots-v0.1.1.tar.gz \
+  && tar -xzf Math-RiceMath-Knots-v0.1.1.tar.gz -C "$cpan_out" \
+  && cd "$cpan_out/Math-RiceMath-Knots-v0.1.1" && perl Makefile.PL && make test)
+rm -rf "$cpan_src" "$cpan_out"
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-knots-wasm
 mkdir -p target/wasm
