@@ -38,3 +38,4 @@ Wine's TMPDIR and runtime-directory overrides did not change its read-only serve
 The direct installed Wine binary also cannot create its server directory under read-only /run/user/1000. The remaining issue is sandbox runtime support, outside the task paths; preserving the gate and recording the limitation.
 Review of the final diff confirms changes stay in the allowed existing README checks plus the required notes. The source fix is complete; the only known full-gate blocker is Wine's unavailable writable runtime directory.
 The runtime-override retry has again passed Rust, C, and Go and is running Perl tests. Retained page content and examples remain intact; no changes are made to work around the Wine sandbox failure.
+The retry remains in the existing Perl suite, with five test files passing. The earlier complete run already passed every check before Wine; final reporting will identify the XLL harness as sandbox-blocked if that remains the only failure.
