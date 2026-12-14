@@ -70,5 +70,12 @@ await test("document covers all generated ids, required sections and owner steps
   assert.match(document, /office-addin-manifest validate/);
   assert.doesNotMatch(document, /TODO/);
   const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
-  assert.equal(readme.split("- [Excel add-in](docs/excel.md)").length - 1, 1);
+  const languages = readme.split("\n").find((line) => line.startsWith("**Languages:**"));
+  assert.ok(languages, "README must have a Languages line");
+  assert.ok(readme.indexOf(languages) < readme.indexOf("## Install"));
+  assert.equal(
+    languages.split("[Excel](https://github.com/ricemath/ricemath-knots/blob/main/docs/excel.md)")
+      .length - 1,
+    1,
+  );
 });
