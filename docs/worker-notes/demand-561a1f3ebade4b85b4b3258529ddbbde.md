@@ -23,3 +23,4 @@ Perl repository tests passed. The gate is now verifying the standalone CPAN tarb
 Standalone Perl tarball tests are still running without a reported failure. No files or implementation changes were needed during the final gate.
 Standalone Perl and WebAssembly checks passed. The gate is now building and checking the Python pyo3 binding.
 Python pyo3, wheel and ctypes tests passed. The gate has reached the MATLAB checks.
+MATLAB/Octave checks passed; the gate is now checking the Excel add-in TypeScript, lint and formatting.
