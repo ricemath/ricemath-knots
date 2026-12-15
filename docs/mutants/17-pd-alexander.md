@@ -104,4 +104,10 @@ code was established by these mutations.
 
 New tests use exact integer mathematics and caller-built diagrams; no fixture values were added.
 The focused library/integration tests and the no-default-features library tests must pass.
-The repository gate and the pending full mutation sweep are recorded in the worker notes.
+The gate passed the Rust std/no_std suites, C, Go, Perl, WebAssembly, Python, MATLAB,
+Office.js and XLL build/lint checks, but its final Wine harness failed because wineserver
+cannot create `/run/user/1000/wine/server-802-190372f` on the read-only filesystem.
+Writable tool caches and system Git resolved two earlier environment failures. Setting or
+unsetting `XDG_RUNTIME_DIR` did not resolve Wine. The gate did not reach `GATE GREEN`;
+it must be rerun in an environment where the Wine harness can run. The full mutation sweep
+is also pending in `NEEDS_INPUT.json`, and its results must be reconciled before acceptance.
