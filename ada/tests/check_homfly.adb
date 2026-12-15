@@ -1,12 +1,14 @@
+with Interfaces;
 with Ada.Integer_Text_IO;
-with Ada.Strings; use Ada.Strings;
-with Ada.Strings.Fixed; use Ada.Strings.Fixed;
+with Ada.Strings;           use Ada.Strings;
+with Ada.Strings.Fixed;     use Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with AUnit.Assertions; use AUnit.Assertions;
-with Fixture_Reader; use Fixture_Reader;
+with AUnit.Assertions;      use AUnit.Assertions;
+with Fixture_Reader;        use Fixture_Reader;
 with Ricemath_Knots.Braids;
 with Ricemath_Knots.Moves;
 with Ricemath_Knots.Homfly;
+
 package body Check_Homfly is
    package K is new Ricemath_Knots (Real);
    package B is new K.Braids;
@@ -18,8 +20,8 @@ package body Check_Homfly is
    use type Interfaces.Integer_64;
    function Numbers (S : String) return Integer_Array;
    function Numbers (S : String) return Integer_Array is
-      V : Integer_Array (0 .. S'Length);
-      N : Natural := 0;
+      V    : Integer_Array (0 .. S'Length);
+      N    : Natural := 0;
       Last : Integer := S'First - 2;
    begin
       while S /= "-" and then Last + 2 <= S'Last loop
@@ -31,11 +33,12 @@ package body Check_Homfly is
    function Image (V : Interfaces.Integer_64) return String
    is (Trim (Interfaces.Integer_64'Image (V), Both));
    function Failed (E : K.Error) return Replay_Value
-   is (To_Unbounded_String ("-"), To_Unbounded_String
-       (if E.Kind = No_Value then "NoValue" else "InvalidInput:" & E.Name));
+   is (To_Unbounded_String ("-"),
+       To_Unbounded_String
+         (if E.Kind = No_Value then "NoValue" else "InvalidInput:" & E.Name));
    function Evaluate (F : Row) return Replay_Value;
    function Evaluate (F : Row) return Replay_Value is
-      D : constant Pd_Results.Result := New_Pd (Numbers (F (3)));
+      D    : constant Pd_Results.Result := New_Pd (Numbers (F (3)));
       Text : Unbounded_String;
    begin
       if not D.Has_Value then
@@ -43,13 +46,15 @@ package body Check_Homfly is
       end if;
       if F (1) = "braid_index_lower_bound" then
          declare
-            R : constant Bound_Results.Result := Braid_Index_Lower_Bound (D.Value);
+            R : constant Bound_Results.Result :=
+              Braid_Index_Lower_Bound (D.Value);
          begin
             if not R.Has_Value then
                return Failed (R.Fault);
             end if;
-            return (To_Unbounded_String (Image (Interfaces.Integer_64 (R.Value))),
-                    To_Unbounded_String ("-"));
+            return
+              (To_Unbounded_String (Image (Interfaces.Integer_64 (R.Value))),
+               To_Unbounded_String ("-"));
          end;
       end if;
       declare
@@ -62,11 +67,15 @@ package body Check_Homfly is
             V : constant Exponent_Range := Exponents (R.Value, True);
             Z : constant Exponent_Range := Exponents (R.Value, False);
          begin
-            Text := To_Unbounded_String
-              (Image (Interfaces.Integer_64 (V.Low)) & ";"
-               & Image (Interfaces.Integer_64 (Z.Low)) & ";"
-               & Image (Interfaces.Integer_64 (V.High - V.Low + 1)) & ";"
-               & Image (Interfaces.Integer_64 (Z.High - Z.Low + 1)));
+            Text :=
+              To_Unbounded_String
+                (Image (Interfaces.Integer_64 (V.Low))
+                 & ";"
+                 & Image (Interfaces.Integer_64 (Z.Low))
+                 & ";"
+                 & Image (Interfaces.Integer_64 (V.High - V.Low + 1))
+                 & ";"
+                 & Image (Interfaces.Integer_64 (Z.High - Z.Low + 1)));
             for I in V.Low .. V.High loop
                for J in Z.Low .. Z.High loop
                   Append (Text, ";" & Image (Coefficient (R.Value, I, J)));
@@ -84,13 +93,15 @@ package body Check_Homfly is
    function Free_Coefficient
      (P : Poly2; Extra : Natural; V, Z : Integer) return Interfaces.Integer_64
    is
-      Sum : Interfaces.Integer_64 := 0;
+      Sum    : Interfaces.Integer_64 := 0;
       Choose : Interfaces.Integer_64 := 1;
    begin
       for J in 0 .. Extra loop
          Sum := Sum + Choose * Coefficient (P, V + Extra - 2 * J, Z + Extra);
          if J < Extra then
-            Choose := -Choose * Interfaces.Integer_64 (Extra - J)
+            Choose :=
+              -Choose
+              * Interfaces.Integer_64 (Extra - J)
               / Interfaces.Integer_64 (J + 1);
          end if;
       end loop;
@@ -99,9 +110,11 @@ package body Check_Homfly is
    procedure Identities;
    procedure Identities is
       type Diagrams is array (Positive range <>) of Pd_Code;
-      Cases : constant Diagrams := [Closure (2, [1, 1]),
-        Closure (2, [1, 1, 1]), Closure (2, [-1, -1, -1]),
-        Closure (3, [1, -2, 1, -2])];
+      Cases : constant Diagrams :=
+        [Closure (2, [1, 1]),
+         Closure (2, [1, 1, 1]),
+         Closure (2, [-1, -1, -1]),
+         Closure (3, [1, -2, 1, -2])];
    begin
       --  Given four closures, when switched or mirrored, then the skein and mirror identities hold.
       for D of Cases loop
@@ -111,23 +124,34 @@ package body Check_Homfly is
          begin
             for V in -31 .. 31 loop
                for Z in Poly2_Z_Min .. Poly2_Z_Max loop
-                  Assert (Coefficient (Q, V, Z) = Coefficient (P, -V, Z)
-                    * (if V mod 2 = 0 then 1 else -1), "mirror variable");
+                  Assert
+                    (Coefficient (Q, V, Z)
+                     = Coefficient (P, -V, Z)
+                       * (if V mod 2 = 0 then 1 else -1),
+                     "mirror variable");
                end loop;
             end loop;
             for X in 0 .. Crossing_Count (D) - 1 loop
                declare
-                  Q : constant Poly2 := Homfly_Polynomial (Switched (D, X).Value).Value;
-                  S : constant Smooth_Results.Result := Smoothed (D, X);
-                  R : constant Poly2 := Homfly_Polynomial (S.Value.Diagram).Value;
+                  Q   : constant Poly2 :=
+                    Homfly_Polynomial (Switched (D, X).Value).Value;
+                  S   : constant Smooth_Results.Result := Smoothed (D, X);
+                  R   : constant Poly2 :=
+                    Homfly_Polynomial (S.Value.Diagram).Value;
                   Pos : constant Boolean := Get_Roles (D, X).Positive;
                begin
                   for V in -30 .. 30 loop
                      for Z in -10 .. 18 loop
-                        Assert ((if Pos then Coefficient (P, V + 1, Z)
-                          - Coefficient (Q, V - 1, Z) else
-                          Coefficient (Q, V + 1, Z) - Coefficient (P, V - 1, Z))
-                          = Free_Coefficient (R, S.Value.Circles, V, Z - 1), "skein");
+                        Assert
+                          ((if Pos
+                            then
+                              Coefficient (P, V + 1, Z)
+                              - Coefficient (Q, V - 1, Z)
+                            else
+                              Coefficient (Q, V + 1, Z)
+                              - Coefficient (P, V - 1, Z))
+                           = Free_Coefficient (R, S.Value.Circles, V, Z - 1),
+                           "skein");
                      end loop;
                   end loop;
                end;
@@ -140,9 +164,14 @@ package body Check_Homfly is
       R : Replay_Report;
    begin
       --  Given generated rows, when both instances replay, then exact coefficients and named errors agree.
-      R := Replay (Read_File ("tests/fixtures/exact.tsv"), "homfly_polynomial");
-      Assert (R.Rows = 72 and R.Error_Rows = 9 and R.Failures = 0, "HOMFLY replay");
-      R := Replay (Read_File ("tests/data/braid_index.tsv"), "braid_index_lower_bound");
+      R :=
+        Replay (Read_File ("tests/fixtures/exact.tsv"), "homfly_polynomial");
+      Assert
+        (R.Rows = 72 and R.Error_Rows = 9 and R.Failures = 0, "HOMFLY replay");
+      R :=
+        Replay
+          (Read_File ("tests/data/braid_index.tsv"),
+           "braid_index_lower_bound");
       Assert (R.Rows = 65 and R.Failures = 0, "braid index replay");
       Identities;
    end Run;
