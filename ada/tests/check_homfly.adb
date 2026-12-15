@@ -173,21 +173,14 @@ package body Check_Homfly is
       Assert (R.Rows = 65 and R.Failures = 0, "braid index replay");
       --  Given split kinks, when z^-13 is needed, then both APIs refuse it.
       declare
-         Labels : Integer_Array (0 .. 55);
+         D : constant Pd_Code :=
+           New_Pd ([for I in 0 .. 55 => 2 * (I / 4) + 1 + (I mod 4) / 2])
+             .Value;
+         P : constant Poly_Results.Result := Homfly_Polynomial (D);
+         B : constant Bound_Results.Result := Braid_Index_Lower_Bound (D);
       begin
-         for I in 0 .. 13 loop
-            Labels (4 * I .. 4 * I + 3) :=
-              [2 * I + 1, 2 * I + 1, 2 * I + 2, 2 * I + 2];
-         end loop;
-         declare
-            D : constant Pd_Code := New_Pd (Labels).Value;
-            P : constant Poly_Results.Result := Homfly_Polynomial (D);
-            B : constant Bound_Results.Result := Braid_Index_Lower_Bound (D);
-         begin
-            Assert (not P.Has_Value and then P.Kind = No_Value, "window");
-            Assert
-              (not B.Has_Value and then B.Kind = No_Value, "bound window");
-         end;
+         Assert (not P.Has_Value and then P.Kind = No_Value, "window");
+         Assert (not B.Has_Value and then B.Kind = No_Value, "bound window");
       end;
       Identities;
    end Run;
