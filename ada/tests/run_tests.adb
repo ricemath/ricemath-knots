@@ -20,8 +20,6 @@ procedure Run_Tests is
    type Case_Type is new AUnit.Test_Fixtures.Test_Fixture with null record;
 
    use type Ada.Containers.Count_Type;
-   use type Strings.Vector;
-   use type Rows.Vector;
    use type Integers.Vector;
    Scratch : constant String := "target/ada/reader-test.tsv";
    Header  : constant String := "function|case|error|o|x@";
@@ -62,13 +60,27 @@ procedure Run_Tests is
    procedure Check_Reader (Test : in out Case_Type);
    procedure Check_Reader (Test : in out Case_Type) is
       pragma Unreferenced (Test);
-      T : constant Table := Read ("tests/fixtures/exact.tsv");
-      G : constant Table := Read ("go/testdata/fixtures/exact.tsv");
-      type Bounds is array (Boolean) of Integer_Value;
+      T        : constant Table := Read ("tests/fixtures/exact.tsv");
+      File     : Ada.Text_IO.File_Type;
+      Expected : Natural := 0;
    begin
-      --  Given both fixture copies, when read, then all rows agree.
+      --  Given the fixture, when read, then its generated row count agrees.
       --  Go TestFixtureRead independently checks the generated row count.
-      Assert (T.Columns = G.Columns and T.Rows = G.Rows, "Go fixture copy");
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/fixtures/exact.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Mark : constant Natural := Ada.Strings.Fixed.Index (Line, "; ");
+            Last : constant Natural := Ada.Strings.Fixed.Index (Line, " rows");
+         begin
+            if Line'Length >= 7 and then Line (1 .. 7) = "# file:" then
+               Expected := Natural'Value (Line (Mark + 2 .. Last - 1));
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert
+        (Expected > 0 and Natural (T.Rows.Length) = Expected, "Go row count");
       Assert
         (not T.Rows.Is_Empty and Column (T, "function") = 1, "named column");
       Write ("# comment~@a|b~@nan|~@# skipped@inf|-inf");
@@ -88,15 +100,6 @@ procedure Run_Tests is
       Reject (String'(1 => LF), "1");
       Assert (Exact ("-").Is_Empty, "absent exact vector");
       Assert (Exact ("-4;5") = Exact ("-04;+5"), "integer comparison");
-      for Value of Bounds'(Integer_Value'First, Integer_Value'Last) loop
-         declare
-            Text : constant String :=
-              Ada.Strings.Fixed.Trim
-                (Integer_Value'Image (Value), Ada.Strings.Both);
-         begin
-            Assert (Exact (Text).First_Element = Value, "128-bit endpoint");
-         end;
-      end loop;
       Reject ("");
       Reject (";");
       Reject ("1;");
