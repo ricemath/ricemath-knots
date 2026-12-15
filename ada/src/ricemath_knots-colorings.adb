@@ -21,21 +21,23 @@ is
        and then (for all D in U32 range 2 .. 255 =>
                    D * D > P or else P mod D /= 0));
    procedure Build
-     (Pd : Pd_Code; Q : Word; M : out Matrix; Width : out Natural);
-   procedure Build
      (Pd : Pd_Code; Q : Word; M : out Matrix; Width : out Natural)
    is
-      Owner    : Owners := [others => 128];
-      Opens    : Open_Edges := [others => False];
-      R        : Roles;
+      Owner     : Owners := [others => 128];
+      Next_Edge : Owners := [others => 0];
+      Opens     : Open_Edges := [others => False];
+      R         : Roles;
       type Triple is array (1 .. 3) of Edge_Label;
-      Edges    : Triple;
-      E, First : Natural;
+      Edges     : Triple;
+      E         : Natural;
    begin
       M := [others => [others => 0]];
       Width := 0;
       for X in 0 .. Pd.Count - 1 loop
-         Opens (Natural (B.Get_Roles (Pd, X).Under_Out)) := True;
+         R := B.Get_Roles (Pd, X);
+         Opens (Natural (R.Under_Out)) := True;
+         Next_Edge (Natural (R.Under_In)) := Natural (R.Under_Out);
+         Next_Edge (Natural (R.Over_In)) := Natural (R.Over_Out);
       end loop;
       --  Paint open arcs first, then components with no under pass.
       for Pass in 1 .. 2 loop
@@ -44,15 +46,7 @@ is
                E := Start;
                loop
                   Owner (E) := Width;
-                  if E < 2 * Pd.Count and then not Pd.Starts (E) then
-                     E := E + 1;
-                  else
-                     First := E;
-                     while not Pd.Starts (First - 1) loop
-                        First := First - 1;
-                     end loop;
-                     E := First;
-                  end if;
+                  E := Next_Edge (E);
                   exit when Opens (E) or Owner (E) /= 128;
                end loop;
                Width := Width + 1;
@@ -71,7 +65,6 @@ is
       end loop;
       Width := Natural'Max (1, Width);
    end Build;
-   function Valuation (Value, P : Word) return Natural;
    function Valuation (Value, P : Word) return Natural is
       V : Word := Value;
       E : Natural := 0;
@@ -82,8 +75,6 @@ is
       end loop;
       return E;
    end Valuation;
-   function Kernel
-     (Pd : Pd_Code; P, Q : Word; Exponent : Natural) return Natural;
    function Kernel
      (Pd : Pd_Code; P, Q : Word; Exponent : Natural) return Natural
    is
@@ -126,10 +117,7 @@ is
             for C in Rank .. Width - 1 loop
                M (R) (C) :=
                  Residue
-                   ((Word (M (R) (C))
-                     * Unit
-                     + Q
-                     - (Factor * Word (M (Rank) (C))) mod Q)
+                   ((Word (M (R) (C)) * Unit - Factor * Word (M (Rank) (C)))
                     mod Q);
             end loop;
          end loop;
@@ -140,8 +128,6 @@ is
    end Kernel;
    function Is_Tricolorable (Pd : Pd_Code) return Boolean
    is (Kernel (Pd, 3, 3, 1) >= 2);
-   function Coloring_Mod
-     (Pd : Pd_Code; N : U32; Count : Boolean) return Count_Results.Result;
    function Coloring_Mod
      (Pd : Pd_Code; N : U32; Count : Boolean) return Count_Results.Result
    is

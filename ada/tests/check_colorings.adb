@@ -24,7 +24,6 @@ is
    type Moduli is array (Positive range <>) of U32;
    type Pd_Array is array (Positive range <>) of Pd_Code;
    type Pairs is array (Positive range <>) of Moduli (1 .. 2);
-   function Numbers (S : String) return Integer_Array;
    function Numbers (S : String) return Integer_Array is
       V     : Integer_Array (0 .. S'Length) := [others => 0];
       N     : Natural := 0;
@@ -43,7 +42,6 @@ is
       V (N) := Integer'Value (S (First .. S'Last));
       return V (0 .. N);
    end Numbers;
-   function Failed (E : K.Error) return Replay_Value;
    function Failed (E : K.Error) return Replay_Value is
    begin
       if E.Kind = Invalid_Input and then E.Name /= "crossings" then
@@ -68,7 +66,6 @@ is
    is (if R.Has_Value
        then Value (Boolean'Pos (R.Value))
        else Failed (R.Fault));
-   function Evaluate (F : Row) return Replay_Value;
    function Evaluate (F : Row) return Replay_Value is
       D : constant Pd_Results.Result := New_Pd (Numbers (F (3)));
       N : constant U32 := (if F (5) = "-" then 0 else U32'Value (F (5)));
