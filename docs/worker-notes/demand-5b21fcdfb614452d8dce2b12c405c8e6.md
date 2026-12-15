@@ -11,3 +11,4 @@ Default Rust, C wrapper, WebAssembly, and all 77 documentation tests passed; val
 Gate passed no_std tests, cargo doc, microcontroller builds, and 235 C smoke checks; language-binding checks are running.
 Gate stopped at Go staticcheck because its default cache path is read-only. Retrying the unchanged gate with XDG_CACHE_HOME in the permitted temporary directory.
 Retry with a writable temporary cache passed all 107 prerequisite tests again; workflow checks and core lint remain green.
+Retry is progressing through the cached test suites with no validation failures; awaiting Go and remaining binding checks.
