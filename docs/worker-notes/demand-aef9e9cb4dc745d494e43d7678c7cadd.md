@@ -8,3 +8,4 @@ Focused compilation exposed a comment over the style limit; corrected it and spl
 The full gate is running. Focused checks required wrapping comments after formatting; implementation and tests remain below 400 added lines.
 Compiler style checks also found three long API comments; shortened them. Focused AUnit execution follows the build, and the gate continues through existing Rust checks.
 AUnit caught space-separated replay output; changed serialization to fixture semicolons. Added kink-removal postconditions and reran focused tests.
+AUnit passed all seven suites in 0.48 seconds, with exact Float and Long_Float replay. Formatting passed; waiting for the full gate.

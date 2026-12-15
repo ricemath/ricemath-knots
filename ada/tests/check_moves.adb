@@ -119,7 +119,6 @@ package body Check_Moves is
       Assert (R.Rows > 0 and R.Failures = 0, "kink count replay");
       R := Replay (T, "remove_kinks");
       Assert (R.Rows > 0 and R.Failures = 0, "remove kinks replay");
-      --  Given diagrams, when mirrored twice, then they return.
       for P of Cases loop
          Assert (Mirror (Mirror (P)) = P, "mirror involution");
          Assert (D.Writhe (Mirror (P)) = -D.Writhe (P), "mirror writhe");
@@ -138,7 +137,6 @@ package body Check_Moves is
          Assert
            (not Switched (P, Crossing_Count (P)).Has_Value, "switch index");
       end loop;
-      --  Given braid closures, when smoothed, then circle counts match.
       for N in 2 .. 4 loop
          declare
             W : constant Integer_Array :=
