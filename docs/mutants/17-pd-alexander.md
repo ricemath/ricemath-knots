@@ -118,5 +118,16 @@ whitespace checks pass. No production source was changed in this continuation.
 The unchanged `tools/gate.sh` passes on the merged head; its last line is `GATE GREEN`.
 `cargo test --offline -p ricemath-knots` passes 374 tests.
 
-The full mutation sweep is requested in `NEEDS_INPUT.json`; its structured results must be
-reconciled with this report before acceptance.
+The full six-file sweep (828 mutants) was run by the keeper; its outcomes are in
+`docs/sources/mutants-17/mutants.out/outcomes.json`: 756 caught, 25 unviable, 28 missed,
+19 timeouts, one baseline success. The 28 missed are exactly the 28 equivalent mutants in the table above.
+The 19 timeouts count as detected (a test run that does not end fails). Three timeouts are
+outside the packet's list of 20 and are audited here; none is a loop that production input can make unbounded.
+
+| Location | Mutation | Iteration bound and outcome |
+|---|---|---|
+| pd.rs:123:33 `label_at` | `/` to `%` | No loop in this helper; a wrong dart lookup breaks progress of its unbounded callers, so the test run never ends and the mutant is detected. |
+| colorings.rs:409:21 `coloring_mod` | `>` to `>=` | The outer loop ends only when `remaining` reaches 1; the changed test sets `prime = remaining` earlier, which still divides it, so it is detected only by the time limit. |
+| colorings.rs:429:15 `coloring_mod` | `+=` to `-=` | No pass limit; a decreasing trial prime wraps or revisits divisors, so the loop does not end. |
+
+No production line is changed and no defect in unmutated code was found.
