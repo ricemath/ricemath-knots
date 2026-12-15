@@ -10,6 +10,9 @@ package body Knots_Example is
    package D is new K.Diagram;
 
    procedure Put
+     (Output : in out Ada.Strings.Unbounded.Unbounded_String; Line : String);
+
+   procedure Put
      (Output : in out Ada.Strings.Unbounded.Unbounded_String; Line : String) is
    begin
       Ada.Strings.Unbounded.Append (Output, Line & ASCII.LF);

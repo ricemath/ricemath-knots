@@ -131,16 +131,12 @@ package body Check_Example is
          Split (To_String (Output)));
       --  Given each package spec, when read, then docs/ada.md names each
       --  public function.
-      for Spec of
-        [To_Unbounded_String ("ricemath_knots-alexander"),
-         To_Unbounded_String ("ricemath_knots-braids"),
-         To_Unbounded_String ("ricemath_knots-colorings"),
-         To_Unbounded_String ("ricemath_knots-diagram"),
-         To_Unbounded_String ("ricemath_knots-homfly"),
-         To_Unbounded_String ("ricemath_knots-moves")]
-      loop
-         Check_Functions (Page, To_String (Spec));
-      end loop;
+      Check_Functions (Page, "ricemath_knots-alexander");
+      Check_Functions (Page, "ricemath_knots-braids");
+      Check_Functions (Page, "ricemath_knots-colorings");
+      Check_Functions (Page, "ricemath_knots-diagram");
+      Check_Functions (Page, "ricemath_knots-homfly");
+      Check_Functions (Page, "ricemath_knots-moves");
       Assert (Ada.Strings.Fixed.Index (To_String (Output), "invalid") > 0,
               "the example shows one error");
    end Run;
