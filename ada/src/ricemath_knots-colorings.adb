@@ -298,6 +298,8 @@ is
    function Is_Tricolorable (Pd : Pd_Code) return Boolean
    is (Nullity (Pd, 3) >= 2);
    function Coloring_Mod
+     (Pd : Pd_Code; N : U32; Count : Boolean) return Count_Results.Result;
+   function Coloring_Mod
      (Pd : Pd_Code; N : U32; Count : Boolean) return Count_Results.Result
    is
       Remaining   : Word := Word (N);
