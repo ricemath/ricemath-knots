@@ -13,9 +13,8 @@ package Ricemath_Knots.Alexander with SPARK_Mode => On is
    --  Dimensionless coefficient of z^2 in nabla modulo 2, in {0,1}.
    --  Same errors as Conway.
    function Arf_Invariant (Pd : Pd_Code) return Scalar_Results.Result;
-   function Low_Exponent (P : Laurent_Poly) return Integer is (Integer (P.Low));
-   function High_Exponent (P : Laurent_Poly) return Integer is
-     (Integer (P.Low) + P.Length - 1);
+   function Low_Exponent (P : Laurent_Poly) return Integer;
+   function High_Exponent (P : Laurent_Poly) return Integer;
    function Coefficient (P : Laurent_Poly; E : Integer)
      return Interfaces.Integer_64;
 end Ricemath_Knots.Alexander;

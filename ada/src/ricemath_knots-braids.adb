@@ -31,6 +31,7 @@ package body Ricemath_Knots.Braids with SPARK_Mode => On is
       return (True, No_Value, 0, 0, W);
    end New_Braid;
 
+   function Crossing_Count (Pd : Pd_Code) return Natural is (Pd.Count);
    function Tuple (Pd : Pd_Code; X : Natural) return Integer_Array is
      ([for E of Pd.Crossings (X) => Integer (E)]);
    function Get_Roles (Pd : Pd_Code; X : Natural) return Roles is
@@ -165,8 +166,8 @@ package body Ricemath_Knots.Braids with SPARK_Mode => On is
       end loop;
       for P in 1 .. B.Strands loop
          if not Touched (P) then
-            return (False, Invalid_Input, 1, 48,
-              (Invalid_Input, 1, 48, "every strand position must take part in a letter", "b"));
+            return (False, Invalid_Input, 1, 47,
+              (Invalid_Input, 1, 47, "every strand position must take part in a letter", "b"));
          end if;
       end loop;
       for X in 0 .. B.Length - 1 loop

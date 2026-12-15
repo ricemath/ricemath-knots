@@ -13,10 +13,10 @@ package Ricemath_Knots.Braids with SPARK_Mode => On is
    function Braid_Closure (B : Braid_Word) return Pd_Results.Result;
    --  Positive minus negative letters; dimensionless, no errors.
    function Exponent_Sum (B : Braid_Word) return Integer;
-   function Crossing_Count (Pd : Pd_Code) return Natural is (Pd.Count);
+   function Crossing_Count (Pd : Pd_Code) return Natural;
    function Component_Count (Pd : Pd_Code) return Positive;
    function Tuple (Pd : Pd_Code; X : Natural) return Integer_Array
-     with Pre => X < Pd.Count;
+     with Pre => X < Crossing_Count (Pd);
    function Get_Roles (Pd : Pd_Code; X : Natural) return Roles
-     with Pre => X < Pd.Count;
+     with Pre => X < Crossing_Count (Pd);
 end Ricemath_Knots.Braids;

@@ -2,6 +2,7 @@ with Ricemath_Knots.Braids;
 package body Ricemath_Knots.Alexander with SPARK_Mode => On is
    package B is new Ricemath_Knots.Braids;
    use type Interfaces.Integer_64;
+   use type Interfaces.Integer_32;
    type Wide is mod 2 ** 128;
    P : constant Wide := 2 ** 61 - 1;
    type Vector is array (Natural range 0 .. 19) of Wide;
@@ -149,22 +150,25 @@ package body Ricemath_Knots.Alexander with SPARK_Mode => On is
       end loop;
       return Normalize (C);
    end Alexander_Polynomial;
+   function Low_Exponent (P : Laurent_Poly) return Integer is (Integer (P.Low));
+   function High_Exponent (P : Laurent_Poly) return Integer is
+     (Integer (P.Low) + P.Length - 1);
    function Coefficient (P : Laurent_Poly; E : Integer)
      return Interfaces.Integer_64 is
      (if E < Low_Exponent (P) or E > High_Exponent (P) then 0
       else P.Coeffs (E - Low_Exponent (P)));
    function Conway_Polynomial (Pd : Pd_Code) return Poly_Results.Result is
-      Delta : constant Poly_Results.Result := Alexander_Polynomial (Pd);
+      Dpoly : constant Poly_Results.Result := Alexander_Polynomial (Pd);
       type Work is array (Natural range 0 .. 20) of Long_Long_Long_Integer;
       Prev, Curr, Next, Out_C : Work := [others => 0];
       Out_Poly : Laurent_Poly;
    begin
-      if not Delta.Has_Value then return Delta; end if;
+      if not Dpoly.Has_Value then return Dpoly; end if;
       Prev (0) := 2; Curr (0) := 2; Curr (2) := 1;
-      Out_C (0) := Long_Long_Long_Integer (Coefficient (Delta.Value, 0));
-      for K in 1 .. High_Exponent (Delta.Value) loop
+      Out_C (0) := Long_Long_Long_Integer (Coefficient (Dpoly.Value, 0));
+      for K in 1 .. High_Exponent (Dpoly.Value) loop
          for J in Work'Range loop
-            Out_C (J) := Out_C (J) + Curr (J) * Long_Long_Long_Integer (Coefficient (Delta.Value, K));
+            Out_C (J) := Out_C (J) + Curr (J) * Long_Long_Long_Integer (Coefficient (Dpoly.Value, K));
             Next (J) := 2 * Curr (J) - Prev (J) + (if J >= 2 then Curr (J - 2) else 0);
          end loop;
          Prev := Curr; Curr := Next;
