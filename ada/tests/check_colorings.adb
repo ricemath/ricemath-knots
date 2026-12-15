@@ -1,4 +1,3 @@
---  Exact replay and independent identities for both real instances.
 with AUnit.Assertions;      use AUnit.Assertions;
 with Ada.Strings;           use Ada.Strings;
 with Ada.Strings.Fixed;     use Ada.Strings.Fixed;
@@ -24,7 +23,6 @@ is
    use type Interfaces.Unsigned_32;
    subtype U32 is Interfaces.Unsigned_32;
    type Moduli is array (Positive range <>) of U32;
-   Primes  : constant Moduli := [2, 3, 5, 7, 11, 13];
    function Numbers (S : String) return Integer_Array;
    function Numbers (S : String) return Integer_Array is
       V     : Integer_Array (0 .. S'Length) := [others => 0];
@@ -107,11 +105,7 @@ is
    begin
       Assert
         (R.Rows = Rows and R.Error_Rows = Errors and R.Failures = 0,
-         Name
-         & " rows/errors/failures"
-         & Natural'Image (R.Rows)
-         & Natural'Image (R.Error_Rows)
-         & Natural'Image (R.Failures));
+         Name & " exact replay");
    end Check_Replay;
    Unknot  : constant Pd_Code := New_Pd ([1 .. 0 => 0]).Value;
    Trefoil : constant Pd_Code := Closure (2, [1, 1, 1]);
@@ -128,7 +122,7 @@ is
          and Is_Tricolorable (Split),
          "tri");
       Assert (Count (Trefoil, 3) = 9 and Count (Eight, 5) = 25, "knot counts");
-      for P of Primes loop
+      for P of Moduli'[2, 3, 5, 7, 11, 13] loop
          Assert (Count (Unknot, P) = Coloring_Count (P), "unknot");
          Assert (Count (Split, P) = Count (Trefoil, P)**2, "split product");
          for Size in 3 .. 7 loop
