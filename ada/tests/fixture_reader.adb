@@ -6,6 +6,10 @@ package body Fixture_Reader is
 
    Tab : constant Character := Ada.Characters.Latin_1.HT;
 
+   use type Ada.Containers.Count_Type;
+
+   procedure Split (Line : String; Fields : in out Row);
+
    procedure Split (Line : String; Fields : in out Row) is
       First : Positive := Line'First;
    begin
@@ -24,6 +28,8 @@ package body Fixture_Reader is
       Start   : Positive := Text'First;
       Line_No : Natural := 0;
       Fields  : Row;
+
+      procedure Take (Line : String);
 
       procedure Take (Line : String) is
       begin

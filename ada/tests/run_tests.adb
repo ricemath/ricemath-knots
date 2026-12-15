@@ -92,7 +92,8 @@ procedure Run_Tests is
       Assert (Natural (Good.Rows.Length) = 1853, "row count");
       Assert (Column (Good, "function") > 0, "column function");
       Assert (Column (Good, "nope") = 0, "missing column");
-      --  Given a row with a wrong field count, when read, then line 3 is named.
+      --  Given a row with a wrong field count, when read, then its line is
+      --  named.
       Assert (not Bad.Ok, "bad row must fail");
       Assert
         (Ada.Strings.Unbounded.To_String (Bad.Message)
@@ -118,7 +119,8 @@ procedure Run_Tests is
       Result.Add_Test (Caller.Create ("Float contracts", Check_Float'Access));
       Result.Add_Test
         (Caller.Create ("Long_Float contracts", Check_Long_Float'Access));
-      Result.Add_Test (Caller.Create ("Fixture reader", Check_Fixture'Access));
+      Result.Add_Test
+        (Caller.Create ("Fixture reader", Check_Fixture'Access));
       return Result;
    end Suite;
 
