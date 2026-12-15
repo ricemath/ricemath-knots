@@ -1,5 +1,6 @@
 with AUnit.Test_Fixtures;
 with Ricemath_Knots;
+
 generic
    type Real is digits <>;
 procedure Check_Colorings
