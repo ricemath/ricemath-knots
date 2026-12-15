@@ -84,15 +84,9 @@ is
    is (if V.Has_Value
        then Value (Image (Int (V.Value)))
        else Failed (V.Fault));
-   function Writhe (D : Pd_Code) return Integer;
-   function Writhe (D : Pd_Code) return Integer is
-      Sum : Integer := 0;
-   begin
-      for X in 0 .. Crossing_Count (D) - 1 loop
-         Sum := Sum + (if Get_Roles (D, X).Positive then 1 else -1);
-      end loop;
-      return Sum;
-   end Writhe;
+   function Writhe (D : Pd_Code) return Integer
+   is ([for X in 0 .. Crossing_Count (D) - 1 =>
+          (if Get_Roles (D, X).Positive then 1 else -1)]'Reduce ("+", 0));
    procedure Closure_Properties
      (V : Integer_Array; W : Braid_Word; D : Pd_Code);
    procedure Closure_Properties
@@ -106,7 +100,7 @@ is
         Braid_Closure
           (New_Braid (V (0), [for L of V (1 .. V'Last) => -L]).Value);
    begin
-      --  Given any fixture braid, when closed, then permutation and writhe agree.
+      --  Given a braid, when closed, then permutation and writhe agree.
       for L of V (1 .. V'Last) loop
          I := abs L;
          Temp := Perm (I);
