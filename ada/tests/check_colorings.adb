@@ -180,25 +180,25 @@ is
          end;
       end loop;
    end Check_Refused;
+   function Gcd (A, B : Coloring_Count) return Coloring_Count;
+   function Gcd (A, B : Coloring_Count) return Coloring_Count is
+      X    : Coloring_Count := A;
+      Y    : Coloring_Count := B;
+      Temp : Coloring_Count;
+   begin
+      while Y /= 0 loop
+         Temp := X mod Y;
+         X := Y;
+         Y := Temp;
+      end loop;
+      return X;
+   end Gcd;
    procedure Check_Composite;
    procedure Check_Composite is
       T : constant Table := Read_File ("tests/data/coloring_mod.tsv");
       D : Pd_Code := Unknot;
       type Pair is array (1 .. 2) of U32;
       type Pairs is array (Positive range <>) of Pair;
-      function Gcd (A, B : Coloring_Count) return Coloring_Count;
-      function Gcd (A, B : Coloring_Count) return Coloring_Count is
-         X    : Coloring_Count := A;
-         Y    : Coloring_Count := B;
-         Temp : Coloring_Count;
-      begin
-         while Y /= 0 loop
-            Temp := X mod Y;
-            X := Y;
-            Y := Temp;
-         end loop;
-         return X;
-      end Gcd;
    begin
       --  Given composite diagrams, when counted, then CRT and flags agree.
       for F of T.Rows loop
@@ -346,20 +346,14 @@ begin
    --  Given oracle rows, when replayed, then O, X and named errors agree.
    Check_Replay ("tests/fixtures/exact.tsv", "fox_coloring_count", 406, 12);
    Check_Replay ("tests/fixtures/exact.tsv", "is_tricolorable", 71, 6);
-   --  Composite replay checks its row counts below without copying values.
-   for Name of Row'(Field_Vectors.To_Vector ("fox_coloring_count_mod", 1)) loop
-      declare
-         T : constant Table := Read_File ("tests/data/coloring_mod.tsv");
-      begin
-         Assert
-           (Replay (T, Name).Rows = 137 and Replay (T, Name).Failures = 0,
-            Name & " composite replay");
-         Assert
-           (Replay (T, "is_fox_colorable").Rows = 137
-            and Replay (T, "is_fox_colorable").Failures = 0,
-            "colorable replay");
-      end;
-   end loop;
+   declare
+      T : constant Table := Read_File ("tests/data/coloring_mod.tsv");
+      R : constant Replay_Report := Replay (T, "fox_coloring_count_mod");
+      F : constant Replay_Report := Replay (T, "is_fox_colorable");
+   begin
+      Assert (R.Rows = 137 and R.Failures = 0, "composite count replay");
+      Assert (F.Rows = 137 and F.Failures = 0, "colorable replay");
+   end;
    Check_Properties;
    Check_Refused;
    Check_Composite;

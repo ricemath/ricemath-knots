@@ -151,6 +151,23 @@ is
       end loop;
       return X mod Q;
    end Inverse;
+   function Mod_Power (Base, Exponent, P : Word) return Word;
+   function Mod_Power (Base, Exponent, P : Word) return Word is
+      Acc    : Word := 1;
+      Factor : Word := Base;
+      E      : Word := Exponent;
+   begin
+      while E > 0 loop
+         if E mod 2 = 1 then
+            Acc := (Acc * Factor) mod P;
+         end if;
+         E := E / 2;
+         if E > 0 then
+            Factor := (Factor * Factor) mod P;
+         end if;
+      end loop;
+      return Acc;
+   end Mod_Power;
    function Nullity (Pd : Pd_Code; P : Word) return Natural;
    function Nullity (Pd : Pd_Code; P : Word) return Natural is
       M                  : Matrix;
@@ -169,7 +186,7 @@ is
             Temp := M (Rank);
             M (Rank) := M (Pivot);
             M (Pivot) := Temp;
-            Inv := Inverse (Word (M (Rank) (Col)), P);
+            Inv := Mod_Power (Word (M (Rank) (Col)), P - 2, P);
             for C in 0 .. Width - 1 loop
                M (Rank) (C) :=
                  Interfaces.Unsigned_16 ((Word (M (Rank) (C)) * Inv) mod P);
