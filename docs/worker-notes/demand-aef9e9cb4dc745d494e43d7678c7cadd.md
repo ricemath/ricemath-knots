@@ -6,3 +6,4 @@ The Ada constructors exist, but switching and smoothing are missing; port these 
 Tests first failed for the absent Moves package. Shared switching/smoothing and all five move APIs are written; focused compilation found formatting issues now corrected. HOMFLY remains for a continuation under the 400-line limit.
 Focused compilation exposed a comment over the style limit; corrected it and split tests into short package subprograms. Both fixture files remain untouched.
 The full gate is running. Focused checks required wrapping comments after formatting; implementation and tests remain below 400 added lines.
+Compiler style checks also found three long API comments; shortened them. Focused AUnit execution follows the build, and the gate continues through existing Rust checks.

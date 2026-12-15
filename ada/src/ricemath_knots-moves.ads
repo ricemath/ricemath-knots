@@ -3,9 +3,9 @@ with Ricemath_Knots.Braids;
 generic
 package Ricemath_Knots.Moves with SPARK_Mode => On is
    package B is new Ricemath_Knots.Braids;
-   --  Switch all crossings, keeping labels and orientation; unitless, no errors.
+   --  Switch all crossings; keep labels and orientation. Unitless; no errors.
    function Mirror (Pd : Pd_Code) return Pd_Code;
-   --  Count classes after joining under-in to over-out and over-in to under-out.
+   --  Count classes joining under-in to over-out and over-in to under-out.
    --  Unitless; the unknot gives one circle. No errors.
    function Seifert_Circle_Count (Pd : Pd_Code) return Positive;
    --  One under and one over end per edge; unitless, empty is true, no errors.
@@ -13,6 +13,6 @@ package Ricemath_Knots.Moves with SPARK_Mode => On is
    --  Count under-out=over-in or over-out=under-in; unitless, no errors.
    function Kink_Count (Pd : Pd_Code) return Natural;
    --  Smooth first kinks and discard their loops, adding max(extra-1,0).
-   --  Unitless; smoothing errors propagate. The unknot gives zero extra circles.
+   --  Unitless; smoothing errors propagate. The unknot gives zero extras.
    function Remove_Kinks (Pd : Pd_Code) return B.Smooth_Results.Result;
 end Ricemath_Knots.Moves;
