@@ -27,3 +27,4 @@ Perl Dehornoy, HOMFLY-PT, and documentation tests passed; awaiting final Perl di
 - 2026-12-15T01:52:56Z launcher: no commit for 60 s; 1035 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-5b21fcdfb614452d8dce2b12c405c8e6.md.
 All 2,982 repository Perl tests passed. Gate built the standalone archive and is replaying its distribution tests outside the repository.
 Standalone Perl passed 2,299 tests; WebAssembly replay matched 2,410 fixture rows and 804 fresh rows. Python binding checks are running.
+Python lint, pyo3 unit tests, editable build, and release wheel build passed; gate continues with wheel validation and replay.
