@@ -17,8 +17,6 @@ is
    function Good (V : Coloring_Count) return Count_Results.Result
    is (True, No_Value, 0, 0, V);
    function Prime (P : U32) return Boolean;
-   function Good (V : Coloring_Count) return Count_Results.Result
-   is (True, No_Value, 0, 0, V);
    function Prime (P : U32) return Boolean is
       D : U32 := 3;
    begin

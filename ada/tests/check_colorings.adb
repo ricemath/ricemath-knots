@@ -50,13 +50,6 @@ is
    is (To_Unbounded_String (Trim (Coloring_Count'Image (V), Both)),
        To_Unbounded_String ("-"));
    function Evaluate (F : Row) return Replay_Value;
-   function Failed (E : K.Error) return Replay_Value
-   is (To_Unbounded_String ("-"),
-       To_Unbounded_String
-         (if E.Kind = No_Value then "NoValue" else "InvalidInput:" & E.Name));
-   function Value (V : Coloring_Count) return Replay_Value
-   is (To_Unbounded_String (Trim (Coloring_Count'Image (V), Both)),
-       To_Unbounded_String ("-"));
    function Evaluate (F : Row) return Replay_Value is
       D : constant Pd_Results.Result := New_Pd (Numbers (F (3)));
       N : constant U32 := (if F (5) = "-" then 0 else U32'Value (F (5)));
@@ -90,7 +83,6 @@ is
    function Replay is new Replay_Exact (Evaluate);
    function Closure
      (Strands : Integer; Letters : Integer_Array) return Pd_Code;
-   function Replay is new Replay_Exact (Evaluate);
    function Closure (Strands : Integer; Letters : Integer_Array) return Pd_Code
    is
       W : constant Word_Results.Result := New_Braid (Strands, Letters);
