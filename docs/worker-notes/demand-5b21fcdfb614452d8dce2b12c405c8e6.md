@@ -5,3 +5,4 @@ Only the release workflow, its test files, and this required work record will ch
 Updated release validation and confirmed its three tests fail on the original OIDC workflow; now changed only the requested workflow lines and will verify the passing cases.
 The full Node prerequisite suite passes (107 tests), including both token-placement rejection cases; the offline project gate is running.
 Refined the job-level negative case to reuse the existing job env mapping; all three focused release tests pass. The gate has passed workflow checks and lint and is running Rust tests.
+Rust unit and integration tests reported so far pass; the gate continues through the C wrapper tests. No further workflow changes are needed.
