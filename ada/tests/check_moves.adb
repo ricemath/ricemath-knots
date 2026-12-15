@@ -116,9 +116,9 @@ package body Check_Moves is
          "is_alternating");
       T := Read_File ("tests/data/kinks.tsv");
       R := Replay (T, "kink_count");
-      Assert (R.Rows > 0 and R.Failures = 0, "kink count replay");
+      Assert (R.Rows = 23 and R.Failures = 0, "kink count replay");
       R := Replay (T, "remove_kinks");
-      Assert (R.Rows > 0 and R.Failures = 0, "remove kinks replay");
+      Assert (R.Rows = 23 and R.Failures = 0, "remove kinks replay");
       for P of Cases loop
          Assert (Mirror (Mirror (P)) = P, "mirror involution");
          Assert (D.Writhe (Mirror (P)) = -D.Writhe (P), "mirror writhe");
