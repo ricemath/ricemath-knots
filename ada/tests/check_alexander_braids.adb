@@ -19,6 +19,7 @@ is
    T     : constant Table := Read_File ("tests/fixtures/exact.tsv");
    function Image (V : Long_Long_Integer) return String
    is (Trim (Long_Long_Integer'Image (V), Both));
+   function Numbers (S : String) return Integer_Array;
    function Numbers (S : String) return Integer_Array is
       V     : Integer_Array (0 .. S'Length) := [others => 0];
       N     : Natural := 0;
@@ -41,6 +42,7 @@ is
    is (To_Unbounded_String ("-"),
        To_Unbounded_String
          (if E.Kind = No_Value then "NoValue" else "InvalidInput:" & E.Name));
+   function Evaluate (F : Row) return Replay_Value;
    function Evaluate (F : Row) return Replay_Value is
       Name     : constant String := F (Column (T, "function"));
       Out_Text : Unbounded_String;
