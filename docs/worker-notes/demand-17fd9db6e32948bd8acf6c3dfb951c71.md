@@ -13,3 +13,4 @@ Plan: convert 4+ column tables in README.md to lists, wrap Rust lines >72, fix r
 - 2026-12-15T21:56:13Z launcher: no commit for 60 s; 817 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-17fd9db6e32948bd8acf6c3dfb951c71.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-15T21:57:13Z launcher: no commit for 60 s; 877 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-17fd9db6e32948bd8acf6c3dfb951c71.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-15T21:58:14Z launcher: no commit for 60 s; 938 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-17fd9db6e32948bd8acf6c3dfb951c71.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- 2026-12-15T21:59:15Z launcher: no commit for 60 s; 999 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-17fd9db6e32948bd8acf6c3dfb951c71.md, tests/doc_examples.rs, tests/readme_for_users.rs.
