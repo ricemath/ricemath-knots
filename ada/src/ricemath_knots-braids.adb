@@ -219,24 +219,25 @@ is
       end if;
       return Oriented (Pd, Occ);
    end New_Pd;
+   type Label_Map is array (Edge_Label) of Edge_Label;
    type Roles_Array is array (Natural range 0 .. Max_Crossings - 1) of Roles;
    function Relabel
      (R : Roles_Array; Count : Natural) return Pd_Results.Result;
    function Relabel (R : Roles_Array; Count : Natural) return Pd_Results.Result
    is
-      Next, Map : Edge_Map := [others => 0];
-      Label     : Natural := 1;
-      E         : Natural;
+      Next, Map : Label_Map := [others => 0];
+      Label     : Edge_Label := 1;
+      E         : Edge_Label;
       Pd        : Pd_Code;
    begin
       for S of R (0 .. Count - 1) loop
-         Next (Natural (S.Under_In)) := Natural (S.Under_Out);
-         Next (Natural (S.Over_In)) := Natural (S.Over_Out);
+         Next (S.Under_In) := S.Under_Out;
+         Next (S.Over_In) := S.Over_Out;
       end loop;
       Label := 1;
       for M in Next'Range loop
          if Next (M) /= 0 and Map (M) = 0 then
-            Pd.Starts (Label - 1) := True;
+            Pd.Starts (Natural (Label) - 1) := True;
             E := M;
             while Map (E) = 0 loop
                Map (E) := Label;
@@ -251,14 +252,10 @@ is
             S : constant Roles := R (X);
          begin
             Pd.Crossings (X) :=
-              [Edge_Label (Map (Natural (S.Under_In))),
-               Edge_Label
-                 (Map
-                    (Natural (if S.Positive then S.Over_Out else S.Over_In))),
-               Edge_Label (Map (Natural (S.Under_Out))),
-               Edge_Label
-                 (Map
-                    (Natural (if S.Positive then S.Over_In else S.Over_Out)))];
+              [Map (S.Under_In),
+               Map (if S.Positive then S.Over_Out else S.Over_In),
+               Map (S.Under_Out),
+               Map (if S.Positive then S.Over_In else S.Over_Out)];
             if S.Positive then
                Pd.Positive := Pd.Positive or Shift_Left (Unsigned_64'(1), X);
             end if;
@@ -298,19 +295,19 @@ is
          Ai := Cur (I);
          Bi := Cur (I + 1);
          R (X) :=
-           (if B.Letters (X) > 0
-            then
-              (Edge_Label (Bi),
-               Edge_Label (Fresh + 1),
-               Edge_Label (Ai),
-               Edge_Label (Fresh),
-               True)
-            else
-              (Edge_Label (Ai),
-               Edge_Label (Fresh),
-               Edge_Label (Bi),
-               Edge_Label (Fresh + 1),
-               False));
+           (Edge_Label (Bi),
+            Edge_Label (Fresh + 1),
+            Edge_Label (Ai),
+            Edge_Label (Fresh),
+            True);
+         if B.Letters (X) < 0 then
+            R (X) :=
+              (R (X).Over_In,
+               R (X).Over_Out,
+               R (X).Under_In,
+               R (X).Under_Out,
+               False);
+         end if;
          Cur (I + 1) := Fresh;
          Cur (I) := Fresh + 1;
          Fresh := Fresh + 2;
