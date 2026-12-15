@@ -293,9 +293,10 @@ for (const placement of ['job level', 'second step']) {
     const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
     const withoutToken = workflow.replace(tokenEnv, '');
     assert.notEqual(withoutToken, workflow);
+    const publishStart = withoutToken.indexOf('\n  publish-crate:\n');
     const misplaced = placement === 'job level'
-      ? withoutToken.replace('    environment: crates-io\n',
-        '    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n')
+      ? withoutToken.slice(0, publishStart) + withoutToken.slice(publishStart).replace(
+        '    env:\n', '    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n')
       : withoutToken + '      - run: echo misplaced token\n' + tokenEnv;
     assert.equal(misplaced.match(/secrets\./g)?.length, 1);
     assert.throws(() => checkReleaseWorkflow(misplaced), assert.AssertionError);

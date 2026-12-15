@@ -3,3 +3,4 @@ Will inspect and retain the existing workflow validation checks and add negative
 Will first demonstrate the updated check rejects the existing workflow, then run focused checks and the project gate offline.
 Only the release workflow, its test files, and this required work record will change.
 Updated release validation and confirmed its three tests fail on the original OIDC workflow; now changed only the requested workflow lines and will verify the passing cases.
+The full Node prerequisite suite passes (107 tests), including both token-placement rejection cases; the offline project gate is running.
