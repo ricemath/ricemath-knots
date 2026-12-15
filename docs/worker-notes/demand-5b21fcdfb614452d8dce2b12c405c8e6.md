@@ -37,3 +37,4 @@ With all three environment adjustments in place, gate again passed core, Go, and
 Perl formatting passed again; repeated distribution and invariant tests are running without reported failures.
 Perl invariant replay remains active; completed tests still pass. Awaiting the unchanged full gate.
 All 2,982 repository Perl tests passed on the final retry; standalone archive replay is running and its completed cases pass.
+Standalone Perl archive passed all 2,299 tests again; gate is progressing through WebAssembly and Python checks using cached builds.
