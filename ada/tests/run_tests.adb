@@ -1,5 +1,6 @@
 with Check_Alexander_Braids;
 with Check_Colorings;
+with Check_Example;
 with Check_Diagram;
 with Check_Moves;
 with Check_Homfly;
@@ -275,6 +276,7 @@ procedure Run_Tests is
    procedure Check_Modules (Test : in out Case_Type);
    procedure Check_Modules (Test : in out Case_Type) is
    begin
+      Check_Example.Run (Test);
       Homfly_Float.Run (Test);
       Homfly_Long.Run (Test);
       Moves_Float.Run (Test);
