@@ -9,3 +9,4 @@ The full gate is running. Focused checks required wrapping comments after format
 Compiler style checks also found three long API comments; shortened them. Focused AUnit execution follows the build, and the gate continues through existing Rust checks.
 AUnit caught space-separated replay output; changed serialization to fixture semicolons. Added kink-removal postconditions and reran focused tests.
 AUnit passed all seven suites in 0.48 seconds, with exact Float and Long_Float replay. Formatting passed; waiting for the full gate.
+Gate stopped at staticcheck's read-only cache; rerunning with XDG_CACHE_HOME under target/ada. Continuation must implement both HOMFLY APIs, polynomial access, fixtures, and Rust identities.
