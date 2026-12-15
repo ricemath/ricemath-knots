@@ -206,6 +206,54 @@ procedure Run_Tests is
          "route X is checked");
    end Check_Replay;
 
+   procedure Check_All_Replays (Test : in out Case_Type);
+
+   procedure Check_All_Replays (Test : in out Case_Type) is
+      pragma Unreferenced (Test);
+      use Fixture_Reader;
+      use Ada.Strings.Unbounded;
+      T                           : constant Table :=
+        Read_File ("tests/fixtures/exact.tsv");
+      Names                       : Row;
+      Total                       : Replay_Report;
+      Expected_Errors, Expected_X : Natural := 0;
+      function Evaluate (Fields : Row) return Replay_Value;
+      function Evaluate (Fields : Row) return Replay_Value is
+      begin
+         return
+           (To_Unbounded_String (Fields (Column (T, "o"))),
+            To_Unbounded_String (Fields (Column (T, "error"))));
+      end Evaluate;
+      function Replay is new Replay_Exact (Evaluate);
+   begin
+      --  Given every function, when replayed, then all rows are checked once.
+      for Fields of T.Rows loop
+         if not Names.Contains (Fields (Column (T, "function"))) then
+            Names.Append (Fields (Column (T, "function")));
+         end if;
+         if Fields (Column (T, "error")) /= "-" then
+            Expected_Errors := Expected_Errors + 1;
+         elsif Fields (Column (T, "x")) /= "-" then
+            Expected_X := Expected_X + 1;
+         end if;
+      end loop;
+      for Name of Names loop
+         declare
+            R : constant Replay_Report := Replay (T, Name);
+         begin
+            AUnit.Assertions.Assert (R.Failures = 0, Name & " replay");
+            Total.Rows := Total.Rows + R.Rows;
+            Total.Error_Rows := Total.Error_Rows + R.Error_Rows;
+            Total.X_Rows := Total.X_Rows + R.X_Rows;
+         end;
+      end loop;
+      AUnit.Assertions.Assert
+        (Total.Rows = Natural (T.Rows.Length)
+         and then Total.Error_Rows = Expected_Errors
+         and then Total.X_Rows = Expected_X,
+         "replay coverage counts");
+   end Check_All_Replays;
+
    procedure Check_Float is new Check_Instance (Float);
    procedure Check_Long_Float is new Check_Instance (Long_Float);
 
@@ -224,6 +272,9 @@ procedure Run_Tests is
       Result.Add_Test
         (Caller.Create ("Reader edge cases", Check_Reader_Edges'Access));
       Result.Add_Test (Caller.Create ("Exact replay", Check_Replay'Access));
+      Result.Add_Test
+        (Caller.Create
+           ("All fixture replay routes", Check_All_Replays'Access));
       return Result;
    end Suite;
 
