@@ -1,3 +1,4 @@
+with Interfaces;
 with AUnit.Assertions;      use AUnit.Assertions;
 with Ada.Strings;           use Ada.Strings;
 with Ada.Strings.Fixed;     use Ada.Strings.Fixed;
@@ -134,6 +135,53 @@ is
    end Evaluate;
    function Replay is new Replay_Exact (Evaluate);
    Names : Row;
+   procedure Properties;
+   procedure Properties is
+      use type Interfaces.Integer_64;
+      use type Interfaces.Unsigned_64;
+      type Pair is array (1 .. 2) of Positive;
+      type Pairs is array (Positive range <>) of Pair;
+      Cases : constant Pairs := [[2, 3], [2, 5], [2, 9], [3, 4], [3, 5]];
+      function Power (X : Long_Long_Integer; N : Natural)
+        return Long_Long_Integer is (X ** N);
+   begin
+      --  Given torus closures, when evaluated, then the closed form agrees.
+      for C of Cases loop
+         declare
+            Letters : Integer_Array (1 .. (C (1) - 1) * C (2));
+         begin
+            for I in Letters'Range loop Letters (I) := (I - 1) mod (C (1) - 1) + 1; end loop;
+            declare
+               W : constant Word_Results.Result := New_Braid (C (1), Letters);
+               Pd : constant Pd_Results.Result := Braid_Closure (W.Value);
+               D : constant Poly_Results.Result := Alexander_Polynomial (Pd.Value);
+               N : constant Poly_Results.Result := Conway_Polynomial (Pd.Value);
+               Md : constant Pd_Results.Result := Braid_Closure
+                 (New_Braid (C (1), [for L of Letters => -L]).Value);
+               Mirror : constant Poly_Results.Result := Alexander_Polynomial (Md.Value);
+               Sum, Back, At_Minus : Long_Long_Integer := 0;
+               Shift : constant Natural := (C (1) - 1) * (C (2) - 1) / 2;
+            begin
+               Assert (D.Has_Value and N.Has_Value and Mirror.Has_Value, "torus results");
+               for E in Low_Exponent (D.Value) .. High_Exponent (D.Value) loop
+                  Assert (Coefficient (D.Value, E) = Coefficient (D.Value, -E), "symmetry");
+                  Assert (Coefficient (D.Value, E) = Coefficient (Mirror.Value, E), "mirror");
+                  Sum := Sum + Long_Long_Integer (Coefficient (D.Value, E)) * Power (4, Natural (E + Shift));
+                  At_Minus := At_Minus + Long_Long_Integer (Coefficient (D.Value, E)) * (if E mod 2 = 0 then 1 else -1);
+               end loop;
+               Assert (Sum * (Power (4, C (1)) - 1) * (Power (4, C (2)) - 1) =
+                 (Power (4, C (1) * C (2)) - 1) * 3, "torus identity");
+               --  Given nabla, when z=3/2, then Delta(4) is recovered.
+               for E in 0 .. High_Exponent (N.Value) loop
+                  if E mod 2 = 1 then Assert (Coefficient (N.Value, E) = 0, "even Conway"); end if;
+                  Back := Back + Long_Long_Integer (Coefficient (N.Value, E)) * Power (3, Natural (E)) * Power (2, 2 * Shift - Natural (E));
+               end loop;
+               Assert (Back = Sum, "Conway substitution");
+               Assert (Knot_Determinant (Pd.Value).Value = Interfaces.Unsigned_64 (abs At_Minus), "determinant identity");
+            end;
+         end;
+      end loop;
+   end Properties;
 begin
    --  Given all six functions, when replayed, then O, X and errors agree.
    Names.Append ("braid_closure");
@@ -149,4 +197,5 @@ begin
          Assert (R.Rows > 0 and R.Failures = 0, Name & " exact replay");
       end;
    end loop;
+   Properties;
 end Check_Alexander_Braids;
