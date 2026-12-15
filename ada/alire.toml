@@ -1,0 +1,10 @@
+name = "ricemath_knots"
+description = "Exact knot and braid types in Ada 2022"
+version = "0.1.1"
+licenses = "MIT OR Apache-2.0"
+authors = ["Kevin J. Rice"]
+project-files = ["ricemath_knots.gpr"]
+
+[configuration]
+disabled = true
+
