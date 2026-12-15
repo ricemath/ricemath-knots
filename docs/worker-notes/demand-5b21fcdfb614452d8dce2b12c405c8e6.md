@@ -19,3 +19,4 @@ Go race tests, benchmarks, and cross builds passed. Gate now stopped at its isol
 System /usr/bin/git successfully lists the expected Go archive. Retrying the unchanged gate with an inherited git shell function using that binary; its only Git operations are archive and grep.
 Final gate retry uses the working system Git and writable cache without changing repository configuration; cached core checks are passing again.
 Final retry passed Rust suites and Go race tests, benchmarks, and static analysis; approaching the isolated-module archive step with system Git.
+System Git fixed the isolated Go module check; standalone Go tests passed. Ada build, proof (11 checks), and regression tests passed; Perl checks are running.
