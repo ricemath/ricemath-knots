@@ -16,6 +16,23 @@ fn seifert_final_kink_at_label_limit() {
     }
 }
 
+// Given a 64-crossing braid, when oriented smoothing removes crossings, then strands close alone.
+#[test]
+fn seifert_label_limit_preserves_every_braid_strand() {
+    for strands in 2..=16 {
+        for sign in [-1, 1] {
+            let mut letters = [0; 64];
+            for (index, letter) in letters.iter_mut().enumerate() {
+                let generator = i8::try_from(index % (usize::from(strands) - 1) + 1).unwrap();
+                *letter = if index % 2 == 0 { generator } else { sign * generator };
+            }
+            let pd = braid_closure(&BraidWord::new(strands, &letters).unwrap()).unwrap();
+            assert_eq!(pd.edge_count(), 128);
+            assert_eq!(seifert_circle_count(&pd), usize::from(strands));
+        }
+    }
+}
+
 // Given sparse polynomials, when multiplied, then trailing zeros preserve exponents and capacity.
 #[test]
 fn multiplication_keeps_highest_term_and_capacity() {
