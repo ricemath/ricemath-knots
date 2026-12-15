@@ -116,7 +116,7 @@ package body Check_Homfly is
          Closure (2, [-1, -1, -1]),
          Closure (3, [1, -2, 1, -2])];
    begin
-      --  Given four closures, when switched or mirrored, then the skein and mirror identities hold.
+      --  Given four closures, when changed, then skein and mirror agree.
       for D of Cases loop
          declare
             P : constant Poly2 := Homfly_Polynomial (D).Value;
@@ -163,7 +163,7 @@ package body Check_Homfly is
       pragma Unreferenced (Test);
       R : Replay_Report;
    begin
-      --  Given generated rows, when both instances replay, then exact coefficients and named errors agree.
+      --  Given rows, when replayed, then exact values and errors agree.
       R :=
         Replay (Read_File ("tests/fixtures/exact.tsv"), "homfly_polynomial");
       Assert

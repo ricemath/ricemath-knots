@@ -12,19 +12,14 @@ is
        then P.Coeffs (V, Z)
        else 0);
    function Exponents (P : Poly2; V_Axis : Boolean) return Exponent_Range is
-      R : Exponent_Range;
+      R : Exponent_Range := (32, -33);
+      E : Integer;
    begin
       for V in P.Coeffs'Range (1) loop
          for Z in P.Coeffs'Range (2) loop
             if P.Coeffs (V, Z) /= 0 then
-               declare
-                  E : constant Integer := (if V_Axis then V else Z);
-               begin
-                  R :=
-                    (if R.Low > R.High
-                     then (E, E)
-                     else (Integer'Min (R.Low, E), Integer'Max (R.High, E)));
-               end;
+               E := (if V_Axis then V else Z);
+               R := (Integer'Min (R.Low, E), Integer'Max (R.High, E));
             end if;
          end loop;
       end loop;
@@ -35,28 +30,24 @@ is
       Cross : array (Natural range 1 .. 40) of Integer := [others => -1];
       Under : array (Natural range 1 .. 40) of Boolean := [others => False];
       Seen  : array (Natural range 0 .. 19) of Boolean := [others => False];
+      R     : Roles;
+      X     : Integer;
    begin
-      for X in 0 .. Pd.Count - 1 loop
-         declare
-            R : constant Roles := B.Get_Roles (Pd, X);
-         begin
-            Cross (Natural (R.Under_In)) := X;
-            Cross (Natural (R.Over_In)) := X;
-            Under (Natural (R.Under_In)) := True;
-         end;
+      for I in 0 .. Pd.Count - 1 loop
+         R := B.Get_Roles (Pd, I);
+         Cross (Natural (R.Under_In)) := I;
+         Cross (Natural (R.Over_In)) := I;
+         Under (Natural (R.Under_In)) := True;
       end loop;
       --  Labels run consecutively along each component, from its smallest edge.
       for E in 1 .. 2 * Pd.Count loop
-         declare
-            X : constant Integer := Cross (E);
-         begin
-            if X >= 0 and then not Seen (X) then
-               Seen (X) := True;
-               if Under (E) then
-                  return X;
-               end if;
+         X := Cross (E);
+         if X >= 0 and then not Seen (X) then
+            Seen (X) := True;
+            if Under (E) then
+               return X;
             end if;
-         end;
+         end if;
       end loop;
       return -1;
    end First_Bad;
@@ -96,7 +87,7 @@ is
             --  Degree <= 39, so the multiplicative binomial fits i64.
             if J < Degree then
                Choose :=
-                 -Choose * Integer_64 (Degree - J) / Integer_64 (J + 1);
+                 (-Choose) * Integer_64 (Degree - J) / Integer_64 (J + 1);
             end if;
          end;
       end loop;
