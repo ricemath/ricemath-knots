@@ -267,13 +267,13 @@ procedure Run_Tests is
    procedure Colors_Long is new Check_Colorings (Long_Float);
    procedure Diagram_Float is new Check_Diagram (Float);
    procedure Diagram_Long is new Check_Diagram (Long_Float);
-   procedure Moves_Float is new Check_Moves (Float);
-   procedure Moves_Long is new Check_Moves (Long_Float);
+   package Moves_Float is new Check_Moves (Float);
+   package Moves_Long is new Check_Moves (Long_Float);
    procedure Check_Modules (Test : in out Case_Type);
    procedure Check_Modules (Test : in out Case_Type) is
    begin
-      Moves_Float (Test);
-      Moves_Long (Test);
+      Moves_Float.Run (Test);
+      Moves_Long.Run (Test);
       Diagram_Float (Test);
       Diagram_Long (Test);
       Modules_Float (Test);
