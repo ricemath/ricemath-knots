@@ -23,7 +23,7 @@ fn seifert_label_limit_preserves_every_braid_strand() {
         for sign in [-1, 1] {
             let mut letters = [0; 64];
             for (index, letter) in letters.iter_mut().enumerate() {
-                let generator = i8::try_from(index % (usize::from(strands) - 1) + 1).unwrap();
+                let generator = i8::try_from(index % (strands - 1) + 1).unwrap();
                 *letter = if index % 2 == 0 {
                     generator
                 } else {
@@ -32,7 +32,7 @@ fn seifert_label_limit_preserves_every_braid_strand() {
             }
             let pd = braid_closure(&BraidWord::new(strands, &letters).unwrap()).unwrap();
             assert_eq!(pd.edge_count(), 128);
-            assert_eq!(seifert_circle_count(&pd), usize::from(strands));
+            assert_eq!(seifert_circle_count(&pd), strands);
         }
     }
 }
