@@ -91,27 +91,12 @@ package body Check_Homfly is
    function Replay is new Replay_Exact (Evaluate);
    function Closure (N : Integer; W : Integer_Array) return Pd_Code
    is (Braid_Closure (New_Braid (N, W).Value).Value);
-   function Free_Coefficient
-     (P : Poly2; Extra : Natural; V, Z : Integer) return I64;
-   function Free_Coefficient
-     (P : Poly2; Extra : Natural; V, Z : Integer) return I64
-   is
-      Sum    : I64 := 0;
-      Choose : I64 := 1;
-   begin
-      for J in 0 .. Extra loop
-         Sum := Sum + Choose * Coefficient (P, V + Extra - 2 * J, Z + Extra);
-         if J < Extra then
-            Choose := (-Choose) * I64 (Extra - J) / I64 (J + 1);
-         end if;
-      end loop;
-      return Sum;
-   end Free_Coefficient;
    procedure Identities;
    procedure Identities is
       type Diagrams is array (Positive range <>) of Pd_Code;
       Cases : constant Diagrams :=
-        [Closure (2, [1, 1]),
+        [Closure (2, [1]),
+         Closure (2, [1, 1]),
          Closure (2, [1, 1, 1]),
          Closure (2, [-1, -1, -1]),
          Closure (3, [1, -2, 1, -2])];
@@ -141,6 +126,7 @@ package body Check_Homfly is
                   Pos : constant Boolean := Get_Roles (D, X).Positive;
                begin
                   for V in -30 .. 30 loop
+                     Assert (S.Value.Circles <= 1, "one free circle at most");
                      for Z in -10 .. 18 loop
                         Assert
                           ((if Pos
@@ -150,7 +136,11 @@ package body Check_Homfly is
                             else
                               Coefficient (Q, V + 1, Z)
                               - Coefficient (P, V - 1, Z))
-                           = Free_Coefficient (R, S.Value.Circles, V, Z - 1),
+                           = (if S.Value.Circles = 0
+                              then Coefficient (R, V, Z - 1)
+                              else
+                                Coefficient (R, V + 1, Z)
+                                - Coefficient (R, V - 1, Z)),
                            "skein");
                      end loop;
                   end loop;
