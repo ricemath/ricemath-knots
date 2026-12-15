@@ -239,7 +239,7 @@ is
               (False,
                No_Value,
                0,
-               26,
+               28,
                (No_Value, 0, 28, "integer overflow or capacity"));
          end if;
          Out_Poly.Coeffs (J) := Interfaces.Integer_64 (Out_C (J));

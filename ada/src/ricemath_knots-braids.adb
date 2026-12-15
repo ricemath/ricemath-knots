@@ -226,10 +226,10 @@ is
               (False,
                Invalid_Input,
                1,
-               47,
+               48,
                (Invalid_Input,
                 1,
-                47,
+                48,
                 "every strand position must take part in a letter",
                 "b"));
          end if;
