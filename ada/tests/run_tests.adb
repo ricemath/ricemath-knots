@@ -1,6 +1,8 @@
 with Check_Alexander_Braids;
 with Check_Colorings;
 with Check_Diagram;
+with Check_Moves;
+with Check_Homfly;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Caller;
@@ -266,9 +268,17 @@ procedure Run_Tests is
    procedure Colors_Long is new Check_Colorings (Long_Float);
    procedure Diagram_Float is new Check_Diagram (Float);
    procedure Diagram_Long is new Check_Diagram (Long_Float);
+   package Moves_Float is new Check_Moves (Float);
+   package Moves_Long is new Check_Moves (Long_Float);
+   package Homfly_Float is new Check_Homfly (Float);
+   package Homfly_Long is new Check_Homfly (Long_Float);
    procedure Check_Modules (Test : in out Case_Type);
    procedure Check_Modules (Test : in out Case_Type) is
    begin
+      Homfly_Float.Run (Test);
+      Homfly_Long.Run (Test);
+      Moves_Float.Run (Test);
+      Moves_Long.Run (Test);
       Diagram_Float (Test);
       Diagram_Long (Test);
       Modules_Float (Test);
