@@ -7,3 +7,4 @@ Tests first failed for the absent Moves package. Shared switching/smoothing and 
 Focused compilation exposed a comment over the style limit; corrected it and split tests into short package subprograms. Both fixture files remain untouched.
 The full gate is running. Focused checks required wrapping comments after formatting; implementation and tests remain below 400 added lines.
 Compiler style checks also found three long API comments; shortened them. Focused AUnit execution follows the build, and the gate continues through existing Rust checks.
+AUnit caught space-separated replay output; changed serialization to fixture semicolons. Added kink-removal postconditions and reran focused tests.
