@@ -135,6 +135,48 @@ procedure Run_Tests is
               "missing file must fail");
    end Check_Reader_Edges;
 
+   procedure Check_Replay (Test : in out Case_Type);
+
+   procedure Check_Replay (Test : in out Case_Type) is
+      pragma Unreferenced (Test);
+      use AUnit.Assertions;
+      use Fixture_Reader;
+      use Ada.Strings.Unbounded;
+      T : constant Table := Read_File ("tests/fixtures/exact.tsv");
+      Corrupt : Boolean := False;
+      function Evaluate (Fields : Row) return Replay_Value;
+      function Evaluate (Fields : Row) return Replay_Value is
+      begin
+         return (Value => To_Unbounded_String
+                   (if Corrupt then "wrong" else Fields (Column (T, "o"))),
+                 Error => To_Unbounded_String (Fields (Column (T, "error"))));
+      end Evaluate;
+      function Replay is new Replay_Exact (Evaluate);
+      Good : constant Replay_Report := Replay (T, "writhe");
+      Bad : Replay_Report;
+      Fields : Row := T.Rows (1);
+   begin
+      --  Given oracle output, when replayed, then O and available X agree.
+      Assert (Good.Rows > 0 and then Good.Failures = 0, "correct replay");
+      Corrupt := True;
+      Bad := Replay (T, "writhe");
+      --  Given wrong output, when replayed, then each value row fails.
+      Assert (Bad.Failures = Bad.Rows - Bad.Error_Rows, "wrong replay");
+      Assert (Replay (T, "absent function").Failures > 0, "empty replay");
+      Assert (Replay (Parse ("bad", ""), "writhe").Failures > 0,
+              "invalid table");
+      Fields.Replace_Element (Column (T, "error"), "InvalidInput:pd");
+      Assert (Matches_Exact (T, Fields, (To_Unbounded_String ("-"),
+                To_Unbounded_String ("InvalidInput:pd"))), "expected error");
+      Assert (not Matches_Exact (T, Fields, (To_Unbounded_String ("-"),
+                To_Unbounded_String ("InvalidInput:letters"))), "error name");
+      Fields.Replace_Element (Column (T, "error"), "-");
+      Fields.Replace_Element (Column (T, "x"), "wrong");
+      Assert (not Matches_Exact (T, Fields, (To_Unbounded_String
+                (Fields (Column (T, "o"))), To_Unbounded_String ("-"))),
+              "route X is checked");
+   end Check_Replay;
+
    procedure Check_Float is new Check_Instance (Float);
    procedure Check_Long_Float is new Check_Instance (Long_Float);
 
@@ -152,6 +194,8 @@ procedure Run_Tests is
       Result.Add_Test (Caller.Create ("Fixture reader", Check_Fixture'Access));
       Result.Add_Test
         (Caller.Create ("Reader edge cases", Check_Reader_Edges'Access));
+      Result.Add_Test
+        (Caller.Create ("Exact replay", Check_Replay'Access));
       return Result;
    end Suite;
 
