@@ -299,7 +299,8 @@ procedure Run_Tests is
       Result.Add_Test
         (Caller.Create ("Alexander and braids", Check_Modules'Access));
       Result.Add_Test
-        (Caller.Create ("Colorings Float and Long_Float", Check_Colors'Access));
+        (Caller.Create
+           ("Colorings Float and Long_Float", Check_Colors'Access));
       return Result;
    end Suite;
 
