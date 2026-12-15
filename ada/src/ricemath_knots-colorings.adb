@@ -18,9 +18,12 @@ is
    function Good (V : Coloring_Count) return Count_Results.Result
    is (True, No_Value, 0, 0, V);
    function Prime (P : U32) return Boolean
-   is (P >= 2 and then P < 65536 and then
-       (for all D in U32 range 2 .. 255 => D * D > P or else P mod D /= 0));
-   function Power (Base : Word; Exponent : Natural) return Count_Results.Result;
+   is (P >= 2
+       and then P < 65536
+       and then (for all D in U32 range 2 .. 255 =>
+                   D * D > P or else P mod D /= 0));
+   function Power
+     (Base : Word; Exponent : Natural) return Count_Results.Result;
    function Power (Base : Word; Exponent : Natural) return Count_Results.Result
    is
       Acc : Coloring_Count := 1;
@@ -38,9 +41,9 @@ is
    procedure Build
      (Pd : Pd_Code; Q : Word; M : out Matrix; Width : out Natural)
    is
-      Owner : Owners := [others => 128];
-      Opens : Open_Edges := [others => False];
-      R : Roles;
+      Owner    : Owners := [others => 128];
+      Opens    : Open_Edges := [others => False];
+      R        : Roles;
       E, First : Natural;
    begin
       M := [others => [others => 0]];
@@ -73,11 +76,17 @@ is
       for X in 0 .. Pd.Count - 1 loop
          R := B.Get_Roles (Pd, X);
          for I in 1 .. 3 loop
-            E := Owner (Natural
-              ((if I = 1 then R.Over_In elsif I = 2 then R.Under_In
-               else R.Under_Out)));
-            M (X) (E) := Residue ((Word (M (X) (E)) +
-              (if I = 1 then 2 else Q - 1)) mod Q);
+            E :=
+              Owner
+                (Natural
+                   ((if I = 1
+                     then R.Over_In
+                     elsif I = 2
+                     then R.Under_In
+                     else R.Under_Out)));
+            M (X) (E) :=
+              Residue
+                ((Word (M (X) (E)) + (if I = 1 then 2 else Q - 1)) mod Q);
          end loop;
       end loop;
       Width := Natural'Max (1, Width);
@@ -117,12 +126,12 @@ is
    function Kernel
      (Pd : Pd_Code; P, Q : Word; Exponent : Natural) return Natural
    is
-      M                    : Matrix;
+      M                        : Matrix;
       Width, Row, Col, V, Best : Natural;
-      Rank, Total          : Natural := 0;
-      Temp                 : Line;
-      Cell                 : Interfaces.Unsigned_16;
-      Divisor, Inv, Factor : Word;
+      Rank, Total              : Natural := 0;
+      Temp                     : Line;
+      Cell                     : Interfaces.Unsigned_16;
+      Divisor, Inv, Factor     : Word;
    begin
       Build (Pd, Q, M, Width);
       while Rank < Natural'Min (Pd.Count, Width) loop
