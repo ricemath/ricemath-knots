@@ -25,3 +25,4 @@ Perl syntax, POD, perlcritic, and perltidy checks passed. Perl tests are running
 Perl test suite remains active; completed distribution, braid, polynomial, Alexander, and coloring tests passed. Waiting for remaining existing tests.
 Perl Dehornoy, HOMFLY-PT, and documentation tests passed; awaiting final Perl distribution checks and later binding checks.
 - 2026-12-15T01:52:56Z launcher: no commit for 60 s; 1035 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-5b21fcdfb614452d8dce2b12c405c8e6.md.
+All 2,982 repository Perl tests passed. Gate built the standalone archive and is replaying its distribution tests outside the repository.
