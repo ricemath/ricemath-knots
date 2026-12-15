@@ -82,7 +82,8 @@ is
             if R.Fault.Kind = No_Value then
                Assert
                  (R.Fault.Reason
-                  = "the result or an intermediate value does not fit the integer type",
+                  = "the result or an intermediate value "
+                    & "does not fit the integer type",
                   "overflow error text");
                Assert
                  (Is_Fox_Colorable (D.Value, N).Value,
