@@ -115,15 +115,8 @@ The focused library tests pass (26 tests); the integration file passes all eight
 in 0.02 seconds with std and in 0.05 seconds without default features. Formatting and
 whitespace checks pass. No production source was changed in this continuation.
 
-The latest unchanged gate passed Rust std/no_std, documentation, C, Go, available Ada,
-Perl, WebAssembly, Python, MATLAB/Octave, Office.js, and XLL build/lint checks. Its final
-Wine harness failed because wineserver cannot create its server directory under the
-read-only `/run/user/1000/wine`. It exited 1 without `GATE GREEN`.
-A writable cache under `target/` resolved staticcheck's earlier cache error. A target-local
-Git symlink selected system Git while preserving the original Node with TypeScript support;
-prepending all of `/usr/bin` had selected a Node build without TypeScript support.
-No gate source or configuration was changed. Earlier validation also failed at Wine after
-trying both set and unset `XDG_RUNTIME_DIR`.
+The unchanged `tools/gate.sh` passes on the merged head; its last line is `GATE GREEN`.
+`cargo test --offline -p ricemath-knots` passes 374 tests.
 
-The full mutation sweep is pending in `NEEDS_INPUT.json`; its structured results must be
-reconciled before acceptance, and the gate needs an environment where Wine can run.
+The full mutation sweep is requested in `NEEDS_INPUT.json`; its structured results must be
+reconciled with this report before acceptance.
