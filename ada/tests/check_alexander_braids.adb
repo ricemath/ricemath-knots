@@ -102,11 +102,7 @@ is
             if Name = "exponent_sum" then
                return Value (Image (Int (Exponent_Sum (W.Value))));
             end if;
-            declare
-               D : constant DR := Braid_Closure (W.Value);
-            begin
-               return Packed (D);
-            end;
+            return Packed (Braid_Closure (W.Value));
          end;
       end if;
       declare
@@ -128,7 +124,6 @@ is
    end Evaluate;
    function Replay is new Replay_Exact (Evaluate);
    Names : Row;
-
 begin
    --  Given all six functions, when replayed, then O, X and errors agree.
    Names.Append ("braid_closure");
@@ -136,7 +131,6 @@ begin
    Names.Append ("alexander_polynomial");
    Names.Append ("conway_polynomial");
    Names.Append ("knot_determinant");
-
    for Name of Names loop
       declare
          R : constant Replay_Report := Replay (T, Name);

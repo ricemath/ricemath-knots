@@ -27,7 +27,6 @@ is
               (if I < Letters'Length
                then Integer_8 (Letters (Letters'First + I))
                else 0)])));
-
    function Crossing_Count (Pd : Pd_Code) return Natural
    is (Pd.Count);
    function Tuple (Pd : Pd_Code; X : Natural) return Integer_Array
@@ -50,7 +49,6 @@ is
       end loop;
       return Positive'Max (1, N);
    end Component_Count;
-
    type Darts is array (Natural range 0 .. 128, 0 .. 1) of Integer;
    type Edge_Map is array (Natural range 0 .. 255) of Natural;
    type Seen_Darts is array (Natural range 0 .. 255) of Boolean;
