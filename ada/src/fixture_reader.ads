@@ -3,14 +3,13 @@ with Ada.Strings.Unbounded;
 
 --  Reads the fixture files of tests/fixtures/ (tab separated).
 --  The crate uses no float math, so every fixture row is an exact equality.
+--  SPARK_Mode is Off: the unit uses file I/O and containers.
 package Fixture_Reader
-  with SPARK_Mode => Off  --  uses file I/O and containers
+  with SPARK_Mode => Off
 is
-   package Field_Vectors is new
-     Ada.Containers.Indefinite_Vectors (Positive, String);
+   package Field_Vectors is new Ada.Containers.Indefinite_Vectors (Positive, String);
    subtype Row is Field_Vectors.Vector;
-   package Row_Vectors is new
-     Ada.Containers.Indefinite_Vectors (Positive, Row, Field_Vectors."=");
+   package Row_Vectors is new Ada.Containers.Indefinite_Vectors (Positive, Row, Field_Vectors."=");
 
    --  An error is a value: Ok is False and Message names the line.
    type Table is record

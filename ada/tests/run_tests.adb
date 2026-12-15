@@ -83,9 +83,8 @@ procedure Run_Tests is
       use AUnit.Assertions;
       use Fixture_Reader;
       Good : constant Table := Read_File ("tests/fixtures/exact.tsv");
-      Bad  : constant Table :=
-        Parse ("t", "a" & ASCII.HT & "b" & ASCII.LF & "# note" & ASCII.LF
-               & "1" & ASCII.LF);
+      Text : constant String := "a" & ASCII.HT & "b" & ASCII.LF & "# note" & ASCII.LF & "1" & ASCII.LF;
+      Bad  : constant Table := Parse ("t", Text);
    begin
       --  Given exact.tsv, when read, then it has the rows of the Go reader.
       Assert (Good.Ok, "exact.tsv must read");
