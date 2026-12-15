@@ -24,7 +24,11 @@ fn seifert_label_limit_preserves_every_braid_strand() {
             let mut letters = [0; 64];
             for (index, letter) in letters.iter_mut().enumerate() {
                 let generator = i8::try_from(index % (usize::from(strands) - 1) + 1).unwrap();
-                *letter = if index % 2 == 0 { generator } else { sign * generator };
+                *letter = if index % 2 == 0 {
+                    generator
+                } else {
+                    sign * generator
+                };
             }
             let pd = braid_closure(&BraidWord::new(strands, &letters).unwrap()).unwrap();
             assert_eq!(pd.edge_count(), 128);
