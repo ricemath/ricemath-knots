@@ -160,19 +160,23 @@ is
       elsif Got.Status /= Success then
          Fail ("expected a value");
       else
-         if Got.Values /= Exact (Field (Item, Column (Data, "o"))) then
-            Fail ("route O differs");
-         end if;
-         declare
-            X : constant String := Field (Item, Column (Data, "x"));
-         begin
-            if X /= "-" then
-               Result.X_Rows := Result.X_Rows + 1;
-               if Got.Values /= Exact (X) then
-                  Fail ("route X differs");
+         for Route of String'("ox") loop
+            declare
+               Text : constant String := Field (Item, Column (Data, [Route]));
+            begin
+               if Route = 'o' or else Text /= "-" then
+                  if Route = 'x' then
+                     Result.X_Rows := Result.X_Rows + 1;
+                  end if;
+                  if Got.Values /= Exact (Text) then
+                     Fail
+                       ("route "
+                        & (if Route = 'o' then "O" else "X")
+                        & " differs");
+                  end if;
                end if;
-            end if;
-         end;
+            end;
+         end loop;
       end if;
    end Check_Row;
 

@@ -1,11 +1,11 @@
-with Ada.Characters.Latin_1;
+with Ada.Characters.Latin_1; use Ada.Characters.Latin_1;
 with Ada.Containers;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
-with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Ada.Strings.Unbounded;  use Ada.Strings.Unbounded;
 with Ada.Text_IO;
-with AUnit.Assertions;      use AUnit.Assertions;
-with Fixture_Support;       use Fixture_Support;
+with AUnit.Assertions;       use AUnit.Assertions;
+with Fixture_Support;        use Fixture_Support;
 
 package body Fixture_Tests
   with SPARK_Mode => On
@@ -14,9 +14,13 @@ is
    use type Strings.Vector;
    use type Rows.Vector;
    use type Integers.Vector;
-   LF      : constant Character := Ada.Characters.Latin_1.LF;
    Scratch : constant String := "target/ada/reader-test.tsv";
-   Header  : constant String := "function|case|error|o|x" & LF;
+   Header  : constant String := "function|case|error|o|x@";
+   procedure Contains (Text, Part : String);
+   procedure Contains (Text, Part : String) is
+   begin
+      Assert (Ada.Strings.Fixed.Index (Text, Part) > 0, "missing " & Part);
+   end Contains;
    procedure Write (Text : String);
    procedure Reject (Text : String; Line : String);
    procedure Reject_Integer (Text : String);
@@ -27,7 +31,12 @@ is
       Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Scratch);
       for C of Text loop
          Ada.Text_IO.Put
-           (File, (if C = '|' then Ada.Characters.Latin_1.HT else C));
+           (File,
+            (case C is
+               when '|'    => HT,
+               when '@'    => LF,
+               when '~'    => CR,
+               when others => C));
       end loop;
       Ada.Text_IO.Close (File);
    end Write;
@@ -42,11 +51,7 @@ is
       end;
    exception
       when E : Fixture_Error =>
-         Assert
-           (Ada.Strings.Fixed.Index
-              (Ada.Exceptions.Exception_Message (E), "line " & Line)
-            > 0,
-            "bad row must name its physical line");
+         Contains (Ada.Exceptions.Exception_Message (E), "line " & Line);
    end Reject;
    procedure Reject_Integer (Text : String) is
       Values : Integers.Vector;
@@ -59,9 +64,8 @@ is
    end Reject_Integer;
    procedure Check_Reader (Test : in out Case_Type) is
       pragma Unreferenced (Test);
-      T  : constant Table := Read ("tests/fixtures/exact.tsv");
-      G  : constant Table := Read ("go/testdata/fixtures/exact.tsv");
-      CR : constant Character := Ada.Characters.Latin_1.CR;
+      T : constant Table := Read ("tests/fixtures/exact.tsv");
+      G : constant Table := Read ("go/testdata/fixtures/exact.tsv");
       type Bounds is array (Boolean) of Integer_Value;
    begin
       --  Given both fixture copies, when read, then all rows agree.
@@ -69,19 +73,7 @@ is
       Assert (T.Columns = G.Columns and T.Rows = G.Rows, "Go fixture copy");
       Assert
         (not T.Rows.Is_Empty and Column (T, "function") = 1, "named column");
-      Write
-        ("# comment"
-         & CR
-         & LF
-         & "a|b"
-         & CR
-         & LF
-         & "nan|"
-         & CR
-         & LF
-         & "# skipped"
-         & LF
-         & "inf|-inf");
+      Write ("# comment~@a|b~@nan|~@# skipped@inf|-inf");
       declare
          S : constant Table := Read (Scratch);
       begin
@@ -92,9 +84,9 @@ is
          Assert (Field (S.Rows.Last_Element, 2) = "-inf", "negative infinity");
          Assert (S.Rows.Last_Element.Line = 5, "physical line");
       end;
-      Reject ("# comment" & LF & "a|b" & LF & "x", "3");
-      Reject ("a" & LF & "x|y", "2");
-      Reject ("# comment" & LF, "2");
+      Reject ("# comment@a|b@x", "3");
+      Reject ("a@x|y", "2");
+      Reject ("# comment@", "2");
       Reject (String'(1 => LF), "1");
       Assert (Exact ("-").Is_Empty, "absent exact vector");
       Assert (Exact ("-4;5") = Exact ("-04;+5"), "integer comparison");
@@ -136,20 +128,10 @@ is
       Reject_Integer ("-170141183460469231731687303715884105729");
       Write
         (Header
-         & "f|invalid|InvalidInput:roles|-|-"
-         & LF
-         & "f|limit|InvalidInput:pd|-|-"
-         & LF
-         & "f|invalid|NoValue|-|-"
-         & LF
-         & "f|good|NoValue|-|-"
-         & LF
-         & "f|limit|-|7|-"
-         & LF
-         & "f|good|-|7|-"
-         & LF
-         & "f|limit|unknown|-|-"
-         & LF);
+         & "f|invalid|InvalidInput:roles|-|-@"
+         & "f|limit|InvalidInput:pd|-|-@f|invalid|NoValue|-|-@"
+         & "f|good|NoValue|-|-@f|limit|-|7|-@f|good|-|7|-@"
+         & "f|limit|unknown|-|-@");
       declare
          T     : constant Table := Read (Scratch);
          R     : constant Report := Replay (T, "f", Evaluate'Access);
@@ -168,15 +150,11 @@ is
    end Check_Guards;
    procedure Check_Replay (Test : in out Case_Type) is
       pragma Unreferenced (Test);
-      Good : constant String := "f|good|-|7|7" & LF;
+      Good : constant String := "f|good|-|7|7@";
    begin
       --  Given exact and error rows, when replayed, then check both routes.
       Write
-        (Header
-         & Good
-         & "f|invalid|InvalidInput:pd|-|-"
-         & LF
-         & "f|limit|NoValue|-|-");
+        (Header & Good & "f|invalid|InvalidInput:pd|-|-@f|limit|NoValue|-|-");
       declare
          R : constant Report := Replay (Read (Scratch), "f", Evaluate'Access);
       begin
@@ -189,7 +167,7 @@ is
          Finish (R);
       end;
       --  Given changed O and X, when replayed, then collect both failures.
-      Write (Header & "f|wrong|-|8|9" & LF & Good);
+      Write (Header & "f|wrong|-|8|9@" & Good);
       declare
          T       : constant Table := Read (Scratch);
          R       : constant Report := Replay (T, "f", Evaluate'Access);
@@ -197,23 +175,13 @@ is
       begin
          Assert (R.Rows = 2 and R.Failures.Length = 2, "both routes reject");
          Assert (not Missing.Failures.Is_Empty, "missing function rejects");
-         Assert
-           (Ada.Strings.Fixed.Index
-              (To_String (R.Failures.First_Element), "line 2")
-            > 0,
-            "replay failure names line");
+         Contains (To_String (R.Failures.First_Element), "line 2");
          Finish (R);
          Assert (False, "failed replay accepted");
       exception
          when E : Fixture_Error =>
-            Assert
-              (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), "route O")
-               > 0
-               and then Ada.Strings.Fixed.Index
-                          (Ada.Exceptions.Exception_Message (E), "route X")
-                        > 0,
-               "all failed rows reported");
+            Contains (Ada.Exceptions.Exception_Message (E), "route O");
+            Contains (Ada.Exceptions.Exception_Message (E), "route X");
       end;
    end Check_Replay;
 end Fixture_Tests;
