@@ -113,13 +113,17 @@ code was established by these mutations.
 New tests use exact integer mathematics and caller-built diagrams; no fixture values were added.
 The focused library tests pass (26 tests); the integration file passes all eight tests
 in 0.02 seconds with std and in 0.05 seconds without default features. Formatting and
-whitespace checks pass. A fresh gate run passed Rust std/no_std, documentation, and C
-checks, then stopped because staticcheck tried to write its cache on a read-only filesystem.
-A rerun uses a writable tool cache under `target/`.
-Earlier validation passed the Rust std/no_std suites, C, Go, Perl, WebAssembly, Python, MATLAB,
-Office.js and XLL build/lint checks, but its final Wine harness failed because wineserver
-cannot create `/run/user/1000/wine/server-802-190372f` on the read-only filesystem.
-Writable tool caches and system Git resolved two earlier environment failures. Setting or
-unsetting `XDG_RUNTIME_DIR` did not resolve Wine. The gate did not reach `GATE GREEN`;
-it must be rerun in an environment where the Wine harness can run. The full mutation sweep
-is also pending in `NEEDS_INPUT.json`, and its results must be reconciled before acceptance.
+whitespace checks pass. No production source was changed in this continuation.
+
+The latest unchanged gate passed Rust std/no_std, documentation, C, Go, available Ada,
+Perl, WebAssembly, Python, MATLAB/Octave, Office.js, and XLL build/lint checks. Its final
+Wine harness failed because wineserver cannot create its server directory under the
+read-only `/run/user/1000/wine`. It exited 1 without `GATE GREEN`.
+A writable cache under `target/` resolved staticcheck's earlier cache error. A target-local
+Git symlink selected system Git while preserving the original Node with TypeScript support;
+prepending all of `/usr/bin` had selected a Node build without TypeScript support.
+No gate source or configuration was changed. Earlier validation also failed at Wine after
+trying both set and unset `XDG_RUNTIME_DIR`.
+
+The full mutation sweep is pending in `NEEDS_INPUT.json`; its structured results must be
+reconciled before acceptance, and the gate needs an environment where Wine can run.
