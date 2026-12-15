@@ -31,11 +31,17 @@ is
       end if;
       for I in S'Range loop
          if S (I) = ',' or S (I) = ';' or S (I) = ':' then
+            if First > S'Last then
+               return V (0 .. N - 1);
+            end if;
             V (N) := Integer'Value (S (First .. I - 1));
             N := N + 1;
             First := I + 1;
          end if;
       end loop;
+      if First > S'Last then
+         return V (0 .. N - 1);
+      end if;
       V (N) := Integer'Value (S (First .. S'Last));
       return V (0 .. N);
    end Numbers;
@@ -62,8 +68,8 @@ is
       end if;
       return Arf_Invariant (Pd);
    end Scalar_For;
-   function Evaluate (F : Row) return Replay_Value;
-   function Evaluate (F : Row) return Replay_Value is
+   function Evaluate_Row (F : Row) return Replay_Value;
+   function Evaluate_Row (F : Row) return Replay_Value is
       Name     : constant String := F (Column (T, "function"));
       Out_Text : Unbounded_String;
    begin
@@ -146,6 +152,21 @@ is
          end;
       end if;
       return (Out_Text, To_Unbounded_String ("-"));
+   end Evaluate_Row;
+   function Evaluate (F : Row) return Replay_Value;
+   function Evaluate (F : Row) return Replay_Value is
+      Got : constant Replay_Value := Evaluate_Row (F);
+   begin
+      Assert
+        (Matches_Exact (T, F, Got),
+         F (1)
+         & ":"
+         & F (2)
+         & " got "
+         & To_String (Got.Value)
+         & " "
+         & To_String (Got.Error));
+      return Got;
    end Evaluate;
    function Replay is new Replay_Exact (Evaluate);
    Names : Row;
