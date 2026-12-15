@@ -3,7 +3,8 @@ package Ricemath_Knots.Alexander with SPARK_Mode => On is
    package Poly_Results is new Results (Laurent_Poly);
    package Scalar_Results is new Results (Interfaces.Unsigned_64);
    --  Dimensionless symmetric Delta(t), Delta(1)=1, from a minor.
-   --  InvalidInput pd: knot first, then <=20 crossings; NoValue: normalization.
+   --  InvalidInput pd: knot first, then <=20 crossings.
+   --  NoValue for normalization failure.
    function Alexander_Polynomial (Pd : Pd_Code) return Poly_Results.Result;
    --  Dimensionless nabla(z): Delta(t)=nabla(t^(1/2)-t^(-1/2)).
    --  Same input errors as Alexander; NoValue for coefficient overflow.
