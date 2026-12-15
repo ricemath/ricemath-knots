@@ -2,10 +2,12 @@ package body Ricemath_Knots.Braids
   with SPARK_Mode => On
 is
    use Interfaces;
-   function Bad (Reason : String) return Pd_Results.Result
+   subtype Pd_Result is Pd_Results.Result;
+   subtype Word_Result is Word_Results.Result;
+   function Bad (Reason : String) return Pd_Result
    is (Pd_Results.Invalid ("crossings", Reason));
    function New_Braid
-     (Strands : Integer; Letters : Integer_Array) return Word_Results.Result
+     (Strands : Integer; Letters : Integer_Array) return Word_Result
    is (if Strands not in 2 .. Max_Strands
        then Word_Results.Invalid ("strands", "must be in 2..=MAX_STRANDS")
        elsif Letters'Length > Max_Letters
@@ -71,25 +73,19 @@ is
    begin
       loop
          Tail := Other (Pd, Occ, H);
-         if H mod 4 = 2 or Tail mod 4 = 0 then
-            return 0;
-         end if;
+         exit when H mod 4 = 2 or Tail mod 4 = 0;
          Next := (H / 4) * 4 + (H mod 4 + 2) mod 4;
          E2 := Label (Pd, Next);
          H2 := Other (Pd, Occ, Next);
          if E2 = M then
-            if K = 1 then
-               return -1;
-            end if;
-            return (if H2 = H0 then Integer (K) else 0);
+            return (if K = 1 then -1 elsif H2 = H0 then Integer (K) else 0);
          end if;
-         if E2 /= E + 1 or K > 2 * Pd.Count then
-            return 0;
-         end if;
+         exit when E2 /= E + 1 or K > 2 * Pd.Count;
          E := E2;
          H := H2;
          K := K + 1;
       end loop;
+      return 0;
    end Direction;
    function Planar (Pd : Pd_Code; Occ : Darts) return Boolean;
    function Planar (Pd : Pd_Code; Occ : Darts) return Boolean is
@@ -125,8 +121,8 @@ is
       end loop;
       return Pd.Count = 0 or Faces = Pd.Count + 2 * Pieces;
    end Planar;
-   function Oriented (Input : Pd_Code; Occ : Darts) return Pd_Results.Result;
-   function Oriented (Input : Pd_Code; Occ : Darts) return Pd_Results.Result is
+   function Oriented (Input : Pd_Code; Occ : Darts) return Pd_Result;
+   function Oriented (Input : Pd_Code; Occ : Darts) return Pd_Result is
       Pd      : Pd_Code := Input;
       Head    : array (Natural range 0 .. 128) of Integer := [others => -1];
       D, E, H : Natural;
@@ -164,7 +160,7 @@ is
       end loop;
       return (True, No_Value, 0, 0, Pd);
    end Oriented;
-   function New_Pd (Labels : Integer_Array) return Pd_Results.Result is
+   function New_Pd (Labels : Integer_Array) return Pd_Result is
       Pd  : Pd_Code;
       Occ : Darts := [others => [others => -1]];
       A   : Integer;
@@ -182,13 +178,10 @@ is
             return Bad ("a label is outside 1..=2n");
          end if;
          Pd.Crossings (I / 4) (I mod 4) := Edge_Label (A);
-         if Occ (A, 0) = -1 then
-            Occ (A, 0) := I;
-         elsif Occ (A, 1) = -1 then
-            Occ (A, 1) := I;
-         else
+         if Occ (A, 1) /= -1 then
             return Bad ("a label appears more than twice");
          end if;
+         Occ (A, Boolean'Pos (Occ (A, 0) /= -1)) := I;
       end loop;
       for I in 1 .. 2 * Pd.Count loop
          if Occ (I, 1) = -1 then
@@ -202,10 +195,8 @@ is
    end New_Pd;
    type Label_Map is array (Edge_Label) of Edge_Label;
    type Roles_Array is array (Natural range 0 .. Max_Crossings - 1) of Roles;
-   function Relabel
-     (R : Roles_Array; Count : Natural) return Pd_Results.Result;
-   function Relabel (R : Roles_Array; Count : Natural) return Pd_Results.Result
-   is
+   function Relabel (R : Roles_Array; Count : Natural) return Pd_Result;
+   function Relabel (R : Roles_Array; Count : Natural) return Pd_Result is
       Next, Map : Label_Map := [others => 0];
       Label     : Edge_Label := 1;
       E         : Edge_Label;
@@ -215,7 +206,6 @@ is
          Next (S.Under_In) := S.Under_Out;
          Next (S.Over_In) := S.Over_Out;
       end loop;
-      Label := 1;
       for M in Next'Range loop
          if Next (M) /= 0 and Map (M) = 0 then
             Pd.Starts (Natural (Label) - 1) := True;
@@ -244,7 +234,7 @@ is
       end loop;
       return (True, No_Value, 0, 0, Pd);
    end Relabel;
-   function Braid_Closure (B : Braid_Word) return Pd_Results.Result is
+   function Braid_Closure (B : Braid_Word) return Pd_Result is
       Touched : array (Natural range 1 .. Max_Strands) of Boolean :=
         [others => False];
       Cur     : array (Natural range 1 .. Max_Strands) of Edge_Label :=

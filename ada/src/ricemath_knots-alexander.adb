@@ -5,6 +5,8 @@ package body Ricemath_Knots.Alexander
 is
    package B is new Ricemath_Knots.Braids;
    use Interfaces;
+   subtype Poly_Result is Poly_Results.Result;
+   subtype Scalar_Result is Scalar_Results.Result;
    subtype I128 is Long_Long_Long_Integer;
    --  Residues are below 2^61; every product is below 2^122.
    type Wide is mod 2**128;
@@ -23,9 +25,7 @@ is
       R     : Wide := 1;
    begin
       while Power > 0 loop
-         if Power mod 2 = 1 then
-            R := Mul (R, Base);
-         end if;
+         R := (if Power mod 2 = 1 then Mul (R, Base) else R);
          Base := Mul (Base, Base);
          Power := Power / 2;
       end loop;
@@ -105,9 +105,9 @@ is
       end loop;
       return Det (M, N);
    end Sample;
-   function Normalize (C : Vector) return Poly_Results.Result;
+   function Normalize (C : Vector) return Poly_Result;
    --  The minor coefficient norm is at most 4^19, so lifting is exact.
-   function Normalize (C : Vector) return Poly_Results.Result is
+   function Normalize (C : Vector) return Poly_Result is
       Values   : array (Natural range 0 .. 19) of Long_Long_Integer;
       Sum      : Long_Long_Integer := 0;
       First    : Natural := 20;
@@ -138,10 +138,9 @@ is
       end loop;
       return (True, No_Value, 0, 0, Out_Poly);
    end Normalize;
-   function Alexander_Polynomial (Pd : Pd_Code) return Poly_Results.Result is
-      D, C          : Vector := [others => 0];
-      Arc           : Arc_Map;
-      Previous, Old : Wide;
+   function Alexander_Polynomial (Pd : Pd_Code) return Poly_Result is
+      D, C : Vector := [others => 0];
+      Arc  : Arc_Map;
    begin
       if B.Component_Count (Pd) /= 1 then
          return Poly_Results.Invalid ("pd", "the diagram must be a knot");
@@ -166,12 +165,9 @@ is
       end loop;
       C (0) := D (Pd.Count - 1);
       for K in reverse 0 .. Pd.Count - 2 loop
-         Previous := 0;
-         for Cell of C loop
-            Old := Cell;
-            Cell := Sub (Previous, Mul (Old, Wide (K)));
-            Previous := Old;
-         end loop;
+         C :=
+           [for J in C'Range =>
+              Sub ((if J = 0 then 0 else C (J - 1)), Mul (C (J), Wide (K)))];
          C (0) := (C (0) + D (K)) mod P;
       end loop;
       return Normalize (C);
@@ -184,7 +180,7 @@ is
    is (if E < Low_Exponent (P) or E > High_Exponent (P)
        then 0
        else P.Coeffs (E - Low_Exponent (P)));
-   function Conway_Polynomial (Pd : Pd_Code) return Poly_Results.Result is
+   function Conway_Polynomial (Pd : Pd_Code) return Poly_Result is
       Dpoly                   : constant Poly_Results.Result :=
         Alexander_Polynomial (Pd);
       type Work is array (Natural range 0 .. 20) of I128;
@@ -224,7 +220,7 @@ is
       end loop;
       return (True, No_Value, 0, 0, Out_Poly);
    end Conway_Polynomial;
-   function Knot_Determinant (Pd : Pd_Code) return Scalar_Results.Result is
+   function Knot_Determinant (Pd : Pd_Code) return Scalar_Result is
       D   : constant Poly_Results.Result := Alexander_Polynomial (Pd);
       Sum : Long_Long_Integer := 0;
    begin
@@ -239,7 +235,7 @@ is
       end loop;
       return (True, No_Value, 0, 0, Unsigned_64 (abs Sum));
    end Knot_Determinant;
-   function Arf_Invariant (Pd : Pd_Code) return Scalar_Results.Result is
+   function Arf_Invariant (Pd : Pd_Code) return Scalar_Result is
       C : constant Poly_Results.Result := Conway_Polynomial (Pd);
    begin
       if not C.Has_Value then

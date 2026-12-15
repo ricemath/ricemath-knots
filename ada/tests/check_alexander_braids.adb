@@ -20,6 +20,9 @@ is
    use K;
    use B;
    use A;
+   subtype DR is Pd_Results.Result;
+   subtype PR is Poly_Results.Result;
+   subtype WR is Word_Results.Result;
    T     : Table := Read_File ("tests/fixtures/exact.tsv");
    function Image (V : Int) return String
    is (Trim (Int'Image (V), Both));
@@ -51,8 +54,8 @@ is
          (if E.Kind = No_Value then "NoValue" else "InvalidInput:" & E.Name));
    function Value (S : String) return Replay_Value
    is (To_Unbounded_String (S), To_Unbounded_String ("-"));
-   function Packed (D : Pd_Results.Result) return Replay_Value;
-   function Packed (D : Pd_Results.Result) return Replay_Value is
+   function Packed (D : DR) return Replay_Value;
+   function Packed (D : DR) return Replay_Value is
       Text : Unbounded_String;
    begin
       if not D.Has_Value then
@@ -69,8 +72,8 @@ is
       end loop;
       return Value (To_String (Text));
    end Packed;
-   function Packed (P : Poly_Results.Result) return Replay_Value;
-   function Packed (P : Poly_Results.Result) return Replay_Value is
+   function Packed (P : PR) return Replay_Value;
+   function Packed (P : PR) return Replay_Value is
       Text : Unbounded_String;
    begin
       if not P.Has_Value then
@@ -104,7 +107,7 @@ is
       Seen    : array (Perm'Range) of Boolean := [others => False];
       Cycles  : Natural := 0;
       I, Temp : Integer;
-      Mirror  : constant Pd_Results.Result :=
+      Mirror  : constant DR :=
         Braid_Closure
           (New_Braid (V (0), [for L of V (1 .. V'Last) => -L]).Value);
    begin
@@ -116,9 +119,7 @@ is
          Perm (I + 1) := Temp;
       end loop;
       for Start in Perm'Range loop
-         if not Seen (Start) then
-            Cycles := Cycles + 1;
-         end if;
+         Cycles := Cycles + Boolean'Pos (not Seen (Start));
          I := Start;
          while not Seen (I) loop
             Seen (I) := True;
@@ -141,7 +142,7 @@ is
          "mirror");
       if V'Length <= 63 then
          declare
-            C : constant Pd_Results.Result :=
+            C : constant DR :=
               Braid_Closure
                 (New_Braid
                    (V (0),
@@ -164,8 +165,7 @@ is
       if Name = "braid_closure" or Name = "exponent_sum" then
          declare
             V : constant Integer_Array := Numbers (F (4));
-            W : constant Word_Results.Result :=
-              New_Braid (V (0), V (1 .. V'Last));
+            W : constant WR := New_Braid (V (0), V (1 .. V'Last));
          begin
             if not W.Has_Value then
                return Failed (W.Fault);
@@ -174,7 +174,7 @@ is
                return Value (Image (Int (Exponent_Sum (W.Value))));
             end if;
             declare
-               D : constant Pd_Results.Result := Braid_Closure (W.Value);
+               D : constant DR := Braid_Closure (W.Value);
             begin
                if D.Has_Value then
                   Closure_Properties (V, W.Value, D.Value);
@@ -184,7 +184,7 @@ is
          end;
       end if;
       declare
-         D : constant Pd_Results.Result := New_Pd (Numbers (F (3)));
+         D : constant DR := New_Pd (Numbers (F (3)));
       begin
          if not D.Has_Value then
             return Failed (D.Fault);
@@ -209,16 +209,13 @@ is
       Shift                 : constant Natural := (P - 1) * (Q - 1) / 2;
       Letters               : constant Integer_Array :=
         [for I in 1 .. (P - 1) * Q => (I - 1) mod (P - 1) + 1];
-      Pd                    : constant Pd_Results.Result :=
+      Pd                    : constant DR :=
         Braid_Closure (New_Braid (P, Letters).Value);
-      Md                    : constant Pd_Results.Result :=
+      Md                    : constant DR :=
         Braid_Closure (New_Braid (P, [for L of Letters => -L]).Value);
-      D                     : constant Poly_Results.Result :=
-        Alexander_Polynomial (Pd.Value);
-      N                     : constant Poly_Results.Result :=
-        Conway_Polynomial (Pd.Value);
-      M                     : constant Poly_Results.Result :=
-        Alexander_Polynomial (Md.Value);
+      D                     : constant PR := Alexander_Polynomial (Pd.Value);
+      N                     : constant PR := Conway_Polynomial (Pd.Value);
+      M                     : constant PR := Alexander_Polynomial (Md.Value);
       Sum, Back, Minus, One : Int := 0;
       function Pow (E : Natural) return Int
       is (4**E);
