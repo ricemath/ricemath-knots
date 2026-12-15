@@ -257,23 +257,25 @@ is
       return Coloring_Count
    is
       type Colors is array (1 .. Strands) of Natural;
-      Top, Bottom : Colors;
-      Digits, At, Left, Right : Natural;
-      Total : Coloring_Count := 0;
+      Top, Bottom                      : Colors;
+      Remaining, Position, Left, Right : Natural;
+      Total                            : Coloring_Count := 0;
    begin
-      for Assignment in 0 .. N ** Strands - 1 loop
-         Digits := Assignment;
+      for Assignment in 0 .. N**Strands - 1 loop
+         Remaining := Assignment;
          for C of Top loop
-            C := Digits mod N;
-            Digits := Digits / N;
+            C := Remaining mod N;
+            Remaining := Remaining / N;
          end loop;
          Bottom := Top;
          for L of Letters loop
-            At := abs L;
-            Left := Bottom (At);
-            Right := Bottom (At + 1);
-            Bottom (At) := (if L > 0 then (2 * Left + N - Right) mod N else Right);
-            Bottom (At + 1) := (if L > 0 then Left else (2 * Right + N - Left) mod N);
+            Position := abs L;
+            Left := Bottom (Position);
+            Right := Bottom (Position + 1);
+            Bottom (Position) :=
+              (if L > 0 then (2 * Left + N - Right) mod N else Right);
+            Bottom (Position + 1) :=
+              (if L > 0 then Left else (2 * Right + N - Left) mod N);
          end loop;
          Total := Total + Boolean'Pos (Top = Bottom);
       end loop;
@@ -287,10 +289,14 @@ is
       begin
          for N of Moduli'[4, 6, 8, 9, 12, 16, 25, 27] loop
             declare
-               Want : constant Coloring_Count := Enumerate (Strands, Letters, Natural (N));
+               Want : constant Coloring_Count :=
+                 Enumerate (Strands, Letters, Natural (N));
             begin
-               Assert (Fox_Coloring_Count_Mod (D, N).Value = Want, "enumeration");
-               Assert (Is_Fox_Colorable (D, N).Value = (Want > Coloring_Count (N)), "enumerated flag");
+               Assert
+                 (Fox_Coloring_Count_Mod (D, N).Value = Want, "enumeration");
+               Assert
+                 (Is_Fox_Colorable (D, N).Value = (Want > Coloring_Count (N)),
+                  "enumerated flag");
             end;
          end loop;
       end Check;
@@ -306,22 +312,32 @@ is
    procedure Check_Boundaries;
    procedure Check_Boundaries is
       Capacity : constant Pd_Code := Closure (2, [1 .. 64 => 1]);
-      Unlink : constant Pd_Code := Closure (2, [-1, 1]);
+      Unlink   : constant Pd_Code := Closure (2, [-1, 1]);
    begin
       --  Given the last edge or a free arc, when counted, then it contributes.
       Assert (Count (Capacity, 2) = 4, "last edge");
       for N of Moduli'[2, 3, 4, 9, 25] loop
-         Assert (Fox_Coloring_Count_Mod (Unlink, N).Value = Coloring_Count (N) ** 2, "free arc");
+         Assert
+           (Fox_Coloring_Count_Mod (Unlink, N).Value = Coloring_Count (N)**2,
+            "free arc");
       end loop;
       --  Given invalid n, when called, then both APIs return the same detail.
       for N of Moduli'[0, 1, 65536, 65537, U32'Last] loop
          declare
-            R : constant Count_Results.Result := Fox_Coloring_Count_Mod (Unknot, N);
-            F : constant Boolean_Results.Result := Is_Fox_Colorable (Unknot, N);
+            R : constant Count_Results.Result :=
+              Fox_Coloring_Count_Mod (Unknot, N);
+            F : constant Boolean_Results.Result :=
+              Is_Fox_Colorable (Unknot, N);
          begin
-            Assert (not R.Has_Value and then R.Fault.Kind = Invalid_Input
-                    and then R.Fault.Name = "n" and then R.Fault.Reason = "must satisfy 2 <= n < 2^16", "bad n");
-            Assert (not F.Has_Value and then Display (F.Fault) = Display (R.Fault), "same n error");
+            Assert
+              (not R.Has_Value
+               and then R.Fault.Kind = Invalid_Input
+               and then R.Fault.Name = "n"
+               and then R.Fault.Reason = "must satisfy 2 <= n < 2^16",
+               "bad n");
+            Assert
+              (not F.Has_Value and then Display (F.Fault) = Display (R.Fault),
+               "same n error");
          end;
       end loop;
    end Check_Boundaries;
