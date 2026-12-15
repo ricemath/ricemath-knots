@@ -47,7 +47,9 @@ No result of that pending sweep is claimed here.
 The Seifert arguments use the oriented smoothing graph: every label has one incoming and one
 outgoing smoothing adjacency, so its connected components are cycles. Omitting a label's parent
 slot only prevents its outgoing union; other roots may still point to that label because `find`
-returns an out-of-range label unchanged. At fewer than 64 crossings both altered arrays still
+returns an out-of-range label unchanged. Each label occurs once as a left endpoint, so its
+parent is still itself when its union is processed; only the missing labels lose updates.
+At fewer than 64 crossings both altered arrays still
 contain every used label. At 64 crossings labels 127 and 128 lie consecutively on one original
 component. They meet at a crossing, where the two oriented smoothing arcs belong to distinct
 Seifert circles: if one planar circle contained both arcs, its orientation around the complementary
