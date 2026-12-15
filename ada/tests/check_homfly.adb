@@ -14,9 +14,7 @@ package body Check_Homfly is
    package B is new K.Braids;
    package M is new K.Moves;
    package H is new K.Homfly;
-   use K;
-   use B;
-   use H;
+   use K, B, H;
    subtype I64 is Interfaces.Integer_64;
    use type I64;
    function Image (V : Integer) return String
