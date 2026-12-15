@@ -99,8 +99,7 @@ package body Check_Moves is
       T : Table := Read_File ("tests/fixtures/exact.tsv");
       R : Replay_Report;
    begin
-      --  Given fixture rows, when both Real instances replay, then exact values
-      --  and named errors agree. All operations are integer, with zero tolerance.
+      --  Given fixtures, when replayed, then exact values and errors agree.
       R := Replay (T, "mirror");
       Assert (R.Rows = 72 and R.Error_Rows = 6 and R.Failures = 0, "mirror");
       R := Replay (T, "seifert_circle_count");
@@ -116,8 +115,7 @@ package body Check_Moves is
       Assert (R.Rows > 0 and R.Failures = 0, "kink count replay");
       R := Replay (T, "remove_kinks");
       Assert (R.Rows > 0 and R.Failures = 0, "remove kinks replay");
-      --  Given six braid closures and the unknot, when mirrored twice, then the
-      --  diagram returns and writhe and linking numbers negate on one mirror.
+      --  Given diagrams, when mirrored twice, then they return.
       for P of Cases loop
          Assert (Mirror (Mirror (P)) = P, "mirror involution");
          Assert (D.Writhe (Mirror (P)) = -D.Writhe (P), "mirror writhe");
@@ -136,8 +134,7 @@ package body Check_Moves is
          Assert
            (not Switched (P, Crossing_Count (P)).Has_Value, "switch index");
       end loop;
-      --  Given closed braids, when smoothed at every crossing, then the number
-      --  of Seifert circles equals the strand count and negated words mirror.
+      --  Given braid closures, when smoothed, then circle counts match.
       for N in 2 .. 4 loop
          declare
             W : constant Integer_Array :=
