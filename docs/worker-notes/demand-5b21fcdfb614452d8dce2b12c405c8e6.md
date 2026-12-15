@@ -34,3 +34,4 @@ Excel checks passed. Gate reached XLL harness but Wine could not create its serv
 Gate retry with writable Wine runtime is progressing; all 107 prerequisite tests and the core checks pass again. Repository changes remain limited to release workflow validation and the work record.
 - 2026-12-15T01:59:30Z launcher: no commit for 60 s; 1429 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-5b21fcdfb614452d8dce2b12c405c8e6.md.
 With all three environment adjustments in place, gate again passed core, Go, and Ada checks; Perl lint is progressing without failures.
+Perl formatting passed again; repeated distribution and invariant tests are running without reported failures.
