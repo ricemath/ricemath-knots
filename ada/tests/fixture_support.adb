@@ -109,20 +109,17 @@ is
       for Part of Split (Text, ';') loop
          declare
             Token : constant String := To_String (Part);
-            First : Positive := Token'First;
          begin
-            --  TSV integers have decimal digits, without underscores or bases.
+            --  Accept decimal digits with one optional leading sign.
             if Token'Length = 0 then
                raise Constraint_Error;
             end if;
-            if Token (First) = '-' or else Token (First) = '+' then
-               First := First + 1;
-            end if;
-            if First > Token'Last then
-               raise Constraint_Error;
-            end if;
-            for I in First .. Token'Last loop
-               if Token (I) not in '0' .. '9' then
+            for I in Token'Range loop
+               if Token (I) not in '0' .. '9'
+                 and then not (I = Token'First
+                               and Token'Length > 1
+                               and Token (I) in '-' | '+')
+               then
                   raise Constraint_Error;
                end if;
             end loop;
@@ -135,24 +132,10 @@ is
          raise Fixture_Error with "bad exact integer vector: " & Text;
    end Exact;
 
-   function Error_OK (Expected : String; Got : Outcome) return Boolean is
-      Prefix : constant String := "InvalidInput:";
-   begin
-      if Expected = "NoValue" then
-         return Got.Status = No_Value;
-      elsif Expected'Length >= Prefix'Length
-        and then Expected
-                   (Expected'First .. Expected'First + Prefix'Length - 1)
-                 = Prefix
-      then
-         return
-           Got.Status = Invalid_Input
-           and then To_String (Got.Name)
-                    = Expected
-                        (Expected'First + Prefix'Length .. Expected'Last);
-      end if;
-      return False;
-   end Error_OK;
+   function Error_OK (Expected : String; Got : Outcome) return Boolean
+   is ((Expected = "NoValue" and Got.Status = No_Value)
+       or else (Got.Status = Invalid_Input
+                and then Expected = "InvalidInput:" & To_String (Got.Name)));
 
    procedure Check_Row
      (Data : Table; Item : Row; Got : Outcome; Result : in out Report)

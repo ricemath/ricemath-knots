@@ -14,165 +14,115 @@ is
    use type Strings.Vector;
    use type Rows.Vector;
    use type Integers.Vector;
-
+   LF      : constant Character := Ada.Characters.Latin_1.LF;
+   Scratch : constant String := "target/ada/reader-test.tsv";
+   Header  : constant String := "function|case|error|o|x" & LF;
    procedure Write (Text : String);
    procedure Reject (Text : String; Line : String);
-   function Evaluate (Item : Row) return Outcome;
    procedure Reject_Integer (Text : String);
-   Tab     : constant Character := Ada.Characters.Latin_1.HT;
-   Scratch : constant String := "target/ada/reader-test.tsv";
-
+   function Evaluate (Item : Row) return Outcome;
    procedure Write (Text : String) is
       File : Ada.Text_IO.File_Type;
    begin
       Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Scratch);
-      Ada.Text_IO.Put (File, Text);
-      Ada.Text_IO.Close (File);
-   end Write;
-
-   procedure Reject (Text : String; Line : String) is
-      Accepted : Boolean := False;
-   begin
-      Write (Text);
-      begin
-         declare
-            T : constant Table := Read (Scratch);
-            pragma Unreferenced (T);
-         begin
-            Accepted := True;
-         end;
-      exception
-         when E : Fixture_Error =>
-            Assert
-              (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), "line " & Line)
-               > 0,
-               "bad row must name its physical line");
-      end;
-      Assert (not Accepted, "bad fixture accepted");
-   end Reject;
-
-   procedure Reject_Integer (Text : String) is
-      Accepted : Boolean := False;
-   begin
-      begin
-         declare
-            Values : constant Integers.Vector := Exact (Text);
-            pragma Unreferenced (Values);
-         begin
-            Accepted := True;
-         end;
-      exception
-         when Fixture_Error =>
-            null;
-      end;
-      Assert (not Accepted, "invalid decimal accepted: " & Text);
-   end Reject_Integer;
-
-   procedure Check_Reader (Test : in out Case_Type) is
-      pragma Unreferenced (Test);
-      LF       : constant Character := Ada.Characters.Latin_1.LF;
-      CR       : constant Character := Ada.Characters.Latin_1.CR;
-      T        : constant Table := Read ("tests/fixtures/exact.tsv");
-      G        : constant Table := Read ("go/testdata/fixtures/exact.tsv");
-      File     : Ada.Text_IO.File_Type;
-      Expected : Natural := 0;
-   begin
-      --  Given both fixture copies, when read, then all rows agree.
-      --  Go TestFixtureRead independently checks this generator row count.
-      Assert (T.Columns = G.Columns and T.Rows = G.Rows, "Go fixture copy");
-      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/fixtures/exact.tsv");
-      while not Ada.Text_IO.End_Of_File (File) loop
-         declare
-            Line : constant String := Ada.Text_IO.Get_Line (File);
-            Mark : constant Natural := Ada.Strings.Fixed.Index (Line, "; ");
-            Last : constant Natural := Ada.Strings.Fixed.Index (Line, " rows");
-         begin
-            if Line'Length >= 7 and then Line (1 .. 7) = "# file:" then
-               Expected := Natural'Value (Line (Mark + 2 .. Last - 1));
-            end if;
-         end;
+      for C of Text loop
+         Ada.Text_IO.Put
+           (File, (if C = '|' then Ada.Characters.Latin_1.HT else C));
       end loop;
       Ada.Text_IO.Close (File);
+   end Write;
+   procedure Reject (Text : String; Line : String) is
+   begin
+      Write (Text);
+      declare
+         T : constant Table := Read (Scratch);
+         pragma Unreferenced (T);
+      begin
+         Assert (False, "bad fixture accepted");
+      end;
+   exception
+      when E : Fixture_Error =>
+         Assert
+           (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), "line " & Line)
+            > 0,
+            "bad row must name its physical line");
+   end Reject;
+   procedure Reject_Integer (Text : String) is
+      Values : Integers.Vector;
+   begin
+      Values := Exact (Text);
+      Assert (False, "invalid decimal accepted: " & Text);
+   exception
+      when Fixture_Error =>
+         null;
+   end Reject_Integer;
+   procedure Check_Reader (Test : in out Case_Type) is
+      pragma Unreferenced (Test);
+      T  : constant Table := Read ("tests/fixtures/exact.tsv");
+      G  : constant Table := Read ("go/testdata/fixtures/exact.tsv");
+      CR : constant Character := Ada.Characters.Latin_1.CR;
+      type Bounds is array (Boolean) of Integer_Value;
+   begin
+      --  Given both fixture copies, when read, then all rows agree.
+      --  Go TestFixtureRead independently checks the generated row count.
+      Assert (T.Columns = G.Columns and T.Rows = G.Rows, "Go fixture copy");
       Assert
-        (Expected > 0 and then Natural (T.Rows.Length) = Expected,
-         "generator row count, also checked by the Go reader");
-      Assert (Column (T, "function") = 1, "named column");
-      --  Given CRLF, comments and empty fields, when read, then text survives.
+        (not T.Rows.Is_Empty and Column (T, "function") = 1, "named column");
       Write
         ("# comment"
          & CR
          & LF
-         & "a"
-         & Tab
-         & "b"
+         & "a|b"
          & CR
          & LF
-         & "nan"
-         & Tab
+         & "nan|"
          & CR
          & LF
          & "# skipped"
          & LF
-         & "inf"
-         & Tab
-         & "-inf");
+         & "inf|-inf");
       declare
-         Small : constant Table := Read (Scratch);
+         S : constant Table := Read (Scratch);
       begin
-         Assert (Small.Rows.Length = 2, "final line without newline");
-         Assert (Field (Small.Rows.First_Element, 2) = "", "empty field");
-         Assert (Field (Small.Rows.First_Element, 1) = "nan", "NaN text");
-         Assert (Field (Small.Rows.Last_Element, 2) = "-inf", "infinity text");
-         Assert (Small.Rows.Last_Element.Line = 5, "physical line");
+         Assert (S.Rows.Length = 2, "final line without newline");
+         Assert (Field (S.Rows.First_Element, 2) = "", "empty field");
+         Assert (Field (S.Rows.First_Element, 1) = "nan", "NaN text");
+         Assert (Field (S.Rows.Last_Element, 1) = "inf", "positive infinity");
+         Assert (Field (S.Rows.Last_Element, 2) = "-inf", "negative infinity");
+         Assert (S.Rows.Last_Element.Line = 5, "physical line");
       end;
-      Reject ("# comment" & LF & "a" & Tab & "b" & LF & "x", "3");
-      Reject ("a" & LF & "x" & Tab & "y", "2");
+      Reject ("# comment" & LF & "a|b" & LF & "x", "3");
+      Reject ("a" & LF & "x|y", "2");
       Reject ("# comment" & LF, "2");
       Reject (String'(1 => LF), "1");
       Assert (Exact ("-").Is_Empty, "absent exact vector");
       Assert (Exact ("-4;5") = Exact ("-04;+5"), "integer comparison");
-      Assert
-        (Exact
-           (Ada.Strings.Fixed.Trim
-              (Integer_Value'Image (Integer_Value'First), Ada.Strings.Both))
-           .Length
-         = 1,
-         "signed 128-bit minimum");
-      Assert
-        (Exact
-           (Ada.Strings.Fixed.Trim
-              (Integer_Value'Image (Integer_Value'Last), Ada.Strings.Both))
-           .Length
-         = 1,
-         "signed 128-bit maximum");
+      for Value of Bounds'(Integer_Value'First, Integer_Value'Last) loop
+         Assert
+           (Exact
+              (Ada.Strings.Fixed.Trim
+                 (Integer_Value'Image (Value), Ada.Strings.Both))
+              .Length
+            = 1,
+            "signed 128-bit bounds");
+      end loop;
    end Check_Reader;
-
    function Evaluate (Item : Row) return Outcome is
       Name : constant String := Field (Item, 2);
    begin
       if Name = "invalid" then
          return
-           (Status => Invalid_Input,
-            Name   => To_Unbounded_String ("pd"),
-            Values => <>);
+           (Invalid_Input, To_Unbounded_String ("pd"), Integers.Empty_Vector);
       elsif Name = "limit" then
          return (Status => No_Value, others => <>);
       else
          return (Success, Null_Unbounded_String, Exact ("7"));
       end if;
    end Evaluate;
-
    procedure Check_Guards (Test : in out Case_Type) is
       pragma Unreferenced (Test);
-      LF     : constant Character := Ada.Characters.Latin_1.LF;
-      Header : constant String :=
-        "function" & Tab & "case" & Tab & "error" & Tab & "o" & Tab & "x" & LF;
-      function Line (Name, Error, O, X : String) return String;
-      function Line (Name, Error, O, X : String) return String
-      is ("f" & Tab & Name & Tab & Error & Tab & O & Tab & X & LF);
    begin
-      --  Given malformed decimals, when parsed, then each is rejected.
       Reject_Integer ("");
       Reject_Integer (";");
       Reject_Integer ("1;");
@@ -184,29 +134,31 @@ is
       Reject_Integer ("+");
       Reject_Integer ("170141183460469231731687303715884105728");
       Reject_Integer ("-170141183460469231731687303715884105729");
-      --  Given wrong error kinds or names, when replayed, then all fail.
       Write
         (Header
-         & Line ("invalid", "InvalidInput:roles", "-", "-")
-         & Line ("limit", "InvalidInput:pd", "-", "-")
-         & Line ("invalid", "NoValue", "-", "-")
-         & Line ("good", "NoValue", "-", "-")
-         & Line ("limit", "-", "7", "-")
-         & Line ("good", "-", "7", "-")
-         & Line ("limit", "unknown", "-", "-"));
+         & "f|invalid|InvalidInput:roles|-|-"
+         & LF
+         & "f|limit|InvalidInput:pd|-|-"
+         & LF
+         & "f|invalid|NoValue|-|-"
+         & LF
+         & "f|good|NoValue|-|-"
+         & LF
+         & "f|limit|-|7|-"
+         & LF
+         & "f|good|-|7|-"
+         & LF
+         & "f|limit|unknown|-|-"
+         & LF);
       declare
-         R : constant Report := Replay (Read (Scratch), "f", Evaluate'Access);
+         T     : constant Table := Read (Scratch);
+         R     : constant Report := Replay (T, "f", Evaluate'Access);
+         Index : Positive;
+         pragma Unreferenced (Index);
       begin
          Assert
            (R.Rows = 7 and R.Failures.Length = 6 and R.X_Rows = 0,
             "error guards and absent X");
-      end;
-      --  Given an unknown column, when requested, then fail explicitly.
-      declare
-         T     : constant Table := Read (Scratch);
-         Index : Positive;
-         pragma Unreferenced (Index);
-      begin
          Index := Column (T, "missing");
          Assert (False, "unknown column accepted");
       exception
@@ -214,40 +166,17 @@ is
             null;
       end;
    end Check_Guards;
-
    procedure Check_Replay (Test : in out Case_Type) is
       pragma Unreferenced (Test);
-      LF     : constant Character := Ada.Characters.Latin_1.LF;
-      Header : constant String :=
-        "function" & Tab & "case" & Tab & "error" & Tab & "o" & Tab & "x" & LF;
-      Good   : constant String :=
-        "f" & Tab & "good" & Tab & "-" & Tab & "7" & Tab & "7" & LF;
-      Bad    : constant String :=
-        "f" & Tab & "wrong" & Tab & "-" & Tab & "8" & Tab & "9" & LF;
+      Good : constant String := "f|good|-|7|7" & LF;
    begin
       --  Given exact and error rows, when replayed, then check both routes.
       Write
         (Header
          & Good
-         & "f"
-         & Tab
-         & "invalid"
-         & Tab
-         & "InvalidInput:pd"
-         & Tab
-         & "-"
-         & Tab
-         & "-"
+         & "f|invalid|InvalidInput:pd|-|-"
          & LF
-         & "f"
-         & Tab
-         & "limit"
-         & Tab
-         & "NoValue"
-         & Tab
-         & "-"
-         & Tab
-         & "-");
+         & "f|limit|NoValue|-|-");
       declare
          R : constant Report := Replay (Read (Scratch), "f", Evaluate'Access);
       begin
@@ -260,7 +189,7 @@ is
          Finish (R);
       end;
       --  Given changed O and X, when replayed, then collect both failures.
-      Write (Header & Bad & Good);
+      Write (Header & "f|wrong|-|8|9" & LF & Good);
       declare
          T       : constant Table := Read (Scratch);
          R       : constant Report := Replay (T, "f", Evaluate'Access);
@@ -273,20 +202,18 @@ is
               (To_String (R.Failures.First_Element), "line 2")
             > 0,
             "replay failure names line");
-         begin
-            Finish (R);
-            Assert (False, "failed replay accepted");
-         exception
-            when E : Fixture_Error =>
-               Assert
-                 (Ada.Strings.Fixed.Index
-                    (Ada.Exceptions.Exception_Message (E), "route O")
-                  > 0
-                  and then Ada.Strings.Fixed.Index
-                             (Ada.Exceptions.Exception_Message (E), "route X")
-                           > 0,
-                  "all failed rows reported");
-         end;
+         Finish (R);
+         Assert (False, "failed replay accepted");
+      exception
+         when E : Fixture_Error =>
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "route O")
+               > 0
+               and then Ada.Strings.Fixed.Index
+                          (Ada.Exceptions.Exception_Message (E), "route X")
+                        > 0,
+               "all failed rows reported");
       end;
    end Check_Replay;
 end Fixture_Tests;
