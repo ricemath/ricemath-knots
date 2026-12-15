@@ -1,5 +1,3 @@
-with Interfaces;
-
 package body Ricemath_Knots.Moves
   with SPARK_Mode => On
 is
