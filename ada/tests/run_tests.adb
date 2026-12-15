@@ -1,6 +1,7 @@
 with Check_Alexander_Braids;
 with Check_Colorings;
 with Check_Diagram;
+with Check_Moves;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Caller;
@@ -266,9 +267,13 @@ procedure Run_Tests is
    procedure Colors_Long is new Check_Colorings (Long_Float);
    procedure Diagram_Float is new Check_Diagram (Float);
    procedure Diagram_Long is new Check_Diagram (Long_Float);
+   procedure Moves_Float is new Check_Moves (Float);
+   procedure Moves_Long is new Check_Moves (Long_Float);
    procedure Check_Modules (Test : in out Case_Type);
    procedure Check_Modules (Test : in out Case_Type) is
    begin
+      Moves_Float (Test);
+      Moves_Long (Test);
       Diagram_Float (Test);
       Diagram_Long (Test);
       Modules_Float (Test);
