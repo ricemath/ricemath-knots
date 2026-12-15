@@ -31,7 +31,7 @@ is
       V (N) := Integer'Value (S (First .. S'Last));
       return V (0 .. N);
    end Numbers;
-   function Failed (E : Error) return Replay_Value is
+   function Failed (E : K.Error) return Replay_Value is
      (To_Unbounded_String ("-"), To_Unbounded_String
        (if E.Kind = No_Value then "NoValue" else "InvalidInput:" & E.Name));
    function Evaluate (F : Row) return Replay_Value is

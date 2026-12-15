@@ -1,5 +1,6 @@
 package body Ricemath_Knots.Braids with SPARK_Mode => On is
    use type Interfaces.Unsigned_64;
+   use type Interfaces.Integer_8;
    function Bad (Reason : String) return Pd_Results.Result is
      (False, Invalid_Input, 9, Reason'Length,
       (Invalid_Input, 9, Reason'Length, Reason, "crossings"));
@@ -164,8 +165,8 @@ package body Ricemath_Knots.Braids with SPARK_Mode => On is
       end loop;
       for P in 1 .. B.Strands loop
          if not Touched (P) then
-            return (False, Invalid_Input, 1, 52,
-              (Invalid_Input, 1, 52, "every strand position must take part in a letter", "b"));
+            return (False, Invalid_Input, 1, 48,
+              (Invalid_Input, 1, 48, "every strand position must take part in a letter", "b"));
          end if;
       end loop;
       for X in 0 .. B.Length - 1 loop
