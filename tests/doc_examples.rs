@@ -435,6 +435,7 @@ fn check(n: usize) {
     assert_eq!(got, expected(n), "printed result of README example {n}");
 }
 
+#[rustfmt::skip]
 #[test]
 fn readme_example_0() -> Result<(), ricemath_knots::Error> {
     use ricemath_knots::{
