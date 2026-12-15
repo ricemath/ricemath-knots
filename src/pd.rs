@@ -923,6 +923,29 @@ mod mutant_tests {
     }
 
     #[test]
+    fn direction_rejects_reversed_underpass() {
+        // Given two edges, when traversed into an outgoing underpass, then orientation fails.
+        let cr = [[1, 2, 2, 1]];
+        let occ = occurrences(&cr).unwrap();
+        assert_eq!(direction(&cr, &occ, 1, 3).unwrap(), None);
+        let cr = [[2, 1, 1, 2]];
+        let occ = occurrences(&cr).unwrap();
+        assert_eq!(direction(&cr, &occ, 1, 2).unwrap(), None);
+    }
+
+    #[test]
+    fn face_rotation_and_assignment_wrap_darts() {
+        // Given a planar kink, when its darts are walked, then all three faces are counted.
+        let cr = [[1, 1, 2, 2]];
+        let occ = occurrences(&cr).unwrap();
+        assert_eq!(super::faces(&cr, &occ), 3);
+        let mut head = [super::NONE; super::MAX_EDGES + 1];
+        super::assign(&cr, &occ, &mut head, 1, 0);
+        assert_eq!(head.get(1), Some(&0));
+        assert_eq!(head.get(2), Some(&3));
+    }
+
+    #[test]
     fn zero_incoming_id_is_rejected_before_relabeling() {
         let roles = [Roles {
             under_in: 0,
