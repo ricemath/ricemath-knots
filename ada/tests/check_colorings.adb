@@ -110,6 +110,7 @@ is
    is (Braid_Closure (New_Braid (Strands, Letters).Value).Value);
    function Count (D : Pd_Code; N : U32) return Coloring_Count
    is (Fox_Coloring_Count (D, N).Value);
+   procedure Check_Refused (N : U32; Prime_Only : Boolean);
    procedure Check_Refused (N : U32; Prime_Only : Boolean) is
       R      : constant Count_Results.Result :=
         (if Prime_Only
