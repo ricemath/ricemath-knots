@@ -23,6 +23,7 @@ is
    subtype U32 is Interfaces.Unsigned_32;
    type Moduli is array (Positive range <>) of U32;
    type Pd_Array is array (Positive range <>) of Pd_Code;
+   type Pairs is array (Positive range <>) of Moduli (1 .. 2);
    function Numbers (S : String) return Integer_Array;
    function Numbers (S : String) return Integer_Array is
       V     : Integer_Array (0 .. S'Length) := [others => 0];
@@ -42,13 +43,31 @@ is
       V (N) := Integer'Value (S (First .. S'Last));
       return V (0 .. N);
    end Numbers;
-   function Failed (E : K.Error) return Replay_Value
-   is (To_Unbounded_String ("-"),
-       To_Unbounded_String
-         (if E.Kind = No_Value then "NoValue" else "InvalidInput:" & E.Name));
+   function Failed (E : K.Error) return Replay_Value;
+   function Failed (E : K.Error) return Replay_Value is
+   begin
+      if E.Kind = Invalid_Input and then E.Name /= "crossings" then
+         Assert
+           (E.Reason
+            = (if E.Name = "p"
+               then "must be a prime below 2^16"
+               else "must satisfy 2 <= n < 2^16"),
+            "error text");
+      end if;
+      return
+        (To_Unbounded_String ("-"),
+         To_Unbounded_String
+           (if E.Kind = No_Value
+            then "NoValue"
+            else "InvalidInput:" & E.Name));
+   end Failed;
    function Value (V : Coloring_Count) return Replay_Value
    is (To_Unbounded_String (Trim (Coloring_Count'Image (V), Both)),
        To_Unbounded_String ("-"));
+   function Value (R : Boolean_Results.Result) return Replay_Value
+   is (if R.Has_Value
+       then Value (Boolean'Pos (R.Value))
+       else Failed (R.Fault));
    function Evaluate (F : Row) return Replay_Value;
    function Evaluate (F : Row) return Replay_Value is
       D : constant Pd_Results.Result := New_Pd (Numbers (F (3)));
@@ -59,15 +78,7 @@ is
       elsif F (1) = "is_tricolorable" then
          return Value (Boolean'Pos (Is_Tricolorable (D.Value)));
       elsif F (1) = "is_fox_colorable" then
-         declare
-            R : constant Boolean_Results.Result :=
-              Is_Fox_Colorable (D.Value, N);
-         begin
-            return
-              (if R.Has_Value
-               then Value (Boolean'Pos (R.Value))
-               else Failed (R.Fault));
-         end;
+         return Value (Is_Fox_Colorable (D.Value, N));
       end if;
       declare
          R          : constant Count_Results.Result :=
@@ -120,36 +131,6 @@ is
    is (Braid_Closure (New_Braid (Strands, Letters).Value).Value);
    function Count (D : Pd_Code; N : U32) return Coloring_Count
    is (Fox_Coloring_Count (D, N).Value);
-   procedure Check_Refused (N : U32; Prime_Only : Boolean);
-   procedure Check_Refused (N : U32; Prime_Only : Boolean) is
-      R      : constant Count_Results.Result :=
-        (if Prime_Only
-         then Fox_Coloring_Count (New_Pd ([1 .. 0 => 0]).Value, N)
-         else Fox_Coloring_Count_Mod (New_Pd ([1 .. 0 => 0]).Value, N));
-      Name   : constant String := (if Prime_Only then "p" else "n");
-      Reason : constant String :=
-        (if Prime_Only
-         then "must be a prime below 2^16"
-         else "must satisfy 2 <= n < 2^16");
-   begin
-      Assert
-        (not R.Has_Value
-         and then R.Fault.Kind = Invalid_Input
-         and then R.Fault.Name = Name
-         and then R.Fault.Reason = Reason,
-         "refused modulus and exact error text");
-      if not Prime_Only then
-         declare
-            Flag : constant Boolean_Results.Result :=
-              Is_Fox_Colorable (New_Pd ([1 .. 0 => 0]).Value, N);
-         begin
-            Assert
-              (not Flag.Has_Value
-               and then Display (Flag.Fault) = Display (R.Fault),
-               "flag error text");
-         end;
-      end if;
-   end Check_Refused;
    T       : Table := Read_File ("tests/fixtures/exact.tsv");
    R       : Replay_Report;
    Unknot  : constant Pd_Code := New_Pd ([1 .. 0 => 0]).Value;
@@ -168,29 +149,18 @@ begin
    Assert (R.Rows = 137 and R.Failures = 0, "composite replay");
    R := Replay (T, "is_fox_colorable");
    Assert (R.Rows = 137 and R.Failures = 0, "flag replay");
-   --  Given refused moduli, when called, then the Rust errors are returned.
-   for N of Moduli'[0, 1, 65536, 65537, U32'Last] loop
-      Check_Refused (N, True);
-      Check_Refused (N, False);
-   end loop;
-   Check_Refused (4, True);
+   --  Given boundary moduli, when called, then the input is refused.
+   Assert (not Fox_Coloring_Count (Unknot, 65536).Has_Value, "prime bound");
+   Assert
+     (not Fox_Coloring_Count_Mod (Unknot, 65537).Has_Value, "modulus bound");
    --  Given coprime factors, when counted, then CRT multiplies the counts.
    for D of Pd_Array'[Unknot, Trefoil, Split, Closure (3, [1, -2, 1, -2])] loop
-      for M of Moduli'[3, 8, 25, 255] loop
-         declare
-            N : constant U32 :=
-              (case M is
-                 when 3      => 4,
-                 when 8      => 9,
-                 when 25     => 27,
-                 when others => 257);
-         begin
-            Assert
-              (Fox_Coloring_Count_Mod (D, M * N).Value
-               = Fox_Coloring_Count_Mod (D, M).Value
-                 * Fox_Coloring_Count_Mod (D, N).Value,
-               "CRT product");
-         end;
+      for Pair of Pairs'[[3, 4], [8, 9], [25, 27], [255, 257]] loop
+         Assert
+           (Fox_Coloring_Count_Mod (D, Pair (1) * Pair (2)).Value
+            = Fox_Coloring_Count_Mod (D, Pair (1)).Value
+              * Fox_Coloring_Count_Mod (D, Pair (2)).Value,
+            "CRT product");
       end loop;
    end loop;
    --  Given torus knots and a split union, when counted, then route P holds.

@@ -268,15 +268,9 @@ procedure Run_Tests is
    begin
       Modules_Float (Test);
       Modules_Long (Test);
-
-   end Check_Modules;
-
-   procedure Check_Colors (Test : in out Case_Type);
-   procedure Check_Colors (Test : in out Case_Type) is
-   begin
       Colors_Float (Test);
       Colors_Long (Test);
-   end Check_Colors;
+   end Check_Modules;
 
    package Caller is new AUnit.Test_Caller (Case_Type);
 
@@ -297,10 +291,8 @@ procedure Run_Tests is
         (Caller.Create
            ("All fixture replay routes", Check_All_Replays'Access));
       Result.Add_Test
-        (Caller.Create ("Alexander and braids", Check_Modules'Access));
-      Result.Add_Test
         (Caller.Create
-           ("Colorings Float and Long_Float", Check_Colors'Access));
+           ("Alexander, braids and colorings", Check_Modules'Access));
       return Result;
    end Suite;
 
