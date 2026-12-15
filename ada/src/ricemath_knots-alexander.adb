@@ -15,6 +15,7 @@ is
    is (A * B mod P);
    function Sub (A, B : Wide) return Wide
    is ((A + P - B mod P) mod P);
+   function Inverse (V : Wide) return Wide;
    function Inverse (V : Wide) return Wide is
       Base  : Wide := V mod P;
       Power : Wide := P - 2;
@@ -29,6 +30,7 @@ is
       end loop;
       return R;
    end Inverse;
+   function Det (Input : Matrix; N : Natural) return Wide;
    function Det (Input : Matrix; N : Natural) return Wide is
       M                          : Matrix := Input;
       R                          : Wide := 1;
@@ -63,6 +65,7 @@ is
       end loop;
       return R;
    end Det;
+   function Arcs (Pd : Pd_Code) return Arc_Map;
    function Arcs (Pd : Pd_Code) return Arc_Map is
       Starts  : array (Natural range 0 .. 40) of Boolean := [others => False];
       Next, R : Arc_Map := [others => 0];
@@ -90,9 +93,11 @@ is
       end loop;
       return R;
    end Arcs;
+   function Sample (Pd : Pd_Code; Arc : Arc_Map; T : Wide) return Wide;
    function Sample (Pd : Pd_Code; Arc : Arc_Map; T : Wide) return Wide is
       M : Matrix := [others => [others => 0]];
       N : constant Natural := Pd.Count - 1;
+      procedure Add (X : Natural; E : Edge_Label; V : Wide);
       procedure Add (X : Natural; E : Edge_Label; V : Wide) is
          C : constant Natural := Arc (Natural (E));
       begin
@@ -112,6 +117,7 @@ is
       end loop;
       return Det (M, N);
    end Sample;
+   function Normalize (C : Vector) return Poly_Results.Result;
    function Normalize (C : Vector) return Poly_Results.Result is
       Values   : array (Natural range 0 .. 19) of Long_Long_Integer;
       Sum      : Long_Long_Integer := 0;

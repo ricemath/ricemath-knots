@@ -86,6 +86,7 @@ is
             (if Occ (Label (D), 0) = D
              then Occ (Label (D), 1)
              else Occ (Label (D), 0)));
+      function Root (X : Natural) return Natural;
       function Root (X : Natural) return Natural is
          R : Natural := X;
       begin
@@ -94,6 +95,7 @@ is
          end loop;
          return R;
       end Root;
+      function Direction (M, H0 : Natural) return Integer;
       function Direction (M, H0 : Natural) return Integer is
          E                  : Natural := M;
          H                  : Natural := H0;
