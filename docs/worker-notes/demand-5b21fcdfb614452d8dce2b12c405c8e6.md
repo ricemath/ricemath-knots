@@ -15,3 +15,4 @@ Retry is progressing through the cached test suites with no validation failures;
 Writable temporary cache resolved the Go tool failure: staticcheck and golangci-lint report zero issues. Gate is running Go race tests and benchmarks.
 - 2026-12-15T01:44:20Z launcher: no commit for 60 s; 518 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-5b21fcdfb614452d8dce2b12c405c8e6.md.
 Go race tests and benchmarks passed; gate is checking cross-platform Go builds.
+Go race tests, benchmarks, and cross builds passed. Gate now stopped at its isolated Go module copy: tar rejected the archive; investigating the local command environment without changing the gate.
