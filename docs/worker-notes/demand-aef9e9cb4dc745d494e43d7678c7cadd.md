@@ -18,3 +18,4 @@ Ada gate build, formatting, SPARK proof (11 checks), and AUnit passed; gnatcheck
 - 2026-12-15T09:50:06Z launcher: no commit for 60 s; 1515 s elapsed. Files changed so far: ada/src/ricemath_knots-braids.adb, ada/src/ricemath_knots-braids.ads, ada/src/ricemath_knots-moves.adb, ada/src/ricemath_knots-moves.ads, ada/tests/check_moves.adb, ada/tests/check_moves.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-aef9e9cb4dc745d494e43d7678c7cadd.md.
 WebAssembly replay passed. The gate is building the Python binding; consolidated prior progress paragraphs without dropping their content to retain the row's line limit.
 Python, MATLAB/Octave, WebAssembly, and Excel checks passed; the full gate is at the final XLL checks.
+The final Wine test needs a writable XDG_RUNTIME_DIR; /run/user/1000 is read-only. Rerunning the gate with a runtime directory under target/ada.
