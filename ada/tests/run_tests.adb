@@ -6,8 +6,7 @@ with Ada.Strings.Maps;
 with Ada.Strings.Unbounded;  use Ada.Strings.Unbounded;
 with Fixture_Support;        use Fixture_Support;
 with Ada.Text_IO;
-with AUnit.Assertions;
-with AUnit.Test_Caller;
+with AUnit.Assertions; with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
 with Ricemath_Knots;
 
@@ -175,7 +174,6 @@ procedure Run_Tests is
       pragma Unreferenced (Test);
       package Knots is new Ricemath_Knots (Real);
       use Knots;
-      use AUnit.Assertions;
       File  : Ada.Text_IO.File_Type;
       Found : Boolean := False;
       package Integer_Results is new Results (Integer);
