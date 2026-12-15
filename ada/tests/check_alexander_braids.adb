@@ -127,20 +127,17 @@ is
       Assert
         (Component_Count (D) = Cycles and Writhe (D) = Exponent_Sum (W),
          "closure");
-      for X in 0 .. Crossing_Count (D) - 1 loop
-         declare
-            R : constant Roles := Get_Roles (D, X);
-         begin
-            Assert
-              (Get_Roles (Mirror.Value, X)
-               = (R.Over_In,
-                  R.Over_Out,
-                  R.Under_In,
-                  R.Under_Out,
-                  not R.Positive),
-               "mirror roles");
-         end;
-      end loop;
+      Assert
+        ((for all X in 0 .. Crossing_Count (D) - 1 =>
+            Get_Roles (Mirror.Value, X).Under_In = Get_Roles (D, X).Over_In
+            and Get_Roles (Mirror.Value, X).Under_Out
+                = Get_Roles (D, X).Over_Out
+            and Get_Roles (Mirror.Value, X).Over_In = Get_Roles (D, X).Under_In
+            and Get_Roles (Mirror.Value, X).Over_Out
+                = Get_Roles (D, X).Under_Out
+            and Get_Roles (Mirror.Value, X).Positive
+                /= Get_Roles (D, X).Positive),
+         "mirror");
       if V'Length <= 63 then
          declare
             C : constant Pd_Results.Result :=

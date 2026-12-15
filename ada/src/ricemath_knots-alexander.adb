@@ -212,7 +212,10 @@ is
       for J in Work'Range loop
          if Out_C (J) not in I128 (Integer_64'First) .. I128 (Integer_64'Last)
          then
-            return Poly_Results.Unavailable ("integer overflow or capacity");
+            return
+              Poly_Results.Unavailable
+                ("the result or an intermediate value"
+                 & " does not fit the integer type");
          end if;
          Out_Poly.Coeffs (J) := Integer_64 (Out_C (J));
          if Out_C (J) /= 0 then
