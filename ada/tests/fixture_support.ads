@@ -8,8 +8,7 @@ package Fixture_Support
   with SPARK_Mode => On
 is
    use Ada.Strings.Unbounded;
-   package Strings is new
-     Ada.Containers.Indefinite_Vectors (Positive, Unbounded_String);
+   package Strings is new Ada.Containers.Indefinite_Vectors (Positive, String);
    type Row is record
       Fields : Strings.Vector;
       Line   : Positive;

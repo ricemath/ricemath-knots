@@ -16,15 +16,10 @@ is
    use type Integers.Vector;
    Scratch : constant String := "target/ada/reader-test.tsv";
    Header  : constant String := "function|case|error|o|x@";
-   procedure Contains (Text, Part : String);
    procedure Contains (Text, Part : String) is
    begin
       Assert (Ada.Strings.Fixed.Index (Text, Part) > 0, "missing " & Part);
    end Contains;
-   procedure Write (Text : String);
-   procedure Reject (Text : String; Line : String);
-   procedure Reject_Integer (Text : String);
-   function Evaluate (Item : Row) return Outcome;
    procedure Write (Text : String) is
       File : Ada.Text_IO.File_Type;
    begin
@@ -55,6 +50,7 @@ is
    end Reject;
    procedure Reject_Integer (Text : String) is
       Values : Integers.Vector;
+      pragma Unreferenced (Values);
    begin
       Values := Exact (Text);
       Assert (False, "invalid decimal accepted: " & Text);
@@ -175,7 +171,7 @@ is
       begin
          Assert (R.Rows = 2 and R.Failures.Length = 2, "both routes reject");
          Assert (not Missing.Failures.Is_Empty, "missing function rejects");
-         Contains (To_String (R.Failures.First_Element), "line 2");
+         Contains (R.Failures.First_Element, "line 2");
          Finish (R);
          Assert (False, "failed replay accepted");
       exception

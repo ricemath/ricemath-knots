@@ -8,13 +8,6 @@ is
    use type Ada.Containers.Count_Type;
    use type Integers.Vector;
 
-   function Split (Text : String; Separator : Character) return Strings.Vector;
-   function Location (Path : String; Line : Positive) return String;
-   procedure Add_Line (Data : in out Table; Text : String; Line : Positive);
-   function Error_OK (Expected : String; Got : Outcome) return Boolean;
-   procedure Check_Row
-     (Data : Table; Item : Row; Got : Outcome; Result : in out Report);
-
    function Split (Text : String; Separator : Character) return Strings.Vector
    is
       Result : Strings.Vector;
@@ -22,11 +15,11 @@ is
    begin
       for I in Text'Range loop
          if Text (I) = Separator then
-            Result.Append (To_Unbounded_String (Text (Start .. I - 1)));
+            Result.Append (Text (Start .. I - 1));
             Start := I + 1;
          end if;
       end loop;
-      Result.Append (To_Unbounded_String (Text (Start .. Text'Last)));
+      Result.Append (Text (Start .. Text'Last));
       return Result;
    end Split;
 
@@ -90,7 +83,7 @@ is
    function Column (Data : Table; Name : String) return Positive is
    begin
       for I in Data.Columns.First_Index .. Data.Columns.Last_Index loop
-         if To_String (Data.Columns (I)) = Name then
+         if Data.Columns (I) = Name then
             return I;
          end if;
       end loop;
@@ -98,7 +91,7 @@ is
    end Column;
 
    function Field (Item : Row; Index : Positive) return String
-   is (To_String (Item.Fields (Index)));
+   is (Item.Fields (Index));
 
    function Exact (Text : String) return Integers.Vector is
       Result : Integers.Vector;
@@ -106,25 +99,21 @@ is
       if Text = "-" then
          return Result;
       end if;
-      for Part of Split (Text, ';') loop
-         declare
-            Token : constant String := To_String (Part);
-         begin
-            --  Accept decimal digits with one optional leading sign.
-            if Token'Length = 0 then
+      for Token of Split (Text, ';') loop
+         --  Accept decimal digits with one optional leading sign.
+         if Token'Length = 0 then
+            raise Constraint_Error;
+         end if;
+         for I in Token'Range loop
+            if Token (I) not in '0' .. '9'
+              and then not (I = Token'First
+                            and Token'Length > 1
+                            and Token (I) in '-' | '+')
+            then
                raise Constraint_Error;
             end if;
-            for I in Token'Range loop
-               if Token (I) not in '0' .. '9'
-                 and then not (I = Token'First
-                               and Token'Length > 1
-                               and Token (I) in '-' | '+')
-               then
-                  raise Constraint_Error;
-               end if;
-            end loop;
-            Result.Append (Integer_Value'Value (Token));
-         end;
+         end loop;
+         Result.Append (Integer_Value'Value (Token));
       end loop;
       return Result;
    exception
@@ -145,11 +134,9 @@ is
         Location (To_String (Data.Name), Item.Line)
         & " case="
         & Field (Item, Column (Data, "case"));
-      procedure Fail (Reason : String);
-
       procedure Fail (Reason : String) is
       begin
-         Result.Failures.Append (To_Unbounded_String (At_Row & ": " & Reason));
+         Result.Failures.Append (At_Row & ": " & Reason);
       end Fail;
    begin
       if Want /= "-" then
@@ -160,23 +147,15 @@ is
       elsif Got.Status /= Success then
          Fail ("expected a value");
       else
-         for Route of String'("ox") loop
-            declare
-               Text : constant String := Field (Item, Column (Data, [Route]));
-            begin
-               if Route = 'o' or else Text /= "-" then
-                  if Route = 'x' then
-                     Result.X_Rows := Result.X_Rows + 1;
-                  end if;
-                  if Got.Values /= Exact (Text) then
-                     Fail
-                       ("route "
-                        & (if Route = 'o' then "O" else "X")
-                        & " differs");
-                  end if;
-               end if;
-            end;
-         end loop;
+         if Got.Values /= Exact (Field (Item, Column (Data, "o"))) then
+            Fail ("route O differs");
+         end if;
+         if Field (Item, Column (Data, "x")) /= "-" then
+            Result.X_Rows := Result.X_Rows + 1;
+            if Got.Values /= Exact (Field (Item, Column (Data, "x"))) then
+               Fail ("route X differs");
+            end if;
+         end if;
       end if;
    end Check_Row;
 
@@ -208,7 +187,7 @@ is
          end if;
       end loop;
       if Result.Rows = 0 then
-         Result.Failures.Append (To_Unbounded_String ("no rows of " & Name));
+         Result.Failures.Append ("no rows of " & Name);
       end if;
       return Result;
    end Replay;
