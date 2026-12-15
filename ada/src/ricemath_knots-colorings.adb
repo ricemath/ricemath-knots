@@ -15,8 +15,6 @@ is
    type Open_Edges is array (Natural range 0 .. 128) of Boolean;
    Overflow_Text : constant String :=
      "the result or an intermediate value does not fit the integer type";
-   function Good (V : Coloring_Count) return Count_Results.Result
-   is (True, No_Value, 0, 0, V);
    function Prime (P : U32) return Boolean
    is (P >= 2
        and then P < 65536
@@ -177,12 +175,12 @@ is
                   Result := Result * Coloring_Count (P);
                end loop;
             elsif E > Exponent then
-               return Good (1);
+               return (True, No_Value, 0, 0, 1);
             end if;
          end if;
          P := P + 1;
       end loop;
-      return Good (Result);
+      return (True, No_Value, 0, 0, Result);
    end Coloring_Mod;
    function Fox_Coloring_Count
      (Pd : Pd_Code; P : U32) return Count_Results.Result
