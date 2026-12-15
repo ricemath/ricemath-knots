@@ -1,5 +1,11 @@
+with Ada.Characters.Latin_1; use Ada.Characters.Latin_1;
+with Ada.Containers;
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
+with Ada.Strings.Maps;
+with Ada.Strings.Unbounded;  use Ada.Strings.Unbounded;
+with Fixture_Support;        use Fixture_Support;
 with Ada.Text_IO;
-with Fixture_Tests;
 with AUnit.Assertions;
 with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
@@ -12,6 +18,147 @@ with AUnit.Reporter.Text;
 
 procedure Run_Tests is
    type Case_Type is new AUnit.Test_Fixtures.Test_Fixture with null record;
+
+   use type Ada.Containers.Count_Type;
+   use type Strings.Vector;
+   use type Rows.Vector;
+   use type Integers.Vector;
+   Scratch : constant String := "target/ada/reader-test.tsv";
+   Header  : constant String := "function|case|error|o|x@";
+   procedure Contains (Text, Part : String);
+   procedure Write (Text : String);
+   procedure Reject (Text : String; Line : String := "");
+   function Evaluate (Item : Row) return Outcome;
+   procedure Contains (Text, Part : String) is
+   begin
+      Assert (Ada.Strings.Fixed.Index (Text, Part) > 0, "missing " & Part);
+   end Contains;
+   procedure Write (Text : String) is
+      File : Ada.Text_IO.File_Type;
+   begin
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Scratch);
+      Ada.Text_IO.Put
+        (File,
+         Ada.Strings.Fixed.Translate
+           (Text, Ada.Strings.Maps.To_Mapping ("|@~", [HT, LF, CR])));
+      Ada.Text_IO.Close (File);
+   end Write;
+   procedure Reject (Text : String; Line : String := "") is
+      Count : Natural;
+      pragma Unreferenced (Count);
+   begin
+      Write (Text);
+      Count :=
+        (if Line = ""
+         then Natural (Exact (Text).Length)
+         else Natural (Read (Scratch).Rows.Length));
+      Assert (False, "bad input accepted");
+   exception
+      when E : Fixture_Error =>
+         if Line /= "" then
+            Contains (Ada.Exceptions.Exception_Message (E), "line " & Line);
+         end if;
+   end Reject;
+   procedure Check_Reader (Test : in out Case_Type);
+   procedure Check_Reader (Test : in out Case_Type) is
+      pragma Unreferenced (Test);
+      T : constant Table := Read ("tests/fixtures/exact.tsv");
+      G : constant Table := Read ("go/testdata/fixtures/exact.tsv");
+      type Bounds is array (Boolean) of Integer_Value;
+   begin
+      --  Given both fixture copies, when read, then all rows agree.
+      --  Go TestFixtureRead independently checks the generated row count.
+      Assert (T.Columns = G.Columns and T.Rows = G.Rows, "Go fixture copy");
+      Assert
+        (not T.Rows.Is_Empty and Column (T, "function") = 1, "named column");
+      Write ("# comment~@a|b~@nan|~@# skipped@inf|-inf");
+      declare
+         S : constant Table := Read (Scratch);
+      begin
+         Assert (S.Rows.Length = 2, "final line without newline");
+         Assert (Field (S.Rows.First_Element, 2) = "", "empty field");
+         Assert (Field (S.Rows.First_Element, 1) = "nan", "NaN text");
+         Assert (Field (S.Rows.Last_Element, 1) = "inf", "positive infinity");
+         Assert (Field (S.Rows.Last_Element, 2) = "-inf", "negative infinity");
+         Assert (S.Rows.Last_Element.Line = 5, "physical line");
+      end;
+      Reject ("# comment@a|b@x", "3");
+      Reject ("a@x|y", "2");
+      Reject ("# comment@", "2");
+      Reject (String'(1 => LF), "1");
+      Assert (Exact ("-").Is_Empty, "absent exact vector");
+      Assert (Exact ("-4;5") = Exact ("-04;+5"), "integer comparison");
+      for Value of Bounds'(Integer_Value'First, Integer_Value'Last) loop
+         declare
+            Text : constant String :=
+              Ada.Strings.Fixed.Trim
+                (Integer_Value'Image (Value), Ada.Strings.Both);
+         begin
+            Assert (Exact (Text).First_Element = Value, "128-bit endpoint");
+         end;
+      end loop;
+      Reject ("");
+      Reject (";");
+      Reject ("1;");
+      Reject ("1;-");
+      Reject ("1_0");
+      Reject ("16#ff#");
+      Reject ("1.0");
+      Reject (" 1");
+      Reject ("+");
+      Reject ("170141183460469231731687303715884105728");
+      Reject ("-170141183460469231731687303715884105729");
+   end Check_Reader;
+   function Evaluate (Item : Row) return Outcome is
+      Name : constant String := Field (Item, 2);
+   begin
+      if Name = "invalid" then
+         return
+           (Invalid_Input, To_Unbounded_String ("pd"), Integers.Empty_Vector);
+      elsif Name = "limit" then
+         return (Status => No_Value, others => <>);
+      else
+         return (Success, Null_Unbounded_String, Exact ("7"));
+      end if;
+   end Evaluate;
+   procedure Check_Replay (Test : in out Case_Type);
+   procedure Check_Replay (Test : in out Case_Type) is
+      pragma Unreferenced (Test);
+      Good : constant String := "f|good|-|7|7@";
+   begin
+      --  Given exact and error rows, when replayed, then check both routes.
+      Write
+        (Header & Good & "f|invalid|InvalidInput:pd|-|-@f|limit|NoValue|-|-");
+      declare
+         R : constant Report := Replay (Read (Scratch), "f", Evaluate'Access);
+      begin
+         Assert (R.Is_Empty, "exact and error replay");
+         Finish (R);
+      end;
+      --  Given changed O and X, when replayed, then collect both failures.
+      Write
+        (Header
+         & "f|wrong|-|8|9@"
+         & Good
+         & "f|invalid|InvalidInput:roles|-|-@f|limit|InvalidInput:pd|-|-@"
+         & "f|invalid|NoValue|-|-@f|good|NoValue|-|-@f|limit|-|7|-@"
+         & "f|limit|unknown|-|-@f|good|-|7|-@");
+      declare
+         T       : constant Table := Read (Scratch);
+         R       : constant Report := Replay (T, "f", Evaluate'Access);
+         Missing : constant Report := Replay (T, "absent", Evaluate'Access);
+      begin
+         Assert (R.Length = 8, "routes and error guards reject");
+         Assert (not Missing.Is_Empty, "missing function rejects");
+         Contains (R.First_Element, "line 2");
+         Finish (R);
+         Assert (False, "failed replay accepted");
+      exception
+         when E : Fixture_Error =>
+            Contains (Ada.Exceptions.Exception_Message (E), "route O");
+            Contains (Ada.Exceptions.Exception_Message (E), "route X");
+      end;
+   end Check_Replay;
 
    procedure Equal (Actual, Expected : Integer; Message : String);
 
@@ -80,8 +227,6 @@ procedure Run_Tests is
 
    package Caller is new AUnit.Test_Caller (Case_Type);
 
-   package Fixtures is new AUnit.Test_Caller (Fixture_Tests.Case_Type);
-
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -91,11 +236,8 @@ procedure Run_Tests is
       Result.Add_Test (Caller.Create ("Float contracts", Check_Float'Access));
       Result.Add_Test
         (Caller.Create ("Long_Float contracts", Check_Long_Float'Access));
-      Result.Add_Test
-        (Fixtures.Create
-           ("fixture reader", Fixture_Tests.Check_Reader'Access));
-      Result.Add_Test
-        (Fixtures.Create ("exact replay", Fixture_Tests.Check_Replay'Access));
+      Result.Add_Test (Caller.Create ("fixture reader", Check_Reader'Access));
+      Result.Add_Test (Caller.Create ("exact replay", Check_Replay'Access));
       return Result;
    end Suite;
 
