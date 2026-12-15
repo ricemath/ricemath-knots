@@ -15,21 +15,19 @@ is
    type Open_Edges is array (Natural range 0 .. 128) of Boolean;
    Overflow_Text : constant String :=
      "the result or an intermediate value does not fit the integer type";
+   function Good (V : Coloring_Count) return Count_Results.Result
+   is (True, No_Value, 0, 0, V);
    function Prime (P : U32) return Boolean is
-      D : U32 := 3;
+      D : U32 := 2;
    begin
       if P < 2 or P >= 65536 then
-         return False;
-      elsif P = 2 then
-         return True;
-      elsif P mod 2 = 0 then
          return False;
       end if;
       while D * D <= P loop
          if P mod D = 0 then
             return False;
          end if;
-         D := D + 2;
+         D := D + 1;
       end loop;
       return True;
    end Prime;
@@ -45,7 +43,6 @@ is
       end loop;
       return Good (Acc);
    end Power;
-   function Next_Edge (Pd : Pd_Code; E : Positive) return Positive;
    function Next_Edge (Pd : Pd_Code; E : Positive) return Positive is
       First : Positive := E;
    begin
@@ -57,12 +54,6 @@ is
       end loop;
       return First;
    end Next_Edge;
-   procedure Paint
-     (Pd    : Pd_Code;
-      Opens : Open_Edges;
-      Owner : in out Owners;
-      Start : Positive;
-      Id    : Natural);
    procedure Paint
      (Pd    : Pd_Code;
       Opens : Open_Edges;
@@ -80,15 +71,12 @@ is
       end loop;
    end Paint;
    procedure Build
-     (Pd : Pd_Code; Q : Word; M : out Matrix; Width : out Natural);
-   procedure Build
      (Pd : Pd_Code; Q : Word; M : out Matrix; Width : out Natural)
    is
       Owner  : Owners := [others => 128];
       Opens  : Open_Edges := [others => False];
       Closed : constant Open_Edges := [others => False];
       R      : Roles;
-      procedure Add (X : Natural; Edge : Edge_Label; Coeff : Word);
       procedure Add (X : Natural; Edge : Edge_Label; Coeff : Word) is
          C : constant Natural := Owner (Natural (Edge));
       begin
@@ -150,12 +138,6 @@ is
       Height, Width, Rank : Natural;
       P                   : Word;
       Row, Col            : out Natural;
-      Found               : out Boolean);
-   procedure Find_Pivot
-     (M                   : Matrix;
-      Height, Width, Rank : Natural;
-      P                   : Word;
-      Row, Col            : out Natural;
       Found               : out Boolean)
    is
       Best : Natural := Natural'Last;
@@ -178,8 +160,6 @@ is
          end loop;
       end loop;
    end Find_Pivot;
-   function Kernel
-     (Pd : Pd_Code; P, Q : Word; Exponent : Natural) return Natural;
    function Kernel
      (Pd : Pd_Code; P, Q : Word; Exponent : Natural) return Natural
    is
@@ -236,8 +216,8 @@ is
       end if;
       return Power (Word (P), Kernel (Pd, Word (P), Word (P), 1));
    end Fox_Coloring_Count;
-   function Coloring_Mod
-     (Pd : Pd_Code; N : U32; Count : Boolean) return Count_Results.Result;
+   function Is_Tricolorable (Pd : Pd_Code) return Boolean
+   is (Kernel (Pd, 3, 3, 1) >= 2);
    function Coloring_Mod
      (Pd : Pd_Code; N : U32; Count : Boolean) return Count_Results.Result
    is
