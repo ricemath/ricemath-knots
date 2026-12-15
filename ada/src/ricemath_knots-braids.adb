@@ -183,7 +183,9 @@ is
             if (A > 0) = (B > 0) then
                return
                  Bad
-                   ("the orientation of a component is not defined by the labels and the under passes");
+                   ("the orientation of a component is not defined"
+                    & " by the labels"
+                    & " and the under passes");
             end if;
             Pd.Starts (M - 1) := True;
             E := M;
@@ -290,14 +292,14 @@ is
             S : constant Roles := R (X);
          begin
             Pd.Crossings (X) :=
-              (Edge_Label (Map (Natural (S.Under_In))),
+              [Edge_Label (Map (Natural (S.Under_In))),
                Edge_Label
                  (Map
                     (Natural (if S.Positive then S.Over_Out else S.Over_In))),
                Edge_Label (Map (Natural (S.Under_Out))),
                Edge_Label
                  (Map
-                    (Natural (if S.Positive then S.Over_In else S.Over_Out))));
+                    (Natural (if S.Positive then S.Over_In else S.Over_Out)))];
             if S.Positive then
                Pd.Positive :=
                  Pd.Positive
