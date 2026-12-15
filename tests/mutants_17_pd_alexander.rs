@@ -37,3 +37,22 @@ fn repeated_incoming_id_is_rejected() {
     let role = pd.roles(0).unwrap();
     assert!(PdCode::from_oriented(&[role, role]).is_err());
 }
+
+// Given zero and a monomial at either exponent limit, when multiplied, then zero stays exact.
+#[test]
+fn zero_product_at_exponent_limits() {
+    let zero = LaurentPoly::zero();
+    for exponent in [i32::MIN, i32::MAX] {
+        let term = LaurentPoly::monomial(i64::MAX, exponent);
+        assert_eq!(zero.checked_mul(&term).unwrap(), zero);
+        assert_eq!(term.checked_mul(&zero).unwrap(), zero);
+    }
+}
+
+// Given two nonzero monomials, when multiplied, then their exponents and coefficients multiply.
+#[test]
+fn monomial_product_has_one_term() {
+    let a = LaurentPoly::monomial(3, -7);
+    let b = LaurentPoly::monomial(-2, 9);
+    assert_eq!(a.checked_mul(&b).unwrap(), LaurentPoly::monomial(-6, 2));
+}
