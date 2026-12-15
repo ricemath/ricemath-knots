@@ -1,0 +1,107 @@
+with AUnit.Assertions; use AUnit.Assertions;
+with Ada.Strings; use Ada.Strings;
+with Ada.Strings.Fixed; use Ada.Strings.Fixed;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Fixture_Reader; use Fixture_Reader;
+with Ricemath_Knots.Braids;
+with Ricemath_Knots.Alexander;
+procedure Check_Alexander_Braids
+  (Test : in out AUnit.Test_Fixtures.Test_Fixture'Class)
+is
+   pragma Unreferenced (Test);
+   package K is new Ricemath_Knots (Real);
+   package B is new K.Braids;
+   package A is new K.Alexander;
+   use K; use B; use A;
+   T : constant Table := Read_File ("tests/fixtures/exact.tsv");
+   function Image (V : Long_Long_Integer) return String is
+     (Trim (Long_Long_Integer'Image (V), Both));
+   function Numbers (S : String) return Integer_Array is
+      V : Integer_Array (0 .. S'Length) := [others => 0];
+      N : Natural := 0;
+      First : Integer := S'First;
+   begin
+      if S = "" or S = "-" then return V (1 .. 0); end if;
+      for I in S'Range loop
+         if S (I) = ',' or S (I) = ';' or S (I) = ':' then
+            V (N) := Integer'Value (S (First .. I - 1));
+            N := N + 1; First := I + 1;
+         end if;
+      end loop;
+      V (N) := Integer'Value (S (First .. S'Last));
+      return V (0 .. N);
+   end Numbers;
+   function Failed (E : Error) return Replay_Value is
+     (To_Unbounded_String ("-"), To_Unbounded_String
+       (if E.Kind = No_Value then "NoValue" else "InvalidInput:" & E.Name));
+   function Evaluate (F : Row) return Replay_Value is
+      Name : constant String := F (Column (T, "function"));
+      Out_Text : Unbounded_String;
+   begin
+      if Name = "braid_closure" or Name = "exponent_sum" then
+         declare
+            V : constant Integer_Array := Numbers (F (Column (T, "braid")));
+            W : constant Word_Results.Result := New_Braid (V (0), V (1 .. V'Last));
+         begin
+            if not W.Has_Value then return Failed (W.Fault); end if;
+            if Name = "exponent_sum" then
+               Out_Text := To_Unbounded_String (Image (Long_Long_Integer (Exponent_Sum (W.Value))));
+            else
+               declare
+                  D : constant Pd_Results.Result := Braid_Closure (W.Value);
+               begin
+                  if not D.Has_Value then return Failed (D.Fault); end if;
+                  Out_Text := To_Unbounded_String (Image (Long_Long_Integer (Crossing_Count (D.Value))));
+                  for X in 0 .. Crossing_Count (D.Value) - 1 loop
+                     for V of Tuple (D.Value, X) loop
+                        Append (Out_Text, ";" & Image (Long_Long_Integer (V)));
+                     end loop;
+                     Append (Out_Text, ";" & (if Get_Roles (D.Value, X).Positive then "1" else "-1"));
+                  end loop;
+               end;
+            end if;
+         end;
+      else
+         declare
+            D : constant Pd_Results.Result := New_Pd (Numbers (F (Column (T, "pd"))));
+         begin
+            if not D.Has_Value then return Failed (D.Fault); end if;
+            if Name = "knot_determinant" or Name = "arf_invariant" then
+               declare
+                  R : constant Scalar_Results.Result :=
+                    (if Name = "knot_determinant" then Knot_Determinant (D.Value) else Arf_Invariant (D.Value));
+               begin
+                  if not R.Has_Value then return Failed (R.Fault); end if;
+                  Out_Text := To_Unbounded_String (Image (Long_Long_Integer (R.Value)));
+               end;
+            else
+               declare
+                  R : constant Poly_Results.Result :=
+                    (if Name = "alexander_polynomial" then Alexander_Polynomial (D.Value) else Conway_Polynomial (D.Value));
+               begin
+                  if not R.Has_Value then return Failed (R.Fault); end if;
+                  Out_Text := To_Unbounded_String (Image (Long_Long_Integer (Low_Exponent (R.Value))));
+                  for E in Low_Exponent (R.Value) .. High_Exponent (R.Value) loop
+                     Append (Out_Text, ";" & Image (Long_Long_Integer (Coefficient (R.Value, E))));
+                  end loop;
+               end;
+            end if;
+         end;
+      end if;
+      return (Out_Text, To_Unbounded_String ("-"));
+   end Evaluate;
+   function Replay is new Replay_Exact (Evaluate);
+   Names : Row;
+begin
+   --  Given all six functions, when replayed, then O, X and errors agree.
+   Names.Append ("braid_closure"); Names.Append ("exponent_sum");
+   Names.Append ("alexander_polynomial"); Names.Append ("conway_polynomial");
+   Names.Append ("knot_determinant"); Names.Append ("arf_invariant");
+   for Name of Names loop
+      declare
+         R : constant Replay_Report := Replay (T, Name);
+      begin
+         Assert (R.Rows > 0 and R.Failures = 0, Name & " exact replay");
+      end;
+   end loop;
+end Check_Alexander_Braids;
