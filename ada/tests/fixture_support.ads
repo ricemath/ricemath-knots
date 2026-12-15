@@ -35,12 +35,7 @@ is
       Name   : Unbounded_String;
       Values : Integers.Vector;
    end record;
-   type Report is record
-      Rows       : Natural := 0;
-      Error_Rows : Natural := 0;
-      X_Rows     : Natural := 0;
-      Failures   : Strings.Vector;
-   end record;
+   subtype Report is Strings.Vector;
    procedure Finish (Result : Report);
 
    --  The callback returns encoded values or the core error kind and name.

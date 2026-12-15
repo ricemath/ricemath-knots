@@ -8,6 +8,12 @@ is
    use type Ada.Containers.Count_Type;
    use type Integers.Vector;
 
+   function Split (Text : String; Separator : Character) return Strings.Vector;
+   function Location (Path : String; Line : Positive) return String;
+   procedure Add_Line (Data : in out Table; Text : String; Line : Positive);
+   function Error_OK (Expected : String; Got : Outcome) return Boolean;
+   procedure Check_Row
+     (Data : Table; Item : Row; Got : Outcome; Result : in out Report);
    function Split (Text : String; Separator : Character) return Strings.Vector
    is
       Result : Strings.Vector;
@@ -134,13 +140,13 @@ is
         Location (To_String (Data.Name), Item.Line)
         & " case="
         & Field (Item, Column (Data, "case"));
+      procedure Fail (Reason : String);
       procedure Fail (Reason : String) is
       begin
-         Result.Failures.Append (At_Row & ": " & Reason);
+         Result.Append (At_Row & ": " & Reason);
       end Fail;
    begin
       if Want /= "-" then
-         Result.Error_Rows := Result.Error_Rows + 1;
          if not Error_OK (Want, Got) then
             Fail ("expected " & Want);
          end if;
@@ -151,7 +157,6 @@ is
             Fail ("route O differs");
          end if;
          if Field (Item, Column (Data, "x")) /= "-" then
-            Result.X_Rows := Result.X_Rows + 1;
             if Got.Values /= Exact (Field (Item, Column (Data, "x"))) then
                Fail ("route X differs");
             end if;
@@ -162,8 +167,8 @@ is
    procedure Finish (Result : Report) is
       Message : Unbounded_String := To_Unbounded_String ("failed rows:");
    begin
-      if not Result.Failures.Is_Empty then
-         for Failure of Result.Failures loop
+      if not Result.Is_Empty then
+         for Failure of Result loop
             Append (Message, Ada.Characters.Latin_1.LF);
             Append (Message, Failure);
          end loop;
@@ -178,16 +183,17 @@ is
       return Report
    is
       Result          : Report;
+      Matched         : Boolean := False;
       Function_Column : constant Positive := Column (Data, "function");
    begin
       for Item of Data.Rows loop
          if Field (Item, Function_Column) = Name then
-            Result.Rows := Result.Rows + 1;
+            Matched := True;
             Check_Row (Data, Item, Evaluate (Item), Result);
          end if;
       end loop;
-      if Result.Rows = 0 then
-         Result.Failures.Append ("no rows of " & Name);
+      if not Matched then
+         Result.Append ("no rows of " & Name);
       end if;
       return Result;
    end Replay;

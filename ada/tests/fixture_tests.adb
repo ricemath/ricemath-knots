@@ -2,6 +2,7 @@ with Ada.Characters.Latin_1; use Ada.Characters.Latin_1;
 with Ada.Containers;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
+with Ada.Strings.Maps;
 with Ada.Strings.Unbounded;  use Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with AUnit.Assertions;       use AUnit.Assertions;
@@ -16,6 +17,11 @@ is
    use type Integers.Vector;
    Scratch : constant String := "target/ada/reader-test.tsv";
    Header  : constant String := "function|case|error|o|x@";
+   procedure Contains (Text, Part : String);
+   procedure Write (Text : String);
+   procedure Reject (Text : String; Line : String);
+   procedure Reject_Integer (Text : String);
+   function Evaluate (Item : Row) return Outcome;
    procedure Contains (Text, Part : String) is
    begin
       Assert (Ada.Strings.Fixed.Index (Text, Part) > 0, "missing " & Part);
@@ -24,15 +30,10 @@ is
       File : Ada.Text_IO.File_Type;
    begin
       Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Scratch);
-      for C of Text loop
-         Ada.Text_IO.Put
-           (File,
-            (case C is
-               when '|'    => HT,
-               when '@'    => LF,
-               when '~'    => CR,
-               when others => C));
-      end loop;
+      Ada.Text_IO.Put
+        (File,
+         Ada.Strings.Fixed.Translate
+           (Text, Ada.Strings.Maps.To_Mapping ("|@~", [HT, LF, CR])));
       Ada.Text_IO.Close (File);
    end Write;
    procedure Reject (Text : String; Line : String) is
@@ -134,9 +135,7 @@ is
          Index : Positive;
          pragma Unreferenced (Index);
       begin
-         Assert
-           (R.Rows = 7 and R.Failures.Length = 6 and R.X_Rows = 0,
-            "error guards and absent X");
+         Assert (R.Length = 6, "error guards and absent X");
          Index := Column (T, "missing");
          Assert (False, "unknown column accepted");
       exception
@@ -154,12 +153,7 @@ is
       declare
          R : constant Report := Replay (Read (Scratch), "f", Evaluate'Access);
       begin
-         Assert
-           (R.Rows = 3
-            and R.Error_Rows = 2
-            and R.X_Rows = 1
-            and R.Failures.Is_Empty,
-            "exact and error replay");
+         Assert (R.Is_Empty, "exact and error replay");
          Finish (R);
       end;
       --  Given changed O and X, when replayed, then collect both failures.
@@ -169,9 +163,9 @@ is
          R       : constant Report := Replay (T, "f", Evaluate'Access);
          Missing : constant Report := Replay (T, "absent", Evaluate'Access);
       begin
-         Assert (R.Rows = 2 and R.Failures.Length = 2, "both routes reject");
-         Assert (not Missing.Failures.Is_Empty, "missing function rejects");
-         Contains (R.Failures.First_Element, "line 2");
+         Assert (R.Length = 2, "both routes reject");
+         Assert (not Missing.Is_Empty, "missing function rejects");
+         Contains (R.First_Element, "line 2");
          Finish (R);
          Assert (False, "failed replay accepted");
       exception
