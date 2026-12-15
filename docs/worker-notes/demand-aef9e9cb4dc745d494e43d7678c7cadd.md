@@ -10,3 +10,4 @@ Compiler style checks also found three long API comments; shortened them. Focuse
 AUnit caught space-separated replay output; changed serialization to fixture semicolons. Added kink-removal postconditions and reran focused tests.
 AUnit passed all seven suites in 0.48 seconds, with exact Float and Long_Float replay. Formatting passed; waiting for the full gate.
 Gate stopped at staticcheck's read-only cache; rerunning with XDG_CACHE_HOME under target/ada. Continuation must implement both HOMFLY APIs, polynomial access, fixtures, and Rust identities.
+- 2026-12-15T09:33:27Z launcher: no commit for 60 s; 516 s elapsed. Files changed so far: ada/src/ricemath_knots-braids.adb, ada/src/ricemath_knots-braids.ads, ada/src/ricemath_knots-moves.adb, ada/src/ricemath_knots-moves.ads, ada/tests/check_moves.adb, ada/tests/check_moves.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-aef9e9cb4dc745d494e43d7678c7cadd.md.
