@@ -18,7 +18,7 @@ is
    function Good (V : Coloring_Count) return Count_Results.Result
    is (True, No_Value, 0, 0, V);
    function Prime (P : U32) return Boolean
-   is (P >= 2 and P < 65536 and then
+   is (P >= 2 and then P < 65536 and then
        (for all D in U32 range 2 .. 255 => D * D > P or else P mod D /= 0));
    function Power (Base : Word; Exponent : Natural) return Count_Results.Result;
    function Power (Base : Word; Exponent : Natural) return Count_Results.Result
@@ -33,75 +33,52 @@ is
       end loop;
       return Good (Acc);
    end Power;
-   function Next_Edge (Pd : Pd_Code; E : Positive) return Positive;
-   function Next_Edge (Pd : Pd_Code; E : Positive) return Positive is
-      First : Positive := E;
-   begin
-      if E < 2 * Pd.Count and then not Pd.Starts (E) then
-         return E + 1;
-      end if;
-      while not Pd.Starts (First - 1) loop
-         First := First - 1;
-      end loop;
-      return First;
-   end Next_Edge;
-   procedure Paint
-     (Pd    : Pd_Code;
-      Opens : Open_Edges;
-      Owner : in out Owners;
-      Start : Positive;
-      Id    : Natural);
-   procedure Paint
-     (Pd    : Pd_Code;
-      Opens : Open_Edges;
-      Owner : in out Owners;
-      Start : Positive;
-      Id    : Natural)
-   is
-      E : Positive := Start;
-   begin
-      for I in 1 .. 128 loop
-         exit when Owner (E) /= 128;
-         Owner (E) := Id;
-         E := Next_Edge (Pd, E);
-         exit when Opens (E);
-      end loop;
-   end Paint;
    procedure Build
      (Pd : Pd_Code; Q : Word; M : out Matrix; Width : out Natural);
    procedure Build
      (Pd : Pd_Code; Q : Word; M : out Matrix; Width : out Natural)
    is
-      Owner  : Owners := [others => 128];
-      Opens  : Open_Edges := [others => False];
-      Closed : constant Open_Edges := [others => False];
-      R      : Roles;
-      procedure Add (X : Natural; Edge : Edge_Label; Coeff : Word);
-      procedure Add (X : Natural; Edge : Edge_Label; Coeff : Word) is
-         C : constant Natural := Owner (Natural (Edge));
-      begin
-         M (X) (C) := Residue ((Word (M (X) (C)) + Coeff) mod Q);
-      end Add;
+      Owner : Owners := [others => 128];
+      Opens : Open_Edges := [others => False];
+      R : Roles;
+      E, First : Natural;
    begin
       M := [others => [others => 0]];
-      Width := Pd.Count;
+      Width := 0;
       for X in 0 .. Pd.Count - 1 loop
          Opens (Natural (B.Get_Roles (Pd, X).Under_Out)) := True;
       end loop;
-      for X in 0 .. Pd.Count - 1 loop
-         Paint (Pd, Opens, Owner, Positive (B.Get_Roles (Pd, X).Under_Out), X);
-      end loop;
-      for E in 1 .. 2 * Pd.Count loop
-         if Owner (E) = 128 then
-            Paint (Pd, Closed, Owner, E, Width);
-            Width := Width + 1;
-         end if;
+      --  Paint open arcs first, then components with no under pass.
+      for Pass in 1 .. 2 loop
+         for Start in 1 .. 2 * Pd.Count loop
+            if Owner (Start) = 128 and (Pass = 2 or Opens (Start)) then
+               E := Start;
+               loop
+                  Owner (E) := Width;
+                  if E < 2 * Pd.Count and then not Pd.Starts (E) then
+                     E := E + 1;
+                  else
+                     First := E;
+                     while not Pd.Starts (First - 1) loop
+                        First := First - 1;
+                     end loop;
+                     E := First;
+                  end if;
+                  exit when Opens (E) or Owner (E) /= 128;
+               end loop;
+               Width := Width + 1;
+            end if;
+         end loop;
       end loop;
       for X in 0 .. Pd.Count - 1 loop
          R := B.Get_Roles (Pd, X);
-         Add (X, R.Over_In, 2);
-         Add (X, R.Under_In, Q - 1);
-         Add (X, R.Under_Out, Q - 1);
+         for I in 1 .. 3 loop
+            E := Owner (Natural
+              ((if I = 1 then R.Over_In elsif I = 2 then R.Under_In
+               else R.Under_Out)));
+            M (X) (E) := Residue ((Word (M (X) (E)) +
+              (if I = 1 then 2 else Q - 1)) mod Q);
+         end loop;
       end loop;
       Width := Natural'Max (1, Width);
    end Build;
@@ -135,56 +112,34 @@ is
       end loop;
       return E;
    end Valuation;
-   procedure Find_Pivot
-     (M                   : Matrix;
-      Height, Width, Rank : Natural;
-      P                   : Word;
-      Row, Col            : out Natural;
-      Found               : out Boolean);
-   procedure Find_Pivot
-     (M                   : Matrix;
-      Height, Width, Rank : Natural;
-      P                   : Word;
-      Row, Col            : out Natural;
-      Found               : out Boolean)
-   is
-      Best : Natural := Natural'Last;
-      V    : Natural;
-   begin
-      Found := False;
-      Row := Rank;
-      Col := Rank;
-      for R in Rank .. Height - 1 loop
-         for C in Rank .. Width - 1 loop
-            if M (R) (C) /= 0 then
-               V := Valuation (Word (M (R) (C)), P);
-               if V < Best then
-                  Row := R;
-                  Col := C;
-                  Best := V;
-                  Found := True;
-               end if;
-            end if;
-         end loop;
-      end loop;
-   end Find_Pivot;
    function Kernel
      (Pd : Pd_Code; P, Q : Word; Exponent : Natural) return Natural;
    function Kernel
      (Pd : Pd_Code; P, Q : Word; Exponent : Natural) return Natural
    is
       M                    : Matrix;
-      Width, Row, Col, V   : Natural;
+      Width, Row, Col, V, Best : Natural;
       Rank, Total          : Natural := 0;
-      Found                : Boolean;
       Temp                 : Line;
       Cell                 : Interfaces.Unsigned_16;
       Divisor, Inv, Factor : Word;
    begin
       Build (Pd, Q, M, Width);
       while Rank < Natural'Min (Pd.Count, Width) loop
-         Find_Pivot (M, Pd.Count, Width, Rank, P, Row, Col, Found);
-         exit when not Found;
+         Best := Natural'Last;
+         Row := Rank;
+         Col := Rank;
+         for R in Rank .. Pd.Count - 1 loop
+            for C in Rank .. Width - 1 loop
+               V := Valuation (Word (M (R) (C)), P);
+               if M (R) (C) /= 0 and V < Best then
+                  Row := R;
+                  Col := C;
+                  Best := V;
+               end if;
+            end loop;
+         end loop;
+         exit when Best = Natural'Last;
          Temp := M (Rank);
          M (Rank) := M (Row);
          M (Row) := Temp;
