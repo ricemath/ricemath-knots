@@ -1,4 +1,5 @@
 with Check_Alexander_Braids;
+with Check_Colorings;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Caller;
@@ -260,11 +261,15 @@ procedure Run_Tests is
 
    procedure Modules_Float is new Check_Alexander_Braids (Float);
    procedure Modules_Long is new Check_Alexander_Braids (Long_Float);
+   procedure Colors_Float is new Check_Colorings (Float);
+   procedure Colors_Long is new Check_Colorings (Long_Float);
    procedure Check_Modules (Test : in out Case_Type);
    procedure Check_Modules (Test : in out Case_Type) is
    begin
       Modules_Float (Test);
       Modules_Long (Test);
+      Colors_Float (Test);
+      Colors_Long (Test);
    end Check_Modules;
 
    package Caller is new AUnit.Test_Caller (Case_Type);

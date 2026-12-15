@@ -1,0 +1,147 @@
+--  Exact replay and independent identities for both real instances.
+with AUnit.Assertions; use AUnit.Assertions;
+with Ada.Strings; use Ada.Strings;
+with Ada.Strings.Fixed; use Ada.Strings.Fixed;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Fixture_Reader; use Fixture_Reader;
+with Interfaces;
+with Ricemath_Knots.Braids;
+with Ricemath_Knots.Colorings;
+
+procedure Check_Colorings
+  (Test : in out AUnit.Test_Fixtures.Test_Fixture'Class)
+is
+   pragma Unreferenced (Test);
+   package K is new Ricemath_Knots (Real);
+   package B is new K.Braids;
+   package C is new K.Colorings;
+   use K;
+   use B;
+   use C;
+   use type Interfaces.Unsigned_32;
+   subtype U32 is Interfaces.Unsigned_32;
+   type Moduli is array (Positive range <>) of U32;
+   Primes : constant Moduli := [2, 3, 5, 7, 11, 13];
+   function Numbers (S : String) return Integer_Array is
+      V : Integer_Array (0 .. S'Length) := [others => 0];
+      N : Natural := 0;
+      First : Integer := S'First;
+   begin
+      if S = "-" then
+         return V (1 .. 0);
+      end if;
+      for I in S'Range loop
+         if S (I) = ',' or S (I) = ';' then
+            V (N) := Integer'Value (S (First .. I - 1));
+            N := N + 1;
+            First := I + 1;
+         end if;
+      end loop;
+      V (N) := Integer'Value (S (First .. S'Last));
+      return V (0 .. N);
+   end Numbers;
+   function Failed (E : K.Error) return Replay_Value is
+     (To_Unbounded_String ("-"), To_Unbounded_String
+       (if E.Kind = No_Value then "NoValue" else "InvalidInput:" & E.Name));
+   function Value (V : Coloring_Count) return Replay_Value is
+     (To_Unbounded_String (Trim (Coloring_Count'Image (V), Both)),
+      To_Unbounded_String ("-"));
+   function Evaluate (F : Row) return Replay_Value is
+      D : constant Pd_Results.Result := New_Pd (Numbers (F (3)));
+      N : constant U32 := (if F (5) = "-" then 0 else U32'Value (F (5)));
+   begin
+      if not D.Has_Value then
+         return Failed (D.Fault);
+      end if;
+      if F (1) = "is_tricolorable" then
+         return Value (Boolean'Pos (Is_Tricolorable (D.Value)));
+      elsif F (1) = "is_fox_colorable" then
+         declare
+            R : constant Boolean_Results.Result := Is_Fox_Colorable (D.Value, N);
+         begin
+            return (if R.Has_Value then Value (Boolean'Pos (R.Value))
+                    else Failed (R.Fault));
+         end;
+      else
+         declare
+            R : constant Count_Results.Result :=
+              (if F (1) = "fox_coloring_count" then Fox_Coloring_Count (D.Value, N)
+               else Fox_Coloring_Count_Mod (D.Value, N));
+         begin
+            return (if R.Has_Value then Value (R.Value) else Failed (R.Fault));
+         end;
+      end if;
+   end Evaluate;
+   function Replay is new Replay_Exact (Evaluate);
+   function Closure (Strands : Integer; Letters : Integer_Array) return Pd_Code is
+      W : constant Word_Results.Result := New_Braid (Strands, Letters);
+      D : constant Pd_Results.Result := Braid_Closure (W.Value);
+   begin
+      Assert (D.Has_Value, "closure builds");
+      return D.Value;
+   end Closure;
+   function Count (D : Pd_Code; N : U32) return Coloring_Count is
+      R : constant Count_Results.Result := Fox_Coloring_Count (D, N);
+   begin
+      Assert (R.Has_Value, "prime count exists");
+      return R.Value;
+   end Count;
+   procedure Check_Replay (Path, Name : String; Rows, Errors : Natural) is
+      T : constant Table := Read_File (Path);
+      R : constant Replay_Report := Replay (T, Name);
+   begin
+      Assert (R.Rows = Rows and R.Error_Rows = Errors and R.Failures = 0,
+              Name & " rows/errors/failures" & Natural'Image (R.Rows)
+              & Natural'Image (R.Error_Rows) & Natural'Image (R.Failures));
+   end Check_Replay;
+   Unknot : constant Pd_Code := New_Pd ([1 .. 0 => 0]).Value;
+   Trefoil : constant Pd_Code := Closure (2, [1, 1, 1]);
+   Eight : constant Pd_Code := Closure (3, [1, -2, 1, -2]);
+   Split : constant Pd_Code := Closure (4, [1, 1, 1, 3, 3, 3]);
+begin
+   --  Given oracle rows, when replayed, then O, X and named errors agree.
+   Check_Replay ("tests/fixtures/exact.tsv", "fox_coloring_count", 406, 12);
+   Check_Replay ("tests/fixtures/exact.tsv", "is_tricolorable", 71, 6);
+   --  Composite replay checks its row counts below without copying values.
+   for Name of Row'(Field_Vectors.To_Vector ("fox_coloring_count_mod", 1)) loop
+      declare
+         T : constant Table := Read_File ("tests/data/coloring_mod.tsv");
+      begin
+         Assert (Replay (T, Name).Rows = 137 and Replay (T, Name).Failures = 0,
+                 Name & " composite replay");
+         Assert (Replay (T, "is_fox_colorable").Rows = 137
+                 and Replay (T, "is_fox_colorable").Failures = 0,
+                 "colorable replay");
+      end;
+   end loop;
+   --  Given braid diagrams, when counted, then the Rust route P identities hold.
+   Assert (not Is_Tricolorable (Unknot) and Is_Tricolorable (Trefoil)
+           and not Is_Tricolorable (Eight) and Is_Tricolorable (Split), "tri");
+   Assert (Count (Trefoil, 3) = 9 and Count (Eight, 5) = 25, "knot counts");
+   for P of Primes loop
+      Assert (Count (Unknot, P) = Coloring_Count (P), "unknot");
+      Assert (Count (Split, P) = Count (Trefoil, P) ** 2, "split product");
+      for Size in 3 .. 7 loop
+         if Size mod 2 = 1 then
+            declare
+               D : constant Pd_Code := Closure (2, [1 .. Size => 1]);
+               Want : constant Coloring_Count := Coloring_Count (P)
+                 * (if P = U32 (Size) then Coloring_Count (P) else 1);
+            begin
+               Assert (Count (D, P) = Want, "torus determinant");
+            end;
+         end if;
+      end loop;
+   end loop;
+   --  Given refused primes, when counted, then argument and reason match Rust.
+   for P of Moduli'[0, 1, 4, 6, 9, 10, 15, 21, 25, 49, 121, 65534,
+                     65536, 65537, U32'Last] loop
+      declare
+         R : constant Count_Results.Result := Fox_Coloring_Count (Trefoil, P);
+      begin
+         Assert (not R.Has_Value and then R.Fault.Kind = Invalid_Input
+                 and then R.Fault.Name = "p"
+                 and then R.Fault.Reason = "must be a prime below 2^16", "bad p");
+      end;
+   end loop;
+end Check_Colorings;
