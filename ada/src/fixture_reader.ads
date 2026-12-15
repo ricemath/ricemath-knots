@@ -1,9 +1,11 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Strings.Unbounded;
 
---  Test code: reads the fixture files of tests/fixtures/ (tab separated).
+--  Reads the fixture files of tests/fixtures/ (tab separated).
 --  The crate uses no float math, so every fixture row is an exact equality.
-package Fixture_Reader is
+package Fixture_Reader
+  with SPARK_Mode => Off  --  uses file I/O and containers
+is
    package Field_Vectors is new
      Ada.Containers.Indefinite_Vectors (Positive, String);
    subtype Row is Field_Vectors.Vector;

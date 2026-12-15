@@ -1,7 +1,9 @@
 with Ada.Characters.Latin_1;
 with Ada.Text_IO;
 
-package body Fixture_Reader is
+package body Fixture_Reader
+  with SPARK_Mode => Off  --  uses file I/O and containers
+is
    use Ada.Strings.Unbounded;
 
    Tab : constant Character := Ada.Characters.Latin_1.HT;
