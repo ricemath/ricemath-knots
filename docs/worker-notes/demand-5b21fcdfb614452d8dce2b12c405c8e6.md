@@ -29,3 +29,4 @@ All 2,982 repository Perl tests passed. Gate built the standalone archive and is
 Standalone Perl passed 2,299 tests; WebAssembly replay matched 2,410 fixture rows and 804 fresh rows. Python binding checks are running.
 Python lint, pyo3 unit tests, editable build, and release wheel build passed; gate continues with wheel validation and replay.
 - 2026-12-15T01:56:28Z launcher: no commit for 60 s; 1247 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-5b21fcdfb614452d8dce2b12c405c8e6.md.
+Wheel validation passed 4 tests; Python ctypes passed 116 tests; MATLAB/Octave reported zero failures. Gate has reached Excel checks.
