@@ -88,6 +88,8 @@ is
       end loop;
       Failure := 0;
    end Unlink;
+   function Failed (E : Error) return Poly_Results.Result
+   is (False, E.Kind, E.Name_Length, E.Reason_Length, E);
    function Homfly_Polynomial (Pd : Pd_Code) return Poly_Results.Result is
       Stack   : array (Natural range 0 .. 40) of Frame;
       Depth   : Integer := 0;
@@ -125,12 +127,7 @@ is
                     B.Switched (F.Diagram, F.Bad);
                begin
                   if not R.Has_Value then
-                     return
-                       (False,
-                        R.Kind,
-                        R.Name_Length,
-                        R.Reason_Length,
-                        R.Fault);
+                     return Failed (R.Fault);
                   end if;
                   F := (R.Value, F.V + Shift, F.Z, F.Sign, F.Extra, -1);
                end;
@@ -145,8 +142,7 @@ is
                  B.Smoothed (F.Diagram, F.Bad);
             begin
                if not R.Has_Value then
-                  return
-                    (False, R.Kind, R.Name_Length, R.Reason_Length, R.Fault);
+                  return Failed (R.Fault);
                end if;
                Stack (Depth) :=
                  (R.Value.Diagram,

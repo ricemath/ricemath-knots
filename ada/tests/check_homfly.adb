@@ -19,6 +19,8 @@ package body Check_Homfly is
    use H;
    subtype I64 is Interfaces.Integer_64;
    use type I64;
+   function Image (V : Integer) return String
+   is (Trim (Integer'Image (V), Both));
    function Numbers (S : String) return Integer_Array;
    function Numbers (S : String) return Integer_Array is
       V    : Integer_Array (0 .. S'Length);
@@ -54,7 +56,7 @@ package body Check_Homfly is
                return Failed (R.Fault);
             end if;
             return
-              (To_Unbounded_String (Image (I64 (R.Value))),
+              (To_Unbounded_String (Image (R.Value)),
                To_Unbounded_String ("-"));
          end;
       end if;
@@ -70,13 +72,13 @@ package body Check_Homfly is
          begin
             Text :=
               To_Unbounded_String
-                (Image (I64 (V.Low))
+                (Image (V.Low)
                  & ";"
-                 & Image (I64 (Z.Low))
+                 & Image (Z.Low)
                  & ";"
-                 & Image (I64 (V.High - V.Low + 1))
+                 & Image (V.High - V.Low + 1)
                  & ";"
-                 & Image (I64 (Z.High - Z.Low + 1)));
+                 & Image (Z.High - Z.Low + 1));
             for I in V.Low .. V.High loop
                for J in Z.Low .. Z.High loop
                   Append (Text, ";" & Image (Coefficient (R.Value, I, J)));
