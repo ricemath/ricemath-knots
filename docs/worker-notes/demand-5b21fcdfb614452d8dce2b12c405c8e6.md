@@ -2,3 +2,4 @@ Will update the crates.io release workflow to use the organisation token secret.
 Will inspect and retain the existing workflow validation checks and add negative coverage for token placement.
 Will first demonstrate the updated check rejects the existing workflow, then run focused checks and the project gate offline.
 Only the release workflow, its test files, and this required work record will change.
+Updated release validation and confirmed its three tests fail on the original OIDC workflow; now changed only the requested workflow lines and will verify the passing cases.
