@@ -22,3 +22,4 @@ Final retry passed Rust suites and Go race tests, benchmarks, and static analysi
 System Git fixed the isolated Go module check; standalone Go tests passed. Ada build, proof (11 checks), and regression tests passed; Perl checks are running.
 - 2026-12-15T01:49:24Z launcher: no commit for 60 s; 823 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-5b21fcdfb614452d8dce2b12c405c8e6.md.
 Perl syntax, POD, perlcritic, and perltidy checks passed. Perl tests are running with no failures reported.
+Perl test suite remains active; completed distribution, braid, polynomial, Alexander, and coloring tests passed. Waiting for remaining existing tests.
