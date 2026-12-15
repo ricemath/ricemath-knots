@@ -122,15 +122,10 @@ is
                Stack (Depth) := F;
                Shift :=
                  (if B.Get_Roles (F.Diagram, F.Bad).Positive then 2 else -2);
-               declare
-                  R : constant B.Pd_Results.Result :=
-                    B.Switched (F.Diagram, F.Bad);
-               begin
-                  if not R.Has_Value then
-                     return Failed (R.Fault);
-                  end if;
-                  F := (R.Value, F.V + Shift, F.Z, F.Sign, F.Extra, -1);
-               end;
+               --  First_Bad always returns an existing crossing.
+               F.Diagram := B.Switched (F.Diagram, F.Bad).Value;
+               F.V := F.V + Shift;
+               F.Bad := -1;
                Depth := Depth + 1;
                Stack (Depth) := F;
             end if;
