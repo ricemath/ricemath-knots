@@ -27,27 +27,22 @@ is
    end Exponents;
    function First_Bad (Pd : Pd_Code) return Integer;
    function First_Bad (Pd : Pd_Code) return Integer is
-      Cross : array (Natural range 1 .. 40) of Integer := [others => -1];
-      Under : array (Natural range 1 .. 40) of Boolean := [others => False];
-      Seen  : array (Natural range 0 .. 19) of Boolean := [others => False];
-      R     : Roles;
-      X     : Integer;
+      Seen : array (Natural range 0 .. 19) of Boolean := [others => False];
+      R    : Roles;
    begin
-      for I in 0 .. Pd.Count - 1 loop
-         R := B.Get_Roles (Pd, I);
-         Cross (Natural (R.Under_In)) := I;
-         Cross (Natural (R.Over_In)) := I;
-         Under (Natural (R.Under_In)) := True;
-      end loop;
-      --  Labels run consecutively along each component, from its smallest edge.
+      --  Each component has consecutive labels in traversal order.
       for E in 1 .. 2 * Pd.Count loop
-         X := Cross (E);
-         if X >= 0 and then not Seen (X) then
-            Seen (X) := True;
-            if Under (E) then
-               return X;
+         for X in 0 .. Pd.Count - 1 loop
+            R := B.Get_Roles (Pd, X);
+            if not Seen (X)
+              and then (Natural (R.Under_In) = E or Natural (R.Over_In) = E)
+            then
+               Seen (X) := True;
+               if Natural (R.Under_In) = E then
+                  return X;
+               end if;
             end if;
-         end if;
+         end loop;
       end loop;
       return -1;
    end First_Bad;
