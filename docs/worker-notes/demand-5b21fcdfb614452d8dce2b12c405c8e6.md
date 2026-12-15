@@ -17,3 +17,4 @@ Writable temporary cache resolved the Go tool failure: staticcheck and golangci-
 Go race tests and benchmarks passed; gate is checking cross-platform Go builds.
 Go race tests, benchmarks, and cross builds passed. Gate now stopped at its isolated Go module copy: tar rejected the archive; investigating the local command environment without changing the gate.
 System /usr/bin/git successfully lists the expected Go archive. Retrying the unchanged gate with an inherited git shell function using that binary; its only Git operations are archive and grep.
+Final gate retry uses the working system Git and writable cache without changing repository configuration; cached core checks are passing again.
