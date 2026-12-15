@@ -1,6 +1,8 @@
 with Interfaces;
 
-package body Ricemath_Knots.Moves with SPARK_Mode => On is
+package body Ricemath_Knots.Moves
+  with SPARK_Mode => On
+is
    use type Interfaces.Unsigned_8;
    function Mirror (Pd : Pd_Code) return Pd_Code is
       Image : Pd_Code := Pd;
@@ -13,7 +15,7 @@ package body Ricemath_Knots.Moves with SPARK_Mode => On is
    function Seifert_Circle_Count (Pd : Pd_Code) return Positive is
       Parent : array (Edge_Label range 0 .. 128) of Edge_Label :=
         [for I in Edge_Label range 0 .. 128 => I];
-      Count : Natural := 0;
+      Count  : Natural := 0;
       function Root (E : Edge_Label) return Edge_Label;
       function Root (E : Edge_Label) return Edge_Label is
          R : Edge_Label := E;
@@ -24,7 +26,9 @@ package body Ricemath_Knots.Moves with SPARK_Mode => On is
          return R;
       end Root;
    begin
-      if Pd.Count = 0 then return 1; end if;
+      if Pd.Count = 0 then
+         return 1;
+      end if;
       for X in 0 .. Pd.Count - 1 loop
          declare
             R : constant Roles := B.Get_Roles (Pd, X);
@@ -39,7 +43,8 @@ package body Ricemath_Knots.Moves with SPARK_Mode => On is
       return Count;
    end Seifert_Circle_Count;
    function Is_Alternating (Pd : Pd_Code) return Boolean is
-      Under, Over : array (Edge_Label range 0 .. 128) of Natural := [others => 0];
+      Under, Over : array (Edge_Label range 0 .. 128) of Natural :=
+        [others => 0];
    begin
       for C of Pd.Crossings (0 .. Pd.Count - 1) loop
          Under (C (0)) := Under (C (0)) + 1;
@@ -47,8 +52,9 @@ package body Ricemath_Knots.Moves with SPARK_Mode => On is
          Over (C (1)) := Over (C (1)) + 1;
          Over (C (3)) := Over (C (3)) + 1;
       end loop;
-      return (for all E in Edge_Label range 1 .. Edge_Label (2 * Pd.Count) =>
-              Under (E) = 1 and Over (E) = 1);
+      return
+        (for all E in Edge_Label range 1 .. Edge_Label (2 * Pd.Count) =>
+           Under (E) = 1 and Over (E) = 1);
    end Is_Alternating;
    function Is_Kink (Pd : Pd_Code; X : Natural) return Boolean;
    function Is_Kink (Pd : Pd_Code; X : Natural) return Boolean is
@@ -65,7 +71,7 @@ package body Ricemath_Knots.Moves with SPARK_Mode => On is
       return Count;
    end Kink_Count;
    function Remove_Kinks (Pd : Pd_Code) return B.Smooth_Results.Result is
-      Current : Pd_Code := Pd;
+      Current    : Pd_Code := Pd;
       Circles, X : Natural := 0;
    begin
       loop
@@ -77,7 +83,9 @@ package body Ricemath_Knots.Moves with SPARK_Mode => On is
          declare
             R : constant B.Smooth_Results.Result := B.Smoothed (Current, X);
          begin
-            if not R.Has_Value then return R; end if;
+            if not R.Has_Value then
+               return R;
+            end if;
             Circles := Circles + Natural'Max (1, R.Value.Circles) - 1;
             Current := R.Value.Diagram;
          end;
