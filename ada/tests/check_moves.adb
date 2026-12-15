@@ -1,3 +1,4 @@
+with Ada.Integer_Text_IO;
 with AUnit.Assertions;      use AUnit.Assertions;
 with Ada.Strings;           use Ada.Strings;
 with Ada.Strings.Fixed;     use Ada.Strings.Fixed;
@@ -17,22 +18,15 @@ package body Check_Moves is
    use B;
    function Numbers (S : String) return Integer_Array;
    function Numbers (S : String) return Integer_Array is
-      V     : Integer_Array (0 .. S'Length) := [others => 0];
-      N     : Natural := 0;
-      First : Integer := S'First;
+      V    : Integer_Array (0 .. S'Length);
+      N    : Natural := 0;
+      Last : Integer := S'First - 2;
    begin
-      if S = "" or S = "-" then
-         return V (1 .. 0);
-      end if;
-      for I in S'Range loop
-         if S (I) = ',' or S (I) = ';' then
-            V (N) := Integer'Value (S (First .. I - 1));
-            N := N + 1;
-            First := I + 1;
-         end if;
+      while S /= "-" and then Last + 2 <= S'Last loop
+         Ada.Integer_Text_IO.Get (S (Last + 2 .. S'Last), V (N), Last);
+         N := N + 1;
       end loop;
-      V (N) := Integer'Value (S (First .. S'Last));
-      return V (0 .. N);
+      return V (0 .. N - 1);
    end Numbers;
    function Image (V : Integer) return String
    is (Trim (Integer'Image (V), Both));
