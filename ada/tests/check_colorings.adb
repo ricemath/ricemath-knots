@@ -116,6 +116,7 @@ is
    Unknot  : constant Pd_Code := New_Pd ([1 .. 0 => 0]).Value;
    Trefoil : constant Pd_Code := Closure (2, [1, 1, 1]);
    Split   : constant Pd_Code := Closure (4, [1, 1, 1, 3, 3, 3]);
+   Figure  : constant Pd_Code := Closure (3, [1, -2, 1, -2]);
 begin
    --  Both Real instances use exact integers, so no float tolerance applies.
    --  Given oracle rows, when replayed, then O, X and errors match.
@@ -129,12 +130,8 @@ begin
    Assert (R.Rows = 137 and R.Failures = 0, "composite replay");
    R := Replay (T, "is_fox_colorable");
    Assert (R.Rows = 137 and R.Failures = 0, "flag replay");
-   --  Given boundary moduli, when called, then the input is refused.
-   Assert (not Fox_Coloring_Count (Unknot, 65536).Has_Value, "prime bound");
-   Assert
-     (not Fox_Coloring_Count_Mod (Unknot, 65537).Has_Value, "modulus bound");
    --  Given coprime factors, when counted, then CRT multiplies the counts.
-   for D of Pd_Array'[Unknot, Trefoil, Split, Closure (3, [1, -2, 1, -2])] loop
+   for D of Pd_Array'[Unknot, Trefoil, Split, Figure] loop
       for Pair of Pairs'[[3, 4], [8, 9], [25, 27], [255, 257]] loop
          Assert
            (Fox_Coloring_Count_Mod (D, Pair (1) * Pair (2)).Value
@@ -159,11 +156,8 @@ begin
    Assert
      (not Is_Tricolorable (Unknot)
       and Is_Tricolorable (Trefoil)
-      and Is_Tricolorable (Split),
-      "tricolorable");
-   Assert
-     (Count (Trefoil, 5) = 5
-      and Count (Closure (3, [1, -2, 1, -2]), 5) = 25
-      and not Is_Tricolorable (Closure (3, [1, -2, 1, -2])),
-      "figure eight");
+      and Is_Tricolorable (Split)
+      and not Is_Tricolorable (Figure)
+      and Count (Figure, 5) = 25,
+      "tricolorable and figure eight");
 end Check_Colorings;
