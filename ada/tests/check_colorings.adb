@@ -5,6 +5,7 @@ with Ada.Strings.Fixed;     use Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Fixture_Reader;        use Fixture_Reader;
 with Interfaces;
+with Ricemath_Knots;
 with Ricemath_Knots.Braids;
 with Ricemath_Knots.Colorings;
 
@@ -22,6 +23,7 @@ is
    subtype U32 is Interfaces.Unsigned_32;
    type Moduli is array (Positive range <>) of U32;
    Primes  : constant Moduli := [2, 3, 5, 7, 11, 13];
+   function Numbers (S : String) return Integer_Array;
    function Numbers (S : String) return Integer_Array is
       V     : Integer_Array (0 .. S'Length) := [others => 0];
       N     : Natural := 0;
@@ -40,6 +42,14 @@ is
       V (N) := Integer'Value (S (First .. S'Last));
       return V (0 .. N);
    end Numbers;
+   function Failed (E : K.Error) return Replay_Value
+   is (To_Unbounded_String ("-"),
+       To_Unbounded_String
+         (if E.Kind = No_Value then "NoValue" else "InvalidInput:" & E.Name));
+   function Value (V : Coloring_Count) return Replay_Value
+   is (To_Unbounded_String (Trim (Coloring_Count'Image (V), Both)),
+       To_Unbounded_String ("-"));
+   function Evaluate (F : Row) return Replay_Value;
    function Failed (E : K.Error) return Replay_Value
    is (To_Unbounded_String ("-"),
        To_Unbounded_String
@@ -78,6 +88,9 @@ is
       end if;
    end Evaluate;
    function Replay is new Replay_Exact (Evaluate);
+   function Closure
+     (Strands : Integer; Letters : Integer_Array) return Pd_Code;
+   function Replay is new Replay_Exact (Evaluate);
    function Closure (Strands : Integer; Letters : Integer_Array) return Pd_Code
    is
       W : constant Word_Results.Result := New_Braid (Strands, Letters);
@@ -86,12 +99,14 @@ is
       Assert (D.Has_Value, "closure builds");
       return D.Value;
    end Closure;
+   function Count (D : Pd_Code; N : U32) return Coloring_Count;
    function Count (D : Pd_Code; N : U32) return Coloring_Count is
       R : constant Count_Results.Result := Fox_Coloring_Count (D, N);
    begin
       Assert (R.Has_Value, "prime count exists");
       return R.Value;
    end Count;
+   procedure Check_Replay (Path, Name : String; Rows, Errors : Natural);
    procedure Check_Replay (Path, Name : String; Rows, Errors : Natural) is
       T : constant Table := Read_File (Path);
       R : constant Replay_Report := Replay (T, Name);
@@ -126,7 +141,7 @@ begin
             "colorable replay");
       end;
    end loop;
-   --  Given braid diagrams, when counted, then the Rust route P identities hold.
+   --  Given braid diagrams, when counted, then route P identities hold.
    Assert
      (not Is_Tricolorable (Unknot)
       and Is_Tricolorable (Trefoil)
