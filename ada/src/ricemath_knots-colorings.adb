@@ -73,25 +73,6 @@ is
       end loop;
       Width := Natural'Max (1, Width);
    end Build;
-   function Inverse (Value, Q : Word) return Word;
-   function Inverse (Value, Q : Word) return Word is
-      A              : Word := Value;
-      Bv             : Word := Q;
-      X              : Word := 1;
-      Y              : Word := 0;
-      Quotient, Temp : Word;
-   begin
-      while Bv /= 0 loop
-         Quotient := A / Bv;
-         Temp := A mod Bv;
-         A := Bv;
-         Bv := Temp;
-         Temp := X - Quotient * Y;
-         X := Y;
-         Y := Temp;
-      end loop;
-      return X mod Q;
-   end Inverse;
    function Valuation (Value, P : Word) return Natural;
    function Valuation (Value, P : Word) return Natural is
       V : Word := Value;
@@ -113,7 +94,7 @@ is
       Rank, Total              : Natural := 0;
       Temp                     : Line;
       Cell                     : Interfaces.Unsigned_16;
-      Divisor, Inv, Factor     : Word;
+      Divisor, Unit, Factor    : Word;
    begin
       Build (Pd, Q, M, Width);
       while Rank < Natural'Min (Pd.Count, Width) loop
@@ -140,16 +121,15 @@ is
             M (R) (Col) := Cell;
          end loop;
          Divisor := P**Best;
-         Inv := Inverse (Word (M (Rank) (Rank)) / Divisor, Q);
-         for C in Rank .. Width - 1 loop
-            M (Rank) (C) := Residue ((Word (M (Rank) (C)) * Inv) mod Q);
-         end loop;
+         --  Unit row scaling preserves the kernel and avoids inversion.
+         Unit := Word (M (Rank) (Rank)) / Divisor;
          for R in Rank + 1 .. Pd.Count - 1 loop
             Factor := Word (M (R) (Rank)) / Divisor;
             for C in Rank .. Width - 1 loop
                M (R) (C) :=
                  Residue
                    ((Word (M (R) (C))
+                     * Unit
                      + Q
                      - (Factor * Word (M (Rank) (C))) mod Q)
                     mod Q);
