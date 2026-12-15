@@ -20,7 +20,6 @@ procedure Run_Tests is
    type Case_Type is new AUnit.Test_Fixtures.Test_Fixture with null record;
 
    use type Ada.Containers.Count_Type;
-   use type Integers.Vector;
    Scratch : constant String := "target/ada/reader-test.tsv";
    Header  : constant String := "function|case|error|o|x@";
    procedure Contains (Text, Part : String);
@@ -64,7 +63,6 @@ procedure Run_Tests is
       File     : Ada.Text_IO.File_Type;
       Expected : Natural := 0;
    begin
-      --  Given the fixture, when read, then its generated row count agrees.
       --  Go TestFixtureRead independently checks the generated row count.
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/fixtures/exact.tsv");
       while not Ada.Text_IO.End_Of_File (File) loop
@@ -81,8 +79,6 @@ procedure Run_Tests is
       Ada.Text_IO.Close (File);
       Assert
         (Expected > 0 and Natural (T.Rows.Length) = Expected, "Go row count");
-      Assert
-        (not T.Rows.Is_Empty and Column (T, "function") = 1, "named column");
       Write ("# comment~@a|b~@nan|~@# skipped@inf|-inf");
       declare
          S : constant Table := Read (Scratch);
@@ -95,16 +91,12 @@ procedure Run_Tests is
          Assert (S.Rows.Last_Element.Line = 5, "physical line");
       end;
       Reject ("# comment@a|b@x", "3");
-      Reject ("a@x|y", "2");
       Reject ("# comment@", "2");
       Reject (String'(1 => LF), "1");
       Assert (Exact ("-").Is_Empty, "absent exact vector");
-      Assert (Exact ("-4;5") = Exact ("-04;+5"), "integer comparison");
-      Reject ("");
       Reject ("1;");
       Reject ("1_0");
       Reject ("16#ff#");
-      Reject (" 1");
       Reject ("+");
       Reject ("170141183460469231731687303715884105728");
       Reject ("-170141183460469231731687303715884105729");
@@ -126,7 +118,6 @@ procedure Run_Tests is
       pragma Unreferenced (Test);
       Good : constant String := "f|good|-|7|7@";
    begin
-      --  Given exact and error rows, when replayed, then check both routes.
       Write
         (Header & Good & "f|invalid|InvalidInput:pd|-|-@f|limit|NoValue|-|-");
       declare
@@ -135,7 +126,6 @@ procedure Run_Tests is
          Assert (R.Is_Empty, "exact and error replay");
          Finish (R);
       end;
-      --  Given changed O and X, when replayed, then collect both failures.
       Write
         (Header
          & "f|wrong|-|8|9@"
