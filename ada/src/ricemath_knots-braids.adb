@@ -36,11 +36,9 @@ is
         (Pd.Positive and Shift_Left (Unsigned_64'(1), X)) /= 0;
    begin
       return
-        (C (0),
-         C (2),
-         (if Pos then C (3) else C (1)),
-         (if Pos then C (1) else C (3)),
-         Pos);
+        (if Pos
+         then (C (0), C (2), C (3), C (1), True)
+         else (C (0), C (2), C (1), C (3), False));
    end Get_Roles;
    function Component_Count (Pd : Pd_Code) return Positive is
       N : Natural := 0;
@@ -247,12 +245,14 @@ is
       return (True, No_Value, 0, 0, Pd);
    end Relabel;
    function Braid_Closure (B : Braid_Word) return Pd_Results.Result is
-      Touched   : array (Natural range 1 .. Max_Strands) of Boolean :=
+      Touched : array (Natural range 1 .. Max_Strands) of Boolean :=
         [others => False];
-      Cur       : Edge_Map := [for I in 0 .. 255 => I];
-      R         : Roles_Array;
-      Fresh     : Natural := B.Strands + 1;
-      I, Ai, Bi : Natural;
+      Cur     : array (Natural range 1 .. Max_Strands) of Edge_Label :=
+        [for I in 1 .. Max_Strands => Edge_Label (I)];
+      R       : Roles_Array;
+      Fresh   : Edge_Label := Edge_Label (B.Strands + 1);
+      Ai, Bi  : Edge_Label;
+      I       : Natural;
    begin
       for X in 0 .. B.Length - 1 loop
          I := abs Integer (B.Letters (X));
@@ -268,19 +268,9 @@ is
          I := abs Integer (B.Letters (X));
          Ai := Cur (I);
          Bi := Cur (I + 1);
-         R (X) :=
-           (Edge_Label (Bi),
-            Edge_Label (Fresh + 1),
-            Edge_Label (Ai),
-            Edge_Label (Fresh),
-            True);
+         R (X) := (Bi, Fresh + 1, Ai, Fresh, True);
          if B.Letters (X) < 0 then
-            R (X) :=
-              (R (X).Over_In,
-               R (X).Over_Out,
-               R (X).Under_In,
-               R (X).Under_Out,
-               False);
+            R (X) := (Ai, Fresh, Bi, Fresh + 1, False);
          end if;
          Cur (I + 1) := Fresh;
          Cur (I) := Fresh + 1;
@@ -288,10 +278,10 @@ is
       end loop;
       for P in 1 .. B.Strands loop
          for S of R (0 .. B.Length - 1) loop
-            if Natural (S.Under_Out) = Cur (P) then
+            if S.Under_Out = Cur (P) then
                S.Under_Out := Edge_Label (P);
             end if;
-            if Natural (S.Over_Out) = Cur (P) then
+            if S.Over_Out = Cur (P) then
                S.Over_Out := Edge_Label (P);
             end if;
          end loop;

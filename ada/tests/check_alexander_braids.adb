@@ -16,6 +16,7 @@ is
    package B is new K.Braids;
    package A is new K.Alexander;
    subtype Int is Long_Long_Integer;
+   use type Interfaces.Unsigned_8;
    use K;
    use B;
    use A;
