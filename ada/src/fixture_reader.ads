@@ -4,6 +4,7 @@ with Ada.Strings.Unbounded;
 --  Reads the fixture files of tests/fixtures/ (tab separated).
 --  The crate uses no float math, so every fixture row is an exact equality.
 --  SPARK_Mode is Off: the unit uses file I/O and containers.
+
 package Fixture_Reader
   with SPARK_Mode => Off
 is

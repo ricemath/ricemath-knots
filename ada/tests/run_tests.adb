@@ -85,7 +85,8 @@ procedure Run_Tests is
       Good : constant Table := Read_File ("tests/fixtures/exact.tsv");
       Tab  : constant Character := ASCII.HT;
       Eol  : constant Character := ASCII.LF;
-      Text : constant String := "a" & Tab & "b" & Eol & "# x" & Eol & "1" & Eol;
+      Text : constant String :=
+        "a" & Tab & "b" & Eol & "# x" & Eol & "1" & Eol;
       Bad  : constant Table := Parse ("t", Text);
    begin
       --  Given exact.tsv, when read, then it has the rows of the Go reader.
@@ -106,6 +107,34 @@ procedure Run_Tests is
          "exact compare");
    end Check_Fixture;
 
+   procedure Check_Reader_Edges (Test : in out Case_Type);
+
+   procedure Check_Reader_Edges (Test : in out Case_Type) is
+      pragma Unreferenced (Test);
+      use AUnit.Assertions;
+      use Fixture_Reader;
+      Tab : constant Character := ASCII.HT;
+      Eol : constant String := ASCII.CR & ASCII.LF;
+      T   : constant Table :=
+        Parse ("crlf", "# comment" & Eol & "a" & Tab & "b" & Eol
+               & Tab & "" & Eol & "left" & Tab & "right");
+      Empty_Header : constant Table := Parse ("empty", ASCII.LF & "a");
+      No_Header : constant Table := Parse ("comments", "# only" & ASCII.LF);
+   begin
+      --  Given CRLF and empty fields, when parsed, then fields stay intact.
+      Assert (T.Ok and then Natural (T.Rows.Length) = 2, "CRLF row count");
+      Assert (Column (T, "b") = 2, "CRLF column");
+      Assert (T.Rows (1) (1) = "" and then T.Rows (1) (2) = "",
+              "empty fields");
+      Assert (T.Rows (2) (2) = "right", "final line without newline");
+      --  Given missing headers, when parsed, then an error is returned.
+      Assert (not Empty_Header.Ok, "empty header must fail");
+      Assert (not No_Header.Ok, "comment-only input must fail");
+      Assert (not Parse ("empty", "").Ok, "empty input must fail");
+      Assert (not Read_File ("target/ada/absent-fixture.tsv").Ok,
+              "missing file must fail");
+   end Check_Reader_Edges;
+
    procedure Check_Float is new Check_Instance (Float);
    procedure Check_Long_Float is new Check_Instance (Long_Float);
 
@@ -120,8 +149,9 @@ procedure Run_Tests is
       Result.Add_Test (Caller.Create ("Float contracts", Check_Float'Access));
       Result.Add_Test
         (Caller.Create ("Long_Float contracts", Check_Long_Float'Access));
+      Result.Add_Test (Caller.Create ("Fixture reader", Check_Fixture'Access));
       Result.Add_Test
-        (Caller.Create ("Fixture reader", Check_Fixture'Access));
+        (Caller.Create ("Reader edge cases", Check_Reader_Edges'Access));
       return Result;
    end Suite;
 
