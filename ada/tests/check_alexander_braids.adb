@@ -84,6 +84,80 @@ is
    is (if V.Has_Value
        then Value (Image (Int (V.Value)))
        else Failed (V.Fault));
+   function Writhe (D : Pd_Code) return Integer;
+   function Writhe (D : Pd_Code) return Integer is
+      Sum : Integer := 0;
+   begin
+      for X in 0 .. Crossing_Count (D) - 1 loop
+         Sum := Sum + (if Get_Roles (D, X).Positive then 1 else -1);
+      end loop;
+      return Sum;
+   end Writhe;
+   procedure Closure_Properties
+     (V : Integer_Array; W : Braid_Word; D : Pd_Code);
+   procedure Closure_Properties
+     (V : Integer_Array; W : Braid_Word; D : Pd_Code)
+   is
+      Perm    : Integer_Array (1 .. V (0)) := [for I in 1 .. V (0) => I];
+      Seen    : array (Perm'Range) of Boolean := [others => False];
+      Cycles  : Natural := 0;
+      I, Temp : Integer;
+      Mirror  : constant Pd_Results.Result :=
+        Braid_Closure
+          (New_Braid (V (0), [for L of V (1 .. V'Last) => -L]).Value);
+   begin
+      --  Given any fixture braid, when closed, then permutation and writhe agree.
+      for L of V (1 .. V'Last) loop
+         I := abs L;
+         Temp := Perm (I);
+         Perm (I) := Perm (I + 1);
+         Perm (I + 1) := Temp;
+      end loop;
+      for Start in Perm'Range loop
+         if not Seen (Start) then
+            Cycles := Cycles + 1;
+         end if;
+         I := Start;
+         while not Seen (I) loop
+            Seen (I) := True;
+            I := Perm (I);
+         end loop;
+      end loop;
+      Assert
+        (Component_Count (D) = Cycles and Writhe (D) = Exponent_Sum (W),
+         "closure");
+      for X in 0 .. Crossing_Count (D) - 1 loop
+         declare
+            R : constant Roles := Get_Roles (D, X);
+         begin
+            Assert
+              (Get_Roles (Mirror.Value, X)
+               = (R.Over_In,
+                  R.Over_Out,
+                  R.Under_In,
+                  R.Under_Out,
+                  not R.Positive),
+               "mirror roles");
+         end;
+      end loop;
+      if V'Length <= 63 then
+         declare
+            C : constant Pd_Results.Result :=
+              Braid_Closure
+                (New_Braid
+                   (V (0),
+                    Integer_Array'(1 => 1)
+                    & V (1 .. V'Last)
+                    & Integer_Array'(1 => -1))
+                   .Value);
+         begin
+            Assert
+              (Component_Count (C.Value) = Cycles
+               and Writhe (C.Value) = Writhe (D),
+               "conjugation");
+         end;
+      end if;
+   end Closure_Properties;
    function Evaluate (F : Row) return Replay_Value;
    function Evaluate (F : Row) return Replay_Value is
       Name : constant String := F (1);
@@ -100,7 +174,14 @@ is
             if Name = "exponent_sum" then
                return Value (Image (Int (Exponent_Sum (W.Value))));
             end if;
-            return Packed (Braid_Closure (W.Value));
+            declare
+               D : constant Pd_Results.Result := Braid_Closure (W.Value);
+            begin
+               if D.Has_Value then
+                  Closure_Properties (V, W.Value, D.Value);
+               end if;
+               return Packed (D);
+            end;
          end;
       end if;
       declare
@@ -170,6 +251,13 @@ is
            Back + Int (Coefficient (N.Value, E)) * 3**E * 2**(2 * Shift - E);
       end loop;
       Assert (Back = Sum, "Conway substitution");
+      Assert
+        (Arf_Invariant (Pd.Value).Value = Arf_Invariant (Md.Value).Value,
+         "Arf mirror");
+      Assert
+        (Arf_Invariant (Pd.Value).Value
+         = (if Knot_Determinant (Pd.Value).Value mod 8 in 3 | 5 then 1 else 0),
+         "Arf Levine");
       Assert
         (Knot_Determinant (Pd.Value).Value
          = Interfaces.Unsigned_64 (abs Minus),
