@@ -43,6 +43,25 @@ is
    is (To_Unbounded_String ("-"),
        To_Unbounded_String
          (if E.Kind = No_Value then "NoValue" else "InvalidInput:" & E.Name));
+   function Poly_For (Name : String; Pd : Pd_Code) return Poly_Results.Result;
+   function Poly_For (Name : String; Pd : Pd_Code) return Poly_Results.Result
+   is
+   begin
+      if Name = "alexander_polynomial" then
+         return Alexander_Polynomial (Pd);
+      end if;
+      return Conway_Polynomial (Pd);
+   end Poly_For;
+   function Scalar_For
+     (Name : String; Pd : Pd_Code) return Scalar_Results.Result;
+   function Scalar_For
+     (Name : String; Pd : Pd_Code) return Scalar_Results.Result is
+   begin
+      if Name = "knot_determinant" then
+         return Knot_Determinant (Pd);
+      end if;
+      return Arf_Invariant (Pd);
+   end Scalar_For;
    function Evaluate (F : Row) return Replay_Value;
    function Evaluate (F : Row) return Replay_Value is
       Name     : constant String := F (Column (T, "function"));
@@ -96,9 +115,7 @@ is
             if Name = "knot_determinant" or Name = "arf_invariant" then
                declare
                   R : constant Scalar_Results.Result :=
-                    (if Name = "knot_determinant"
-                     then Knot_Determinant (D.Value)
-                     else Arf_Invariant (D.Value));
+                    Scalar_For (Name, D.Value);
                begin
                   if not R.Has_Value then
                      return Failed (R.Fault);
@@ -108,10 +125,7 @@ is
                end;
             else
                declare
-                  R : constant Poly_Results.Result :=
-                    (if Name = "alexander_polynomial"
-                     then Alexander_Polynomial (D.Value)
-                     else Conway_Polynomial (D.Value));
+                  R : constant Poly_Results.Result := Poly_For (Name, D.Value);
                begin
                   if not R.Has_Value then
                      return Failed (R.Fault);
