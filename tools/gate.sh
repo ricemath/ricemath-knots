@@ -472,6 +472,17 @@ test('Given Cargo version, when Ada manifests and API are read, then all agree',
   assert.equal(readFileSync('ada/src/ricemath_knots.ads', 'utf8').match(/Version\s*:\s*constant String := "([^"]+)"/)[1], version);
   assert.doesNotMatch(readFileSync('ada/alire.toml', 'utf8'), /depends-on/);
 });
+test('Given ada/alire.toml, when it is read, then it has the index fields and a short description', () => {
+  const alire = readFileSync('ada/alire.toml', 'utf8');
+  for (const key of ['description', 'long-description', 'website', 'authors', 'maintainers', 'maintainers-logins', 'licenses', 'tags']) {
+    assert.match(alire, new RegExp(`^${key} = `, 'm'), key);
+  }
+  assert.ok(alire.match(/^description = "([^"]*)"/m)[1].length <= 72);
+  assert.match(alire, /^authors = \["Kevin J. Rice"\]$/m);
+  assert.match(alire, /^maintainers = \["Kevin J. Rice <info@ricemath.com>"\]$/m);
+  assert.match(alire, /^maintainers-logins = \["justanyone"\]$/m);
+  assert.match(alire, /https:\/\/ricemath.com\/knots/);
+});
 test('Given Rust constants, when Ada declarations are read, then every value agrees', () => {
   const ada = readFileSync('ada/src/ricemath_knots.ads', 'utf8');
   const values = new Map([...ada.matchAll(/(\w+)\s*:\s*constant := (-?\d+);/g)]
