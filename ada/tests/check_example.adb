@@ -85,9 +85,9 @@ package body Check_Example is
            and then Line (Line'First .. Line'First + Key'Length - 1) = Key
          then
             declare
-               Rest : constant String :=
+               Rest  : constant String :=
                  Line (Line'First + Key'Length .. Line'Last);
-               Stop : Natural := Rest'First;
+               Stop  : Natural := Rest'First;
                Found : Boolean := False;
             begin
                while Stop <= Rest'Last and then Rest (Stop) /= ' ' loop
@@ -137,7 +137,8 @@ package body Check_Example is
       Check_Functions (Page, "ricemath_knots-diagram");
       Check_Functions (Page, "ricemath_knots-homfly");
       Check_Functions (Page, "ricemath_knots-moves");
-      Assert (Ada.Strings.Fixed.Index (To_String (Output), "invalid") > 0,
-              "the example shows one error");
+      Assert
+        (Ada.Strings.Fixed.Index (To_String (Output), "invalid") > 0,
+         "the example shows one error");
    end Run;
 end Check_Example;
