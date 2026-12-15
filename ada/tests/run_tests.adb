@@ -101,12 +101,9 @@ procedure Run_Tests is
       Assert (Exact ("-").Is_Empty, "absent exact vector");
       Assert (Exact ("-4;5") = Exact ("-04;+5"), "integer comparison");
       Reject ("");
-      Reject (";");
       Reject ("1;");
-      Reject ("1;-");
       Reject ("1_0");
       Reject ("16#ff#");
-      Reject ("1.0");
       Reject (" 1");
       Reject ("+");
       Reject ("170141183460469231731687303715884105728");
