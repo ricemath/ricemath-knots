@@ -81,23 +81,10 @@ is
       end if;
    end Evaluate;
    function Replay is new Replay_Exact (Evaluate);
-   function Closure
-     (Strands : Integer; Letters : Integer_Array) return Pd_Code;
    function Closure (Strands : Integer; Letters : Integer_Array) return Pd_Code
-   is
-      W : constant Word_Results.Result := New_Braid (Strands, Letters);
-      D : constant Pd_Results.Result := Braid_Closure (W.Value);
-   begin
-      Assert (D.Has_Value, "closure builds");
-      return D.Value;
-   end Closure;
-   function Count (D : Pd_Code; N : U32) return Coloring_Count;
-   function Count (D : Pd_Code; N : U32) return Coloring_Count is
-      R : constant Count_Results.Result := Fox_Coloring_Count (D, N);
-   begin
-      Assert (R.Has_Value, "prime count exists");
-      return R.Value;
-   end Count;
+   is (Braid_Closure (New_Braid (Strands, Letters).Value).Value);
+   function Count (D : Pd_Code; N : U32) return Coloring_Count
+   is (Fox_Coloring_Count (D, N).Value);
    procedure Check_Replay (Path, Name : String; Rows, Errors : Natural);
    procedure Check_Replay (Path, Name : String; Rows, Errors : Natural) is
       T : constant Table := Read_File (Path);
