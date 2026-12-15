@@ -44,7 +44,9 @@ ricemath-knots = "0.1"
 Import what you need with a `use` line:
 
 ```rust,ignore
-use ricemath_knots::{BraidWord, PdCode, braid_closure, jones_polynomial};
+use ricemath_knots::{
+    BraidWord, PdCode, braid_closure, jones_polynomial,
+};
 ```
 
 ## Quick start
@@ -53,7 +55,8 @@ This program makes the trefoil (the simplest knot) from a braid word and prints 
 
 ```rust
 use ricemath_knots::{
-    BraidWord, Error, braid_closure, component_count, jones_polynomial, writhe,
+    BraidWord, Error, braid_closure, component_count,
+    jones_polynomial, writhe,
 };
 fn main() -> Result<(), Error> {
     let word = BraidWord::new(2, &[1, 1, 1])?;
@@ -154,9 +157,7 @@ pub fn component_count(pd: &PdCode) -> usize
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 64 crossings.
 
 `PdCode` means planar diagram code: a checked list of crossings in a flat drawing.
 Its fields are private. Use these methods to build and read it:
@@ -201,9 +202,7 @@ pub fn writhe(pd: &PdCode) -> i32
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 64 crossings.
 
 **Result:** `i32`, no unit. The sum of the crossing signs.
 
@@ -230,16 +229,18 @@ println!("{}", writhe(&trefoil));
 **Call:**
 
 ```rust,ignore
-pub fn linking_number(pd: &PdCode, i: usize, j: usize) -> Result<i32, Error>
+pub fn linking_number(
+    pd: &PdCode,
+    i: usize,
+    j: usize,
+) -> Result<i32, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
-| `i` | `usize` | none | Index of the first loop, from 0. | Below the loop count; not equal to `j`. |
-| `j` | `usize` | none | Index of the second loop, from 0. | Below the loop count; not equal to `i`. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 64 crossings.
+- `i`: type `usize`; unit none. Index of the first loop, from 0. Limits: Below the loop count; not equal to `j`.
+- `j`: type `usize`; unit none. Index of the second loop, from 0. Limits: Below the loop count; not equal to `i`.
 
 **Result:** `i32`, no unit. Half the sum of the signs of the crossings between loop `i` and loop `j`.
 
@@ -271,9 +272,7 @@ pub fn seifert_circle_count(pd: &PdCode) -> usize
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 64 crossings.
 
 **Result:** `usize`, no unit. The number of circles after smoothing in the direction of travel. The genus counts handles of a surface bounded by the knot. The braid index is the fewest strands in any braid whose closure gives the link.
 
@@ -305,9 +304,7 @@ pub fn braid_closure(b: &BraidWord) -> Result<PdCode, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
+- `b`: type `&BraidWord`; unit none. A checked braid word. Limits: 2 to 16 strands, 0 to 64 letters.
 
 A braid is a set of strands that cross as they go up. A braid word lists those crossings.
 `BraidWord` has private fields. Build it with
@@ -353,9 +350,7 @@ pub fn exponent_sum(b: &BraidWord) -> i32
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
+- `b`: type `&BraidWord`; unit none. A checked braid word. Limits: 2 to 16 strands, 0 to 64 letters.
 
 **Result:** `i32`, no unit. Positive letters minus negative letters.
 
@@ -387,9 +382,7 @@ pub fn handle_reduce(b: &BraidWord) -> Result<BraidWord, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
+- `b`: type `&BraidWord`; unit none. A checked braid word. Limits: 2 to 16 strands, 0 to 64 letters.
 
 **Result:** `BraidWord`, no unit. The handle-reduced word, with the same strand count.
 
@@ -422,9 +415,7 @@ pub fn is_trivial_braid(b: &BraidWord) -> Result<bool, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
+- `b`: type `&BraidWord`; unit none. A checked braid word. Limits: 2 to 16 strands, 0 to 64 letters.
 
 **Result:** `bool`, no unit. `true` when the braid is the identity.
 
@@ -456,10 +447,8 @@ pub fn braids_equal(a: &BraidWord, b: &BraidWord) -> Result<bool, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
-| `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
+- `a`: type `&BraidWord`; unit none. A checked braid word. Limits: 2 to 16 strands, 0 to 64 letters.
+- `b`: type `&BraidWord`; unit none. A checked braid word. Limits: 2 to 16 strands, 0 to 64 letters.
 
 **Result:** `bool`, no unit. `true` when the two braids are equal.
 
@@ -487,15 +476,16 @@ true
 **Call:**
 
 ```rust,ignore
-pub fn sigma_compare(a: &BraidWord, b: &BraidWord) -> Result<Ordering, Error>
+pub fn sigma_compare(
+    a: &BraidWord,
+    b: &BraidWord,
+) -> Result<Ordering, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
-| `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
+- `a`: type `&BraidWord`; unit none. A checked braid word. Limits: 2 to 16 strands, 0 to 64 letters.
+- `b`: type `&BraidWord`; unit none. A checked braid word. Limits: 2 to 16 strands, 0 to 64 letters.
 
 **Result:** `core::cmp::Ordering`, no unit: `Less`, `Equal` or `Greater`. These compare `a` with `b` in the Dehornoy order, a total order of braids with the same strand count.
 
@@ -523,15 +513,16 @@ Less
 **Call:**
 
 ```rust,ignore
-pub fn burau_matrix(b: &BraidWord, out: &mut [LaurentPoly]) -> Result<usize, Error>
+pub fn burau_matrix(
+    b: &BraidWord,
+    out: &mut [LaurentPoly],
+) -> Result<usize, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `b` | `&BraidWord` | none | A checked braid word. | 2 to 16 strands, 0 to 64 letters. |
-| `out` | `&mut [LaurentPoly]` | none | Buffer for the matrix, row by row. | At least strands times strands entries. |
+- `b`: type `&BraidWord`; unit none. A checked braid word. Limits: 2 to 16 strands, 0 to 64 letters.
+- `out`: type `&mut [LaurentPoly]`; unit none. Buffer for the matrix, row by row. Limits: At least strands times strands entries.
 
 **Result:** `usize`, no unit. The count of entries written to `out`.
 The first `b.strands() * b.strands()` entries hold the matrix in row order.
@@ -575,9 +566,7 @@ pub fn alexander_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | One loop only, 0 to 20 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: One loop only, 0 to 20 crossings.
 
 **Result:** `LaurentPoly` in `t`, no unit. It is symmetric in positive and negative powers, with value 1 at `t = 1`.
 
@@ -611,9 +600,7 @@ pub fn conway_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | One loop only, 0 to 20 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: One loop only, 0 to 20 crossings.
 
 **Result:** `LaurentPoly` in `z`, no unit. It uses the variable `z = t^(1/2) - t^(-1/2)`.
 
@@ -647,9 +634,7 @@ pub fn knot_determinant(pd: &PdCode) -> Result<u64, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | One loop only, 0 to 20 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: One loop only, 0 to 20 crossings.
 
 **Result:** `u64`, no unit. The knot determinant.
 
@@ -681,9 +666,7 @@ pub fn arf_invariant(pd: &PdCode) -> Result<u8, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | One loop only, 0 to 20 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: One loop only, 0 to 20 crossings.
 
 **Result:** `u8`, no unit. 0 or 1.
 
@@ -715,9 +698,7 @@ pub fn kauffman_bracket(pd: &PdCode) -> Result<LaurentPoly, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 24 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 24 crossings.
 
 **Result:** `LaurentPoly` in `A`, no unit. The unknot has bracket 1. The loop factor is `-A^2 - A^(-2)`. Read a coefficient with `coefficient(e)`.
 
@@ -751,9 +732,7 @@ pub fn jones_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 24 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 24 crossings.
 
 **Result:** `LaurentPoly` in `s`, where `s = t^(1/2)`, no unit. The unknot has value 1. The normalization is `V = (-A^3)^(-w) * bracket`, with `A = t^(-1/4)` and writhe `w`.
 
@@ -787,9 +766,7 @@ pub fn homfly_polynomial(pd: &PdCode) -> Result<Poly2, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 20 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 20 crossings.
 
 **Result:** `Poly2` in `v` and `z`, no unit. The unknot has value 1. The crossing rule is `v^(-1) P(L+) - v P(L-) = z P(L0)`. Here `L+` and `L-` differ at one crossing; `L0` smooths that crossing. Read it with `coefficient(v_exp, z_exp)`.
 A polynomial in two variables is a sum of terms such as `2 * v^2 * z^2`.
@@ -828,9 +805,7 @@ pub fn braid_index_lower_bound(pd: &PdCode) -> Result<usize, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 20 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 20 crossings.
 
 **Result:** `usize`, no unit. A lower bound of the braid index, not always the exact value.
 
@@ -862,9 +837,7 @@ pub fn is_alternating(pd: &PdCode) -> bool
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 64 crossings.
 
 **Result:** `bool`, no unit. `true` when the diagram alternates.
 
@@ -896,9 +869,7 @@ pub fn kink_count(pd: &PdCode) -> usize
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 64 crossings.
 
 **Result:** `usize`, no unit. The number of kinks.
 
@@ -930,9 +901,7 @@ pub fn remove_kinks(pd: &PdCode) -> Result<(PdCode, usize), Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 64 crossings.
 
 **Result:** `(PdCode, usize)`, no unit. The first item is the new diagram. The second counts extra crossing-free circles dropped during smoothing. It does not count the removed kinks.
 
@@ -966,9 +935,7 @@ pub fn mirror(pd: &PdCode) -> PdCode
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 64 crossings.
 
 **Result:** `PdCode`, no unit. The mirror image.
 
@@ -1001,9 +968,7 @@ pub fn is_plus_adequate(pd: &PdCode) -> bool
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 64 crossings.
 
 **Result:** `bool`, no unit. `true` when the two arcs at each crossing belong to different circles in the all-A smoothing. This is the plus adequacy test. A-smoothing joins `(a, b)` and `(c, d)` in each PD crossing.
 
@@ -1035,9 +1000,7 @@ pub fn is_minus_adequate(pd: &PdCode) -> bool
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 64 crossings.
 
 **Result:** `bool`, no unit. `true` when the two arcs at each crossing belong to different circles in the all-B smoothing. This is the minus adequacy test. B-smoothing joins `(a, d)` and `(b, c)` in each PD crossing.
 
@@ -1069,9 +1032,7 @@ pub fn all_a_state_circles(pd: &PdCode) -> usize
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 64 crossings.
 
 **Result:** `usize`, no unit. The circle count of the all-A state.
 
@@ -1103,9 +1064,7 @@ pub fn all_b_state_circles(pd: &PdCode) -> usize
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 64 crossings.
 
 **Result:** `usize`, no unit. The circle count of the all-B state.
 
@@ -1137,10 +1096,8 @@ pub fn fox_coloring_count(pd: &PdCode, p: u32) -> Result<u128, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
-| `p` | `u32` | none | The modulus. | A prime below 65536. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 64 crossings.
+- `p`: type `u32`; unit none. The modulus. Limits: A prime below 65536.
 
 **Result:** `u128`, no unit. The colouring count, with the one-colour colourings.
 
@@ -1167,15 +1124,16 @@ println!("{}", fox_coloring_count(&trefoil, 3)?);
 **Call:**
 
 ```rust,ignore
-pub fn fox_coloring_count_mod(pd: &PdCode, n: u32) -> Result<u128, Error>
+pub fn fox_coloring_count_mod(
+    pd: &PdCode,
+    n: u32,
+) -> Result<u128, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
-| `n` | `u32` | none | The modulus. | From 2 to 65535. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 64 crossings.
+- `n`: type `u32`; unit none. The modulus. Limits: From 2 to 65535.
 
 **Result:** `u128`, no unit. The colouring count.
 
@@ -1207,10 +1165,8 @@ pub fn is_fox_colorable(pd: &PdCode, n: u32) -> Result<bool, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
-| `n` | `u32` | none | The modulus. | From 2 to 65535. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 64 crossings.
+- `n`: type `u32`; unit none. The modulus. Limits: From 2 to 65535.
 
 **Result:** `bool`, no unit. `true` when a Fox colouring with two or more colours exists.
 
@@ -1242,9 +1198,7 @@ pub fn is_tricolorable(pd: &PdCode) -> bool
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pd` | `&PdCode` | none | A checked planar diagram code. | 0 to 64 crossings. |
+- `pd`: type `&PdCode`; unit none. A checked planar diagram code. Limits: 0 to 64 crossings.
 
 **Result:** `bool`, no unit. `true` when a Fox 3-colouring with two or more colours exists.
 
