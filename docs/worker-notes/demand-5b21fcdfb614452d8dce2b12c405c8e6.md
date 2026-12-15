@@ -38,3 +38,5 @@ Perl formatting passed again; repeated distribution and invariant tests are runn
 Perl invariant replay remains active; completed tests still pass. Awaiting the unchanged full gate.
 All 2,982 repository Perl tests passed on the final retry; standalone archive replay is running and its completed cases pass.
 Standalone Perl archive passed all 2,299 tests again; gate is progressing through WebAssembly and Python checks using cached builds.
+Final retry passed WebAssembly replay and Python tests again; MATLAB/Excel/XLL checks are in progress.
+The final retry again reached XLL with all preceding checks passing, but Wine still targets /run/user/1000 despite XDG_RUNTIME_DIR. Investigating whether gate or local Wine wrapper fixes that path.
