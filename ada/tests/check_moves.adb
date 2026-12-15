@@ -48,10 +48,10 @@ package body Check_Moves is
    begin
       for X in 0 .. Crossing_Count (Pd) - 1 loop
          for E of Tuple (Pd, X) loop
-            Append (S, " " & Image (E));
+            Append (S, ";" & Image (E));
          end loop;
          Append
-           (S, " " & Image (if Get_Roles (Pd, X).Positive then 1 else -1));
+           (S, ";" & Image (if Get_Roles (Pd, X).Positive then 1 else -1));
       end loop;
       return To_String (S);
    end Encode;
@@ -76,9 +76,13 @@ package body Check_Moves is
          R : constant M.B.Smooth_Results.Result := Remove_Kinks (P.Value);
       begin
          Assert (R.Has_Value, "remove kinks succeeds");
+         Assert (Kink_Count (R.Value.Diagram) = 0, "no kinks remain");
+         Assert
+           (Remove_Kinks (R.Value.Diagram).Value.Circles = 0,
+            "removal is idempotent");
          return
            (To_Unbounded_String
-              (Encode (R.Value.Diagram) & " " & Image (R.Value.Circles)),
+              (Encode (R.Value.Diagram) & ";" & Image (R.Value.Circles)),
             To_Unbounded_String ("-"));
       end;
    end Evaluate;
