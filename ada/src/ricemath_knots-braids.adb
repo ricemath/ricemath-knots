@@ -284,4 +284,63 @@ is
       end loop;
       return Sum;
    end Exponent_Sum;
+   function Switched (Pd : Pd_Code; X : Natural) return Pd_Result is
+      Out_Pd : Pd_Code := Pd;
+      R : Roles;
+   begin
+      if X >= Pd.Count then
+         return Pd_Results.Invalid ("crossing", "must be below the crossing count");
+      end if;
+      R := Get_Roles (Pd, X);
+      Out_Pd.Crossings (X) :=
+        (if R.Positive then [R.Over_In, R.Under_In, R.Over_Out, R.Under_Out]
+         else [R.Over_In, R.Under_Out, R.Over_Out, R.Under_In]);
+      Out_Pd.Positive := Out_Pd.Positive xor Shift_Left (Unsigned_64'(1), X);
+      return (True, No_Value, 0, 0, Out_Pd);
+   end Switched;
+   function Smoothed (Pd : Pd_Code; X : Natural) return Smooth_Results.Result is
+      Rest : Roles_Array;
+      M, Loops : Natural := 0;
+      R : Roles;
+      Oi, Uo : Edge_Label;
+      procedure Substitute (Old, Fresh : Edge_Label);
+      procedure Substitute (Old, Fresh : Edge_Label) is
+      begin
+         for S of Rest (0 .. M - 1) loop
+            if S.Under_In = Old then S.Under_In := Fresh; end if;
+            if S.Under_Out = Old then S.Under_Out := Fresh; end if;
+            if S.Over_In = Old then S.Over_In := Fresh; end if;
+            if S.Over_Out = Old then S.Over_Out := Fresh; end if;
+         end loop;
+      end Substitute;
+   begin
+      if X >= Pd.Count then
+         return Smooth_Results.Invalid ("crossing", "must be below the crossing count");
+      end if;
+      R := Get_Roles (Pd, X);
+      for I in 0 .. Pd.Count - 1 loop
+         if I /= X then
+            Rest (M) := Get_Roles (Pd, I);
+            M := M + 1;
+         end if;
+      end loop;
+      Oi := R.Over_In;
+      Uo := R.Under_Out;
+      if R.Under_In = R.Over_Out then
+         Loops := Loops + 1;
+      else
+         Substitute (R.Over_Out, R.Under_In);
+         if Oi = R.Over_Out then Oi := R.Under_In; end if;
+         if Uo = R.Over_Out then Uo := R.Under_In; end if;
+      end if;
+      if Oi = Uo then
+         Loops := Loops + 1;
+      else
+         Substitute (Uo, Oi);
+      end if;
+      if M = 0 then
+         return (True, No_Value, 0, 0, (Pd_Code'(others => <>), Natural'Max (1, Loops) - 1));
+      end if;
+      return (True, No_Value, 0, 0, (Relabel (Rest, M).Value, Loops));
+   end Smoothed;
 end Ricemath_Knots.Braids;

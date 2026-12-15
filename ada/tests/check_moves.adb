@@ -71,7 +71,7 @@ is
          return Ok (Kink_Count (P.Value));
       end if;
       declare
-         R : constant Smooth_Results.Result := Remove_Kinks (P.Value);
+         R : constant M.B.Smooth_Results.Result := Remove_Kinks (P.Value);
       begin
          Assert (R.Has_Value, "remove kinks succeeds");
          return (To_Unbounded_String (Encode (R.Value.Diagram) & " " & Image (R.Value.Circles)),
