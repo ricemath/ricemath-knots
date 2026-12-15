@@ -22,20 +22,6 @@ is
        and then P < 65536
        and then (for all D in U32 range 2 .. 255 =>
                    D * D > P or else P mod D /= 0));
-   function Power
-     (Base : Word; Exponent : Natural) return Count_Results.Result;
-   function Power (Base : Word; Exponent : Natural) return Count_Results.Result
-   is
-      Acc : Coloring_Count := 1;
-   begin
-      for E in 1 .. Exponent loop
-         if Acc > Coloring_Count'Last / Coloring_Count (Base) then
-            return Count_Results.Unavailable (Overflow_Text);
-         end if;
-         Acc := Acc * Coloring_Count (Base);
-      end loop;
-      return Good (Acc);
-   end Power;
    procedure Build
      (Pd : Pd_Code; Q : Word; M : out Matrix; Width : out Natural);
    procedure Build
@@ -44,6 +30,8 @@ is
       Owner    : Owners := [others => 128];
       Opens    : Open_Edges := [others => False];
       R        : Roles;
+      type Triple is array (1 .. 3) of Edge_Label;
+      Edges    : Triple;
       E, First : Natural;
    begin
       M := [others => [others => 0]];
@@ -75,15 +63,9 @@ is
       end loop;
       for X in 0 .. Pd.Count - 1 loop
          R := B.Get_Roles (Pd, X);
-         for I in 1 .. 3 loop
-            E :=
-              Owner
-                (Natural
-                   ((if I = 1
-                     then R.Over_In
-                     elsif I = 2
-                     then R.Under_In
-                     else R.Under_Out)));
+         Edges := [R.Over_In, R.Under_In, R.Under_Out];
+         for I in Edges'Range loop
+            E := Owner (Natural (Edges (I)));
             M (X) (E) :=
               Residue
                 ((Word (M (X) (E)) + (if I = 1 then 2 else Q - 1)) mod Q);
@@ -157,8 +139,7 @@ is
             M (R) (Rank) := M (R) (Col);
             M (R) (Col) := Cell;
          end loop;
-         V := Valuation (Word (M (Rank) (Rank)), P);
-         Divisor := P**V;
+         Divisor := P**Best;
          Inv := Inverse (Word (M (Rank) (Rank)) / Divisor, Q);
          for C in Rank .. Width - 1 loop
             M (Rank) (C) := Residue ((Word (M (Rank) (C)) * Inv) mod Q);
@@ -174,22 +155,11 @@ is
                     mod Q);
             end loop;
          end loop;
-         for C in Rank + 1 .. Width - 1 loop
-            M (Rank) (C) := 0;
-         end loop;
-         Total := Total + V;
+         Total := Total + Best;
          Rank := Rank + 1;
       end loop;
       return Total + Exponent * (Width - Rank);
    end Kernel;
-   function Fox_Coloring_Count
-     (Pd : Pd_Code; P : U32) return Count_Results.Result is
-   begin
-      if not Prime (P) then
-         return Count_Results.Invalid ("p", "must be a prime below 2^16");
-      end if;
-      return Power (Word (P), Kernel (Pd, Word (P), Word (P), 1));
-   end Fox_Coloring_Count;
    function Is_Tricolorable (Pd : Pd_Code) return Boolean
    is (Kernel (Pd, 3, 3, 1) >= 2);
    function Coloring_Mod
@@ -220,16 +190,12 @@ is
          if Exponent /= 0 then
             E := Kernel (Pd, P, Q, Exponent);
             if Count then
-               declare
-                  Factor : constant Count_Results.Result := Power (P, E);
-               begin
-                  if not Factor.Has_Value then
-                     return Factor;
-                  elsif Result > Coloring_Count'Last / Factor.Value then
+               for K in 1 .. E loop
+                  if Result > Coloring_Count'Last / Coloring_Count (P) then
                      return Count_Results.Unavailable (Overflow_Text);
                   end if;
-                  Result := Result * Factor.Value;
-               end;
+                  Result := Result * Coloring_Count (P);
+               end loop;
             elsif E > Exponent then
                return Good (1);
             end if;
@@ -238,6 +204,11 @@ is
       end loop;
       return Good (Result);
    end Coloring_Mod;
+   function Fox_Coloring_Count
+     (Pd : Pd_Code; P : U32) return Count_Results.Result
+   is (if Prime (P)
+       then Coloring_Mod (Pd, P, True)
+       else Count_Results.Invalid ("p", "must be a prime below 2^16"));
    function Fox_Coloring_Count_Mod
      (Pd : Pd_Code; N : U32) return Count_Results.Result
    is (Coloring_Mod (Pd, N, True));
@@ -246,9 +217,9 @@ is
    is
       R : constant Count_Results.Result := Coloring_Mod (Pd, N, False);
    begin
-      if not R.Has_Value then
-         return Boolean_Results.Invalid (R.Fault.Name, R.Fault.Reason);
-      end if;
-      return (True, No_Value, 0, 0, R.Value /= 0);
+      return
+        (if R.Has_Value
+         then (True, No_Value, 0, 0, R.Value /= 0)
+         else Boolean_Results.Invalid (R.Fault.Name, R.Fault.Reason));
    end Is_Fox_Colorable;
 end Ricemath_Knots.Colorings;

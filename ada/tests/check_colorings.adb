@@ -115,7 +115,7 @@ is
    Trefoil : constant Pd_Code := Closure (2, [1, 1, 1]);
    Split   : constant Pd_Code := Closure (4, [1, 1, 1, 3, 3, 3]);
 begin
-   --  Given oracle rows, when replayed in both instances, then O/X/errors match.
+   --  Given oracle rows, when replayed, then O, X and errors match.
    R := Replay (T, "fox_coloring_count");
    Assert
      (R.Rows = 406 and R.Error_Rows = 12 and R.Failures = 0, "count replay");
