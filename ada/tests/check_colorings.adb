@@ -79,6 +79,15 @@ is
          X, Y, Temp : Coloring_Count;
       begin
          if not R.Has_Value then
+            if R.Fault.Kind = No_Value then
+               Assert
+                 (R.Fault.Reason
+                  = "the result or an intermediate value does not fit the integer type",
+                  "overflow error text");
+               Assert
+                 (Is_Fox_Colorable (D.Value, N).Value,
+                  "flag avoids count overflow");
+            end if;
             return Failed (R.Fault);
          end if;
          --  Given each count, when compared, then prime and flag APIs agree.
@@ -146,6 +155,7 @@ is
    Trefoil : constant Pd_Code := Closure (2, [1, 1, 1]);
    Split   : constant Pd_Code := Closure (4, [1, 1, 1, 3, 3, 3]);
 begin
+   --  Both Real instances use exact integers, so no float tolerance applies.
    --  Given oracle rows, when replayed, then O, X and errors match.
    R := Replay (T, "fox_coloring_count");
    Assert
