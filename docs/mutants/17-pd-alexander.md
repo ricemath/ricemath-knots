@@ -94,6 +94,7 @@ The production code was not changed.
 `dehornoy::mutant_tests::handle_search_returns_only_existing_endpoints` directly rejects all four
 fabricated-handle replacements. `component_successors_are_checked_without_a_walk_loop` checks a
 fixed eight successors and rejects both listed `next_edge` changes without an unbounded walk.
+A second filtered cargo-mutants run confirmed all six are caught (six tested, six caught).
 The other timeout mutants are audited, not claimed killed. No defect in unmutated production
 code was established by these mutations.
 

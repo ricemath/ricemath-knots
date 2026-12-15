@@ -49,7 +49,7 @@ fn zero_product_at_exponent_limits() {
     }
 }
 
-// Given two nonzero monomials, when multiplied, then their exponents and coefficients multiply.
+// Given two nonzero monomials, when multiplied, then coefficients multiply and exponents add.
 #[test]
 fn monomial_product_has_one_term() {
     let a = LaurentPoly::monomial(3, -7);
