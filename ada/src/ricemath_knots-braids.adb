@@ -1,17 +1,25 @@
-package body Ricemath_Knots.Braids with SPARK_Mode => On is
+package body Ricemath_Knots.Braids
+  with SPARK_Mode => On
+is
    use type Interfaces.Unsigned_64;
    use type Interfaces.Integer_8;
-   function Bad (Reason : String) return Pd_Results.Result is
-     (False, Invalid_Input, 9, Reason'Length,
-      (Invalid_Input, 9, Reason'Length, Reason, "crossings"));
+   function Bad (Reason : String) return Pd_Results.Result
+   is (False,
+       Invalid_Input,
+       9,
+       Reason'Length,
+       (Invalid_Input, 9, Reason'Length, Reason, "crossings"));
 
-   function New_Braid (Strands : Integer; Letters : Integer_Array)
-     return Word_Results.Result
+   function New_Braid
+     (Strands : Integer; Letters : Integer_Array) return Word_Results.Result
    is
       W : Braid_Word;
-      function Fail (Name, Reason : String) return Word_Results.Result is
-        (False, Invalid_Input, Name'Length, Reason'Length,
-         (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
+      function Fail (Name, Reason : String) return Word_Results.Result
+      is (False,
+          Invalid_Input,
+          Name'Length,
+          Reason'Length,
+          (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
    begin
       if Strands not in 2 .. Max_Strands then
          return Fail ("strands", "must be in 2..=MAX_STRANDS");
@@ -24,29 +32,38 @@ package body Ricemath_Knots.Braids with SPARK_Mode => On is
             return Fail ("letters", "each letter is +-1 ..= +-(strands - 1)");
          end if;
       end loop;
-      W.Strands := Strands; W.Length := Letters'Length;
+      W.Strands := Strands;
+      W.Length := Letters'Length;
       for I in Letters'Range loop
          W.Letters (I - Letters'First) := Interfaces.Integer_8 (Letters (I));
       end loop;
       return (True, No_Value, 0, 0, W);
    end New_Braid;
 
-   function Crossing_Count (Pd : Pd_Code) return Natural is (Pd.Count);
-   function Tuple (Pd : Pd_Code; X : Natural) return Integer_Array is
-     ([for E of Pd.Crossings (X) => Integer (E)]);
+   function Crossing_Count (Pd : Pd_Code) return Natural
+   is (Pd.Count);
+   function Tuple (Pd : Pd_Code; X : Natural) return Integer_Array
+   is ([for E of Pd.Crossings (X) => Integer (E)]);
    function Get_Roles (Pd : Pd_Code; X : Natural) return Roles is
-      C : constant Crossing := Pd.Crossings (X);
+      C   : constant Crossing := Pd.Crossings (X);
       Pos : constant Boolean :=
-        (Pd.Positive and Interfaces.Shift_Left (Interfaces.Unsigned_64'(1), X)) /= 0;
+        (Pd.Positive and Interfaces.Shift_Left (Interfaces.Unsigned_64'(1), X))
+        /= 0;
    begin
-      return (C (0), C (2), (if Pos then C (3) else C (1)),
-              (if Pos then C (1) else C (3)), Pos);
+      return
+        (C (0),
+         C (2),
+         (if Pos then C (3) else C (1)),
+         (if Pos then C (1) else C (3)),
+         Pos);
    end Get_Roles;
    function Component_Count (Pd : Pd_Code) return Positive is
       N : Natural := 0;
    begin
       for S of Pd.Starts loop
-         if S then N := N + 1; end if;
+         if S then
+            N := N + 1;
+         end if;
       end loop;
       return Positive'Max (1, N);
    end Component_Count;
@@ -55,49 +72,65 @@ package body Ricemath_Knots.Braids with SPARK_Mode => On is
    type Edge_Map is array (Natural range 0 .. 255) of Natural;
    type Seen_Darts is array (Natural range 0 .. 255) of Boolean;
    function New_Pd (Labels : Integer_Array) return Pd_Results.Result is
-      Pd : Pd_Code;
-      Occ : Darts := [others => [others => -1]];
-      Head : array (Natural range 0 .. 128) of Integer := [others => -1];
-      Seen : Seen_Darts := [others => False];
-      Parent : Edge_Map := [for I in 0 .. 255 => I];
+      Pd            : Pd_Code;
+      Occ           : Darts := [others => [others => -1]];
+      Head          : array (Natural range 0 .. 128) of Integer :=
+        [others => -1];
+      Seen          : Seen_Darts := [others => False];
+      Parent        : Edge_Map := [for I in 0 .. 255 => I];
       Faces, Pieces : Natural := 0;
-      function Label (D : Natural) return Natural is
-        (Natural (Pd.Crossings (D / 4) (D mod 4)));
-      function Other (D : Natural) return Natural is
-        (Natural (if Occ (Label (D), 0) = D then Occ (Label (D), 1)
-                  else Occ (Label (D), 0)));
+      function Label (D : Natural) return Natural
+      is (Natural (Pd.Crossings (D / 4) (D mod 4)));
+      function Other (D : Natural) return Natural
+      is (Natural
+            (if Occ (Label (D), 0) = D
+             then Occ (Label (D), 1)
+             else Occ (Label (D), 0)));
       function Root (X : Natural) return Natural is
          R : Natural := X;
       begin
-         while Parent (R) /= R loop R := Parent (R); end loop;
+         while Parent (R) /= R loop
+            R := Parent (R);
+         end loop;
          return R;
       end Root;
       function Direction (M, H0 : Natural) return Integer is
-         E : Natural := M;
-         H : Natural := H0;
-         K : Natural := 1;
+         E                  : Natural := M;
+         H                  : Natural := H0;
+         K                  : Natural := 1;
          Tail, Next, E2, H2 : Natural;
       begin
          loop
             Tail := Other (H);
-            if H mod 4 = 2 or Tail mod 4 = 0 then return 0; end if;
+            if H mod 4 = 2 or Tail mod 4 = 0 then
+               return 0;
+            end if;
             Next := (H / 4) * 4 + (H mod 4 + 2) mod 4;
-            E2 := Label (Next); H2 := Other (Next);
+            E2 := Label (Next);
+            H2 := Other (Next);
             if E2 = M then
-               if K = 1 then return -1; end if;
+               if K = 1 then
+                  return -1;
+               end if;
                return (if H2 = H0 then Integer (K) else 0);
             end if;
-            if E2 /= E + 1 or K > 2 * Pd.Count then return 0; end if;
-            E := E2; H := H2; K := K + 1;
+            if E2 /= E + 1 or K > 2 * Pd.Count then
+               return 0;
+            end if;
+            E := E2;
+            H := H2;
+            K := K + 1;
          end loop;
       end Direction;
-      D, E, H : Natural;
-      A, B : Integer;
+      D, E, H       : Natural;
+      A, B          : Integer;
    begin
       if Labels'Length / 4 > Max_Crossings then
          return Bad ("more than MAX_CROSSINGS crossings");
       end if;
-      if Labels'Length mod 4 /= 0 then return Bad ("labels"); end if;
+      if Labels'Length mod 4 /= 0 then
+         return Bad ("labels");
+      end if;
       Pd.Count := Labels'Length / 4;
       for I in 0 .. Labels'Length - 1 loop
          A := Labels (Labels'First + I);
@@ -105,22 +138,32 @@ package body Ricemath_Knots.Braids with SPARK_Mode => On is
             return Bad ("a label is outside 1..=2n");
          end if;
          Pd.Crossings (I / 4) (I mod 4) := Edge_Label (A);
-         if Occ (A, 0) = -1 then Occ (A, 0) := I;
-         elsif Occ (A, 1) = -1 then Occ (A, 1) := I;
-         else return Bad ("a label appears more than twice"); end if;
+         if Occ (A, 0) = -1 then
+            Occ (A, 0) := I;
+         elsif Occ (A, 1) = -1 then
+            Occ (A, 1) := I;
+         else
+            return Bad ("a label appears more than twice");
+         end if;
       end loop;
       for I in 1 .. 2 * Pd.Count loop
-         if Occ (I, 1) = -1 then return Bad ("a label appears once"); end if;
+         if Occ (I, 1) = -1 then
+            return Bad ("a label appears once");
+         end if;
          Parent (Root (Occ (I, 0) / 4)) := Root (Occ (I, 1) / 4);
       end loop;
       for I in 0 .. Pd.Count - 1 loop
-         if Root (I) = I then Pieces := Pieces + 1; end if;
+         if Root (I) = I then
+            Pieces := Pieces + 1;
+         end if;
       end loop;
       for I in 0 .. 4 * Pd.Count - 1 loop
          if not Seen (I) then
-            Faces := Faces + 1; D := I;
+            Faces := Faces + 1;
+            D := I;
             while not Seen (D) loop
-               Seen (D) := True; D := Other (D);
+               Seen (D) := True;
+               D := Other (D);
                D := (D / 4) * 4 + (D mod 4 + 1) mod 4;
             end loop;
          end if;
@@ -130,57 +173,97 @@ package body Ricemath_Knots.Braids with SPARK_Mode => On is
       end if;
       for M in 1 .. 2 * Pd.Count loop
          if Head (M) = -1 then
-            A := Direction (M, Occ (M, 0)); B := Direction (M, Occ (M, 1));
-            if A = -1 or B = -1 then return Bad ("a component has one edge"); end if;
+            A := Direction (M, Occ (M, 0));
+            B := Direction (M, Occ (M, 1));
+            if A = -1 or B = -1 then
+               return Bad ("a component has one edge");
+            end if;
             if (A > 0) = (B > 0) then
-               return Bad ("the orientation of a component is not defined by the labels and the under passes");
+               return
+                 Bad
+                   ("the orientation of a component is not defined by the labels and the under passes");
             end if;
             Pd.Starts (M - 1) := True;
-            E := M; H := Natural (if A > 0 then Occ (M, 0) else Occ (M, 1));
+            E := M;
+            H := Natural (if A > 0 then Occ (M, 0) else Occ (M, 1));
             while Head (E) = -1 loop
                Head (E) := H;
                D := (H / 4) * 4 + (H mod 4 + 2) mod 4;
-               E := Label (D); H := Other (D);
+               E := Label (D);
+               H := Other (D);
             end loop;
          end if;
       end loop;
       for X in 0 .. Pd.Count - 1 loop
          if Head (Integer (Pd.Crossings (X) (3))) = 4 * X + 3 then
-            Pd.Positive := Pd.Positive or Interfaces.Shift_Left (Interfaces.Unsigned_64'(1), X);
+            Pd.Positive :=
+              Pd.Positive
+              or Interfaces.Shift_Left (Interfaces.Unsigned_64'(1), X);
          end if;
       end loop;
       return (True, No_Value, 0, 0, Pd);
    end New_Pd;
 
    function Braid_Closure (B : Braid_Word) return Pd_Results.Result is
-      Touched : array (Natural range 1 .. Max_Strands) of Boolean := [others => False];
-      Cur : Edge_Map := [for I in 0 .. 255 => I];
-      Next, Map : Edge_Map := [others => 0];
-      R : array (Natural range 0 .. Max_Crossings - 1) of Roles;
-      Fresh : Natural := B.Strands + 1;
+      Touched             :
+        array (Natural range 1 .. Max_Strands) of Boolean := [others => False];
+      Cur                 : Edge_Map := [for I in 0 .. 255 => I];
+      Next, Map           : Edge_Map := [others => 0];
+      R                   :
+        array (Natural range 0 .. Max_Crossings - 1) of Roles;
+      Fresh               : Natural := B.Strands + 1;
       I, Ai, Bi, E, Label : Natural;
-      Pd : Pd_Code;
+      Pd                  : Pd_Code;
    begin
       for X in 0 .. B.Length - 1 loop
-         I := abs Integer (B.Letters (X)); Touched (I) := True; Touched (I + 1) := True;
+         I := abs Integer (B.Letters (X));
+         Touched (I) := True;
+         Touched (I + 1) := True;
       end loop;
       for P in 1 .. B.Strands loop
          if not Touched (P) then
-            return (False, Invalid_Input, 1, 47,
-              (Invalid_Input, 1, 47, "every strand position must take part in a letter", "b"));
+            return
+              (False,
+               Invalid_Input,
+               1,
+               47,
+               (Invalid_Input,
+                1,
+                47,
+                "every strand position must take part in a letter",
+                "b"));
          end if;
       end loop;
       for X in 0 .. B.Length - 1 loop
-         I := abs Integer (B.Letters (X)); Ai := Cur (I); Bi := Cur (I + 1);
-         R (X) := (if B.Letters (X) > 0 then
-           (Edge_Label (Bi), Edge_Label (Fresh + 1), Edge_Label (Ai), Edge_Label (Fresh), True)
-           else (Edge_Label (Ai), Edge_Label (Fresh), Edge_Label (Bi), Edge_Label (Fresh + 1), False));
-         Cur (I + 1) := Fresh; Cur (I) := Fresh + 1; Fresh := Fresh + 2;
+         I := abs Integer (B.Letters (X));
+         Ai := Cur (I);
+         Bi := Cur (I + 1);
+         R (X) :=
+           (if B.Letters (X) > 0
+            then
+              (Edge_Label (Bi),
+               Edge_Label (Fresh + 1),
+               Edge_Label (Ai),
+               Edge_Label (Fresh),
+               True)
+            else
+              (Edge_Label (Ai),
+               Edge_Label (Fresh),
+               Edge_Label (Bi),
+               Edge_Label (Fresh + 1),
+               False));
+         Cur (I + 1) := Fresh;
+         Cur (I) := Fresh + 1;
+         Fresh := Fresh + 2;
       end loop;
       for P in 1 .. B.Strands loop
          for S of R (0 .. B.Length - 1) loop
-            if Natural (S.Under_Out) = Cur (P) then S.Under_Out := Edge_Label (P); end if;
-            if Natural (S.Over_Out) = Cur (P) then S.Over_Out := Edge_Label (P); end if;
+            if Natural (S.Under_Out) = Cur (P) then
+               S.Under_Out := Edge_Label (P);
+            end if;
+            if Natural (S.Over_Out) = Cur (P) then
+               S.Over_Out := Edge_Label (P);
+            end if;
          end loop;
       end loop;
       for S of R (0 .. B.Length - 1) loop
@@ -190,9 +273,12 @@ package body Ricemath_Knots.Braids with SPARK_Mode => On is
       Label := 1;
       for M in Next'Range loop
          if Next (M) /= 0 and Map (M) = 0 then
-            Pd.Starts (Label - 1) := True; E := M;
+            Pd.Starts (Label - 1) := True;
+            E := M;
             while Map (E) = 0 loop
-               Map (E) := Label; Label := Label + 1; E := Next (E);
+               Map (E) := Label;
+               Label := Label + 1;
+               E := Next (E);
             end loop;
          end if;
       end loop;
@@ -201,12 +287,19 @@ package body Ricemath_Knots.Braids with SPARK_Mode => On is
          declare
             S : constant Roles := R (X);
          begin
-            Pd.Crossings (X) := (Edge_Label (Map (Natural (S.Under_In))),
-              Edge_Label (Map (Natural (if S.Positive then S.Over_Out else S.Over_In))),
-              Edge_Label (Map (Natural (S.Under_Out))),
-              Edge_Label (Map (Natural (if S.Positive then S.Over_In else S.Over_Out))));
+            Pd.Crossings (X) :=
+              (Edge_Label (Map (Natural (S.Under_In))),
+               Edge_Label
+                 (Map
+                    (Natural (if S.Positive then S.Over_Out else S.Over_In))),
+               Edge_Label (Map (Natural (S.Under_Out))),
+               Edge_Label
+                 (Map
+                    (Natural (if S.Positive then S.Over_In else S.Over_Out))));
             if S.Positive then
-               Pd.Positive := Pd.Positive or Interfaces.Shift_Left (Interfaces.Unsigned_64'(1), X);
+               Pd.Positive :=
+                 Pd.Positive
+                 or Interfaces.Shift_Left (Interfaces.Unsigned_64'(1), X);
             end if;
          end;
       end loop;

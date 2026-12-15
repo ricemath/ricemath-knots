@@ -285,7 +285,8 @@ procedure Run_Tests is
       Result.Add_Test
         (Caller.Create
            ("All fixture replay routes", Check_All_Replays'Access));
-      Result.Add_Test (Caller.Create ("Alexander and braids", Check_Modules'Access));
+      Result.Add_Test
+        (Caller.Create ("Alexander and braids", Check_Modules'Access));
       return Result;
    end Suite;
 

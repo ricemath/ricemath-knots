@@ -15,6 +15,6 @@ package Ricemath_Knots.Alexander with SPARK_Mode => On is
    function Arf_Invariant (Pd : Pd_Code) return Scalar_Results.Result;
    function Low_Exponent (P : Laurent_Poly) return Integer;
    function High_Exponent (P : Laurent_Poly) return Integer;
-   function Coefficient (P : Laurent_Poly; E : Integer)
-     return Interfaces.Integer_64;
+   function Coefficient
+     (P : Laurent_Poly; E : Integer) return Interfaces.Integer_64;
 end Ricemath_Knots.Alexander;

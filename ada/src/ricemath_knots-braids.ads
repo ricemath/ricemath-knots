@@ -4,8 +4,8 @@ package Ricemath_Knots.Braids with SPARK_Mode => On is
    package Word_Results is new Results (Braid_Word);
    package Pd_Results is new Results (Pd_Code);
    --  Dimensionless Artin indices. InvalidInput: strands, then letters.
-   function New_Braid (Strands : Integer; Letters : Integer_Array)
-     return Word_Results.Result;
+   function New_Braid
+     (Strands : Integer; Letters : Integer_Array) return Word_Results.Result;
    --  Dimensionless PD tuples, flattened. InvalidInput: crossings.
    function New_Pd (Labels : Integer_Array) return Pd_Results.Result;
    --  Join final to initial strand edges and relabel along components.
@@ -16,7 +16,7 @@ package Ricemath_Knots.Braids with SPARK_Mode => On is
    function Crossing_Count (Pd : Pd_Code) return Natural;
    function Component_Count (Pd : Pd_Code) return Positive;
    function Tuple (Pd : Pd_Code; X : Natural) return Integer_Array
-     with Pre => X < Crossing_Count (Pd);
+   with Pre => X < Crossing_Count (Pd);
    function Get_Roles (Pd : Pd_Code; X : Natural) return Roles
-     with Pre => X < Crossing_Count (Pd);
+   with Pre => X < Crossing_Count (Pd);
 end Ricemath_Knots.Braids;
