@@ -14,6 +14,10 @@ This crate is the Rust version of the library. It has no dependency, no `unsafe`
 
 ## Install
 
+### Ada
+
+Run `alr with ricemath_knots` in your Alire crate. Read the [Ada page](docs/ada.md).
+
 ### Perl
 
 Install the module from CPAN with `cpanm Math::RiceMath::Knots`. Read the [Perl install guide](docs/perl.md).
