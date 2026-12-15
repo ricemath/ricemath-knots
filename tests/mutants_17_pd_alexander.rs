@@ -56,3 +56,14 @@ fn monomial_product_has_one_term() {
     let b = LaurentPoly::monomial(-2, 9);
     assert_eq!(a.checked_mul(&b).unwrap(), LaurentPoly::monomial(-6, 2));
 }
+
+// Given two four-edge components, when successors are queried, then both wrap independently.
+#[test]
+fn component_successors_are_checked_without_a_walk_loop() {
+    let pd = braid_closure(&BraidWord::new(2, &[1; 4]).unwrap()).unwrap();
+    for (edge, next) in (1..=8).zip([2, 3, 4, 1, 6, 7, 8, 5]) {
+        assert_eq!(pd.next_edge(edge), Some(next));
+    }
+    assert_eq!(pd.next_edge(0), None);
+    assert_eq!(pd.next_edge(9), None);
+}

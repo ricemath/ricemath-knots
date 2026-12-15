@@ -336,3 +336,19 @@ pub fn burau_matrix(b: &BraidWord, out: &mut [LaurentPoly]) -> Result<usize, Err
     }
     Ok(count)
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::find_handle;
+
+    // Given words with and without handles, when searched, then only opposite endpoints match.
+    #[test]
+    fn handle_search_returns_only_existing_endpoints() {
+        assert_eq!(find_handle(&[]), None);
+        assert_eq!(find_handle(&[1]), None);
+        assert_eq!(find_handle(&[1, 2, 1]), None);
+        assert_eq!(find_handle(&[1, -1]), Some((0, 1)));
+        assert_eq!(find_handle(&[2, 1, -2]), None);
+        assert_eq!(find_handle(&[2, 1, -1, -2]), Some((1, 2)));
+    }
+}
