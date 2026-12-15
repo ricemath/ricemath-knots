@@ -1,7 +1,6 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
 with Ada.Strings.Unbounded;
-
 --  Test-only reader and exact replay. PLAN C1 excludes float comparisons.
 
 package Fixture_Support
@@ -20,15 +19,12 @@ is
       Rows    : Fixture_Support.Rows.Vector;
    end record;
    Fixture_Error : exception;
-
    function Read (Path : String) return Table;
    function Column (Data : Table; Name : String) return Positive;
    function Field (Item : Row; Index : Positive) return String;
-
    type Integer_Value is range -(2**127) .. 2**127 - 1;
    package Integers is new Ada.Containers.Vectors (Positive, Integer_Value);
    function Exact (Text : String) return Integers.Vector;
-
    type Status_Kind is (Success, Invalid_Input, No_Value);
    type Outcome is record
       Status : Status_Kind := Success;
@@ -37,7 +33,6 @@ is
    end record;
    subtype Report is Strings.Vector;
    procedure Finish (Result : Report);
-
    --  The callback returns encoded values or the core error kind and name.
    --  Failures include the source line and case. No match is a failure.
    function Replay

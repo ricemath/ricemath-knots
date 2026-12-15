@@ -96,9 +96,6 @@ procedure Run_Tests is
            ("fixture reader", Fixture_Tests.Check_Reader'Access));
       Result.Add_Test
         (Fixtures.Create ("exact replay", Fixture_Tests.Check_Replay'Access));
-      Result.Add_Test
-        (Fixtures.Create
-           ("parser and replay guards", Fixture_Tests.Check_Guards'Access));
       return Result;
    end Suite;
 

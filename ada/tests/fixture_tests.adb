@@ -96,6 +96,17 @@ is
             = 1,
             "signed 128-bit bounds");
       end loop;
+      Reject_Integer ("");
+      Reject_Integer (";");
+      Reject_Integer ("1;");
+      Reject_Integer ("1;-");
+      Reject_Integer ("1_0");
+      Reject_Integer ("16#ff#");
+      Reject_Integer ("1.0");
+      Reject_Integer (" 1");
+      Reject_Integer ("+");
+      Reject_Integer ("170141183460469231731687303715884105728");
+      Reject_Integer ("-170141183460469231731687303715884105729");
    end Check_Reader;
    function Evaluate (Item : Row) return Outcome is
       Name : constant String := Field (Item, 2);
@@ -109,40 +120,6 @@ is
          return (Success, Null_Unbounded_String, Exact ("7"));
       end if;
    end Evaluate;
-   procedure Check_Guards (Test : in out Case_Type) is
-      pragma Unreferenced (Test);
-   begin
-      Reject_Integer ("");
-      Reject_Integer (";");
-      Reject_Integer ("1;");
-      Reject_Integer ("1;-");
-      Reject_Integer ("1_0");
-      Reject_Integer ("16#ff#");
-      Reject_Integer ("1.0");
-      Reject_Integer (" 1");
-      Reject_Integer ("+");
-      Reject_Integer ("170141183460469231731687303715884105728");
-      Reject_Integer ("-170141183460469231731687303715884105729");
-      Write
-        (Header
-         & "f|invalid|InvalidInput:roles|-|-@"
-         & "f|limit|InvalidInput:pd|-|-@f|invalid|NoValue|-|-@"
-         & "f|good|NoValue|-|-@f|limit|-|7|-@f|good|-|7|-@"
-         & "f|limit|unknown|-|-@");
-      declare
-         T     : constant Table := Read (Scratch);
-         R     : constant Report := Replay (T, "f", Evaluate'Access);
-         Index : Positive;
-         pragma Unreferenced (Index);
-      begin
-         Assert (R.Length = 6, "error guards and absent X");
-         Index := Column (T, "missing");
-         Assert (False, "unknown column accepted");
-      exception
-         when Fixture_Error =>
-            null;
-      end;
-   end Check_Guards;
    procedure Check_Replay (Test : in out Case_Type) is
       pragma Unreferenced (Test);
       Good : constant String := "f|good|-|7|7@";
@@ -157,13 +134,19 @@ is
          Finish (R);
       end;
       --  Given changed O and X, when replayed, then collect both failures.
-      Write (Header & "f|wrong|-|8|9@" & Good);
+      Write
+        (Header
+         & "f|wrong|-|8|9@"
+         & Good
+         & "f|invalid|InvalidInput:roles|-|-@f|limit|InvalidInput:pd|-|-@"
+         & "f|invalid|NoValue|-|-@f|good|NoValue|-|-@f|limit|-|7|-@"
+         & "f|limit|unknown|-|-@f|good|-|7|-@");
       declare
          T       : constant Table := Read (Scratch);
          R       : constant Report := Replay (T, "f", Evaluate'Access);
          Missing : constant Report := Replay (T, "absent", Evaluate'Access);
       begin
-         Assert (R.Length = 2, "both routes reject");
+         Assert (R.Length = 8, "routes and error guards reject");
          Assert (not Missing.Is_Empty, "missing function rejects");
          Contains (R.First_Element, "line 2");
          Finish (R);

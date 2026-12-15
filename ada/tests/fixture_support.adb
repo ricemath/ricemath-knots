@@ -7,11 +7,9 @@ package body Fixture_Support
 is
    use type Ada.Containers.Count_Type;
    use type Integers.Vector;
-
    function Split (Text : String; Separator : Character) return Strings.Vector;
    function Location (Path : String; Line : Positive) return String;
    procedure Add_Line (Data : in out Table; Text : String; Line : Positive);
-   function Error_OK (Expected : String; Got : Outcome) return Boolean;
    procedure Check_Row
      (Data : Table; Item : Row; Got : Outcome; Result : in out Report);
    function Split (Text : String; Separator : Character) return Strings.Vector
@@ -28,12 +26,10 @@ is
       Result.Append (Text (Start .. Text'Last));
       return Result;
    end Split;
-
    function Location (Path : String; Line : Positive) return String
    is (Path
        & " line "
        & Ada.Strings.Fixed.Trim (Positive'Image (Line), Ada.Strings.Both));
-
    procedure Add_Line (Data : in out Table; Text : String; Line : Positive) is
       Last : Natural := Text'Last;
    begin
@@ -61,7 +57,6 @@ is
          end if;
       end;
    end Add_Line;
-
    function Read (Path : String) return Table is
       File   : Ada.Text_IO.File_Type;
       Result : Table;
@@ -85,7 +80,6 @@ is
          end if;
          raise;
    end Read;
-
    function Column (Data : Table; Name : String) return Positive is
    begin
       for I in Data.Columns.First_Index .. Data.Columns.Last_Index loop
@@ -95,10 +89,8 @@ is
       end loop;
       raise Fixture_Error with To_String (Data.Name) & ": no column " & Name;
    end Column;
-
    function Field (Item : Row; Index : Positive) return String
    is (Item.Fields (Index));
-
    function Exact (Text : String) return Integers.Vector is
       Result : Integers.Vector;
    begin
@@ -126,12 +118,6 @@ is
       when Constraint_Error =>
          raise Fixture_Error with "bad exact integer vector: " & Text;
    end Exact;
-
-   function Error_OK (Expected : String; Got : Outcome) return Boolean
-   is ((Expected = "NoValue" and Got.Status = No_Value)
-       or else (Got.Status = Invalid_Input
-                and then Expected = "InvalidInput:" & To_String (Got.Name)));
-
    procedure Check_Row
      (Data : Table; Item : Row; Got : Outcome; Result : in out Report)
    is
@@ -147,7 +133,11 @@ is
       end Fail;
    begin
       if Want /= "-" then
-         if not Error_OK (Want, Got) then
+         if not ((Want = "NoValue" and Got.Status = No_Value)
+                 or else (Got.Status = Invalid_Input
+                          and then Want
+                                   = "InvalidInput:" & To_String (Got.Name)))
+         then
             Fail ("expected " & Want);
          end if;
       elsif Got.Status /= Success then
@@ -156,14 +146,13 @@ is
          if Got.Values /= Exact (Field (Item, Column (Data, "o"))) then
             Fail ("route O differs");
          end if;
-         if Field (Item, Column (Data, "x")) /= "-" then
-            if Got.Values /= Exact (Field (Item, Column (Data, "x"))) then
-               Fail ("route X differs");
-            end if;
+         if Field (Item, Column (Data, "x")) /= "-"
+           and then Got.Values /= Exact (Field (Item, Column (Data, "x")))
+         then
+            Fail ("route X differs");
          end if;
       end if;
    end Check_Row;
-
    procedure Finish (Result : Report) is
       Message : Unbounded_String := To_Unbounded_String ("failed rows:");
    begin
@@ -175,7 +164,6 @@ is
          raise Fixture_Error with To_String (Message);
       end if;
    end Finish;
-
    function Replay
      (Data     : Table;
       Name     : String;
