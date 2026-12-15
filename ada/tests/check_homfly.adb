@@ -17,7 +17,8 @@ package body Check_Homfly is
    use K;
    use B;
    use H;
-   use type Interfaces.Integer_64;
+   subtype I64 is Interfaces.Integer_64;
+   use type I64;
    function Numbers (S : String) return Integer_Array;
    function Numbers (S : String) return Integer_Array is
       V    : Integer_Array (0 .. S'Length);
@@ -30,8 +31,8 @@ package body Check_Homfly is
       end loop;
       return V (0 .. N - 1);
    end Numbers;
-   function Image (V : Interfaces.Integer_64) return String
-   is (Trim (Interfaces.Integer_64'Image (V), Both));
+   function Image (V : I64) return String
+   is (Trim (I64'Image (V), Both));
    function Failed (E : K.Error) return Replay_Value
    is (To_Unbounded_String ("-"),
        To_Unbounded_String
@@ -53,7 +54,7 @@ package body Check_Homfly is
                return Failed (R.Fault);
             end if;
             return
-              (To_Unbounded_String (Image (Interfaces.Integer_64 (R.Value))),
+              (To_Unbounded_String (Image (I64 (R.Value))),
                To_Unbounded_String ("-"));
          end;
       end if;
@@ -69,13 +70,13 @@ package body Check_Homfly is
          begin
             Text :=
               To_Unbounded_String
-                (Image (Interfaces.Integer_64 (V.Low))
+                (Image (I64 (V.Low))
                  & ";"
-                 & Image (Interfaces.Integer_64 (Z.Low))
+                 & Image (I64 (Z.Low))
                  & ";"
-                 & Image (Interfaces.Integer_64 (V.High - V.Low + 1))
+                 & Image (I64 (V.High - V.Low + 1))
                  & ";"
-                 & Image (Interfaces.Integer_64 (Z.High - Z.Low + 1)));
+                 & Image (I64 (Z.High - Z.Low + 1)));
             for I in V.Low .. V.High loop
                for J in Z.Low .. Z.High loop
                   Append (Text, ";" & Image (Coefficient (R.Value, I, J)));
@@ -89,20 +90,17 @@ package body Check_Homfly is
    function Closure (N : Integer; W : Integer_Array) return Pd_Code
    is (Braid_Closure (New_Braid (N, W).Value).Value);
    function Free_Coefficient
-     (P : Poly2; Extra : Natural; V, Z : Integer) return Interfaces.Integer_64;
+     (P : Poly2; Extra : Natural; V, Z : Integer) return I64;
    function Free_Coefficient
-     (P : Poly2; Extra : Natural; V, Z : Integer) return Interfaces.Integer_64
+     (P : Poly2; Extra : Natural; V, Z : Integer) return I64
    is
-      Sum    : Interfaces.Integer_64 := 0;
-      Choose : Interfaces.Integer_64 := 1;
+      Sum    : I64 := 0;
+      Choose : I64 := 1;
    begin
       for J in 0 .. Extra loop
          Sum := Sum + Choose * Coefficient (P, V + Extra - 2 * J, Z + Extra);
          if J < Extra then
-            Choose :=
-              -Choose
-              * Interfaces.Integer_64 (Extra - J)
-              / Interfaces.Integer_64 (J + 1);
+            Choose := (-Choose) * I64 (Extra - J) / I64 (J + 1);
          end if;
       end loop;
       return Sum;
