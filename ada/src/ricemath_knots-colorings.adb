@@ -21,6 +21,8 @@ is
        and then (for all D in U32 range 2 .. 255 =>
                    D * D > P or else P mod D /= 0));
    procedure Build
+     (Pd : Pd_Code; Q : Word; M : out Matrix; Width : out Natural);
+   procedure Build
      (Pd : Pd_Code; Q : Word; M : out Matrix; Width : out Natural)
    is
       Owner     : Owners := [others => 128];
@@ -65,6 +67,7 @@ is
       end loop;
       Width := Natural'Max (1, Width);
    end Build;
+   function Valuation (Value, P : Word) return Natural;
    function Valuation (Value, P : Word) return Natural is
       V : Word := Value;
       E : Natural := 0;
@@ -75,6 +78,8 @@ is
       end loop;
       return E;
    end Valuation;
+   function Kernel
+     (Pd : Pd_Code; P, Q : Word; Exponent : Natural) return Natural;
    function Kernel
      (Pd : Pd_Code; P, Q : Word; Exponent : Natural) return Natural
    is
@@ -128,6 +133,8 @@ is
    end Kernel;
    function Is_Tricolorable (Pd : Pd_Code) return Boolean
    is (Kernel (Pd, 3, 3, 1) >= 2);
+   function Coloring_Mod
+     (Pd : Pd_Code; N : U32; Count : Boolean) return Count_Results.Result;
    function Coloring_Mod
      (Pd : Pd_Code; N : U32; Count : Boolean) return Count_Results.Result
    is
