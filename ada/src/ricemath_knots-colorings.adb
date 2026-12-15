@@ -15,9 +15,6 @@ is
    type Open_Edges is array (Natural range 0 .. 128) of Boolean;
    Overflow_Text : constant String :=
      "the result or an intermediate value does not fit the integer type";
-   function Good (V : Coloring_Count) return Count_Results.Result
-   is (True, No_Value, 0, 0, V);
-   function Prime (P : U32) return Boolean;
    function Prime (P : U32) return Boolean is
       D : U32 := 3;
    begin
@@ -36,27 +33,15 @@ is
       end loop;
       return True;
    end Prime;
-   function Power
-     (Base : Word; Exponent : Natural) return Count_Results.Result;
    function Power (Base : Word; Exponent : Natural) return Count_Results.Result
    is
-      Acc    : Coloring_Count := 1;
-      Factor : Coloring_Count := Coloring_Count (Base);
-      E      : Natural := Exponent;
+      Acc : Coloring_Count := 1;
    begin
-      while E > 0 loop
-         if E mod 2 = 1 then
-            if Acc > Coloring_Count'Last / Factor then
-               return Count_Results.Unavailable (Overflow_Text);
-            end if;
-            Acc := Acc * Factor;
-         end if;
-         E := E / 2;
-         exit when E = 0;
-         if Factor > Coloring_Count'Last / Factor then
+      for E in 1 .. Exponent loop
+         if Acc > Coloring_Count'Last / Coloring_Count (Base) then
             return Count_Results.Unavailable (Overflow_Text);
          end if;
-         Factor := Factor * Factor;
+         Acc := Acc * Coloring_Count (Base);
       end loop;
       return Good (Acc);
    end Power;
@@ -132,7 +117,6 @@ is
       end loop;
       Width := Natural'Max (1, Width);
    end Build;
-   function Inverse (Value, Q : Word) return Word;
    function Inverse (Value, Q : Word) return Word is
       A              : Word := Value;
       Bv             : Word := Q;
@@ -151,64 +135,6 @@ is
       end loop;
       return X mod Q;
    end Inverse;
-   function Mod_Power (Base, Exponent, P : Word) return Word;
-   function Mod_Power (Base, Exponent, P : Word) return Word is
-      Acc    : Word := 1;
-      Factor : Word := Base;
-      E      : Word := Exponent;
-   begin
-      while E > 0 loop
-         if E mod 2 = 1 then
-            Acc := (Acc * Factor) mod P;
-         end if;
-         E := E / 2;
-         if E > 0 then
-            Factor := (Factor * Factor) mod P;
-         end if;
-      end loop;
-      return Acc;
-   end Mod_Power;
-   function Nullity (Pd : Pd_Code; P : Word) return Natural;
-   function Nullity (Pd : Pd_Code; P : Word) return Natural is
-      M                  : Matrix;
-      Width, Rank, Pivot : Natural;
-      Temp               : Line;
-      Inv, Factor        : Word;
-   begin
-      Build (Pd, P, M, Width);
-      Rank := 0;
-      for Col in 0 .. Width - 1 loop
-         Pivot := Rank;
-         while Pivot < Pd.Count and then M (Pivot) (Col) = 0 loop
-            Pivot := Pivot + 1;
-         end loop;
-         if Pivot < Pd.Count then
-            Temp := M (Rank);
-            M (Rank) := M (Pivot);
-            M (Pivot) := Temp;
-            Inv := Mod_Power (Word (M (Rank) (Col)), P - 2, P);
-            for C in 0 .. Width - 1 loop
-               M (Rank) (C) := Residue ((Word (M (Rank) (C)) * Inv) mod P);
-            end loop;
-            for R in 0 .. Pd.Count - 1 loop
-               if R /= Rank then
-                  Factor := Word (M (R) (Col));
-                  for C in 0 .. Width - 1 loop
-                     M (R) (C) :=
-                       Residue
-                         ((Word (M (R) (C))
-                           + P
-                           - (Factor * Word (M (Rank) (C))) mod P)
-                          mod P);
-                  end loop;
-               end if;
-            end loop;
-            Rank := Rank + 1;
-         end if;
-      end loop;
-      return Width - Rank;
-   end Nullity;
-   function Valuation (Value, P : Word) return Natural;
    function Valuation (Value, P : Word) return Natural is
       V : Word := Value;
       E : Natural := 0;
@@ -308,10 +234,8 @@ is
       if not Prime (P) then
          return Count_Results.Invalid ("p", "must be a prime below 2^16");
       end if;
-      return Power (Word (P), Nullity (Pd, Word (P)));
+      return Power (Word (P), Kernel (Pd, Word (P), Word (P), 1));
    end Fox_Coloring_Count;
-   function Is_Tricolorable (Pd : Pd_Code) return Boolean
-   is (Nullity (Pd, 3) >= 2);
    function Coloring_Mod
      (Pd : Pd_Code; N : U32; Count : Boolean) return Count_Results.Result;
    function Coloring_Mod
