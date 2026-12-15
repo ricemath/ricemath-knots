@@ -1,7 +1,6 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
 with Ada.Strings.Unbounded;
---  Test-only reader and exact replay. PLAN C1 excludes float comparisons.
 
 package Fixture_Support
   with SPARK_Mode => On
@@ -33,8 +32,6 @@ is
    end record;
    subtype Report is Strings.Vector;
    procedure Finish (Result : Report);
-   --  The callback returns encoded values or the core error kind and name.
-   --  Failures include the source line and case. No match is a failure.
    function Replay
      (Data     : Table;
       Name     : String;
