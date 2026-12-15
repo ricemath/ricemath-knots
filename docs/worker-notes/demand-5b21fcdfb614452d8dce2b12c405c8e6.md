@@ -8,3 +8,4 @@ Refined the job-level negative case to reuse the existing job env mapping; all t
 Rust unit and integration tests reported so far pass; the gate continues through the C wrapper tests. No further workflow changes are needed.
 Default Rust, C wrapper, WebAssembly, and all 77 documentation tests passed; validation report is current. Gate continues with no_std mode.
 - 2026-12-15T01:40:16Z launcher: no commit for 60 s; 274 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-5b21fcdfb614452d8dce2b12c405c8e6.md.
+Gate passed no_std tests, cargo doc, microcontroller builds, and 235 C smoke checks; language-binding checks are running.
