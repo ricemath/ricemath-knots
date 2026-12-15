@@ -44,7 +44,9 @@ ricemath-knots = "0.1"
 Import what you need with a `use` line:
 
 ```rust,ignore
-use ricemath_knots::{BraidWord, PdCode, braid_closure, jones_polynomial};
+use ricemath_knots::{
+    BraidWord, PdCode, braid_closure, jones_polynomial,
+};
 ```
 
 ## Quick start
@@ -53,7 +55,8 @@ This program makes the trefoil (the simplest knot) from a braid word and prints 
 
 ```rust
 use ricemath_knots::{
-    BraidWord, Error, braid_closure, component_count, jones_polynomial, writhe,
+    BraidWord, Error, braid_closure, component_count,
+    jones_polynomial, writhe,
 };
 fn main() -> Result<(), Error> {
     let word = BraidWord::new(2, &[1, 1, 1])?;
