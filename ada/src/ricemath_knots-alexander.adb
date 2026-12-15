@@ -67,29 +67,16 @@ is
    end Det;
    function Arcs (Pd : Pd_Code) return Arc_Map;
    function Arcs (Pd : Pd_Code) return Arc_Map is
-      Starts  : array (Natural range 0 .. 40) of Boolean := [others => False];
-      Next, R : Arc_Map := [others => 0];
-      Arc, E  : Natural := 0;
+      Starts : array (Natural range 0 .. 40) of Natural := [others => 0];
+      R      : Arc_Map := [others => 0];
+      Arc    : Natural := Pd.Count - 1;
    begin
       for X in 0 .. Pd.Count - 1 loop
-         declare
-            S : constant Roles := B.Get_Roles (Pd, X);
-         begin
-            Starts (Natural (S.Under_Out)) := True;
-            Next (Natural (S.Under_In)) := Natural (S.Under_Out);
-            Next (Natural (S.Over_In)) := Natural (S.Over_Out);
-         end;
+         Starts (Natural (B.Get_Roles (Pd, X).Under_Out)) := 1;
       end loop;
-      for Start in 1 .. 2 * Pd.Count loop
-         if Starts (Start) then
-            E := Start;
-            loop
-               R (E) := Arc;
-               E := Next (E);
-               exit when Starts (E);
-            end loop;
-            Arc := Arc + 1;
-         end if;
+      for E in 1 .. 2 * Pd.Count loop
+         Arc := (Arc + Starts (E)) mod Pd.Count;
+         R (E) := Arc;
       end loop;
       return R;
    end Arcs;
@@ -138,17 +125,9 @@ is
       end loop;
       if First = 20 or else Sum not in -1 | 1 or else (Last - First) mod 2 /= 0
       then
-         declare
-            Reason : constant String :=
-              "the Alexander minor cannot be normalized";
-         begin
-            return
-              (False,
-               No_Value,
-               0,
-               Reason'Length,
-               (No_Value, 0, Reason'Length, Reason));
-         end;
+         return
+           Poly_Results.Unavailable
+             ("the Alexander minor cannot be normalized");
       end if;
       Out_Poly.Low := -Integer_32 ((Last - First) / 2);
       Out_Poly.Length := Last - First + 1;
@@ -161,18 +140,14 @@ is
       D, C          : Vector := [others => 0];
       Arc           : Arc_Map;
       Previous, Old : Wide;
-      function Fail (Reason : String) return Poly_Results.Result
-      is (False,
-          Invalid_Input,
-          2,
-          Reason'Length,
-          (Invalid_Input, 2, Reason'Length, Reason, "pd"));
    begin
       if B.Component_Count (Pd) /= 1 then
-         return Fail ("the diagram must be a knot");
+         return Poly_Results.Invalid ("pd", "the diagram must be a knot");
       end if;
       if Pd.Count > Max_Alexander_Crossings then
-         return Fail ("too many crossings for the Alexander polynomial");
+         return
+           Poly_Results.Invalid
+             ("pd", "too many crossings for the Alexander polynomial");
       end if;
       if Pd.Count = 0 then
          C (0) := 1;
@@ -235,12 +210,7 @@ is
       for J in Work'Range loop
          if Out_C (J) not in I128 (Integer_64'First) .. I128 (Integer_64'Last)
          then
-            return
-              (False,
-               No_Value,
-               0,
-               28,
-               (No_Value, 0, 28, "integer overflow or capacity"));
+            return Poly_Results.Unavailable ("integer overflow or capacity");
          end if;
          Out_Poly.Coeffs (J) := Integer_64 (Out_C (J));
          if Out_C (J) /= 0 then

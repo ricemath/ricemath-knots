@@ -68,6 +68,18 @@ package Ricemath_Knots with SPARK_Mode => On is
                Fault : Error (Kind, Name_Length, Reason_Length);
          end case;
       end record;
+      function Invalid (Name, Reason : String) return Result
+      is (False,
+          Invalid_Input,
+          Name'Length,
+          Reason'Length,
+          (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
+      function Unavailable (Reason : String) return Result
+      is (False,
+          No_Value,
+          0,
+          Reason'Length,
+          (No_Value, 0, Reason'Length, Reason));
    end Results;
 
    subtype Edge_Label is Interfaces.Unsigned_8;

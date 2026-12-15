@@ -3,32 +3,24 @@ package body Ricemath_Knots.Braids
 is
    use Interfaces;
    function Bad (Reason : String) return Pd_Results.Result
-   is (False,
-       Invalid_Input,
-       9,
-       Reason'Length,
-       (Invalid_Input, 9, Reason'Length, Reason, "crossings"));
-
+   is (Pd_Results.Invalid ("crossings", Reason));
    function New_Braid
      (Strands : Integer; Letters : Integer_Array) return Word_Results.Result
    is
       W : Braid_Word;
-      function Fail (Name, Reason : String) return Word_Results.Result
-      is (False,
-          Invalid_Input,
-          Name'Length,
-          Reason'Length,
-          (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
    begin
       if Strands not in 2 .. Max_Strands then
-         return Fail ("strands", "must be in 2..=MAX_STRANDS");
+         return Word_Results.Invalid ("strands", "must be in 2..=MAX_STRANDS");
       end if;
       if Letters'Length > Max_Letters then
-         return Fail ("letters", "more than MAX_LETTERS letters");
+         return
+           Word_Results.Invalid ("letters", "more than MAX_LETTERS letters");
       end if;
       for L of Letters loop
          if L = 0 or L <= -Strands or L >= Strands then
-            return Fail ("letters", "each letter is +-1 ..= +-(strands - 1)");
+            return
+              Word_Results.Invalid
+                ("letters", "each letter is +-1 ..= +-(strands - 1)");
          end if;
       end loop;
       W.Strands := Strands;
@@ -279,15 +271,8 @@ is
       for P in 1 .. B.Strands loop
          if not Touched (P) then
             return
-              (False,
-               Invalid_Input,
-               1,
-               48,
-               (Invalid_Input,
-                1,
-                48,
-                "every strand position must take part in a letter",
-                "b"));
+              Pd_Results.Invalid
+                ("b", "every strand position must take part in a letter");
          end if;
       end loop;
       for X in 0 .. B.Length - 1 loop
