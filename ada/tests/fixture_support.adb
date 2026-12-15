@@ -1,5 +1,4 @@
 with Ada.Characters.Latin_1;
-with Ada.Strings.Fixed;
 with Ada.Text_IO;
 
 package body Fixture_Support
@@ -27,9 +26,7 @@ is
       return Result;
    end Split;
    function Location (Path : String; Line : Positive) return String
-   is (Path
-       & " line "
-       & Ada.Strings.Fixed.Trim (Positive'Image (Line), Ada.Strings.Both));
+   is (Path & " line" & Positive'Image (Line));
    procedure Add_Line (Data : in out Table; Text : String; Line : Positive) is
       Last : Natural := Text'Last;
    begin
@@ -158,8 +155,7 @@ is
    begin
       if not Result.Is_Empty then
          for Failure of Result loop
-            Append (Message, Ada.Characters.Latin_1.LF);
-            Append (Message, Failure);
+            Append (Message, Ada.Characters.Latin_1.LF & Failure);
          end loop;
          raise Fixture_Error with To_String (Message);
       end if;
