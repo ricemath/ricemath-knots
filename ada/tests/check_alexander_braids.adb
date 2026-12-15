@@ -32,9 +32,6 @@ is
       end if;
       for I in S'Range loop
          if S (I) = ',' or S (I) = ';' or S (I) = ':' then
-            if First > S'Last then
-               return V (0 .. N - 1);
-            end if;
             V (N) := Integer'Value (S (First .. I - 1));
             N := N + 1;
             First := I + 1;
@@ -50,33 +47,50 @@ is
    is (To_Unbounded_String ("-"),
        To_Unbounded_String
          (if E.Kind = No_Value then "NoValue" else "InvalidInput:" & E.Name));
-   function Poly_For (Name : String; Pd : Pd_Code) return Poly_Results.Result;
-   function Poly_For (Name : String; Pd : Pd_Code) return Poly_Results.Result
-   is
+   function Value (S : String) return Replay_Value
+   is (To_Unbounded_String (S), To_Unbounded_String ("-"));
+   function Packed (D : Pd_Results.Result) return Replay_Value;
+   function Packed (D : Pd_Results.Result) return Replay_Value is
+      Text : Unbounded_String;
    begin
-      if Name = "alexander_polynomial" then
-         return Alexander_Polynomial (Pd);
+      if not D.Has_Value then
+         return Failed (D.Fault);
       end if;
-      return Conway_Polynomial (Pd);
-   end Poly_For;
-   function Scalar_For
-     (Name : String; Pd : Pd_Code) return Scalar_Results.Result;
-   function Scalar_For
-     (Name : String; Pd : Pd_Code) return Scalar_Results.Result is
+      Text := To_Unbounded_String (Image (Int (Crossing_Count (D.Value))));
+      for X in 0 .. Crossing_Count (D.Value) - 1 loop
+         for V of Tuple (D.Value, X) loop
+            Append (Text, ";" & Image (Int (V)));
+         end loop;
+         Append
+           (Text,
+            ";" & Image (if Get_Roles (D.Value, X).Positive then 1 else -1));
+      end loop;
+      return Value (To_String (Text));
+   end Packed;
+   function Packed (P : Poly_Results.Result) return Replay_Value;
+   function Packed (P : Poly_Results.Result) return Replay_Value is
+      Text : Unbounded_String;
    begin
-      if Name = "knot_determinant" then
-         return Knot_Determinant (Pd);
+      if not P.Has_Value then
+         return Failed (P.Fault);
       end if;
-      return Arf_Invariant (Pd);
-   end Scalar_For;
-   function Evaluate_Row (F : Row) return Replay_Value;
-   function Evaluate_Row (F : Row) return Replay_Value is
-      Name     : constant String := F (Column (T, "function"));
-      Out_Text : Unbounded_String;
+      Text := To_Unbounded_String (Image (Int (Low_Exponent (P.Value))));
+      for E in Low_Exponent (P.Value) .. High_Exponent (P.Value) loop
+         Append (Text, ";" & Image (Int (Coefficient (P.Value, E))));
+      end loop;
+      return Value (To_String (Text));
+   end Packed;
+   function Packed (V : Scalar_Results.Result) return Replay_Value
+   is (if V.Has_Value
+       then Value (Image (Int (V.Value)))
+       else Failed (V.Fault));
+   function Evaluate (F : Row) return Replay_Value;
+   function Evaluate (F : Row) return Replay_Value is
+      Name : constant String := F (1);
    begin
       if Name = "braid_closure" or Name = "exponent_sum" then
          declare
-            V : constant Integer_Array := Numbers (F (Column (T, "braid")));
+            V : constant Integer_Array := Numbers (F (4));
             W : constant Word_Results.Result :=
               New_Braid (V (0), V (1 .. V'Last));
          begin
@@ -84,77 +98,27 @@ is
                return Failed (W.Fault);
             end if;
             if Name = "exponent_sum" then
-               Out_Text :=
-                 To_Unbounded_String (Image (Int (Exponent_Sum (W.Value))));
-            else
-               declare
-                  D : constant Pd_Results.Result := Braid_Closure (W.Value);
-               begin
-                  if not D.Has_Value then
-                     return Failed (D.Fault);
-                  end if;
-                  Out_Text :=
-                    To_Unbounded_String
-                      (Image (Int (Crossing_Count (D.Value))));
-                  for X in 0 .. Crossing_Count (D.Value) - 1 loop
-                     for V of Tuple (D.Value, X) loop
-                        Append (Out_Text, ";" & Image (Int (V)));
-                     end loop;
-                     Append
-                       (Out_Text,
-                        ";"
-                        & (if Get_Roles (D.Value, X).Positive
-                           then "1"
-                           else "-1"));
-                  end loop;
-               end;
+               return Value (Image (Int (Exponent_Sum (W.Value))));
             end if;
-         end;
-      else
-         declare
-            D : constant Pd_Results.Result :=
-              New_Pd (Numbers (F (Column (T, "pd"))));
-         begin
-            if not D.Has_Value then
-               return Failed (D.Fault);
-            end if;
-            if Name = "knot_determinant" or Name = "arf_invariant" then
-               declare
-                  R : constant Scalar_Results.Result :=
-                    Scalar_For (Name, D.Value);
-               begin
-                  if not R.Has_Value then
-                     return Failed (R.Fault);
-                  end if;
-                  Out_Text := To_Unbounded_String (Image (Int (R.Value)));
-               end;
-            else
-               declare
-                  R : constant Poly_Results.Result := Poly_For (Name, D.Value);
-               begin
-                  if not R.Has_Value then
-                     return Failed (R.Fault);
-                  end if;
-                  Out_Text :=
-                    To_Unbounded_String (Image (Int (Low_Exponent (R.Value))));
-                  for E in Low_Exponent (R.Value) .. High_Exponent (R.Value)
-                  loop
-                     Append
-                       (Out_Text,
-                        ";" & Image (Int (Coefficient (R.Value, E))));
-                  end loop;
-               end;
-            end if;
+            return Packed (Braid_Closure (W.Value));
          end;
       end if;
-      return (Out_Text, To_Unbounded_String ("-"));
-   end Evaluate_Row;
-   function Evaluate (F : Row) return Replay_Value;
-   function Evaluate (F : Row) return Replay_Value is
-      Got : constant Replay_Value := Evaluate_Row (F);
-   begin
-      Assert (Matches_Exact (T, F, Got), F (1) & ":" & F (2));
-      return Got;
+      declare
+         D : constant Pd_Results.Result := New_Pd (Numbers (F (3)));
+      begin
+         if not D.Has_Value then
+            return Failed (D.Fault);
+         end if;
+         if Name = "knot_determinant" then
+            return Packed (Knot_Determinant (D.Value));
+         elsif Name = "arf_invariant" then
+            return Packed (Arf_Invariant (D.Value));
+         elsif Name = "alexander_polynomial" then
+            return Packed (Alexander_Polynomial (D.Value));
+         else
+            return Packed (Conway_Polynomial (D.Value));
+         end if;
+      end;
    end Evaluate;
    function Replay is new Replay_Exact (Evaluate);
    Names : Row;
