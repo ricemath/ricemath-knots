@@ -1,3 +1,4 @@
+--  Exact fixture replay and independent identities for both instances.
 with Interfaces;
 with AUnit.Assertions;      use AUnit.Assertions;
 with Ada.Strings;           use Ada.Strings;
@@ -84,9 +85,15 @@ is
    is (if V.Has_Value
        then Value (Image (Int (V.Value)))
        else Failed (V.Fault));
-   function Writhe (D : Pd_Code) return Integer
-   is ([for X in 0 .. Crossing_Count (D) - 1 =>
-          (if Get_Roles (D, X).Positive then 1 else -1)]'Reduce ("+", 0));
+   function Writhe (D : Pd_Code) return Integer;
+   function Writhe (D : Pd_Code) return Integer is
+      Sum : Integer := 0;
+   begin
+      for X in 0 .. Crossing_Count (D) - 1 loop
+         Sum := Sum + (if Get_Roles (D, X).Positive then 1 else -1);
+      end loop;
+      return Sum;
+   end Writhe;
    procedure Closure_Properties
      (V : Integer_Array; W : Braid_Word; D : Pd_Code);
    procedure Closure_Properties

@@ -6,6 +6,7 @@ is
    package B is new Ricemath_Knots.Braids;
    use Interfaces;
    subtype I128 is Long_Long_Long_Integer;
+   --  Residues are below 2^61; every product is below 2^122.
    type Wide is mod 2**128;
    P : constant Wide := 2**61 - 1;
    type Vector is array (Natural range 0 .. 19) of Wide;
@@ -105,6 +106,7 @@ is
       return Det (M, N);
    end Sample;
    function Normalize (C : Vector) return Poly_Results.Result;
+   --  The minor coefficient norm is at most 4^19, so lifting is exact.
    function Normalize (C : Vector) return Poly_Results.Result is
       Values   : array (Natural range 0 .. 19) of Long_Long_Integer;
       Sum      : Long_Long_Integer := 0;
