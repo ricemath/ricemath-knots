@@ -6,7 +6,7 @@ use integer;
 
 use Math::RiceMath::Knots::Error;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 my $MAX_CROSSINGS = 64;
 my $NONE          = 65_535;
@@ -426,5 +426,13 @@ The list of the diagram with one crossing smoothed and the count of extra loops.
 =head2 tuple
 
 (Roles) The four labels in PD order.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0, at your option.
 
 =cut

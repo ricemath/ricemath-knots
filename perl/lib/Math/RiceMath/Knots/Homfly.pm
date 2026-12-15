@@ -4,7 +4,7 @@ use warnings;
 use integer;
 use Math::RiceMath::Knots::Pd;
 use Math::RiceMath::Knots::Poly;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 sub first_bad {
     my ($pd) = @_;
@@ -86,6 +86,14 @@ __END__
 
 Math::RiceMath::Knots::Homfly - exact HOMFLY-PT invariants
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Knots qw(PdCode homfly_polynomial); my $p = homfly_polynomial(PdCode->unknot);
+
+=head1 DESCRIPTION
+
+Exact HOMFLY-PT polynomials and lower bounds for the braid index.
+
 =head1 FUNCTIONS
 
 =head2 homfly_polynomial(pd)
@@ -98,5 +106,13 @@ crossings and C<NoValue> on checked i64 overflow or exponents outside the window
 
 Returns half the HOMFLY v span plus one. Shares its input limits and errors.
 An empty polynomial range throws C<NoValue>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0, at your option.
 
 =cut

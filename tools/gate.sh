@@ -341,6 +341,23 @@ step "C library: example of docs/c-api.md, static and shared library, output as 
   diff -u target/capi/example.expected target/capi/example.static.out
   diff -u target/capi/example.expected target/capi/example.shared.out
 
+step "C library: per-function examples and error example of docs/c-api.md, output as in the document"
+  for prog in functions quick_error; do
+    cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/$prog.c target/release/libricemath_knots_capi.a -ldl -lpthread -lm -o target/capi/$prog
+    cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/$prog.c -L target/release -lricemath_knots_capi -lm -o target/capi/$prog-shared
+    awk -v m1="<!-- output of capi/examples/$prog.c -->" -v m2="<!-- expected output of capi/examples/$prog.c -->" '
+      $0 == m1 || $0 == m2 { marked = 1; next }
+      marked && $0 == "```text" { block = 1; marked = 0; next }
+      block && $0 == "```" { block = 0; next }
+      block { print }
+    ' docs/c-api.md > target/capi/$prog.expected
+    test -s target/capi/$prog.expected
+    target/capi/$prog > target/capi/$prog.static.out || test "$prog" = quick_error
+    LD_LIBRARY_PATH=target/release target/capi/$prog-shared > target/capi/$prog.shared.out || test "$prog" = quick_error
+    diff -u target/capi/$prog.expected target/capi/$prog.static.out
+    diff -u target/capi/$prog.expected target/capi/$prog.shared.out
+  done
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 
@@ -380,6 +397,99 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+# ADA STEPS BEGIN
+export ADA_BUILD_ROOT="$PWD/target/ada"
+step "Ada: build with warnings as errors"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -p -j2 -P ada/ricemath_knots.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+step "Ada: gnatformat --check"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check --no-project ada/src/*.ad? ada/tests/*.adb
+else
+  echo "SKIPPED: gnatformat"
+fi
+step "Ada: gnatcheck"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+  gnatcheck -P ada/ricemath_knots.gpr -U -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck"
+fi
+step "Ada: SPARK silver proof, level 2"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
+  gnatprove -P ada/ricemath_knots.gpr -j2 --level=2 --mode=silver --checks-as-errors=on --no-subprojects -U
+else
+  echo "SKIPPED: gnatprove"
+fi
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/ricemath_knots.gpr -XADA_TESTS=true --implicit-with=aunit -s >/dev/null 2>&1; then
+  gprbuild -p -j2 -P ada/ricemath_knots.gpr -XADA_TESTS=true --implicit-with=aunit
+  "$ADA_BUILD_ROOT/bin/run_tests"
+else
+  echo "SKIPPED: AUnit"
+fi
+# ADA STEPS END
+step "Ada: gate regression tests"
+node --input-type=module <<'JSADA'
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
+import test from 'node:test';
+const block = readFileSync('tools/gate.sh', 'utf8')
+  .split('# ADA STEPS BEGIN\n')[1].split('# ADA STEPS END')[0];
+const tools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'];
+const runAda = (mock, suffix = '') => spawnSync('/bin/bash', ['-c', `
+set -euo pipefail
+step() { :; }
+${mock}
+${block}
+${suffix}
+`], { encoding: 'utf8', timeout: 1000 });
+test('Given no gprbuild, when the Ada gate runs, then each step is skipped', () => {
+  assert.ok(block);
+  const run = runAda('command() { return 1; }', "printf 'GATE GREEN\\n'");
+  assert.equal(run.status, 0, run.stderr);
+  for (const tool of tools) assert.ok(run.stdout.includes(`SKIPPED: ${tool}\n`));
+  assert.ok(run.stdout.endsWith('GATE GREEN\n'));
+});
+test('Given a failed Ada build, when the gate runs, then it fails', () => {
+  const run = runAda('command() { return 0; }; gprbuild() { return 42; }');
+  assert.equal(run.status, 42, run.stderr);
+});
+test('Given Ada build paths, when configured, then outputs stay under target/ada', () => {
+  const project = readFileSync('ada/ricemath_knots.gpr', 'utf8');
+  assert.match(project, /external\s*\(\s*"ADA_BUILD_ROOT"/);
+  assert.match(project, /target\/ada/);
+  for (const line of project.split('\n').filter((text) => /for (Object|Library|Exec)_Dir/.test(text))) {
+    assert.match(line, /use Build_Root &/);
+  }
+});
+test('Given Cargo version, when Ada manifests and API are read, then all agree', () => {
+  const version = readFileSync('Cargo.toml', 'utf8').match(/^version = "([^"]+)"/m)[1];
+  assert.equal(readFileSync('ada/alire.toml', 'utf8').match(/^version = "([^"]+)"/m)[1], version);
+  assert.equal(readFileSync('ada/src/ricemath_knots.ads', 'utf8').match(/Version\s*:\s*constant String := "([^"]+)"/)[1], version);
+  assert.doesNotMatch(readFileSync('ada/alire.toml', 'utf8'), /depends-on/);
+});
+test('Given Rust constants, when Ada declarations are read, then every value agrees', () => {
+  const ada = readFileSync('ada/src/ricemath_knots.ads', 'utf8');
+  const values = new Map([...ada.matchAll(/(\w+)\s*:\s*constant := (-?\d+);/g)]
+    .map((match) => [match[1].toUpperCase(), Number(match[2])]));
+  for (const module of ['pd', 'braid', 'poly', 'alexander', 'bracket', 'homfly', 'dehornoy']) {
+    const rust = readFileSync(`src/${module}.rs`, 'utf8');
+    for (const match of rust.matchAll(/^pub const (\w+): \w+ = (-?\d+);/gm)) {
+      assert.equal(values.get(match[1]), Number(match[2]), match[1]);
+      values.delete(match[1]);
+    }
+  }
+  assert.equal(values.size, 0, 'Ada has no unmatched numeric constants');
+});
+test('Given a completed Ada build, when ada/ is read, then it has no build products', () => {
+  for (const p of readdirSync('ada', { recursive: true })) assert.doesNotMatch(p, /\.(?:o|ali|a|lexch|bexch|cgpr|out|spark|xml)$/);
+});
+JSADA
+
 PERL_FILES="$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)"
 PERL_PMS="$(find perl -type f -name '*.pm' | sort)"
 
@@ -415,6 +525,16 @@ done
 
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball builds and passes outside the repository"
+cpan_src="$(mktemp -d)"
+cpan_out="$(mktemp -d)"
+cp -R perl/. "$cpan_src/"
+(cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist \
+  && test -f Math-RiceMath-Knots-v0.1.2.tar.gz \
+  && tar -xzf Math-RiceMath-Knots-v0.1.2.tar.gz -C "$cpan_out" \
+  && cd "$cpan_out/Math-RiceMath-Knots-v0.1.2" && perl Makefile.PL && make test)
+rm -rf "$cpan_src" "$cpan_out"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-knots-wasm
@@ -474,9 +594,9 @@ cargo run --offline --locked $J --quiet -p ricemath-knots-wasm --example fixture
 rm -rf target/wheels target/wheel-venv target/wheel-run
 (cd python && maturin build --release --offline --locked $J --out ../target/wheels)
 shopt -s nullglob
-WHEELS=(target/wheels/pyrmathknots-0.1.1-cp311-abi3-*.whl)
+WHEELS=(target/wheels/pyrmathknots-0.1.2-cp311-abi3-*.whl)
 shopt -u nullglob
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmathknots-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmathknots-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 PYRMATHKNOTS_WHEEL="$PWD/${WHEELS[0]}"
 # System site packages give pytest to the venv; the installed wheel comes first on sys.path.
 python3 -m venv --system-site-packages target/wheel-venv

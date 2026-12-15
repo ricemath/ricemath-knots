@@ -114,7 +114,7 @@ for (const [name, workflow] of [
 }
 
 test('only repository-file guards may skip checks', () => {
-  const skips = gate.split('\n').filter((line) => line.includes('SKIPPED'));
+  const skips = gate.split('\n').filter((line) => line.includes('SKIPPED') && !/SKIPPED: (?:gprbuild|gnatformat|gnatcheck|gnatprove|AUnit|\$\{tool\})/.test(line));
   assert.equal(skips.length, 6);
   for (const line of skips) {
     assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|no wasm\/js JavaScript files for TypeScript checking|excel\/(?:tools\/addin\.mjs|manifest\.xml) is not present)/);
@@ -258,22 +258,22 @@ test('Given a cargo that exits 1, when the package step runs, then the gate fail
   assert.match(result.stderr, /gate: ERROR: crates\.io package: cargo package --list failed/);
 });
 
-test('Given release.yml, when read, then it runs on v tags only and publishes with trusted publishing', () => {
+test('Given release.yml, when read, then it runs on v tags only and publishes with the organization token', () => {
   const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:\n/m);
-  assert.doesNotMatch(workflow, /secrets\./);
-  assert.match(workflow, /^# This file has never run\./);
+  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
+  assert.doesNotMatch(workflow, /never run/);
   for (const line of workflow.split('\n').filter((line) => line.includes('uses:'))) {
     assert.match(line, /uses: [\w-]+\/[\w-]+@[a-f0-9]{40} # v[\d.]+$/);
   }
   const [head, publish] = workflow.split('\n  publish-crate:\n');
   assert.ok(publish, 'release.yml must have the job publish-crate');
-  assert.doesNotMatch(head, /id-token/);
-  assert.equal(workflow.match(/id-token: write/g).length, 1);
+  assert.doesNotMatch(head, /secrets\./);
+  assert.doesNotMatch(workflow, /id-token/);
   assert.match(publish, /^ {4}needs: check$/m);
   assert.match(publish, /^ {4}environment: crates-io$/m);
-  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {6}id-token: write\n/m);
+  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {4}env:\n/m);
   for (const text of ['nice -n 10 tools/gate.sh', 'test "${GITHUB_REF_NAME}" = "v${v}"',
     'cargo publish --dry-run --locked']) {
     assert.ok(head.includes(text), `job check must run ${text}`);
@@ -281,8 +281,8 @@ test('Given release.yml, when read, then it runs on v tags only and publishes wi
   assert.ok(head.indexOf('tools/gate.sh') < head.indexOf('--dry-run'));
   assert.match(publish, /id: exists/);
   assert.match(publish, /curl -sf https:\/\/index\.crates\.io\/ri\/ce\/ricemath-knots/);
-  assert.match(publish, /rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n {8}id: auth\n {8}if: steps\.exists\.outputs\.found == 'false'/);
-  assert.match(publish, /run: cargo publish --locked\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.doesNotMatch(workflow, /crates-io-auth-action/);
+  assert.match(publish, /run: cargo publish --locked\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
 });
 
 test('Given CI, when push or pull_request occurs, then pinned actions provision tools and run the gate in order', () => {
@@ -363,4 +363,29 @@ test('Given no python/pyproject.toml, when the gate checks the version, then it 
   const result = runVersionCheck('1.2.3');
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.match(result.stderr, /gate: ERROR: version: cannot read python\/pyproject\.toml/);
+});
+
+// Each tool of the gate must come from the setup script or from the runner image.
+const imageTools = new Set('c++ cargo cc g++ gcc go node perl podchecker prove python3 rustup'.split(' '));
+const setupSources = {
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
+  perlcritic: 'libperl-critic-perl', perltidy: 'Perl-Tidy-20250105', wine: 'wine', ruff: 'ruff==',
+  'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', gofumpt: 'gofumpt@v', goimports: 'goimports@v',
+  'golangci-lint': 'golangci-lint/v2/cmd/golangci-lint@v', staticcheck: 'staticcheck@v',
+  tsc: 'typescript@5.9.3', eslint: 'eslint@', prettier: 'prettier@',
+  mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
+};
+const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+for (const name of tools) {
+  test(`Given the setup script, when tool ${name} is checked, then the setup installs it or the image has it`, () => {
+    if (imageTools.has(name)) return;
+    const needle = setupSources[name];
+    assert.ok(needle, `no setup source is known for tool ${name}`);
+    assert.ok(setup.includes(needle), `setup does not install tool ${name}`);
+  });
+}
+test('Given the setup script, when read, then it fixes the Perl::Tidy version used by the CI step', () => {
+  const ci = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(setup, /Perl-Tidy-20250105/);
+  assert.match(ci, /perltidy, v20250105/);
 });

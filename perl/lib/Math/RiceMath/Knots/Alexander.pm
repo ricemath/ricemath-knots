@@ -7,7 +7,7 @@ use Math::RiceMath::Knots::Error;
 use Math::RiceMath::Knots::Pd;
 use Math::RiceMath::Knots::Poly;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 my $MAX         = 20;
 my $INVALID     = 'Math::RiceMath::Knots::Error::InvalidInput';
@@ -193,7 +193,11 @@ __END__
 
 Math::RiceMath::Knots::Alexander - Alexander and Conway polynomials, determinant, Arf invariant
 
-=head1 FUNCTIONS
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Knots qw(PdCode alexander_polynomial); my $p = alexander_polynomial(PdCode->unknot);
+
+=head1 DESCRIPTION
 
 Port of the Rust module C<alexander>. A diagram must be a knot with at most 20 crossings,
 else an C<InvalidInput> error named C<pd> is thrown. An overflow is a C<NoValue> error.
@@ -213,5 +217,13 @@ The absolute value of the Alexander polynomial at C<t = -1>, as a digit string.
 =head2 arf_invariant
 
 The Arf invariant, 0 or 1.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0, at your option.
 
 =cut

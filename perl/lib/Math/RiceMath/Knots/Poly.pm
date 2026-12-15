@@ -5,7 +5,7 @@ use warnings;
 use Math::BigInt;
 use Math::RiceMath::Knots::Error;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 my $NO      = 'Math::RiceMath::Knots::Error::NoValue';
 my $INVALID = 'Math::RiceMath::Knots::Error::InvalidInput';
 my %LIMIT   = map { $_ => Math::BigInt->new(2)->bpow( $_ - 1 ) } ( 64, 128 );
@@ -246,5 +246,13 @@ Poly2 provides C<add_term(coefficient, v_exp, z_exp)>, which mutates its receive
 and C<v_range> and C<z_range>, which return two-element array references or undef.
 Its windows are -32 through 31 for v and -12 through 19 for z. Nonzero terms
 outside those windows throw C<NoValue>; missing coefficients read as zero.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0, at your option.
 
 =cut

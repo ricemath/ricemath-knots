@@ -5,7 +5,7 @@ use warnings;
 
 use Math::RiceMath::Knots::Error;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 my $MAX_STRANDS = 16;
 my $MAX_LETTERS = 64;
@@ -86,5 +86,13 @@ True for the empty word.
 =head2 inverse
 
 The letters in reverse order, each negated.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0, at your option.
 
 =cut

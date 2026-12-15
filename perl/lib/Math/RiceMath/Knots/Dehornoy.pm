@@ -4,7 +4,7 @@ use warnings;
 use Math::RiceMath::Knots::Braid;
 use Math::RiceMath::Knots::Poly;
 use Math::RiceMath::Knots::Error;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 my $NO      = 'Math::RiceMath::Knots::Error::NoValue';
 my $INVALID = 'Math::RiceMath::Knots::Error::InvalidInput';
 my $P       = 'Math::RiceMath::Knots::Poly::LaurentPoly';
@@ -88,12 +88,24 @@ __END__
 
 Math::RiceMath::Knots::Dehornoy - exact braid functions
 
-=head1 FUNCTIONS
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Knots qw(BraidWord handle_reduce); my $b = handle_reduce( BraidWord->new( 2, [ 1, -1 ] ) );
+
+=head1 DESCRIPTION
 
 C<handle_reduce(b)> returns at most 64 letters; C<is_trivial_braid(b)> tests identity;
 C<braids_equal(a,b)> tests equality; C<sigma_compare(a,b)> gives -1/0/1.
 Strand mismatch: C<InvalidInput:b>; above 4096 work letters: C<NoValue>.
 C<burau_matrix(b,out)> writes row-major polynomials and returns their count;
 extra entries remain untouched. Errors: C<InvalidInput:out> or C<NoValue> on overflow.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0, at your option.
 
 =cut

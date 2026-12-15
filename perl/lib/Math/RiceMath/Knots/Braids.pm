@@ -5,7 +5,7 @@ use warnings;
 use Math::RiceMath::Knots::Error;
 use Math::RiceMath::Knots::Pd;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 my $MAX_STRANDS = 16;
 
@@ -71,6 +71,10 @@ __END__
 
 Math::RiceMath::Knots::Braids - closure of a braid word and its exponent sum
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Knots qw(BraidWord braid_closure); my $pd = braid_closure( BraidWord->new( 2, [1] ) );
+
 =head1 DESCRIPTION
 
 Port of the Rust module C<braids>.
@@ -85,5 +89,13 @@ letter, else an C<InvalidInput> error named C<b> is thrown.
 =head2 exponent_sum
 
 The number of positive letters minus the number of negative letters.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0, at your option.
 
 =cut

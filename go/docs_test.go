@@ -103,11 +103,11 @@ func TestReadmeSectionsInOrder(t *testing.T) {
 	readme := readGoFile(t, "README.md")
 	pos := -1
 	for _, heading := range []string{
-		"# knots", "## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## Licence",
+		"# knots, for Go", "## Install", "## Quick start", "## Functions", "## Errors",
+		"## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes",
 	} {
 		at := strings.Index(readme, "\n"+heading+"\n")
-		if heading == "# knots" && strings.HasPrefix(readme, heading+"\n") {
+		if heading == "# knots, for Go" && strings.HasPrefix(readme, heading+"\n") {
 			at = 0
 		}
 		if at < 0 || at <= pos {
@@ -177,7 +177,7 @@ func TestGoMarkdownLinks(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, m := range link.FindAllStringSubmatch(readGoFile(t, name), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if _, err := os.Stat(target); err != nil {
@@ -191,7 +191,7 @@ func TestGoMarkdownLinks(t *testing.T) {
 func TestChangelogTopVersion(t *testing.T) {
 	log := readGoFile(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(log)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("CHANGELOG.md: top version %v, want %s", m, Version)
 	}
 	if !strings.Contains(log, "go/v"+Version) {
@@ -204,7 +204,7 @@ func TestNoReplaceLines(t *testing.T) {
 	bad := "github.com/ricemath/ricemath-knots-rust/go"
 	replace := regexp.MustCompile(`replace\s+ricemath\.com/knots`)
 	err := filepath.WalkDir(".", func(path string, d os.DirEntry, err error) error {
-		if err != nil || d.IsDir() || path == "docs_test.go" || strings.HasPrefix(path, "testdata") {
+		if err != nil || d.IsDir() || path == "docs_test.go" || path == "pages_test.go" || strings.HasPrefix(path, "testdata") {
 			return err
 		}
 		data, err := fs.ReadFile(os.DirFS("."), path)

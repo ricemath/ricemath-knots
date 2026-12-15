@@ -8,7 +8,7 @@ use overload
     q{""}    => \&stringify,
     fallback => 1;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 sub new {
     my ( $class, %arg ) = @_;
@@ -96,5 +96,13 @@ What is wrong.
 =head2 stringify
 
 The text of the error.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0, at your option.
 
 =cut

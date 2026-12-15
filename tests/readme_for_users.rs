@@ -26,23 +26,56 @@ fn readme_starts_with_the_crate_name() {
         .skip(1)
         .find(|line| !line.trim().is_empty())
         .unwrap();
-    assert!(!intro.starts_with('#'), "an introduction follows the title");
+    assert!(
+        intro.starts_with("**Languages:**"),
+        "the Languages line follows the title"
+    );
 }
 
 #[test]
 fn readme_sections_come_in_user_order() {
-    // Given the README, when locating its main headings, then Install, Example and Citations are in order.
-    let install = heading_at("## Install").expect("## Install");
-    let example = heading_at("## Example").expect("## Example");
-    let citations = heading_at("## Citations and licence").expect("## Citations and licence");
-    assert!(install < example && example < citations);
+    // Given the README, when locating its main headings, then they are in the order of the user page.
+    let order = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut last = 0;
+    for heading in order {
+        let at = heading_at(heading).unwrap_or_else(|| panic!("missing {heading}"));
+        assert!(at > last, "{heading} is out of order");
+        last = at;
+    }
+    let install = heading_at("## Install").unwrap();
+    let quick = heading_at("## Quick start").unwrap();
+    assert!(README.find("**Languages:**").unwrap() < install);
     let add = README
         .find("cargo add ricemath-knots")
         .expect("cargo add line");
-    assert!(install < add && add < example);
-    if let Some(other) = heading_at("## Other languages") {
-        assert!(example < other && other < citations);
+    assert!(install < add && add < quick);
+    assert!(README.ends_with("<!-- user-page -->\n"));
+}
+
+#[test]
+fn readme_describes_the_library_before_install() {
+    // Given the shared description, when reading the introduction, then it appears before Install.
+    let reference =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/functions.md");
+    // The published crate omits the shared text for the repository's language pages.
+    if !reference.is_file() {
+        return;
     }
+    let words = std::fs::read_to_string(reference).unwrap();
+    let description = words.split_once("## In plain words\n\n").unwrap().1;
+    let description = description.split_once("\n## Words to know").unwrap().0;
+    let introduction = README.split_once("\n## Install").unwrap().0;
+    assert!(introduction.contains(description.trim()));
 }
 
 #[test]
@@ -64,33 +97,94 @@ fn readme_has_no_repository_work_text() {
 }
 
 #[test]
-fn readme_lists_each_language_with_status_and_document() {
-    // Given the Other languages section, when reading each header, then it has a status and its document link.
-    let start = heading_at("## Other languages").expect("## Other languages");
-    let end = heading_at("## Citations and licence").unwrap();
-    let section = README.get(start..end).unwrap();
-    let languages = [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### JavaScript and WebAssembly", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ];
-    for (header, document) in languages {
-        let (_, after) = section
-            .split_once(&format!("{header}\n"))
-            .unwrap_or_else(|| panic!("missing {header}"));
-        let body = after.split("\n### ").next().unwrap();
-        let status = body.contains("Status: complete, not yet published.")
-            || body.contains("Status: partial.");
-        assert!(status, "status for {header}");
+fn readme_gives_each_function_a_full_section() {
+    // Given the root re-exports, when reading the README, then each function has all its parts.
+    let root = include_str!("../src/lib.rs");
+    let mut functions = 0;
+    for export in root.split("pub use ").skip(1) {
+        let (statement, _) = export.split_once(';').unwrap();
+        let Some((_, items)) = statement.split_once("::{") else {
+            continue;
+        };
+        for item in items.trim_end_matches('}').split(',').map(str::trim) {
+            if !item.starts_with(char::is_lowercase) {
+                continue;
+            }
+            let (_, after) = README
+                .split_once(&format!("\n### `{item}`\n"))
+                .unwrap_or_else(|| panic!("section for {item}"));
+            let section = after.split("\n### ").next().unwrap();
+            let section = section.split("\n## ").next().unwrap();
+            for part in [
+                "**In plain words:**",
+                "**Call:**",
+                "**Inputs:**",
+                "**Result:**",
+                "**Errors:**",
+                "**Example:**",
+                "**Method:**",
+            ] {
+                assert!(section.contains(part), "{item} lacks {part}");
+            }
+            assert!(section.contains(&format!("pub fn {item}(")), "{item} call");
+            assert!(section.contains("| Name | Type | Unit | Meaning | Limits |"));
+            let call = section.split_once("**Call:**").unwrap().1;
+            let call = call.split("**Inputs:**").next().unwrap();
+            if call.contains("-> Result<") {
+                let errors = section.split_once("**Errors:**").unwrap().1;
+                let errors = errors.split("**Example:**").next().unwrap();
+                assert!(
+                    errors.contains("Error::"),
+                    "{item} must name its error variants"
+                );
+            }
+            functions += 1;
+        }
+    }
+    assert!(functions > 0);
+}
+
+#[test]
+fn readme_has_release_dates_and_footer() {
+    // Given the README, when searching it, then release notes have dates and the footer is present.
+    assert!(README.contains("**0.1.2** (2026-12-14)"));
+    assert!(README.contains("**0.1.1** (2026-12-08)"));
+    assert!(README.contains("**0.1.0** (2026-12-08)"));
+    assert!(README.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(README.contains("Licensed under the [MIT licence]"));
+}
+
+#[test]
+fn readme_names_the_supported_rust_version() {
+    // Given the crate's minimum Rust version, when installing, then the page states it.
+    let manifest = include_str!("../Cargo.toml");
+    let version = manifest.split_once("rust-version = \"").unwrap().1;
+    let version = version.split('"').next().unwrap();
+    assert!(README.contains(&format!("Rust {version}")));
+}
+
+#[test]
+fn readme_is_checked_by_the_user_page_checker() {
+    // Given the repository README, when the gate runs this test, then the page checker accepts it.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let checker = root.join("tools/check_pages.py");
+    // The published crate omits the repository-wide page checker and the other language pages.
+    if !checker.is_file() {
+        return;
+    }
+    for arguments in [Some("--self-test"), None] {
+        let result = std::process::Command::new("python3")
+            .arg("-I")
+            .arg(&checker)
+            .args(arguments)
+            .current_dir(root)
+            .output()
+            .unwrap();
         assert!(
-            body.contains(&format!("See [{document}]({document}).")),
-            "link for {header}"
+            result.status.success(),
+            "page checker failed: {}{}",
+            String::from_utf8_lossy(&result.stdout),
+            String::from_utf8_lossy(&result.stderr)
         );
     }
-    assert_eq!(section.matches("\n### ").count(), languages.len());
 }

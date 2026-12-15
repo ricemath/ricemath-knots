@@ -54,11 +54,12 @@ def test_document_api() -> None:
 def test_project_documentation() -> None:
     """Given release documents, Python appears in the required sections with its guide link."""
     readme = (ROOT / "README.md").read_text()
-    assert readme.index("## JavaScript and WebAssembly") < readme.index("## Python")
-    assert readme.index("## Python") < readme.index("## Citations and licence")
-    section = readme.split("## Python\n")[1].split("\n## ")[0]
-    assert "[docs/python.md](docs/python.md)" in section
-    assert all(word in section for word in ("package", "ctypes", "unpublished"))
+    languages = next(line for line in readme.splitlines() if line.startswith("**Languages:**"))
+    assert readme.index(languages) < readme.index("## Install")
+    assert (
+        "[Python](https://github.com/ricemath/ricemath-knots/blob/main/python/README.md)"
+        in languages
+    )
     changelog = (ROOT / "CHANGELOG.md").read_text().split("## Unreleased\n")[1].split("\n## ")[0]
     assert "Python ctypes package" in changelog
     rows = (ROOT / "PLAN.md").read_text().split("## Rows\n")[1].split("\n## ")[0]

@@ -2,7 +2,7 @@ package Math::RiceMath::Knots::Moves;
 use strict;
 use warnings;
 use Math::RiceMath::Knots::Pd;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 sub mirror {
     my ($pd) = @_;
@@ -70,6 +70,14 @@ __END__
 
 Math::RiceMath::Knots::Moves - diagram operations
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Knots qw(PdCode mirror); my $m = mirror(PdCode->unknot);
+
+=head1 DESCRIPTION
+
+Diagram edits, oriented smoothing circles, alternation and kink removal.
+
 =head1 FUNCTIONS
 
 =head2 mirror(pd)
@@ -94,5 +102,13 @@ Returns C<(diagram, extra_circles)> after repeatedly smoothing the first kink
 and dropping its loop. Preserves the smoothing convention for crossing-free
 circles; the empty code gives itself and 0. Propagates smoothing errors.
 All five functions accept every valid PD code.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. MIT OR Apache-2.0, at your option.
 
 =cut
