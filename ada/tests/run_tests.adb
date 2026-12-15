@@ -3,6 +3,8 @@ with AUnit.Assertions;
 with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
 with Ricemath_Knots;
+with Ada.Strings.Unbounded;
+with Fixture_Reader;
 
 with AUnit.Test_Suites;
 with Ada.Command_Line;
@@ -74,6 +76,34 @@ procedure Run_Tests is
       Equal (Max_Work_Letters, 4096, "Max_Work_Letters");
    end Check_Instance;
 
+   procedure Check_Fixture (Test : in out Case_Type);
+
+   procedure Check_Fixture (Test : in out Case_Type) is
+      pragma Unreferenced (Test);
+      use AUnit.Assertions;
+      use Fixture_Reader;
+      Good : constant Table := Read_File ("tests/fixtures/exact.tsv");
+      Bad  : constant Table :=
+        Parse ("t", "a" & ASCII.HT & "b" & ASCII.LF & "# note" & ASCII.LF
+               & "1" & ASCII.LF);
+   begin
+      --  Given exact.tsv, when read, then it has the rows of the Go reader.
+      Assert (Good.Ok, "exact.tsv must read");
+      Assert (Natural (Good.Rows.Length) = 1853, "row count");
+      Assert (Column (Good, "function") > 0, "column function");
+      Assert (Column (Good, "nope") = 0, "missing column");
+      --  Given a row with a wrong field count, when read, then line 3 is named.
+      Assert (not Bad.Ok, "bad row must fail");
+      Assert
+        (Ada.Strings.Unbounded.To_String (Bad.Message)
+         = "t: bad row at line 3",
+         "error names the line");
+      --  Given two texts, when compared, then equal texts match.
+      Assert
+        (Same_Exact ("1;2", "1;2") and then not Same_Exact ("1", "2"),
+         "exact compare");
+   end Check_Fixture;
+
    procedure Check_Float is new Check_Instance (Float);
    procedure Check_Long_Float is new Check_Instance (Long_Float);
 
@@ -88,6 +118,7 @@ procedure Run_Tests is
       Result.Add_Test (Caller.Create ("Float contracts", Check_Float'Access));
       Result.Add_Test
         (Caller.Create ("Long_Float contracts", Check_Long_Float'Access));
+      Result.Add_Test (Caller.Create ("Fixture reader", Check_Fixture'Access));
       return Result;
    end Suite;
 
