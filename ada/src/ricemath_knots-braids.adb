@@ -6,30 +6,25 @@ is
    is (Pd_Results.Invalid ("crossings", Reason));
    function New_Braid
      (Strands : Integer; Letters : Integer_Array) return Word_Results.Result
-   is
-      W : Braid_Word;
-   begin
-      if Strands not in 2 .. Max_Strands then
-         return Word_Results.Invalid ("strands", "must be in 2..=MAX_STRANDS");
-      end if;
-      if Letters'Length > Max_Letters then
-         return
-           Word_Results.Invalid ("letters", "more than MAX_LETTERS letters");
-      end if;
-      for L of Letters loop
-         if L = 0 or L <= -Strands or L >= Strands then
-            return
-              Word_Results.Invalid
-                ("letters", "each letter is +-1 ..= +-(strands - 1)");
-         end if;
-      end loop;
-      W.Strands := Strands;
-      W.Length := Letters'Length;
-      for I in Letters'Range loop
-         W.Letters (I - Letters'First) := Integer_8 (Letters (I));
-      end loop;
-      return (True, No_Value, 0, 0, W);
-   end New_Braid;
+   is (if Strands not in 2 .. Max_Strands
+       then Word_Results.Invalid ("strands", "must be in 2..=MAX_STRANDS")
+       elsif Letters'Length > Max_Letters
+       then Word_Results.Invalid ("letters", "more than MAX_LETTERS letters")
+       elsif (for some L of Letters => L = 0 or L <= -Strands or L >= Strands)
+       then
+         Word_Results.Invalid
+           ("letters", "each letter is +-1 ..= +-(strands - 1)")
+       else
+         (True,
+          No_Value,
+          0,
+          0,
+          (Strands,
+           Letters'Length,
+           [for I in 0 .. Max_Letters - 1 =>
+              (if I < Letters'Length
+               then Integer_8 (Letters (Letters'First + I))
+               else 0)])));
 
    function Crossing_Count (Pd : Pd_Code) return Natural
    is (Pd.Count);
@@ -51,9 +46,7 @@ is
       N : Natural := 0;
    begin
       for S of Pd.Starts loop
-         if S then
-            N := N + 1;
-         end if;
+         N := N + Boolean'Pos (S);
       end loop;
       return Positive'Max (1, N);
    end Component_Count;
@@ -119,9 +112,7 @@ is
          Parent (Root (Occ (I, 0) / 4)) := Root (Occ (I, 1) / 4);
       end loop;
       for I in 0 .. Pd.Count - 1 loop
-         if Root (I) = I then
-            Pieces := Pieces + 1;
-         end if;
+         Pieces := Pieces + Boolean'Pos (Root (I) = I);
       end loop;
       for I in 0 .. 4 * Pd.Count - 1 loop
          if not Seen (I) then
@@ -268,13 +259,11 @@ is
          Touched (I) := True;
          Touched (I + 1) := True;
       end loop;
-      for P in 1 .. B.Strands loop
-         if not Touched (P) then
-            return
-              Pd_Results.Invalid
-                ("b", "every strand position must take part in a letter");
-         end if;
-      end loop;
+      if (for some P in 1 .. B.Strands => not Touched (P)) then
+         return
+           Pd_Results.Invalid
+             ("b", "every strand position must take part in a letter");
+      end if;
       for X in 0 .. B.Length - 1 loop
          I := abs Integer (B.Letters (X));
          Ai := Cur (I);
