@@ -1,8 +1,7 @@
 package body Ricemath_Knots.Braids
   with SPARK_Mode => On
 is
-   use type Interfaces.Unsigned_64;
-   use type Interfaces.Integer_8;
+   use Interfaces;
    function Bad (Reason : String) return Pd_Results.Result
    is (False,
        Invalid_Input,
@@ -35,7 +34,7 @@ is
       W.Strands := Strands;
       W.Length := Letters'Length;
       for I in Letters'Range loop
-         W.Letters (I - Letters'First) := Interfaces.Integer_8 (Letters (I));
+         W.Letters (I - Letters'First) := Integer_8 (Letters (I));
       end loop;
       return (True, No_Value, 0, 0, W);
    end New_Braid;
@@ -47,8 +46,7 @@ is
    function Get_Roles (Pd : Pd_Code; X : Natural) return Roles is
       C   : constant Crossing := Pd.Crossings (X);
       Pos : constant Boolean :=
-        (Pd.Positive and Interfaces.Shift_Left (Interfaces.Unsigned_64'(1), X))
-        /= 0;
+        (Pd.Positive and Shift_Left (Unsigned_64'(1), X)) /= 0;
    begin
       return
         (C (0),
@@ -180,9 +178,7 @@ is
       end loop;
       for X in 0 .. Pd.Count - 1 loop
          if Head (Integer (Pd.Crossings (X) (3))) = 4 * X + 3 then
-            Pd.Positive :=
-              Pd.Positive
-              or Interfaces.Shift_Left (Interfaces.Unsigned_64'(1), X);
+            Pd.Positive := Pd.Positive or Shift_Left (Unsigned_64'(1), X);
          end if;
       end loop;
       return (True, No_Value, 0, 0, Pd);
@@ -264,9 +260,7 @@ is
                  (Map
                     (Natural (if S.Positive then S.Over_In else S.Over_Out)))];
             if S.Positive then
-               Pd.Positive :=
-                 Pd.Positive
-                 or Interfaces.Shift_Left (Interfaces.Unsigned_64'(1), X);
+               Pd.Positive := Pd.Positive or Shift_Left (Unsigned_64'(1), X);
             end if;
          end;
       end loop;

@@ -4,8 +4,8 @@ package body Ricemath_Knots.Alexander
   with SPARK_Mode => On
 is
    package B is new Ricemath_Knots.Braids;
-   use type Interfaces.Integer_64;
-   use type Interfaces.Integer_32;
+   use Interfaces;
+   subtype I128 is Long_Long_Long_Integer;
    type Wide is mod 2**128;
    P : constant Wide := 2**61 - 1;
    type Vector is array (Natural range 0 .. 19) of Wide;
@@ -150,11 +150,10 @@ is
                (No_Value, 0, Reason'Length, Reason));
          end;
       end if;
-      Out_Poly.Low := -Interfaces.Integer_32 ((Last - First) / 2);
+      Out_Poly.Low := -Integer_32 ((Last - First) / 2);
       Out_Poly.Length := Last - First + 1;
       for J in First .. Last loop
-         Out_Poly.Coeffs (J - First) :=
-           Interfaces.Integer_64 (Values (J) * Sum);
+         Out_Poly.Coeffs (J - First) := Integer_64 (Values (J) * Sum);
       end loop;
       return (True, No_Value, 0, 0, Out_Poly);
    end Normalize;
@@ -204,15 +203,14 @@ is
    is (Integer (P.Low));
    function High_Exponent (P : Laurent_Poly) return Integer
    is (Integer (P.Low) + P.Length - 1);
-   function Coefficient
-     (P : Laurent_Poly; E : Integer) return Interfaces.Integer_64
+   function Coefficient (P : Laurent_Poly; E : Integer) return Integer_64
    is (if E < Low_Exponent (P) or E > High_Exponent (P)
        then 0
        else P.Coeffs (E - Low_Exponent (P)));
    function Conway_Polynomial (Pd : Pd_Code) return Poly_Results.Result is
       Dpoly                   : constant Poly_Results.Result :=
         Alexander_Polynomial (Pd);
-      type Work is array (Natural range 0 .. 20) of Long_Long_Long_Integer;
+      type Work is array (Natural range 0 .. 20) of I128;
       Prev, Curr, Next, Out_C : Work := [others => 0];
       Out_Poly                : Laurent_Poly;
    begin
@@ -222,13 +220,11 @@ is
       Prev (0) := 2;
       Curr (0) := 2;
       Curr (2) := 1;
-      Out_C (0) := Long_Long_Long_Integer (Coefficient (Dpoly.Value, 0));
+      Out_C (0) := I128 (Coefficient (Dpoly.Value, 0));
       for K in 1 .. High_Exponent (Dpoly.Value) loop
          for J in Work'Range loop
             Out_C (J) :=
-              Out_C (J)
-              + Curr (J)
-                * Long_Long_Long_Integer (Coefficient (Dpoly.Value, K));
+              Out_C (J) + Curr (J) * I128 (Coefficient (Dpoly.Value, K));
             Next (J) :=
               2 * Curr (J) - Prev (J) + (if J >= 2 then Curr (J - 2) else 0);
          end loop;
@@ -237,9 +233,7 @@ is
       end loop;
       Out_Poly.Length := 1;
       for J in Work'Range loop
-         if Out_C (J)
-            not in Long_Long_Long_Integer (Interfaces.Integer_64'First)
-                 .. Long_Long_Long_Integer (Interfaces.Integer_64'Last)
+         if Out_C (J) not in I128 (Integer_64'First) .. I128 (Integer_64'Last)
          then
             return
               (False,
@@ -248,7 +242,7 @@ is
                28,
                (No_Value, 0, 28, "integer overflow or capacity"));
          end if;
-         Out_Poly.Coeffs (J) := Interfaces.Integer_64 (Out_C (J));
+         Out_Poly.Coeffs (J) := Integer_64 (Out_C (J));
          if Out_C (J) /= 0 then
             Out_Poly.Length := J + 1;
          end if;
@@ -268,7 +262,7 @@ is
            + Long_Long_Integer (Coefficient (D.Value, E))
              * (if E mod 2 = 0 then 1 else -1);
       end loop;
-      return (True, No_Value, 0, 0, Interfaces.Unsigned_64 (abs Sum));
+      return (True, No_Value, 0, 0, Unsigned_64 (abs Sum));
    end Knot_Determinant;
    function Arf_Invariant (Pd : Pd_Code) return Scalar_Results.Result is
       C : constant Poly_Results.Result := Conway_Polynomial (Pd);
@@ -277,10 +271,6 @@ is
          return (False, C.Kind, C.Name_Length, C.Reason_Length, C.Fault);
       end if;
       return
-        (True,
-         No_Value,
-         0,
-         0,
-         Interfaces.Unsigned_64 (Coefficient (C.Value, 2) mod 2));
+        (True, No_Value, 0, 0, Unsigned_64 (Coefficient (C.Value, 2) mod 2));
    end Arf_Invariant;
 end Ricemath_Knots.Alexander;
