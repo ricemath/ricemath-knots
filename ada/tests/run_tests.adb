@@ -1,3 +1,4 @@
+with Check_Alexander_Braids;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Caller;
@@ -257,6 +258,15 @@ procedure Run_Tests is
    procedure Check_Float is new Check_Instance (Float);
    procedure Check_Long_Float is new Check_Instance (Long_Float);
 
+   procedure Modules_Float is new Check_Alexander_Braids (Float);
+   procedure Modules_Long is new Check_Alexander_Braids (Long_Float);
+   procedure Check_Modules (Test : in out Case_Type);
+   procedure Check_Modules (Test : in out Case_Type) is
+   begin
+      Modules_Float (Test);
+      Modules_Long (Test);
+   end Check_Modules;
+
    package Caller is new AUnit.Test_Caller (Case_Type);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
@@ -275,6 +285,8 @@ procedure Run_Tests is
       Result.Add_Test
         (Caller.Create
            ("All fixture replay routes", Check_All_Replays'Access));
+      Result.Add_Test
+        (Caller.Create ("Alexander and braids", Check_Modules'Access));
       return Result;
    end Suite;
 

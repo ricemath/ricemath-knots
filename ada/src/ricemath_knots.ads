@@ -52,12 +52,13 @@ package Ricemath_Knots with SPARK_Mode => On is
 
    generic
       type Value_Type is private;
+      --  Indefinite results use the returned text lengths for storage.
    package Results is
       type Result
-        (Has_Value     : Boolean := False;
-         Kind          : Error_Kind := No_Value;
-         Name_Length   : Natural := 0;
-         Reason_Length : Natural := 0)
+        (Has_Value     : Boolean;
+         Kind          : Error_Kind;
+         Name_Length   : Natural;
+         Reason_Length : Natural)
       is record
          case Has_Value is
             when True =>
@@ -67,6 +68,18 @@ package Ricemath_Knots with SPARK_Mode => On is
                Fault : Error (Kind, Name_Length, Reason_Length);
          end case;
       end record;
+      function Invalid (Name, Reason : String) return Result
+      is (False,
+          Invalid_Input,
+          Name'Length,
+          Reason'Length,
+          (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
+      function Unavailable (Reason : String) return Result
+      is (False,
+          No_Value,
+          0,
+          Reason'Length,
+          (No_Value, 0, Reason'Length, Reason));
    end Results;
 
    subtype Edge_Label is Interfaces.Unsigned_8;
