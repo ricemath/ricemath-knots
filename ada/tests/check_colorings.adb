@@ -22,6 +22,7 @@ is
    use type Interfaces.Unsigned_32;
    subtype U32 is Interfaces.Unsigned_32;
    type Moduli is array (Positive range <>) of U32;
+   type Pd_Array is array (Positive range <>) of Pd_Code;
    function Numbers (S : String) return Integer_Array;
    function Numbers (S : String) return Integer_Array is
       V     : Integer_Array (0 .. S'Length) := [others => 0];
@@ -109,6 +110,35 @@ is
    is (Braid_Closure (New_Braid (Strands, Letters).Value).Value);
    function Count (D : Pd_Code; N : U32) return Coloring_Count
    is (Fox_Coloring_Count (D, N).Value);
+   procedure Check_Refused (N : U32; Prime_Only : Boolean) is
+      R      : constant Count_Results.Result :=
+        (if Prime_Only
+         then Fox_Coloring_Count (New_Pd ([1 .. 0 => 0]).Value, N)
+         else Fox_Coloring_Count_Mod (New_Pd ([1 .. 0 => 0]).Value, N));
+      Name   : constant String := (if Prime_Only then "p" else "n");
+      Reason : constant String :=
+        (if Prime_Only
+         then "must be a prime below 2^16"
+         else "must satisfy 2 <= n < 2^16");
+   begin
+      Assert
+        (not R.Has_Value
+         and then R.Fault.Kind = Invalid_Input
+         and then R.Fault.Name = Name
+         and then R.Fault.Reason = Reason,
+         "refused modulus and exact error text");
+      if not Prime_Only then
+         declare
+            Flag : constant Boolean_Results.Result :=
+              Is_Fox_Colorable (New_Pd ([1 .. 0 => 0]).Value, N);
+         begin
+            Assert
+              (not Flag.Has_Value
+               and then Display (Flag.Fault) = Display (R.Fault),
+               "flag error text");
+         end;
+      end if;
+   end Check_Refused;
    T       : Table := Read_File ("tests/fixtures/exact.tsv");
    R       : Replay_Report;
    Unknot  : constant Pd_Code := New_Pd ([1 .. 0 => 0]).Value;
@@ -126,6 +156,31 @@ begin
    Assert (R.Rows = 137 and R.Failures = 0, "composite replay");
    R := Replay (T, "is_fox_colorable");
    Assert (R.Rows = 137 and R.Failures = 0, "flag replay");
+   --  Given refused moduli, when called, then the Rust errors are returned.
+   for N of Moduli'[0, 1, 65536, 65537, U32'Last] loop
+      Check_Refused (N, True);
+      Check_Refused (N, False);
+   end loop;
+   Check_Refused (4, True);
+   --  Given coprime factors, when counted, then CRT multiplies the counts.
+   for D of Pd_Array'[Unknot, Trefoil, Split, Closure (3, [1, -2, 1, -2])] loop
+      for M of Moduli'[3, 8, 25, 255] loop
+         declare
+            N : constant U32 :=
+              (case M is
+                 when 3      => 4,
+                 when 8      => 9,
+                 when 25     => 27,
+                 when others => 257);
+         begin
+            Assert
+              (Fox_Coloring_Count_Mod (D, M * N).Value
+               = Fox_Coloring_Count_Mod (D, M).Value
+                 * Fox_Coloring_Count_Mod (D, N).Value,
+               "CRT product");
+         end;
+      end loop;
+   end loop;
    --  Given torus knots and a split union, when counted, then route P holds.
    for P of Moduli'[2, 3, 5, 7, 11, 13] loop
       Assert (Count (Unknot, P) = Coloring_Count (P), "unknot");
