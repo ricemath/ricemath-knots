@@ -7,9 +7,14 @@ A separate negative control replacing `LaurentPoly::checked_mul` with zero was c
 Survival alone is not an equivalence proof; the code arguments below supply that proof.
 Locations use the packet's line numbers, which still match the production code.
 
-The full six-file sweep contains 828 mutants and is requested separately through the offline
-input mechanism; its results must be reconciled with this report before final acceptance.
-No result of that pending sweep is claimed here.
+The full six-file sweep contains 828 mutants. A local run passed its unmutated baseline
+(8 seconds building and 10 seconds testing), then completed 67 cases: 58 caught, seven
+unviable, one timeout, and one missed. The missed case is `pd.rs:177:34` (`%` to `+`),
+already proved equivalent below. The timeout is `pd.rs:123:33` (`/` to `%` in `label_at`):
+this helper has no loop, but changing its dart lookup can break downstream walk progress.
+The run was interrupted because its observed rate would exceed the session limit. A complete
+sweep on the final tests is requested through `NEEDS_INPUT.json`; its structured outcomes
+must be reconciled with this report before acceptance. This is not a completed validation.
 
 ## Equivalent mutants
 
@@ -55,7 +60,10 @@ component. They meet at a crossing, where the two oriented smoothing arcs belong
 Seifert circles: if one planar circle contained both arcs, its orientation around the complementary
 connecting arcs would disagree with the crossing's parallel oriented smoothing. Thus removing
 both slots still removes at most one adjacency from each cycle. The label-limit kink test checks
-both signs at this boundary; this explanation, rather than that finite test, supports equivalence.
+both signs at this boundary. `seifert_label_limit_preserves_every_braid_strand` also checks
+64-crossing closures with 2 through 16 strands and two sign patterns: oriented smoothing
+closes each braid strand separately. The code argument, rather than these finite tests,
+supports equivalence.
 
 For `successors`, each accepted outgoing id is distinct because `outs` is still checked. The final
 `same` check requires equal sets of occupied `next` indices and outgoing ids. Writing an outgoing
