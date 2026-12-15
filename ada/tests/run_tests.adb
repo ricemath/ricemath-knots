@@ -113,26 +113,39 @@ procedure Run_Tests is
       pragma Unreferenced (Test);
       use AUnit.Assertions;
       use Fixture_Reader;
-      Tab : constant Character := ASCII.HT;
-      Eol : constant String := ASCII.CR & ASCII.LF;
-      T   : constant Table :=
-        Parse ("crlf", "# comment" & Eol & "a" & Tab & "b" & Eol
-               & Tab & "" & Eol & "left" & Tab & "right");
+      Tab          : constant Character := ASCII.HT;
+      Eol          : constant String := ASCII.CR & ASCII.LF;
+      T            : constant Table :=
+        Parse
+          ("crlf",
+           "# comment"
+           & Eol
+           & "a"
+           & Tab
+           & "b"
+           & Eol
+           & Tab
+           & ""
+           & Eol
+           & "left"
+           & Tab
+           & "right");
       Empty_Header : constant Table := Parse ("empty", ASCII.LF & "a");
-      No_Header : constant Table := Parse ("comments", "# only" & ASCII.LF);
+      No_Header    : constant Table := Parse ("comments", "# only" & ASCII.LF);
    begin
       --  Given CRLF and empty fields, when parsed, then fields stay intact.
       Assert (T.Ok and then Natural (T.Rows.Length) = 2, "CRLF row count");
       Assert (Column (T, "b") = 2, "CRLF column");
-      Assert (T.Rows (1) (1) = "" and then T.Rows (1) (2) = "",
-              "empty fields");
+      Assert
+        (T.Rows (1) (1) = "" and then T.Rows (1) (2) = "", "empty fields");
       Assert (T.Rows (2) (2) = "right", "final line without newline");
       --  Given missing headers, when parsed, then an error is returned.
       Assert (not Empty_Header.Ok, "empty header must fail");
       Assert (not No_Header.Ok, "comment-only input must fail");
       Assert (not Parse ("empty", "").Ok, "empty input must fail");
-      Assert (not Read_File ("target/ada/absent-fixture.tsv").Ok,
-              "missing file must fail");
+      Assert
+        (not Read_File ("target/ada/absent-fixture.tsv").Ok,
+         "missing file must fail");
    end Check_Reader_Edges;
 
    procedure Check_Replay (Test : in out Case_Type);
@@ -142,19 +155,21 @@ procedure Run_Tests is
       use AUnit.Assertions;
       use Fixture_Reader;
       use Ada.Strings.Unbounded;
-      T : constant Table := Read_File ("tests/fixtures/exact.tsv");
+      T       : constant Table := Read_File ("tests/fixtures/exact.tsv");
       Corrupt : Boolean := False;
       function Evaluate (Fields : Row) return Replay_Value;
       function Evaluate (Fields : Row) return Replay_Value is
       begin
-         return (Value => To_Unbounded_String
-                   (if Corrupt then "wrong" else Fields (Column (T, "o"))),
-                 Error => To_Unbounded_String (Fields (Column (T, "error"))));
+         return
+           (Value =>
+              To_Unbounded_String
+                (if Corrupt then "wrong" else Fields (Column (T, "o"))),
+            Error => To_Unbounded_String (Fields (Column (T, "error"))));
       end Evaluate;
       function Replay is new Replay_Exact (Evaluate);
-      Good : constant Replay_Report := Replay (T, "writhe");
-      Bad : Replay_Report;
-      Fields : Row := T.Rows (1);
+      Good    : constant Replay_Report := Replay (T, "writhe");
+      Bad     : Replay_Report;
+      Fields  : Row := T.Rows (1);
    begin
       --  Given oracle output, when replayed, then O and available X agree.
       Assert (Good.Rows > 0 and then Good.Failures = 0, "correct replay");
@@ -163,18 +178,32 @@ procedure Run_Tests is
       --  Given wrong output, when replayed, then each value row fails.
       Assert (Bad.Failures = Bad.Rows - Bad.Error_Rows, "wrong replay");
       Assert (Replay (T, "absent function").Failures > 0, "empty replay");
-      Assert (Replay (Parse ("bad", ""), "writhe").Failures > 0,
-              "invalid table");
+      Assert
+        (Replay (Parse ("bad", ""), "writhe").Failures > 0, "invalid table");
       Fields.Replace_Element (Column (T, "error"), "InvalidInput:pd");
-      Assert (Matches_Exact (T, Fields, (To_Unbounded_String ("-"),
-                To_Unbounded_String ("InvalidInput:pd"))), "expected error");
-      Assert (not Matches_Exact (T, Fields, (To_Unbounded_String ("-"),
-                To_Unbounded_String ("InvalidInput:letters"))), "error name");
+      Assert
+        (Matches_Exact
+           (T,
+            Fields,
+            (To_Unbounded_String ("-"),
+             To_Unbounded_String ("InvalidInput:pd"))),
+         "expected error");
+      Assert
+        (not Matches_Exact
+               (T,
+                Fields,
+                (To_Unbounded_String ("-"),
+                 To_Unbounded_String ("InvalidInput:letters"))),
+         "error name");
       Fields.Replace_Element (Column (T, "error"), "-");
       Fields.Replace_Element (Column (T, "x"), "wrong");
-      Assert (not Matches_Exact (T, Fields, (To_Unbounded_String
-                (Fields (Column (T, "o"))), To_Unbounded_String ("-"))),
-              "route X is checked");
+      Assert
+        (not Matches_Exact
+               (T,
+                Fields,
+                (To_Unbounded_String (Fields (Column (T, "o"))),
+                 To_Unbounded_String ("-"))),
+         "route X is checked");
    end Check_Replay;
 
    procedure Check_Float is new Check_Instance (Float);
@@ -194,8 +223,7 @@ procedure Run_Tests is
       Result.Add_Test (Caller.Create ("Fixture reader", Check_Fixture'Access));
       Result.Add_Test
         (Caller.Create ("Reader edge cases", Check_Reader_Edges'Access));
-      Result.Add_Test
-        (Caller.Create ("Exact replay", Check_Replay'Access));
+      Result.Add_Test (Caller.Create ("Exact replay", Check_Replay'Access));
       return Result;
    end Suite;
 

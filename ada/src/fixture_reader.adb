@@ -41,9 +41,22 @@ is
          then
             return;
          end if;
-         Split (Line, Fields);
+         if Line'Length > 0
+           and then Line (Line'Last) = Ada.Characters.Latin_1.CR
+         then
+            Split (Line (Line'First .. Line'Last - 1), Fields);
+         else
+            Split (Line, Fields);
+         end if;
          if Result.Columns.Is_Empty then
-            Result.Columns := Fields;
+            if Fields.Length = 1 and then Fields (1) = "" then
+               Result.Ok := False;
+               Result.Message :=
+                 To_Unbounded_String
+                   (Name & ": empty header at line" & Natural'Image (Line_No));
+            else
+               Result.Columns := Fields;
+            end if;
          elsif Fields.Length /= Result.Columns.Length then
             Result.Ok := False;
             Result.Message :=
@@ -101,4 +114,63 @@ is
 
    function Same_Exact (Got, Want : String) return Boolean
    is (Got = Want);
+   function Matches_Exact
+     (T : Table; Fields : Row; Got : Replay_Value) return Boolean
+   is
+      Ce : constant Natural := Column (T, "error");
+      Co : constant Natural := Column (T, "o");
+      Cx : constant Natural := Column (T, "x");
+   begin
+      if not T.Ok
+        or else Fields.Length /= T.Columns.Length
+        or else Ce = 0
+        or else Co = 0
+        or else Cx = 0
+      then
+         return False;
+      end if;
+      if Fields (Ce) /= "-" then
+         return To_String (Got.Error) = Fields (Ce);
+      end if;
+      return
+        To_String (Got.Error) = "-"
+        and then Same_Exact (To_String (Got.Value), Fields (Co))
+        and then (Fields (Cx) = "-"
+                  or else Same_Exact (To_String (Got.Value), Fields (Cx)));
+   end Matches_Exact;
+
+   function Replay_Exact
+     (T : Table; Function_Name : String) return Replay_Report
+   is
+      Report : Replay_Report;
+      Cf     : constant Natural := Column (T, "function");
+      Ce     : constant Natural := Column (T, "error");
+      Co     : constant Natural := Column (T, "o");
+      Cx     : constant Natural := Column (T, "x");
+   begin
+      if not T.Ok or else Cf = 0 or else Ce = 0 or else Co = 0 or else Cx = 0
+      then
+         Report.Failures := 1;
+         return Report;
+      end if;
+      for Fields of T.Rows loop
+         if Fields.Length /= T.Columns.Length then
+            Report.Failures := Report.Failures + 1;
+         elsif Fields (Cf) = Function_Name then
+            Report.Rows := Report.Rows + 1;
+            if Fields (Ce) /= "-" then
+               Report.Error_Rows := Report.Error_Rows + 1;
+            elsif Fields (Cx) /= "-" then
+               Report.X_Rows := Report.X_Rows + 1;
+            end if;
+            if not Matches_Exact (T, Fields, Evaluate (Fields)) then
+               Report.Failures := Report.Failures + 1;
+            end if;
+         end if;
+      end loop;
+      if Report.Rows = 0 then
+         Report.Failures := Report.Failures + 1;
+      end if;
+      return Report;
+   end Replay_Exact;
 end Fixture_Reader;

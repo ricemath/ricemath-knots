@@ -34,4 +34,27 @@ is
 
    function Same_Exact (Got, Want : String) return Boolean;
    --  The replay rule of exact.tsv: equality of the text.
+   type Replay_Value is record
+      Value : Ada.Strings.Unbounded.Unbounded_String :=
+        Ada.Strings.Unbounded.To_Unbounded_String ("-");
+      Error : Ada.Strings.Unbounded.Unbounded_String :=
+        Ada.Strings.Unbounded.To_Unbounded_String ("-");
+   end record;
+   --  Value uses the canonical integer-list text of the fixture. Error uses
+   --  "-", "NoValue" or "InvalidInput:<argument>". Reasons are not compared.
+
+   function Matches_Exact
+     (T : Table; Fields : Row; Got : Replay_Value) return Boolean;
+   --  Check the expected error, or both O and each available X value.
+
+   type Replay_Report is record
+      Rows, Error_Rows, X_Rows, Failures : Natural := 0;
+   end record;
+
+   generic
+      with function Evaluate (Fields : Row) return Replay_Value;
+   function Replay_Exact
+     (T : Table; Function_Name : String) return Replay_Report;
+   --  Evaluate each row of Function_Name. Invalid tables and empty selections
+   --  fail. The caller checks Failures, so a bad replay cannot pass silently.
 end Fixture_Reader;
