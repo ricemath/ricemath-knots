@@ -34,7 +34,7 @@ func runGo(t *testing.T, source string) string {
 	dir := t.TempDir()
 	module := fmt.Sprintf("module ex\n\ngo 1.24\n\nrequire ricemath.com/knots v0.0.0\n\nreplace ricemath.com/knots => %s\n", here)
 	for name, text := range map[string]string{"go.mod": module, "main.go": source} {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
+		if err = os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
