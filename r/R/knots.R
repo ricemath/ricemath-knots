@@ -32,6 +32,12 @@ NULL
   ))
 }
 
+# Reject a braid longer than the C library accepts, with the library error class.
+.bw <- function(b) {
+  if (is.list(b) && length(b$letters) > 64L) .reject("letters", "a braid has at most 64 letters")
+  b
+}
+
 .pd <- function(x) {
   if (is.list(x) && !is.null(x$crossings)) x <- x$crossings
   if (is.null(x) || (is.atomic(x) && length(x) == 0L)) return(matrix(integer(0), 0L, 4L))
@@ -116,16 +122,16 @@ fox_coloring_count_mod <- function(pd, n) .check(.Call(rmk_fox, .pd(pd), n, 1L))
 is_fox_colorable <- function(pd, n) as.logical(.check(.Call(rmk_fox, .pd(pd), n, 2L)))
 
 #' @export
-braid_closure <- function(b) .check(.Call(rmk_closure, b))
+braid_closure <- function(b) .check(.Call(rmk_closure, .bw(b)))
 #' @export
-exponent_sum <- function(b) as.integer(.check(.Call(rmk_braid_int, b, 1L)))
+exponent_sum <- function(b) as.integer(.check(.Call(rmk_braid_int, .bw(b), 1L)))
 #' @export
-handle_reduce <- function(b) .check(.Call(rmk_braid_braid, b, 0L))
+handle_reduce <- function(b) .check(.Call(rmk_braid_braid, .bw(b), 0L))
 #' @export
-is_trivial_braid <- function(b) as.logical(.check(.Call(rmk_braid_int, b, 0L)))
+is_trivial_braid <- function(b) as.logical(.check(.Call(rmk_braid_int, .bw(b), 0L)))
 #' @export
-braids_equal <- function(a, b) as.logical(.check(.Call(rmk_braid2_int, a, b, 0L)))
+braids_equal <- function(a, b) as.logical(.check(.Call(rmk_braid2_int, .bw(a), .bw(b), 0L)))
 #' @export
-sigma_compare <- function(a, b) as.integer(.check(.Call(rmk_braid2_int, a, b, 1L)))
+sigma_compare <- function(a, b) as.integer(.check(.Call(rmk_braid2_int, .bw(a), .bw(b), 1L)))
 #' @export
-burau_matrix <- function(b) .check(.Call(rmk_burau, b))
+burau_matrix <- function(b) .check(.Call(rmk_burau, .bw(b)))
