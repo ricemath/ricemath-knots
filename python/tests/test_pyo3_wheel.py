@@ -77,10 +77,10 @@ def test_workflow_builds_and_publishes_only_on_py_tags() -> None:
     text = WORKFLOW.read_text(encoding="utf-8")
     assert re.search(r"uses: [\w-]+/[\w-]+/\.github/workflows/platform-wheels\.yml@[0-9a-f]{40} ", text)
     assert "cibuildwheel" not in text
-    build_part, publish_part = text.split("\n  publish:\n", 1)
+    _, publish_part = text.split("\n  publish:\n", 1)
     assert "startsWith(github.ref, 'refs/tags/py-v')" in publish_part
     assert "id-token: write" in publish_part
-    assert "id-token" not in build_part
+    assert "id-token" not in text.split("\n  publish:\n", 1)[0]
     assert "secrets" not in text
     assert "contents: read" in text
     for line in text.splitlines():
