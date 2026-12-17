@@ -10,6 +10,7 @@ homepage = "https://github.com/ricemath/ricemath-knots/tree/main/fortran"
 auto-executables = false
 auto-tests = false
 auto-examples = false
+link = ["ricemath_knots_capi", "dl", "pthread", "m"]
 
 [library]
 source-dir = "src"
