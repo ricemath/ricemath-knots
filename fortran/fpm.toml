@@ -1,0 +1,30 @@
+name = "ricemath-knots"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+maintainer = "Kevin J. Rice"
+description = "Exact knot and braid functions for Fortran, over the ricemath-knots C library."
+homepage = "https://github.com/ricemath/ricemath-knots/tree/main/fortran"
+
+[build]
+auto-executables = false
+auto-tests = false
+auto-examples = false
+
+[library]
+source-dir = "src"
+
+[[test]]
+name = "api"
+source-dir = "test"
+main = "api.f90"
+
+[[test]]
+name = "replay"
+source-dir = "test"
+main = "replay.f90"
+
+[[example]]
+name = "example"
+source-dir = "example"
+main = "example.f90"
