@@ -6,6 +6,15 @@ use std::process::{Command, Output};
 
 const FULL: &str = "/// # Usage\n/// # Examples\n/// # See also\n";
 
+/// True when python3 is missing; the test then skips and prints the reason.
+fn python_missing() -> bool {
+    let missing = Command::new("python3").arg("--version").output().is_err();
+    if missing {
+        eprintln!("SKIPPED: python3 is not installed; this test checks a repository tool");
+    }
+    missing
+}
+
 fn check(root: &Path) -> Output {
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint/check_fn_docs.py");
     Command::new("python3")
@@ -30,6 +39,9 @@ fn check_source(case: &str, source: &str) -> (bool, String) {
 
 #[test]
 fn undocumented_function_fails_with_file_line_and_sections() {
+    if python_missing() {
+        return;
+    }
     let (ok, err) = check_source("bare", "/// Text.\n#[must_use]\npub const fn f() {}\n");
     assert!(!ok);
     assert!(
@@ -40,6 +52,9 @@ fn undocumented_function_fails_with_file_line_and_sections() {
 
 #[test]
 fn result_function_needs_errors_even_with_a_long_signature() {
+    if python_missing() {
+        return;
+    }
     let source = format!("{FULL}pub fn f(\n    a: [u8; 4],\n) -> Result<(), ()>\n{{}}\n");
     let (ok, err) = check_source("result", &source);
     assert!(!ok);
@@ -48,6 +63,9 @@ fn result_function_needs_errors_even_with_a_long_signature() {
 
 #[test]
 fn heading_inside_a_code_fence_does_not_count() {
+    if python_missing() {
+        return;
+    }
     let source = "/// # Usage\n/// # Examples\n/// ```\n/// # See also\n/// ```\npub fn f() {}\n";
     let (ok, err) = check_source("fence", source);
     assert!(!ok);
@@ -56,6 +74,9 @@ fn heading_inside_a_code_fence_does_not_count() {
 
 #[test]
 fn documented_and_private_functions_pass() {
+    if python_missing() {
+        return;
+    }
     let source = format!(
         "{FULL}pub fn f(g: fn() -> Result<(), ()>) {{}}\n\
          {FULL}/// # Errors\npub fn h() -> Result<(), ()> {{}}\npub(crate) fn i() {{}}\nfn j() {{}}\n"
@@ -66,6 +87,9 @@ fn documented_and_private_functions_pass() {
 
 #[test]
 fn a_source_tree_without_public_functions_fails() {
+    if python_missing() {
+        return;
+    }
     let (ok, err) = check_source("empty", "fn f() {}\n");
     assert!(!ok);
     assert!(err.contains("no pub fn found"), "{err}");
@@ -73,6 +97,9 @@ fn a_source_tree_without_public_functions_fails() {
 
 #[test]
 fn the_crate_passes() {
+    if python_missing() {
+        return;
+    }
     let out = check(Path::new(env!("CARGO_MANIFEST_DIR")));
     assert!(
         out.status.success(),
