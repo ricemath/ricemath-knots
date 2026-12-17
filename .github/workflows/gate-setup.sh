@@ -4,13 +4,13 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 sudo apt-get update
 sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 \
-  octave-dev libperl-critic-perl libtest2-suite-perl octave cpanminus wine wine64 r-base r-cran-testthat
+  octave-dev libperl-critic-perl libtest2-suite-perl octave cpanminus wine wine64 r-base r-cran-testthat gfortran
 # One fixed Perl::Tidy version: the format differs between versions.
 sudo cpanm --notest --reinstall SHANCOCK/Perl-Tidy-20250105.tar.gz
 perltidy --version | grep -q 'perltidy, v20250105'
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
-python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44
+python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44 fpm==0.14.0
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 npm install --prefix "$JS_TOOLS" --no-audit --no-fund --package-lock=false \
   typescript@5.9.3 @types/node@22.20.7 typescript-eslint@8.74.0 eslint@9.39.5 prettier@3.10.1
