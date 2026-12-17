@@ -23,10 +23,20 @@ NULL
   res
 }
 
+# An input the wrapper rejects before the C call, with the same error class as the C library.
+.reject <- function(field, reason) {
+  stop(structure(
+    class = c("ricemath_knots_error", "error", "condition"),
+    list(message = sprintf("%s (invalid_input): %s", reason, field), call = sys.call(-1), status = 1L,
+         kind = "invalid_input", field = field, reason = reason)
+  ))
+}
+
 .pd <- function(x) {
   if (is.list(x) && !is.null(x$crossings)) x <- x$crossings
   if (is.null(x) || (is.atomic(x) && length(x) == 0L)) return(matrix(integer(0), 0L, 4L))
   if (!is.matrix(x)) stop("pd must be a matrix with 4 columns", call. = FALSE)
+  if (nrow(x) > 64L) .reject("crossings", "pd has more than 64 crossings")
   x
 }
 
