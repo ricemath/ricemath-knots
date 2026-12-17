@@ -118,8 +118,8 @@ whitespace checks pass. No production source was changed in this continuation.
 The unchanged `tools/gate.sh` passes on the merged head; its last line is `GATE GREEN`.
 `cargo test --offline -p ricemath-knots` passes 374 tests.
 
-The full six-file sweep (828 mutants) was run by the keeper; its outcomes are in
-`docs/sources/mutants-17/mutants.out/outcomes.json`: 756 caught, 25 unviable, 28 missed,
+The full six-file sweep (828 mutants) was run by the keeper; its outcomes (the raw
+`mutants.out` folder is not tracked) were: 756 caught, 25 unviable, 28 missed,
 19 timeouts, one baseline success. The 28 missed are exactly the 28 equivalent mutants in the table above.
 The 19 timeouts count as detected (a test run that does not end fails). Three timeouts are
 outside the packet's list of 20 and are audited here; none is a loop that production input can make unbounded.
