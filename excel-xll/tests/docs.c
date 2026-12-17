@@ -5,7 +5,6 @@
 #include <string.h>
 #include <stddef.h>
 #include <minwindef.h>
-#include <winnt.h>
 #include <libloaderapi.h>
 
 typedef XLOPER12 * (WINAPI *docs_udf_fn)(XLOPER12 *);
