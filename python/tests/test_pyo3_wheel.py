@@ -75,7 +75,8 @@ def test_call_overhead_runs_through_both_layers() -> None:
 def test_workflow_builds_and_publishes_only_on_py_tags() -> None:
     """Given wheels.yml, it builds through the shared workflow and publishes only from py-v tags."""
     text = WORKFLOW.read_text(encoding="utf-8")
-    assert re.search(r"uses: [\w-]+/[\w-]+/\.github/workflows/platform-wheels\.yml@[0-9a-f]{40} ", text)
+    shared = r"uses: [\w-]+/[\w-]+/\.github/workflows/platform-wheels\.yml@[0-9a-f]{40} "
+    assert re.search(shared, text)
     assert "cibuildwheel" not in text
     _, publish_part = text.split("\n  publish:\n", 1)
     assert "startsWith(github.ref, 'refs/tags/py-v')" in publish_part
