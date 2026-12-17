@@ -1,4 +1,5 @@
 /* Check the guide against registered names and live exported UDF results. */
+#include "docs.h"
 #include "xll_abi.h"
 #include <stdio.h>
 #include <string.h>
@@ -67,8 +68,7 @@ static void docs_name_line(const char *line, unsigned *documented) {
         if (strncmp(line, entry, strlen(entry)) == 0) { ++documented[i]; }
     }
 }
-/* Included by the harness; also compile independently to check all declarations. */
-static inline unsigned docs_check(HMODULE module, XLOPER12 *input) {
+unsigned docs_check(HMODULE module, XLOPER12 *input) {
     char lines[4][160] = {{0}};
     if (!docs_example(module, input, lines)) { (void)fprintf(stderr, "XLL docs: example UDF failed\n"); return 1; }
     for (size_t i = 0; i < 4; ++i) { (void)puts(lines[i]); }
