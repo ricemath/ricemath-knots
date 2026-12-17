@@ -166,13 +166,13 @@
            IF ST = 0 AND NUM = 2 MOVE 1 TO WS-COND END-IF
            PERFORM CHECK
            MOVE 0 TO NUM
-           MOVE 0 TO NUM2
+           MOVE 1 TO NUM2
            CALL "rm_knots_linking_number" USING BY REFERENCE PD
                BY VALUE NUM BY VALUE NUM2 BY REFERENCE VAL
                BY VALUE NUL RETURNING ST
-           MOVE "a loop has linking number 0 with itself" TO WS-WHAT
+           MOVE "a knot has no second loop" TO WS-WHAT
            MOVE 0 TO WS-COND
-           IF ST = 0 AND VAL = 0 MOVE 1 TO WS-COND END-IF
+           IF ST = RMK-INVALID-INPUT + 256 * 3 MOVE 1 TO WS-COND END-IF
            PERFORM CHECK
            MOVE 3 TO MODULUS
            CALL "rm_knots_fox_coloring_count" USING BY REFERENCE PD
@@ -268,7 +268,7 @@
                BY REFERENCE LAU BY REFERENCE DET RETURNING ST
            MOVE "bad PD code is rejected" TO WS-WHAT
            MOVE 0 TO WS-COND
-           IF ST = RMK-INVALID-INPUT MOVE 1 TO WS-COND END-IF
+           IF ST = RMK-INVALID-INPUT + 256 MOVE 1 TO WS-COND END-IF
            PERFORM CHECK
            MOVE "the detail names a field" TO WS-WHAT
            MOVE 0 TO WS-COND
@@ -289,7 +289,7 @@
                BY REFERENCE VAL BY VALUE NUL RETURNING ST
            MOVE "65 crossings are rejected" TO WS-WHAT
            MOVE 0 TO WS-COND
-           IF ST = RMK-INVALID-INPUT MOVE 1 TO WS-COND END-IF
+           IF ST = RMK-INVALID-INPUT + 256 MOVE 1 TO WS-COND END-IF
            PERFORM CHECK
       *> A letter too large for the strand count.
            MOVE 2 TO BR-STRANDS
@@ -299,7 +299,7 @@
                BY REFERENCE VAL BY VALUE NUL RETURNING ST
            MOVE "bad braid letter is rejected" TO WS-WHAT
            MOVE 0 TO WS-COND
-           IF ST = RMK-INVALID-INPUT MOVE 1 TO WS-COND END-IF
+           IF ST = RMK-INVALID-INPUT + 256 MOVE 1 TO WS-COND END-IF
            PERFORM CHECK
       *> A loop number that does not exist: the status names argument 1.
            MOVE 0 TO PD2-COUNT
@@ -317,7 +317,7 @@
                BY REFERENCE VAL BY VALUE NUL RETURNING ST
            MOVE "a null diagram is a status" TO WS-WHAT
            MOVE 0 TO WS-COND
-           IF ST = RMK-NULL-POINTER MOVE 1 TO WS-COND END-IF
+           IF ST = RMK-NULL-POINTER + 256 MOVE 1 TO WS-COND END-IF
            PERFORM CHECK
            MOVE "the program is still running" TO WS-WHAT
            MOVE 1 TO WS-COND
