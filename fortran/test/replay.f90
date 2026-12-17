@@ -195,6 +195,7 @@ contains
 
     ran = .true.
     ok = .true.
+    o = 0
     call ints(ot, ";", o, no)
     if (err /= "-") no = 0
     call ints(intt, ";", iv, ni)
@@ -222,10 +223,10 @@ contains
       ok = expected_ok(err, status) .and. (err /= "-" .or. val == o(1))
     case ("is_alternating")
       call rm_is_alternating(pd, flag, status)
-      ok = expected_ok(err, status) .and. (err /= "-" .or. flag .eqv. (o(1) /= 0))
+      ok = expected_ok(err, status) .and. (err /= "-" .or. (flag .eqv. (o(1) /= 0)))
     case ("is_tricolorable")
       call rm_is_tricolorable(pd, flag, status)
-      ok = expected_ok(err, status) .and. (err /= "-" .or. flag .eqv. (o(1) /= 0))
+      ok = expected_ok(err, status) .and. (err /= "-" .or. (flag .eqv. (o(1) /= 0)))
     case ("knot_determinant")
       call rm_knot_determinant(pd, det, status)
       ok = expected_ok(err, status) .and. (err /= "-" .or. det == o(1))
@@ -237,10 +238,10 @@ contains
       ok = expected_ok(err, status) .and. (err /= "-" .or. val == o(1))
     case ("is_trivial_braid")
       call rm_is_trivial_braid(b1, flag, status)
-      ok = expected_ok(err, status) .and. (err /= "-" .or. flag .eqv. (o(1) /= 0))
+      ok = expected_ok(err, status) .and. (err /= "-" .or. (flag .eqv. (o(1) /= 0)))
     case ("braids_equal")
       call rm_braids_equal(b1, b2, flag, status)
-      ok = expected_ok(err, status) .and. (err /= "-" .or. flag .eqv. (o(1) /= 0))
+      ok = expected_ok(err, status) .and. (err /= "-" .or. (flag .eqv. (o(1) /= 0)))
     case ("sigma_compare")
       call rm_sigma_compare(b1, b2, val, status)
       ok = expected_ok(err, status) .and. (err /= "-" .or. val == o(1))

@@ -652,6 +652,25 @@ step "MATLAB: mkoctfile --mex build and Octave tests"
 step "R: package builds against the C library and passes the testthat tests (r/)"
 bash r/tools/check.sh
 
+step "Fortran: fpm builds the package over the C library; tests replay tests/fixtures; example output as in fortran/README.md"
+require_tool gfortran
+require_tool fpm
+cargo build --offline --locked $J --release -p ricemath-knots-capi
+rm -rf target/fortran-lib
+mkdir -p target/fortran-lib
+cp target/release/libricemath_knots_capi.a target/fortran-lib/
+FORTRAN_LINK="-L$PWD/target/fortran-lib"
+(cd fortran && nice fpm test --link-flag "$FORTRAN_LINK")
+(cd fortran && nice fpm run --example example --link-flag "$FORTRAN_LINK") > target/fortran-lib/example.out
+awk '
+  $0 == "<!-- expected output of fortran/example/example.f90 -->" { marked = 1; next }
+  marked && $0 == "```text" { block = 1; marked = 0; next }
+  block && $0 == "```" { exit }
+  block { print }
+' fortran/README.md > target/fortran-lib/example.expected
+test -s target/fortran-lib/example.expected
+diff -u target/fortran-lib/example.expected target/fortran-lib/example.out
+
 EXCEL_START=$(date +%s)
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
