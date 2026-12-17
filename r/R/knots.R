@@ -11,6 +11,11 @@ NULL
 
 # Turn a failure list of the C code into an R error. Other values pass through.
 .check <- function(res) {
+  # An input check of the wrapper code raises the same error class as the C library.
+  res <- tryCatch(res, error = function(e) {
+    if (inherits(e, "ricemath_knots_error")) stop(e)
+    .reject("input", conditionMessage(e))
+  })
   if (inherits(res, "rmk_failure")) {
     msg <- sprintf("%s (%s)%s", res$reason, res$kind,
                    if (nzchar(res$field)) sprintf(": %s", res$field) else "")
