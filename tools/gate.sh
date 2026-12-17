@@ -661,6 +661,8 @@ mkdir -p target/fortran-lib
 cp target/release/libricemath_knots_capi.a target/fortran-lib/
 FORTRAN_LINK="-L$PWD/target/fortran-lib"
 (cd fortran && nice fpm test --link-flag "$FORTRAN_LINK")
+# The first run may print build messages; the second prints only the output of the example.
+(cd fortran && nice fpm run --example example --link-flag "$FORTRAN_LINK") > /dev/null
 (cd fortran && nice fpm run --example example --link-flag "$FORTRAN_LINK") > target/fortran-lib/example.out
 awk '
   $0 == "<!-- expected output of fortran/example/example.f90 -->" { marked = 1; next }

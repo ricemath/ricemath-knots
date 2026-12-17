@@ -99,8 +99,37 @@ contains
     call check(status /= 0, "bad loop number is rejected")
     call rm_linking_number(pd, -1, 0, v, status)
     call check(status /= 0, "negative loop number is rejected")
+    call rm_linking_number(pd, 0, -1, v, status, detail)
+    call check(status == RM_INVALID_INPUT + 256 * 3, "a negative j is rejected at its position")
+    call check(rm_detail_text(detail%field) == "j", "the detail names j")
+    ! A label that does not fit a byte must not wrap round to a good label.
+    pd%count = 1
+    pd%crossings(:, 1) = [1, 1, 2, 2]
+    call rm_writhe(pd, v, status)
+    call check(status == 0, "a kink is a good diagram")
+    pd%crossings(:, 1) = [257, 257, 2, 2]
+    call rm_writhe(pd, v, status)
+    call check(rm_error_kind(status) == RM_INVALID_INPUT, "label 257 is rejected")
+    pd%crossings(:, 1) = [-255, -255, 2, 2]
+    call rm_writhe(pd, v, status)
+    call check(rm_error_kind(status) == RM_INVALID_INPUT, "label -255 is rejected")
+    call full_diagram()
     call check(.true., "the program is still running")
   end subroutine test_errors
+
+  ! The closure of 64 equal letters uses every label from 1 to 128.
+  subroutine full_diagram()
+    type(rm_braid) :: b
+    type(rm_pd) :: pd
+    integer :: status, v
+    b%strands = 2
+    b%len = 64
+    b%letters = 1
+    call rm_braid_closure(b, pd, status)
+    call check(status == 0 .and. maxval(pd%crossings) == 128, "the largest diagram has label 128")
+    call rm_writhe(pd, v, status)
+    call check(status == 0 .and. abs(v) == 64, "label 128 is accepted")
+  end subroutine full_diagram
 
   subroutine test_braids()
     type(rm_braid) :: a, b, r

@@ -481,8 +481,10 @@ contains
     if (.not. to_c_pd) return
     do k = 1, pd%count
       do m = 1, 4
-        ! labels above 127 wrap to the same bits as the unsigned byte
-        c%crossings(m, k) = int(iand(pd%crossings(m, k), 255), c_int8_t)
+        ! No good label is above 128. A label outside 1 to 128 stays 0, which the C library rejects;
+        ! 128 wraps to the same bits as the unsigned byte.
+        if (pd%crossings(m, k) >= 1 .and. pd%crossings(m, k) <= 128) &
+          c%crossings(m, k) = int(pd%crossings(m, k), c_int8_t)
       end do
     end do
   end function to_c_pd
@@ -833,8 +835,10 @@ contains
     v = 0
     if (.not. to_c_pd(pd, c)) then
       status = rejected(0, detail, "pd")
-    else if (i < 0 .or. j < 0) then
-      status = rejected(1 + merge(0, 1, i < 0), detail, "i")
+    else if (i < 0) then
+      status = rejected(1, detail, "i")
+    else if (j < 0) then
+      status = rejected(2, detail, "j")
     else
       status = int(c_linking_number(c, int(i, c_size_t), int(j, c_size_t), v, dptr(detail)))
     end if
