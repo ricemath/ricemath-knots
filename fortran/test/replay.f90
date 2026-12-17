@@ -61,11 +61,14 @@ contains
     integer(int64), intent(out) :: v(:)
     integer, intent(out) :: n
     integer :: i, start
+    logical :: at_end
     n = 0
     if (text == "-" .or. len(text) == 0) return
     start = 1
     do i = 1, len(text) + 1
-      if (i > len(text) .or. text(i:i) == sep) then
+      at_end = i > len(text)
+      if (.not. at_end) at_end = text(i:i) == sep
+      if (at_end) then
         n = n + 1
         read (text(start:i - 1), *) v(n)
         start = i + 1
@@ -79,11 +82,14 @@ contains
     integer(int64) :: v(4000)
     integer(int64) :: q(4)
     integer :: i, start, m, j, nn
+    logical :: at_end
     pd%count = 0
     if (text == "-") return
     start = 1
     do i = 1, len(text) + 1
-      if (i > len(text) .or. text(i:i) == ";") then
+      at_end = i > len(text)
+      if (.not. at_end) at_end = text(i:i) == ";"
+      if (at_end) then
         call ints(text(start:i - 1), ",", q, nn)
         pd%count = pd%count + 1
         if (pd%count <= 64) pd%crossings(:, pd%count) = int(q(1:4))

@@ -25,7 +25,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
   require_tool "$tool"
@@ -653,8 +653,6 @@ step "R: package builds against the C library and passes the testthat tests (r/)
 bash r/tools/check.sh
 
 step "Fortran: fpm builds the package over the C library; tests replay tests/fixtures; example output as in fortran/README.md"
-require_tool gfortran
-require_tool fpm
 cargo build --offline --locked $J --release -p ricemath-knots-capi
 rm -rf target/fortran-lib
 mkdir -p target/fortran-lib
