@@ -1,0 +1,5 @@
+# GNU make. RICEMATH_KNOTS_INCLUDE and RICEMATH_KNOTS_LIB may name other places.
+RICEMATH_KNOTS_INCLUDE ?= ../../capi/include
+RICEMATH_KNOTS_LIB ?= ../../target/release/libricemath_knots_capi.a
+PKG_CPPFLAGS = -I$(RICEMATH_KNOTS_INCLUDE)
+PKG_LIBS = $(RICEMATH_KNOTS_LIB) -ldl -lpthread -lm

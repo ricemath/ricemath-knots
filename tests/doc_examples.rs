@@ -435,10 +435,12 @@ fn check(n: usize) {
     assert_eq!(got, expected(n), "printed result of README example {n}");
 }
 
+#[rustfmt::skip]
 #[test]
 fn readme_example_0() -> Result<(), ricemath_knots::Error> {
     use ricemath_knots::{
-        BraidWord, Error, braid_closure, component_count, jones_polynomial, writhe,
+        BraidWord, Error, braid_closure, component_count,
+        jones_polynomial, writhe,
     };
     fn main() -> Result<(), Error> {
         let word = BraidWord::new(2, &[1, 1, 1])?;

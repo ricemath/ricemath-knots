@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
-const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier'.split(' ');
+const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier'.split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function runGate(options = {}) {
@@ -258,22 +258,20 @@ test('Given a cargo that exits 1, when the package step runs, then the gate fail
   assert.match(result.stderr, /gate: ERROR: crates\.io package: cargo package --list failed/);
 });
 
-test('Given release.yml, when read, then it runs on v tags only and publishes with the organization token', () => {
-  const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:\n/m);
-  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
-  assert.doesNotMatch(workflow, /never run/);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal(workflow.match(/secrets\./g)?.length, 1);
+  assert.match(workflow, /^# Publishes to crates\.io when a v\* tag is pushed\./);
   for (const line of workflow.split('\n').filter((line) => line.includes('uses:'))) {
     assert.match(line, /uses: [\w-]+\/[\w-]+@[a-f0-9]{40} # v[\d.]+$/);
   }
   const [head, publish] = workflow.split('\n  publish-crate:\n');
   assert.ok(publish, 'release.yml must have the job publish-crate');
-  assert.doesNotMatch(head, /secrets\./);
-  assert.doesNotMatch(workflow, /id-token/);
   assert.match(publish, /^ {4}needs: check$/m);
   assert.match(publish, /^ {4}environment: crates-io$/m);
-  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {4}env:\n/m);
+  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n/m);
   for (const text of ['nice -n 10 tools/gate.sh', 'test "${GITHUB_REF_NAME}" = "v${v}"',
     'cargo publish --dry-run --locked']) {
     assert.ok(head.includes(text), `job check must run ${text}`);
@@ -281,9 +279,29 @@ test('Given release.yml, when read, then it runs on v tags only and publishes wi
   assert.ok(head.indexOf('tools/gate.sh') < head.indexOf('--dry-run'));
   assert.match(publish, /id: exists/);
   assert.match(publish, /curl -sf https:\/\/index\.crates\.io\/ri\/ce\/ricemath-knots/);
-  assert.doesNotMatch(workflow, /crates-io-auth-action/);
-  assert.match(publish, /run: cargo publish --locked\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+  assert.match(publish, /^ {6}- run: cargo publish --locked\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n/m);
+}
+
+test('Given release.yml, when read, then it runs on v tags only and publishes with the organisation token', () => {
+  checkReleaseWorkflow(readFileSync(new URL('./release.yml', import.meta.url), 'utf8'));
 });
+
+for (const placement of ['job level', 'second step']) {
+  test(`Given the release token at ${placement}, when checked, then the workflow is rejected`, () => {
+    const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+    checkReleaseWorkflow(workflow);
+    const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+    const withoutToken = workflow.replace(tokenEnv, '');
+    assert.notEqual(withoutToken, workflow);
+    const publishStart = withoutToken.indexOf('\n  publish-crate:\n');
+    const misplaced = placement === 'job level'
+      ? withoutToken.slice(0, publishStart) + withoutToken.slice(publishStart).replace(
+        '    env:\n', '    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n')
+      : withoutToken + '      - run: echo misplaced token\n' + tokenEnv;
+    assert.equal(misplaced.match(/secrets\./g)?.length, 1);
+    assert.throws(() => checkReleaseWorkflow(misplaced), assert.AssertionError);
+  });
+}
 
 test('Given CI, when push or pull_request occurs, then pinned actions provision tools and run the gate in order', () => {
   const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
@@ -369,7 +387,7 @@ test('Given no python/pyproject.toml, when the gate checks the version, then it 
 const imageTools = new Set('c++ cargo cc g++ gcc go node perl podchecker prove python3 rustup'.split(' '));
 const setupSources = {
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
-  perlcritic: 'libperl-critic-perl', perltidy: 'Perl-Tidy-20250105', wine: 'wine', ruff: 'ruff==',
+  R: 'r-base', Rscript: 'r-base', perlcritic: 'libperl-critic-perl', perltidy: 'Perl-Tidy-20250105', wine: 'wine', ruff: 'ruff==',
   'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', gofumpt: 'gofumpt@v', goimports: 'goimports@v',
   'golangci-lint': 'golangci-lint/v2/cmd/golangci-lint@v', staticcheck: 'staticcheck@v',
   tsc: 'typescript@5.9.3', eslint: 'eslint@', prettier: 'prettier@',

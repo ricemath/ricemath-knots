@@ -1,0 +1,16 @@
+Package: ricemathknots
+Type: Package
+Title: Knot and Braid Invariants with Exact Integer Results
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", email = "info@ricemath.com", role = c("aut", "cre", "cph"))
+Description: Computes invariants of knots, links and braids from planar
+    diagram codes and braid words. Results are exact integers. It calls the
+    C library of ricemath-knots.
+License: MIT + file LICENSE
+URL: https://github.com/ricemath/ricemath-knots/tree/main/r
+BugReports: https://github.com/ricemath/ricemath-knots/issues
+Encoding: UTF-8
+SystemRequirements: GNU make; the static library libricemath_knots_capi.a (see README.md)
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+NeedsCompilation: yes

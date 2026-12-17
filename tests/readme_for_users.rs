@@ -127,7 +127,7 @@ fn readme_gives_each_function_a_full_section() {
                 assert!(section.contains(part), "{item} lacks {part}");
             }
             assert!(section.contains(&format!("pub fn {item}(")), "{item} call");
-            assert!(section.contains("| Name | Type | Unit | Meaning | Limits |"));
+            assert!(section.contains("\n- `") && section.contains("; unit "));
             let call = section.split_once("**Call:**").unwrap().1;
             let call = call.split("**Inputs:**").next().unwrap();
             if call.contains("-> Result<") {
