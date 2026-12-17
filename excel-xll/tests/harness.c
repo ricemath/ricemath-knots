@@ -2,6 +2,7 @@
 #include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_knots.h"
+#include "docs.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
@@ -272,7 +273,6 @@ static unsigned export_coverage(void) {
     (void)fclose(file); return missing;
 }
 
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The gate builds one harness translation unit containing the documentation check.
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     WCHAR path[32768];
