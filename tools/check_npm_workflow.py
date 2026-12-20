@@ -146,7 +146,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: npm 11.5.1
         run: npm install -g npm@11.5.1
       - name: Check the tag
@@ -181,7 +181,7 @@ def self_test() -> int:
     if good_errors:
         failures.append("good file failed: " + "; ".join(good_errors))
 
-    checkout = "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683"
+    checkout = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
     PUBLISH_IF = "github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')"
     cases = {
         "dispatch publish": (
