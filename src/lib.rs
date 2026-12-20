@@ -99,7 +99,7 @@ mod tests {
         let lock = include_str!("../Cargo.lock");
         assert!(lock.contains("name = \"ricemath-knots\"\nversion = \"0.1.2\"\n"));
         assert!(include_str!("../CITATION.cff").contains("\nversion: 0.1.2\n"));
-        // The owner removes this line together with the guard (docs/release-checklist-0.1.md).
-        assert!(include_str!("../Cargo.toml").contains("\npublish = false\n"));
+        // The release removed the publish guard from the root manifest.
+        assert!(!include_str!("../Cargo.toml").contains("\npublish = false\n"));
     }
 }
