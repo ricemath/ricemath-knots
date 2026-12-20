@@ -543,9 +543,9 @@ cpan_src="$(mktemp -d)"
 cpan_out="$(mktemp -d)"
 cp -R perl/. "$cpan_src/"
 (cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist \
-  && test -f Math-RiceMath-Knots-v0.1.1.tar.gz \
-  && tar -xzf Math-RiceMath-Knots-v0.1.1.tar.gz -C "$cpan_out" \
-  && cd "$cpan_out/Math-RiceMath-Knots-v0.1.1" && perl Makefile.PL && make test)
+  && test -f Math-RiceMath-Knots-v0.1.2.tar.gz \
+  && tar -xzf Math-RiceMath-Knots-v0.1.2.tar.gz -C "$cpan_out" \
+  && cd "$cpan_out/Math-RiceMath-Knots-v0.1.2" && perl Makefile.PL && make test)
 rm -rf "$cpan_src" "$cpan_out"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
@@ -606,9 +606,9 @@ cargo run --offline --locked $J --quiet -p ricemath-knots-wasm --example fixture
 rm -rf target/wheels target/wheel-venv target/wheel-run
 (cd python && maturin build --release --offline --locked $J --out ../target/wheels)
 shopt -s nullglob
-WHEELS=(target/wheels/pyrmathknots-0.1.1-cp311-abi3-*.whl)
+WHEELS=(target/wheels/pyrmathknots-0.1.2-cp311-abi3-*.whl)
 shopt -u nullglob
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmathknots-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmathknots-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 PYRMATHKNOTS_WHEEL="$PWD/${WHEELS[0]}"
 # System site packages give pytest to the venv; the installed wheel comes first on sys.path.
 python3 -m venv --system-site-packages target/wheel-venv

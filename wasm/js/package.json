@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/knots",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Knot and braid invariants: a WebAssembly module and its JavaScript wrapper.",
   "keywords": ["knot", "braid", "jones", "alexander", "no-std", "webassembly", "wasm"],
   "homepage": "https://github.com/ricemath/ricemath-knots/blob/HEAD/docs/wasm.md",

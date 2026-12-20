@@ -37,7 +37,7 @@ ricemath-knots = "0.1"
 ```
 
 - Requires Rust 1.85 or later (edition 2024).
-- Versions on crates.io: 0.1.0 and 0.1.1, both released on 2026-12-08.
+- Versions on crates.io: 0.1.0 and 0.1.1 (both 2026-12-08) and 0.1.2 (2026-12-14).
 - The crate works on every platform that Rust supports. It also works with `no_std`: set `default-features = false` on the dependency.
 - The default `std` feature is empty.
 
@@ -1253,6 +1253,8 @@ The code is new. It follows the mathematical definitions, and it copies no code 
 See [PROVENANCE.md](https://github.com/ricemath/ricemath-knots/blob/main/PROVENANCE.md) for the table of sources with its "Read" column.
 
 ## Release notes
+
+**0.1.2** (2026-12-14): new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 
 **0.1.1** (2026-12-08): no change to the functions is recorded in the changelog.
 - **0.1.0** (2026-12-08): the first release. It has diagram facts (`component_count`, `writhe`, `linking_number`), braids (`braid_closure`, `exponent_sum`), the bracket and Jones polynomial, Alexander and Conway polynomials, HOMFLY-PT, Dehornoy reduction, Fox colourings, and diagram moves (`mirror`, `seifert_circle_count`, `is_alternating`).

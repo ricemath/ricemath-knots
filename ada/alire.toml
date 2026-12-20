@@ -5,7 +5,7 @@ long-description = """Exact knot and link invariants in Ada 2022. You give a lis
 Main functions: writhe, linking number, Alexander and Conway polynomials, knot determinant, Arf invariant, HOMFLY-PT polynomial, Fox colourings, braid closure and diagram moves.
 
 Read more at https://ricemath.com/knots"""
-version = "0.1.1"
+version = "0.1.2"
 website = "https://ricemath.com/knots"
 licenses = "MIT OR Apache-2.0"
 authors = ["Kevin J. Rice"]

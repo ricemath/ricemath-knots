@@ -148,6 +148,7 @@ fn readme_gives_each_function_a_full_section() {
 fn readme_has_release_dates_and_footer() {
     // Given the README, when searching it, then release notes have dates and the footer is present.
     assert!(README.contains("**0.1.1** (2026-12-08)"));
+    assert!(README.contains("**0.1.2** (2026-12-14)"));
     assert!(README.contains("**0.1.0** (2026-12-08)"));
     assert!(README.contains("[justanyone.com](https://justanyone.com)"));
     assert!(README.contains("Licensed under the [MIT licence]"));
