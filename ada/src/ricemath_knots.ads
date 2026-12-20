@@ -4,7 +4,7 @@ generic
    type Real is digits <>;
 package Ricemath_Knots with SPARK_Mode => On is
    subtype Real_Type is Real;
-   Version                 : constant String := "0.1.1";
+   Version                 : constant String := "0.1.2";
    Max_Crossings           : constant := 64;
    Max_Strands             : constant := 16;
    Max_Letters             : constant := 64;
