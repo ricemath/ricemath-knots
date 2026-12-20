@@ -1184,7 +1184,7 @@ fprintf('%g\n', value);
 fprintf('%s\n', ricemath.knots.version());
 ```
 ```text
-0.1.1
+0.1.2
 ```
 
 **Method:** It reads the C library version string.

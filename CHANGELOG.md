@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ## Unreleased
 
 - Python ctypes package with exact fixture replay, thread checks and a gate-checked example in `docs/python.md` (not published; no wheel).
