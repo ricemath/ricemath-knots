@@ -18,3 +18,4 @@ Go lint passed again with zero issues. The race-test stage is still active witho
 Go race tests and benchmarks passed with the system tool path. Cross builds are running again before the standalone-module and binding checks; no new failure has appeared.
 The standalone Go module passes with system Git. Ada builds and SPARK proof passed (11 checks); optional gnatcheck and AUnit were skipped by the existing gate. Perl checks are now running.
 - 2026-12-22T18:39:55Z launcher: no commit for 60 s; 790 s elapsed. Files changed so far: .github/workflows/platform-template.mjs, docs/ci-template.md, docs/worker-notes/demand-0451dcfba3c14697bedbf0b41a48feb0.md.
+Perl syntax, POD, critic and formatting checks passed. The fixture-based Perl tests are progressing successfully; no task files need another change.
