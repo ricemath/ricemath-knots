@@ -173,13 +173,19 @@ fn readme_is_checked_by_the_user_page_checker() {
         return;
     }
     for arguments in [Some("--self-test"), None] {
-        let result = std::process::Command::new("python3")
+        let result = match std::process::Command::new("python3")
             .arg("-I")
             .arg(&checker)
             .args(arguments)
             .current_dir(root)
             .output()
-            .unwrap();
+        {
+            Ok(output) => output,
+            Err(error) => {
+                eprintln!("SKIP: cannot start python3: {error}");
+                return;
+            }
+        };
         assert!(
             result.status.success(),
             "page checker failed: {}{}",
