@@ -26,3 +26,4 @@ The built Python wheel passed all four replay tests through pyo3. The following 
 The gate found a stale Python workflow test requiring maturin-action, the old Windows matrix name and version-only action comments. I updated only those template-dependent expectations, checked all nine template platforms, and the focused test and ruff checks pass. I will rerun the gate.
 The updated Python workflow test passes in 0.02 seconds and ruff passes. The final gate rerun has passed workflow checks, lint, Rust tests, no_std and C checks and is at Go race tests.
 The final rerun passed Go, the standalone module, Ada builds and SPARK proof. Perl tests are progressing again with no failures after the workflow-test correction.
+Both Perl test runs and WebAssembly fixture replay passed again. The gate is approaching the Python checks that previously exposed the stale workflow assertion.
