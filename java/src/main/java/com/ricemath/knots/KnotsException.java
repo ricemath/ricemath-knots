@@ -14,9 +14,13 @@ public final class KnotsException extends RuntimeException {
     private static final int EXPECTED_VALUE = 8;
     private static final int FOUND_VALUE = 16;
 
+    /** The error kind. */
     private final ErrorKind kind;
+    /** The zero-based argument position, or -1. */
     private final int argument;
+    /** The name of the input. */
     private final String field;
+    /** The reason in plain words. */
     private final String reason;
     private final transient OptionalLong expected;
     private final transient OptionalLong found;
