@@ -28,3 +28,4 @@ The updated Python workflow test passes in 0.02 seconds and ruff passes. The fin
 The final rerun passed Go, the standalone module, Ada builds and SPARK proof. Perl tests are progressing again with no failures after the workflow-test correction.
 Both Perl test runs and WebAssembly fixture replay passed again. The gate is approaching the Python checks that previously exposed the stale workflow assertion.
 - 2026-12-22T18:48:00Z launcher: no commit for 60 s; 1274 s elapsed. Files changed so far: .github/workflows/platform-template.mjs, docs/ci-template.md, docs/worker-notes/demand-0451dcfba3c14697bedbf0b41a48feb0.md, python/tests/test_pyo3_wheel.py.
+All 116 Python tests, the wheel replay, MATLAB tests and R tests passed. Excel failed because the broad system PATH selected a Node build without TypeScript support. The original /usr/local/bin/node supports TypeScript; I will remove only the Git shim path and keep the other original tool paths.
