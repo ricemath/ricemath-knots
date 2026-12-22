@@ -11,3 +11,4 @@ The cache-adjusted gate rerun has repeated workflow, lint and workspace checks s
 The cache override resolved the sandbox failure: staticcheck and golangci-lint report zero issues. The rerun is now in the Go tests and remaining binding checks.
 Go race tests and benchmarks passed. Cross-platform Go builds are still running without new output or failures; I am waiting for the gate to finish its remaining checks.
 The gate passed Go cross builds but the launcher Git shim produced an invalid archive for the standalone-module check. System Git can create the required archive; I will rerun with /usr/bin before the shim in PATH and retain writable cache paths.
+System Git successfully produced the standalone-module archive. The full gate rerun is progressing through its checks with the system Git path and writable caches; no code changes were required for either environment issue.
