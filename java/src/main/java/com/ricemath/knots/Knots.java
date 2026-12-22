@@ -85,7 +85,7 @@ public final class Knots {
         MemorySegment pd(PdCode code) {
             int[][] crossings = code.crossings();
             if (crossings == null || crossings.length > 64) {
-                throw new KnotsException(ErrorKind.INVALID_INPUT, "pd", "there are more than 64 crossings");
+                throw new KnotsException(ErrorKind.INVALID_INPUT, "crossings", "there are more than 64 crossings");
             }
             MemorySegment seg = alloc(PD_SIZE);
             seg.set(ValueLayout.JAVA_INT, 0, crossings.length);
@@ -107,7 +107,7 @@ public final class Knots {
         MemorySegment braid(Braid word) {
             int[] letters = word.letters();
             if (letters == null || letters.length > MAX_LETTERS || word.strands() < 0) {
-                throw new KnotsException(ErrorKind.INVALID_INPUT, "b", "the braid has more than 64 letters");
+                throw new KnotsException(ErrorKind.INVALID_INPUT, "letters", "the braid has more than 64 letters");
             }
             MemorySegment seg = alloc(BRAID_SIZE);
             seg.set(ValueLayout.JAVA_INT, 0, word.strands());
