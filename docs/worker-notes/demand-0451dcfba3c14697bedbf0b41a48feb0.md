@@ -32,3 +32,4 @@ All 116 Python tests, the wheel replay, MATLAB tests and R tests passed. Excel f
 All 15 Excel tests pass with the original Node build. The gate rerun now removes only the Git shim directory from PATH and retains the original tool selection plus writable caches; it has reached Go tests successfully.
 With the narrow PATH adjustment, Rust, C, Go and Ada all pass. Perl tests are progressing without failures. The only source changes in this continuation remain the guide and workflow regression expectations.
 Both Perl suites and WebAssembly checks pass again under the final environment. The gate is in Python checks; the workflow assertion fix and Excel tests have already passed their focused runs.
+- 2026-12-22T18:52:32Z launcher: no commit for 60 s; 1546 s elapsed. Files changed so far: .github/workflows/platform-template.mjs, docs/ci-template.md, docs/worker-notes/demand-0451dcfba3c14697bedbf0b41a48feb0.md, python/tests/test_pyo3_wheel.py.
