@@ -54,3 +54,12 @@ test('Given all workflows, when scanned, then retired runners and native CPU fla
     assert.doesNotMatch(read(name), /\bmacos-1[34]\b|-march=native|target-cpu=native/);
   }
 });
+
+test('Given the template guide, when adapted, then it records the knots configuration', () => {
+  const doc = read('../../docs/ci-template.md');
+  for (const value of [
+    'ricemath-knots', 'ricemath-knots-capi', 'ricemath_knots_capi',
+    'ricemath_knots.h', 'ricemath-knots-wasm', 'pyrmathknots', 'fixture_results',
+  ]) assert.ok(doc.includes(`\`${value}\``), `missing configuration value ${value}`);
+  assert.doesNotMatch(doc, /ricemath.roots|pyrmathroots|catalog_results/);
+});
