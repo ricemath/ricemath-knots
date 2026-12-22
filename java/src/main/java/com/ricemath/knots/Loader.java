@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /** Find and load the C library once. */
+@SuppressWarnings("restricted")
 final class Loader {
     static final String PROPERTY = "ricemath.knots.lib";
     static final String VARIABLE = "RICEMATH_KNOTS_LIB";
