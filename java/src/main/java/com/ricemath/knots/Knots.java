@@ -203,10 +203,15 @@ public final class Knots {
         }
     }
 
-    private static BigInteger foxOf(String name, PdCode pd, int n) {
-        if (n < 0) {
-            throw new KnotsException(ErrorKind.INVALID_INPUT, "n", "the number is negative");
+    private static int unsigned32(long value, String name) {
+        if (value < 0 || value > 0xFFFFFFFFL) {
+            throw new KnotsException(ErrorKind.INVALID_INPUT, name, "the number is outside 0 to 4294967295");
         }
+        return (int) value;
+    }
+
+    private static BigInteger foxOf(String name, PdCode pd, long modulus) {
+        int n = unsigned32(modulus, name.endsWith("_mod") ? "n" : "p");
         try (Call call = new Call()) {
             MemorySegment lo = call.alloc(8);
             MemorySegment hi = call.alloc(8);
@@ -353,10 +358,10 @@ public final class Knots {
      * Count the Fox colourings modulo a prime p below 65536.
      *
      * @param pd the diagram
-     * @param p the prime
+     * @param p the prime, from 0 to 4294967295
      * @return the number of colourings
      */
-    public static BigInteger foxColoringCount(PdCode pd, int p) {
+    public static BigInteger foxColoringCount(PdCode pd, long p) {
         return foxOf("fox_coloring_count", pd, p);
     }
 
@@ -488,10 +493,10 @@ public final class Knots {
      * Count the Fox colourings modulo n.
      *
      * @param pd the diagram
-     * @param n the modulus
+     * @param n the modulus, from 0 to 4294967295
      * @return the number of colourings
      */
-    public static BigInteger foxColoringCountMod(PdCode pd, int n) {
+    public static BigInteger foxColoringCountMod(PdCode pd, long n) {
         return foxOf("fox_coloring_count_mod", pd, n);
     }
 
@@ -499,13 +504,11 @@ public final class Knots {
      * Test whether the diagram has a nonconstant Fox colouring modulo n.
      *
      * @param pd the diagram
-     * @param n the modulus
+     * @param modulus the modulus, from 0 to 4294967295
      * @return true when it has one
      */
-    public static boolean isFoxColorable(PdCode pd, int n) {
-        if (n < 0) {
-            throw new KnotsException(ErrorKind.INVALID_INPUT, "n", "the number is negative");
-        }
+    public static boolean isFoxColorable(PdCode pd, long modulus) {
+        int n = unsigned32(modulus, "n");
         try (Call call = new Call()) {
             MemorySegment out = call.alloc(8);
             call.run("is_fox_colorable", "pip", call.pd(pd), n, out);
