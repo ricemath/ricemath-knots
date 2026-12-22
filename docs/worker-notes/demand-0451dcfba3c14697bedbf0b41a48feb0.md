@@ -22,3 +22,5 @@ Perl syntax, POD, critic and formatting checks passed. The fixture-based Perl te
 All 2,982 repository Perl tests passed. The gate built the standalone CPAN archive and is running its tests before continuing to the remaining bindings.
 The standalone Perl archive passed 2,299 tests. WebAssembly builds and fixture replay passed (2,410 fixture rows and 804 fresh rows); the gate is checking package examples and the remaining bindings.
 - 2026-12-22T18:43:28Z launcher: no commit for 60 s; 1002 s elapsed. Files changed so far: .github/workflows/platform-template.mjs, docs/ci-template.md, docs/worker-notes/demand-0451dcfba3c14697bedbf0b41a48feb0.md.
+The built Python wheel passed all four replay tests through pyo3. The following ctypes test run has reported a failure; I will inspect its result before deciding whether it is an environment issue or a task-scoped regression.
+The gate found a stale Python workflow test requiring maturin-action, the old Windows matrix name and version-only action comments. I updated only those template-dependent expectations, checked all nine template platforms, and the focused test and ruff checks pass. I will rerun the gate.

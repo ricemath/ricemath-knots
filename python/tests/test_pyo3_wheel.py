@@ -15,7 +15,17 @@ ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "wheels.yml"
 DOCS = ROOT / "docs" / "python.md"
 CTYPES_LAYER = ("_native.py", "_functions.py", "_errors.py", "_types.py", "__init__.py")
-PLATFORMS = ("linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64", "windows-amd64")
+PLATFORMS = (
+    "linux-x86_64",
+    "linux-aarch64",
+    "linux-i686",
+    "musllinux-x86_64",
+    "musllinux-aarch64",
+    "macos-x86_64",
+    "macos-arm64",
+    "windows-x64",
+    "windows-arm64",
+)
 
 
 def setting(name: str) -> str:
@@ -74,9 +84,10 @@ def test_call_overhead_runs_through_both_layers() -> None:
 
 
 def test_workflow_builds_and_publishes_only_on_py_tags() -> None:
-    """Given wheels.yml, it builds five platforms and publishes only from py-v tags."""
+    """Given wheels.yml, it builds nine platforms and publishes only from py-v tags."""
     text = WORKFLOW.read_text(encoding="utf-8")
-    assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
+    assert '"$py/python" -m maturin build --release --locked --out ../wheelhouse' in text
+    assert "python -m maturin build --release --locked --out ../wheelhouse" in text
     assert "cibuildwheel" not in text
     for platform in PLATFORMS:
         assert f"name: {platform}," in text
@@ -88,7 +99,7 @@ def test_workflow_builds_and_publishes_only_on_py_tags() -> None:
     assert "contents: read" in text
     for line in text.splitlines():
         if "uses:" in line:
-            assert re.search(r"@[0-9a-f]{40} # v[0-9.]+$", line), line
+            assert re.search(r"@[0-9a-f]{40} # (?:v[0-9.]+|stable)$", line), line
 
 
 def test_docs_describe_the_compiled_module() -> None:
