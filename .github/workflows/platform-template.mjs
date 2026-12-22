@@ -15,6 +15,14 @@ test('Given local workflows, when checked, then actions are pinned and no extern
 });
 
 test('Given the platform templates, when configured, then the local jobs use this library', () => {
+  for (const name of ['release-ci.yml', 'c-release.yml']) {
+    const source = read(`../../docs/sources/ci-template/${name}`)
+      .replaceAll('ricemath-roots', 'ricemath-knots')
+      .replaceAll('ricemath_roots', 'ricemath_knots')
+      .replaceAll('pyrmathroots', 'pyrmathknots')
+      .replaceAll('LIB_REPLAY_EXAMPLE: catalog_results', 'LIB_REPLAY_EXAMPLE: fixture_results');
+    assert.equal(read(name), source);
+  }
   const release = read('release-ci.yml');
   for (const job of ['native', 'musl', 'emulated']) assert.ok(release.includes(`\n  ${job}:\n`));
   assert.match(release, /LIB_CRATE: ricemath-knots\n/);
@@ -28,6 +36,9 @@ test('Given the platform templates, when configured, then the local jobs use thi
 
 test('Given wheel builds, when replayed, then each platform uses the installed knots wheel', () => {
   const wheels = read('wheels.yml');
+  const source = read('../../docs/sources/ci-template/wheels.yml');
+  const matrix = (text) => text.split('        include:\n')[1].split('    steps:\n')[0];
+  assert.equal(matrix(wheels), matrix(source));
   assert.match(wheels, /manylinux2014_i686/);
   assert.match(wheels, /musllinux_1_2_aarch64/);
   assert.match(wheels, /windows-11-arm/);
