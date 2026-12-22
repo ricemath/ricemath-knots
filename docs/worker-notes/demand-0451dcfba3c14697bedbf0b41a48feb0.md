@@ -7,3 +7,4 @@ The gate passed Rust, C, JavaScript, Python and shell lint checks and is compili
 Workspace tests and doctests passed, including the C release workflow checks. The gate is now running no_std checks, followed by the language binding checks; no failures have occurred.
 The no_std host tests, documentation build, microcontroller build and C smoke tests passed. The gate has moved on to Go and the other bindings.
 The gate stopped at Go staticcheck because its default cache is read-only in this sandbox. I will rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ so the checks can write their caches.
+The cache-adjusted gate rerun has repeated workflow, lint and workspace checks successfully and is completing no_std tests. The repository files remain unchanged apart from the guide, its regression check and these required notes.
