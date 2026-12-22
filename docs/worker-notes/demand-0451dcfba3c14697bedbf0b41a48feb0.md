@@ -14,3 +14,4 @@ The gate passed Go cross builds but the launcher Git shim produced an invalid ar
 System Git successfully produced the standalone-module archive. The full gate rerun is progressing through its checks with the system Git path and writable caches; no code changes were required for either environment issue.
 The system-Git gate rerun has passed the Rust and C checks again and is rerunning Go lint and tests. Both prior failures were environment limitations, and the repository gate itself remains unchanged.
 - 2026-12-22T18:36:23Z launcher: no commit for 60 s; 577 s elapsed. Files changed so far: .github/workflows/platform-template.mjs, docs/ci-template.md, docs/worker-notes/demand-0451dcfba3c14697bedbf0b41a48feb0.md.
+Go lint passed again with zero issues. The race-test stage is still active without a failure; the gate is using the system tool path for the archive check.
