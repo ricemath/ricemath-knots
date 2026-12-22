@@ -5,3 +5,5 @@ The existing workflows match the supplied templates and retain the original knot
 The five workflow checks and all 21 focused Rust tests pass. The evidence copies match the pinned sources, and the wheel publish job matches the original byte for byte. The full gate has passed workflow validation and reached lint checks.
 The gate passed Rust, C, JavaScript, Python and shell lint checks and is compiling the workspace tests. The working tree has no whitespace errors; no workflow changes were needed in this continuation.
 Workspace tests and doctests passed, including the C release workflow checks. The gate is now running no_std checks, followed by the language binding checks; no failures have occurred.
+The no_std host tests, documentation build, microcontroller build and C smoke tests passed. The gate has moved on to Go and the other bindings.
+The gate stopped at Go staticcheck because its default cache is read-only in this sandbox. I will rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ so the checks can write their caches.
