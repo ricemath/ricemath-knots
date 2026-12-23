@@ -46,11 +46,17 @@ The plain loop (the unknot) has Alexander polynomial 1. So this loop is knotted.
 
 ## Install
 
-You need .NET 10 or later. The assembly `RiceMath.Knots` has no other package. It calls the C library `ricemath_knots_capi`, so you need that file on your machine.
+You need .NET 10 or later. Add the package. It holds the C library, so you install nothing else:
 
-Build the C library once with `cargo build --release -p ricemath-knots-capi`. It makes the file `libricemath_knots_capi.so` (on macOS `libricemath_knots_capi.dylib`, on Windows `ricemath_knots_capi.dll`) in the folder `target/release`.
+```text
+dotnet add package RiceMath.Knots
+```
 
-Add the project to your solution, or build it with `dotnet build csharp/src/RiceMath.Knots.csproj -c Release` and reference the file `RiceMath.Knots.dll`:
+The package has no other package as a dependency. It holds the C library `ricemath_knots_capi` in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
+
+The platform win-arm64 is not built yet (the release workflows build no Windows Arm library), so the package has no library for it. On that platform, build the C library yourself and set `RICEMATH_KNOTS_LIB`.
+
+To build from the source, run `cargo build --release -p ricemath-knots-capi`. It makes the file `libricemath_knots_capi.so` (on macOS `libricemath_knots_capi.dylib`, on Windows `ricemath_knots_capi.dll`) in the folder `target/release`. Then add the project to your solution, or build it with `dotnet build csharp/src/RiceMath.Knots.csproj -c Release`:
 
 ```xml
 <ItemGroup>
