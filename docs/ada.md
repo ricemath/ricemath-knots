@@ -10,9 +10,9 @@ This library tells you facts about [knots](https://en.wikipedia.org/wiki/Knot_th
 
 - Count the separate loops of a drawing and its twist: [Component_Count](#component-count), [Writhe](#writhe) and [Linking_Number](#linking-number).
 - Turn a braid into the drawing of its closed loop with [Braid_Closure](#braid-closure), then ask the questions below about it.
-- Tell two knots apart with a knot [invariant](https://en.wikipedia.org/wiki/Knot_invariant): [Alexander_Polynomial](#alexander-polynomial), [jones_polynomial](#jonespolynomial), [Homfly_Polynomial](#homfly-polynomial) or [Knot_Determinant](#knot-determinant).
+- Tell two knots apart with a knot [invariant](https://en.wikipedia.org/wiki/Knot_invariant): [Alexander_Polynomial](#alexander-polynomial), [conway_polynomial](#conway-polynomial), [Homfly_Polynomial](#homfly-polynomial) or [Knot_Determinant](#knot-determinant).
 - Prove that a loop is really knotted, with the colouring tests [Is_Tricolorable](#is-tricolorable) and [Fox_Coloring_Count](#fox-coloring-count).
-- Check if two <abbr title="A list of numbers. Each number says which two neighbouring strands cross, and in which way.">braid words</abbr> give the same braid, and sort braids: [braids_equal](#braidsequal), [handle_reduce](#handlereduce) and [sigma_compare](#sigmacompare).
+- Check if two <abbr title="A list of numbers. Each number says which two neighbouring strands cross, and in which way.">braid words</abbr> give the same braid, and sort braids: [is_tricolorable](#is-tricolorable), [mirror](#mirror) and [kink_count](#kink-count).
 - Make a drawing simpler or flip it: [Remove_Kinks](#remove-kinks) and [Mirror](#mirror).
 - Find the least number of strands that a braid for the knot needs: [Braid_Index_Lower_Bound](#braid-index-lower-bound).
 
@@ -38,9 +38,9 @@ This library tells you facts about [knots](https://en.wikipedia.org/wiki/Knot_th
 
 **A small example.** The list of crossings `[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]]` is a drawing of a trefoil (the simplest knot, with three crossings). For this drawing the library gives:
 
-- `writhe`: 3.
-- `knot_determinant`: 3.
-- `alexander_polynomial`: `t^-1 - 1 + t`, stored as the coefficients 1, -1, 1.
+- `Writhe`: 3.
+- `Knot_Determinant`: 3.
+- `Alexander_Polynomial`: `t^-1 - 1 + t`, stored as the coefficients 1, -1, 1.
 
 The plain loop (the unknot) has Alexander polynomial 1. So this loop is knotted.
 

@@ -38,9 +38,9 @@ This library tells you facts about [knots](https://en.wikipedia.org/wiki/Knot_th
 
 **A small example.** The list of crossings `[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]]` is a drawing of a trefoil (the simplest knot, with three crossings). For this drawing the library gives:
 
-- `writhe`: 3.
-- `knot_determinant`: 3.
-- `alexander_polynomial`: `t^-1 - 1 + t`, stored as the coefficients 1, -1, 1.
+- `Writhe`: 3.
+- `KnotDeterminant`: 3.
+- `AlexanderPolynomial`: `t^-1 - 1 + t`, stored as the coefficients 1, -1, 1.
 
 The plain loop (the unknot) has Alexander polynomial 1. So this loop is knotted.
 
