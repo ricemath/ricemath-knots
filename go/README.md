@@ -8,12 +8,12 @@ This library tells you facts about [knots](https://en.wikipedia.org/wiki/Knot_th
 
 **What you can do with it:**
 
-- Count the separate loops of a drawing and its twist: [component_count](#componentcount), [writhe](#writhe) and [linking_number](#linkingnumber).
+- Count the separate loops of a drawing and its twist: [component_count](#componentcount), [Writhe](#writhe) and [linking_number](#linkingnumber).
 - Turn a braid into the drawing of its closed loop with [braid_closure](#braidclosure), then ask the questions below about it.
 - Tell two knots apart with a knot [invariant](https://en.wikipedia.org/wiki/Knot_invariant): [alexander_polynomial](#alexanderpolynomial), [jones_polynomial](#jonespolynomial), [homfly_polynomial](#homflypolynomial) or [knot_determinant](#knotdeterminant).
 - Prove that a loop is really knotted, with the colouring tests [is_tricolorable](#istricolorable) and [fox_coloring_count](#foxcoloringcount).
 - Check if two <abbr title="A list of numbers. Each number says which two neighbouring strands cross, and in which way.">braid words</abbr> give the same braid, and sort braids: [braids_equal](#braidsequal), [handle_reduce](#handlereduce) and [sigma_compare](#sigmacompare).
-- Make a drawing simpler or flip it: [remove_kinks](#removekinks) and [mirror](#mirror).
+- Make a drawing simpler or flip it: [remove_kinks](#removekinks) and [Mirror](#mirror).
 - Find the least number of strands that a braid for the knot needs: [braid_index_lower_bound](#braidindexlowerbound).
 
 **Who uses it:**
