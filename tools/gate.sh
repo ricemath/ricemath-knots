@@ -398,6 +398,28 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+# JAVA STEPS BEGIN
+step "Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all"
+for tool in javac java javadoc; do
+  command -v "$tool" >/dev/null 2>&1 || fail "required tool $tool is not installed"
+done
+rm -rf target/java
+mkdir -p target/java/classes target/java/test-classes target/java/example target/java/doc
+cargo build --offline --locked $J --release -p ricemath-knots-capi
+JAVA_LIB="$PWD/target/release/libricemath_knots_capi.so"
+test -f "$JAVA_LIB" || JAVA_LIB="$PWD/target/release/libricemath_knots_capi.dylib"
+javac -Xlint:all -Werror --release 22 -d target/java/classes java/src/main/java/com/ricemath/knots/*.java
+javac -Xlint:all -Werror --release 22 -cp target/java/classes -d target/java/test-classes java/src/test/java/com/ricemath/knots/*.java
+javac -Xlint:all -Werror --release 22 -cp target/java/classes -d target/java/example java/examples/Example.java
+JAVA_RUN="java --enable-native-access=ALL-UNNAMED -Dricemath.knots.lib=$JAVA_LIB"
+$JAVA_RUN -cp target/java/classes:target/java/example Example > target/java/example.out
+for t in Coverage Replay Error Threads; do
+  $JAVA_RUN -cp target/java/classes:target/java/test-classes "com.ricemath.knots.${t}Test"
+done
+$JAVA_RUN -cp target/java/classes:target/java/test-classes com.ricemath.knots.DocsTest target/java/example.out
+javadoc -Xdoclint:all -Werror -quiet --release 22 -d target/java/doc java/src/main/java/com/ricemath/knots/*.java
+# JAVA STEPS END
+
 # ADA STEPS BEGIN
 export ADA_BUILD_ROOT="$PWD/target/ada"
 step "Ada: build with warnings as errors"

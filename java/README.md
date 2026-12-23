@@ -1,0 +1,564 @@
+# knots, for Java
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-knots/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-knots/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-knots/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-knots/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-knots/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-knots/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-knots/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-knots/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-knots/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-knots/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-knots/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#vb)
+
+Take a piece of string. Tie a knot in it. Join the two ends. You now have a closed loop with a knot in it.
+
+You often need to answer a question about such a loop. Is it really knotted, or can you untie it without a cut? Are two loops the same knot?
+
+This library answers such questions with exact whole numbers. You describe the loop as a list of crossings. The library returns numbers and formulas (called invariants) that stay the same for the same knot.
+
+The Java package is `com.ricemath.knots`. It calls the C library of this project through the Foreign Function and Memory API. It has no other part and needs no other package.
+
+## Install
+
+You need Java 22 or later and the C library `ricemath_knots_capi`. Build the C library once with `cargo build --release -p ricemath-knots-capi`. It makes the file `libricemath_knots_capi.so` (on macOS `libricemath_knots_capi.dylib`, on Windows `ricemath_knots_capi.dll`) in the folder `target/release`.
+
+The package finds the library in this order:
+
+1. The file named by the system property `ricemath.knots.lib`.
+2. The file named by the environment variable `RICEMATH_KNOTS_LIB`.
+3. A library packed in the jar.
+4. The system library path.
+
+When none of them works, the error message names the property and the file name that it expects.
+
+Compile the sources in `java/src/main/java` with `javac --release 22`. Start your program with `--enable-native-access=ALL-UNNAMED`. Without that option Java prints a warning.
+
+## An example
+
+Save this as `Example.java`. It is in `java/examples/Example.java` too.
+
+```java
+import com.ricemath.knots.Knots;
+import com.ricemath.knots.KnotsException;
+import com.ricemath.knots.Laurent;
+import com.ricemath.knots.PdCode;
+import java.util.Arrays;
+
+public class Example {
+    public static void main(String[] args) {
+        PdCode trefoil = PdCode.of(new int[][] {{1, 5, 2, 4}, {3, 1, 4, 6}, {5, 3, 6, 2}});
+        Laurent alexander = Knots.alexanderPolynomial(trefoil);
+        System.out.println("lowest power " + alexander.low() + ", coefficients " + Arrays.toString(alexander.coeffs()));
+        System.out.println("determinant " + Knots.knotDeterminant(trefoil));
+        System.out.println("tricolorable " + Knots.isTricolorable(trefoil));
+        try {
+            Knots.writhe(PdCode.of(new int[][] {{1, 2, 3, 9}}));
+        } catch (KnotsException e) {
+            System.out.println("error " + e.kind() + " in " + e.field() + ": " + e.reason());
+        }
+    }
+}
+```
+
+Run it with the property `ricemath.knots.lib` set to the library file. It prints:
+
+```text
+lowest power -1, coefficients [1, -1, 1]
+determinant 3
+tricolorable true
+error INVALID_INPUT in crossings: a label is outside 1..=2n
+```
+
+## Types
+
+- `PdCode`: a diagram. `PdCode.of(crossings)` takes one array of four labels for each crossing. A result also has `signs`, one sign for each crossing.
+- `Braid`: a braid word. It has `strands` and `letters`.
+- `Laurent`: a polynomial with `low`, the lowest power, and `coeffs`, the coefficients from there up.
+- `Poly2`: a polynomial in v and z. `coefficient(a, b)` gives the coefficient of v^a z^b.
+- `RemovedKinks`: the result of `removeKinks`, with `diagram` and `circles`.
+
+A whole number that can be larger than 2^63 comes back as a `BigInteger`. The library has no real-number input or output, so there is no `double` or `float` form of a function.
+
+## How to read an error
+
+A call that the library rejects throws `KnotsException`. It is an unchecked exception. The number codes of the C library never reach you. You get these:
+
+- `kind()`: `INVALID_INPUT` (an input is wrong), `NO_VALUE` (there is no result that fits), `NULL_POINTER`, `PANIC` or `UNKNOWN_ERROR`.
+- `argument()`: the zero-based position of the argument that is wrong, or -1.
+- `field()` and `reason()`: the name of the input and the reason in plain words.
+- `expected()`, `found()`, `index()`, `expectedValue()` and `foundValue()`: extra facts, when the library gives them.
+
+The example above shows one error: the label 9 is too large for a diagram of one crossing. The process goes on after an error.
+
+## Threads and memory
+
+Each call has its own confined arena, and no memory stays after the call. The methods have no shared state, so you can call them from more than one thread at the same time.
+
+## Functions
+
+Each function has a Java method of the same name in lowerCamelCase in the class `Knots`. The plain words and the inputs are the same as for the other languages. A PD code in the text means a `PdCode`, and a braid word means a `Braid`.
+
+The C library has no callback, so no method takes a functional interface.
+
+### version
+
+**Java:** `Knots.String version()`
+
+Gives the version text of the core library.
+
+### error_kind and error_kind_name
+
+The C functions `error_kind` and `error_kind_name` (written `error_kind` and `error_kind_name` in the C header) have no Java method. They turn a status number into a kind. The Java package does that for you and gives `KnotsException.kind()`, so no number goes back to you.
+
+### component_count
+
+**Java:** `Knots.long componentCount(PdCode pd)`
+
+**In plain words:** Tells you how many separate loops the diagram has. You need it to know if you have a knot (one loop) or a link (more loops).
+
+**Inputs:** `pd`: a PD code (a checked list of crossings, 0 to 64 crossings).
+
+**Result:** A whole number: the count of loops. The empty diagram gives 1 (the unknot).
+
+**It fails when:** It does not fail. The PD code is checked when you build it.
+
+**Method:** It follows each loop from edge to edge and counts the loops.
+
+### writhe
+
+**Java:** `Knots.int writhe(PdCode pd)`
+
+**In plain words:** Tells you the sum of the signs of all crossings. It shows how much the diagram twists. You need it to turn a bracket into a Jones polynomial.
+
+**Inputs:** `pd`: a PD code (0 to 64 crossings).
+
+**Result:** A whole number (positive, zero or negative).
+
+**It fails when:** It does not fail.
+
+**Method:** It adds the sign of each crossing.
+
+### linking_number
+
+**Java:** `Knots.int linkingNumber(PdCode pd, long i, long j)`
+
+**In plain words:** Tells you how many times two loops of a link wind around each other. You need it when a link has two or more loops.
+
+**Inputs:** `pd`: a PD code (0 to 64 crossings). `i` and `j`: the numbers of two loops, counted from 0. Each must be below the loop count, and they must differ.
+
+**Result:** A whole number: half the sum of the signs of the crossings between the two loops.
+
+**It fails when:** `i` is not below the loop count. `j` is not below the loop count, or `j` equals `i`.
+
+**Method:** It adds the signs of the crossings that join loop `i` and loop `j`, and halves the sum.
+
+### seifert_circle_count
+
+**Java:** `Knots.long seifertCircleCount(PdCode pd)`
+
+**In plain words:** Tells you how many circles you get when you smooth every crossing along the direction of the string. You need it for questions about the genus and the braid index.
+
+**Inputs:** `pd`: a PD code (0 to 64 crossings).
+
+**Result:** A whole number: the count of circles. The empty diagram gives 1.
+
+**It fails when:** It does not fail.
+
+**Method:** It joins the edges that meet at each smoothed crossing and counts the groups.
+
+## Braids
+
+### braid_closure
+
+**Java:** `Knots.PdCode braidClosure(Braid b)`
+
+**In plain words:** Turns a braid into the diagram of its closed loop. You need it when you have a braid and want a knot invariant.
+
+**Inputs:** `b`: a braid word (2 to 16 strands, 0 to 64 letters). Each letter is a whole number with a sign. Its size is from 1 to the strand count minus 1.
+
+**Result:** A PD code of the closure.
+
+**It fails when:** A strand takes part in no letter, so the closure is not a valid diagram.
+
+**Method:** It joins the top of each strand to its bottom and numbers the edges.
+
+### exponent_sum
+
+**Java:** `Knots.int exponentSum(Braid b)`
+
+**In plain words:** Tells you the number of positive letters minus the number of negative letters of a braid word. You need it as a quick check of a braid.
+
+**Inputs:** `b`: a braid word (2 to 16 strands, 0 to 64 letters).
+
+**Result:** A whole number from -64 to 64.
+
+**It fails when:** It does not fail.
+
+**Method:** It counts the letters by sign.
+
+### handle_reduce
+
+**Java:** `Knots.Braid handleReduce(Braid b)`
+
+**In plain words:** Makes a braid word shorter without a change of the braid. You need it when you want a simpler word.
+
+**Inputs:** `b`: a braid word (2 to 16 strands, 0 to 64 letters).
+
+**Result:** A new braid word with the same number of strands.
+
+**It fails when:** The work needs more than 4096 letters. The result has more than 64 letters.
+
+**Method:** It uses Dehornoy handle reduction: it removes handles one at a time.
+
+### is_trivial_braid
+
+**Java:** `Knots.boolean isTrivialBraid(Braid b)`
+
+**In plain words:** Tells you if a braid does nothing, so that it is the same as no crossings at all. You need it to test a long word.
+
+**Inputs:** `b`: a braid word (2 to 16 strands, 0 to 64 letters).
+
+**Result:** `true` when the braid is the identity, `false` when it is not.
+
+**It fails when:** The work needs more than 4096 letters.
+
+**Method:** It reduces the word by handle reduction and tests whether no letters stay.
+
+### braids_equal
+
+**Java:** `Knots.boolean braidsEqual(Braid a, Braid b)`
+
+**In plain words:** Tells you if two braid words give the same braid, even when they look different. You need it to compare two words.
+
+**Inputs:** `a` and `b`: two braid words with the same number of strands (2 to 16). Each has 0 to 64 letters.
+
+**Result:** `true` when both words give the same braid.
+
+**It fails when:** The two words have different numbers of strands. The work needs more than 4096 letters.
+
+**Method:** It reduces the word of `a` inverse followed by `b`, and tests whether the result is the identity.
+
+### sigma_compare
+
+**Java:** `Knots.int sigmaCompare(Braid a, Braid b)`
+
+**In plain words:** Tells you which of two braids is smaller in the Dehornoy order. You need it to sort braids.
+
+**Inputs:** `a` and `b`: two braid words with the same number of strands (2 to 16). Each has 0 to 64 letters.
+
+**Result:** `Less`, `Equal` or `Greater`.
+
+**It fails when:** The two words have different numbers of strands. The work needs more than 4096 letters.
+
+**Method:** It reduces `a` inverse followed by `b` and reads the sign of the first letter of the result.
+
+### burau_matrix
+
+**Java:** `Knots.List<Laurent> burauMatrix(Braid b)`
+
+**In plain words:** Gives you the Burau matrix of a braid: a table of polynomials that describes the braid. You need it for algebra work on braids.
+
+**Inputs:** `b`: a braid word (2 to 16 strands, 0 to 64 letters). `out`: a buffer for the table, with at least strands times strands entries.
+
+**Result:** The count of entries written. The table goes in `out`, row by row.
+
+**It fails when:** `out` is too short. A coefficient or a polynomial is too large for its type.
+
+**Method:** It multiplies one small matrix for each letter.
+
+## Polynomial invariants of a knot or link
+
+### alexander_polynomial
+
+**Java:** `Knots.Laurent alexanderPolynomial(PdCode pd)`
+
+**In plain words:** Gives you the Alexander polynomial, a formula that is the same for the same knot. You need it to tell two knots apart.
+
+**Inputs:** `pd`: a PD code of a knot (one loop), with 0 to 20 crossings.
+
+**Result:** A Laurent polynomial in `t`. The unknot gives 1.
+
+**It fails when:** The diagram is a link. It has more than 20 crossings. A number is too large for its type.
+
+**Method:** It builds the Alexander matrix, removes one row and one column, and takes the determinant exactly.
+
+### conway_polynomial
+
+**Java:** `Knots.Laurent conwayPolynomial(PdCode pd)`
+
+**In plain words:** Gives you the Conway polynomial, the same knot formula in another letter. You need it when you want small whole numbers in front of the powers of `z`.
+
+**Inputs:** `pd`: a PD code of a knot (one loop), with 0 to 20 crossings.
+
+**Result:** A polynomial in `z`. The unknot gives 1.
+
+**It fails when:** The diagram is a link. It has more than 20 crossings. A number is too large for its type, or the result has too many terms.
+
+**Method:** It computes the Alexander polynomial and writes it in `z`.
+
+### knot_determinant
+
+**Java:** `Knots.BigInteger knotDeterminant(PdCode pd)`
+
+**In plain words:** Gives you one whole number of a knot. You need it as a quick test: different numbers mean different knots.
+
+**Inputs:** `pd`: a PD code of a knot (one loop), with 0 to 20 crossings.
+
+**Result:** A whole number. The unknot gives 1.
+
+**It fails when:** The diagram is a link. It has more than 20 crossings. The number is too large for its type.
+
+**Method:** It takes the absolute value of the Alexander polynomial at -1.
+
+### arf_invariant
+
+**Java:** `Knots.int arfInvariant(PdCode pd)`
+
+**In plain words:** Tells you the Arf invariant of a knot: 0 or 1. You need it to tell apart some knots that other numbers do not separate.
+
+**Inputs:** `pd`: a PD code of a knot (one loop), with 0 to 20 crossings.
+
+**Result:** 0 or 1.
+
+**It fails when:** The diagram is a link. It has more than 20 crossings. A number is too large for its type.
+
+**Method:** It reads the coefficient of `z` squared in the Conway polynomial, modulo 2.
+
+### kauffman_bracket
+
+**Java:** `Knots.Laurent kauffmanBracket(PdCode pd)`
+
+**In plain words:** Gives you the Kauffman bracket, a raw formula that you make from the diagram. You need it as the first step of the Jones polynomial.
+
+**Inputs:** `pd`: a PD code with 0 to 24 crossings. It can be a link.
+
+**Result:** A Laurent polynomial in `A`. The unknot gives 1.
+
+**It fails when:** The diagram has more than 24 crossings. A number is too large, or the result has too many terms.
+
+**Method:** It sums over all smoothings of all crossings. That is 2 to the power of the crossing count states.
+
+### jones_polynomial
+
+**Java:** `Knots.Laurent jonesPolynomial(PdCode pd)`
+
+**In plain words:** Gives you the Jones polynomial, a well known knot formula. You need it to tell a knot from its mirror image, and to tell many knots apart.
+
+**Inputs:** `pd`: a PD code with 0 to 24 crossings. It can be a link.
+
+**Result:** A Laurent polynomial in `s`, where `s` squared is `t`. For a knot all powers are even.
+
+**It fails when:** The diagram has more than 24 crossings. A number is too large, or the result has too many terms.
+
+**Method:** It computes the bracket and multiplies it by a factor that uses the writhe.
+
+### homfly_polynomial
+
+**Java:** `Knots.Poly2 homflyPolynomial(PdCode pd)`
+
+**In plain words:** Gives you the HOMFLY-PT polynomial, a formula with two letters. It holds more than the Jones and Alexander formulas. You need it for a fine test of two knots.
+
+**Inputs:** `pd`: a PD code with 0 to 20 crossings. It can be a link.
+
+**Result:** A polynomial in `v` and `z` with exact whole coefficients. The powers of `v` run from -32 to 31, and the powers of `z` from -12 to 19.
+
+**It fails when:** The diagram has more than 20 crossings. A coefficient is too large. A power is outside the range.
+
+**Method:** It uses the skein rule: it changes a crossing and smooths it, step by step.
+
+### braid_index_lower_bound
+
+**Java:** `Knots.long braidIndexLowerBound(PdCode pd)`
+
+**In plain words:** Tells you the least number of strands that a braid needs to make this knot. The true number is this number or more. You need it to judge how complex a knot is.
+
+**Inputs:** `pd`: a PD code with 0 to 20 crossings.
+
+**Result:** A whole number, at least 1. The unknot gives 1.
+
+**It fails when:** The diagram has more than 20 crossings. The HOMFLY-PT polynomial does not fit its type.
+
+**Method:** It takes the width of the `v` powers of the HOMFLY-PT polynomial, halves it and adds 1.
+
+## Tests and changes on a diagram
+
+### is_alternating
+
+**Java:** `Knots.boolean isAlternating(PdCode pd)`
+
+**In plain words:** Tells you if the string goes over, under, over, under all along each loop. You need it because alternating knots have simpler rules.
+
+**Inputs:** `pd`: a PD code (0 to 64 crossings).
+
+**Result:** `true` or `false`. The empty diagram gives `true`.
+
+**It fails when:** It does not fail.
+
+**Method:** It follows each loop and checks that each crossing swaps over and under.
+
+### kink_count
+
+**Java:** `Knots.long kinkCount(PdCode pd)`
+
+**In plain words:** Tells you how many small twists a diagram has. You need it to see if you can make the diagram simpler.
+
+**Inputs:** `pd`: a PD code (0 to 64 crossings).
+
+**Result:** A whole number.
+
+**It fails when:** It does not fail.
+
+**Method:** It looks for a crossing whose two edges join each other.
+
+### remove_kinks
+
+**Java:** `Knots.RemovedKinks removeKinks(PdCode pd)`
+
+**In plain words:** Removes all small twists from a diagram. You need it as a first step, because a diagram with fewer crossings runs faster in the other functions.
+
+**Inputs:** `pd`: a PD code (0 to 64 crossings).
+
+**Result:** A pair: the new diagram and the count of kinks that it removed.
+
+**It fails when:** A smoothing in the work does not give a valid diagram.
+
+**Method:** It smooths the crossing of each kink, one at a time, until none is left.
+
+### mirror
+
+**Java:** `Knots.PdCode mirror(PdCode pd)`
+
+**In plain words:** Gives you the mirror image of a diagram. You need it to test if a knot is the same as its mirror image.
+
+**Inputs:** `pd`: a PD code (0 to 64 crossings).
+
+**Result:** A new PD code with each crossing changed from over to under. The labels stay.
+
+**It fails when:** It does not fail.
+
+**Method:** It swaps the over and under strand at each crossing.
+
+### is_plus_adequate
+
+**Java:** `Knots.boolean isPlusAdequate(PdCode pd)`
+
+**In plain words:** Tells you if a diagram passes the plus adequacy test. A diagram that passes it shows its crossing count in the Jones polynomial. You need it to know how good a diagram is.
+
+**Inputs:** `pd`: a PD code (0 to 64 crossings).
+
+**Result:** `true` or `false`.
+
+**It fails when:** It does not fail.
+
+**Method:** It smooths each crossing the A way, and tests that the two arcs at each crossing lie on different circles.
+
+### is_minus_adequate
+
+**Java:** `Knots.boolean isMinusAdequate(PdCode pd)`
+
+**In plain words:** Tells you if a diagram passes the minus adequacy test. It is the same test with the other smoothing. You need it together with `is_plus_adequate`.
+
+**Inputs:** `pd`: a PD code (0 to 64 crossings).
+
+**Result:** `true` or `false`.
+
+**It fails when:** It does not fail.
+
+**Method:** It smooths each crossing the B way, and tests that the two arcs at each crossing lie on different circles.
+
+### all_a_state_circles
+
+**Java:** `Knots.long allAStateCircles(PdCode pd)`
+
+**In plain words:** Tells you how many circles you get when you smooth every crossing the A way. You need it for the adequacy tests and for the width of the bracket.
+
+**Inputs:** `pd`: a PD code (0 to 64 crossings).
+
+**Result:** A whole number. The empty diagram gives 1.
+
+**It fails when:** It does not fail.
+
+**Method:** It joins the edges of each smoothing and counts the groups.
+
+### all_b_state_circles
+
+**Java:** `Knots.long allBStateCircles(PdCode pd)`
+
+**In plain words:** Tells you how many circles you get when you smooth every crossing the B way. You need it together with `all_a_state_circles`.
+
+**Inputs:** `pd`: a PD code (0 to 64 crossings).
+
+**Result:** A whole number. The empty diagram gives 1.
+
+**It fails when:** It does not fail.
+
+**Method:** It joins the edges of each smoothing and counts the groups.
+
+## Fox colourings
+
+### fox_coloring_count
+
+**Java:** `Knots.BigInteger foxColoringCount(PdCode pd, long p)`
+
+**In plain words:** Tells you how many ways you can colour the edges with numbers modulo a prime so that the colour rule holds at each crossing. You need it to tell knots apart.
+
+**Inputs:** `pd`: a PD code (0 to 64 crossings). `p`: a prime from 2 to 65535.
+
+**Result:** A whole number. It includes the colourings that use one colour only. The unknot gives `p`.
+
+**It fails when:** `p` is not a prime below 65536. The count does not fit its type.
+
+**Method:** It solves the colour rule as a set of linear equations modulo `p`.
+
+### fox_coloring_count_mod
+
+**Java:** `Knots.BigInteger foxColoringCountMod(PdCode pd, long n)`
+
+**In plain words:** Tells you the same count for any modulus, not only a prime. You need it when you work modulo 4, 6 or 9.
+
+**Inputs:** `pd`: a PD code (0 to 64 crossings). `n`: a whole number from 2 to 65535.
+
+**Result:** A whole number. It includes the colourings that use one colour only. The unknot gives `n`.
+
+**It fails when:** `n` is outside the range 2 to 65535. The count does not fit its type.
+
+**Method:** It reduces the equations for each prime power of `n` and combines the results.
+
+### is_fox_colorable
+
+**Java:** `Knots.boolean isFoxColorable(PdCode pd, long n)`
+
+**In plain words:** Tells you if a diagram has a colouring with at least two different colours modulo `n`. You need it for a quick yes or no.
+
+**Inputs:** `pd`: a PD code (0 to 64 crossings). `n`: a whole number from 2 to 65535.
+
+**Result:** `true` or `false`.
+
+**It fails when:** `n` is outside the range 2 to 65535.
+
+**Method:** It compares the number of colourings with the number of one-colour ones.
+
+### is_tricolorable
+
+**Java:** `Knots.boolean isTricolorable(PdCode pd)`
+
+**In plain words:** Tells you if a diagram can be coloured with three colours and at least two different colours. You need it to prove that a knot is not the unknot.
+
+**Inputs:** `pd`: a PD code (0 to 64 crossings).
+
+**Result:** `true` or `false`.
+
+**It fails when:** It does not fail.
+
+**Method:** It checks for a colouring modulo 3 that is not constant.
+
+## Building the inputs
+
+## Release notes
+
+Newest first.
+
+- **Unreleased:** the first version of the Java package, with all the functions of the C library.
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-knots/issues). The sources of this page are at <https://github.com/ricemath/ricemath-knots/tree/main/java>.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-knots/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-knots/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

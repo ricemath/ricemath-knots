@@ -24,7 +24,7 @@ LANGS = [
     ("C", B + "docs/c-api.md"),
     ("R (under construction)", U + "r"),
     ("Perl", B + "docs/perl.md"),
-    ("Java (under construction)", U + "java"),
+    ("Java", B + "java/README.md"),
     ("Ada", B + "docs/ada.md"),
     ("Kotlin (under construction)", U + "kotlin"),
     ("Fortran", B + "fortran/README.md"),
@@ -47,8 +47,8 @@ BANNED = [
     "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
     "route X", "not yet published", "names no overlap",
 ]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "fortran/README.md",
-         "docs/*.md", "docs/pages/*.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "java/README.md",
+         "fortran/README.md", "docs/*.md", "docs/pages/*.md"]
 SPECIAL = ("docs/pages/functions.md", "docs/pages/under-construction.md")
 PLAIN = re.compile(r"^\*\*In plain words:\*\*[ \t]*(.*?)(?:\n\s*\n|\Z)", re.MULTILINE | re.DOTALL)
 

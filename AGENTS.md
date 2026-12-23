@@ -100,6 +100,7 @@
 10. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `KNOTS`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
 
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+12. The Java package `java/` calls the C library with the Foreign Function and Memory API only (no JNI, no third-party package); Java rows edit only `java/` and the Java steps of `tools/gate.sh`, keep `javac -Xlint:all -Werror`, the plain-`main` tests and `javadoc -Xdoclint:all` green, and add no test framework.
 
 12. Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`).
     The crate has no library dependency; tests use AUnit. Keep the Ada steps of
