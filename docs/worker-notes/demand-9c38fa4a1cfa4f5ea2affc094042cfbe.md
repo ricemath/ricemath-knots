@@ -1,3 +1,4 @@
 - C# binding: csharp/src (LibraryImport), csharp/tests console replay, gate step, README page. Mirrors java/. Started; src written.
 - 2026-12-23T15:50:56Z launcher: no commit for 61 s; 305 s elapsed. Files changed so far: csharp/.gitignore, csharp/README.md, csharp/src/Knots.cs, csharp/src/Native.cs, csharp/src/RiceMath.Knots.csproj, csharp/src/Types.cs, csharp/tests/Program.cs, csharp/tests/Tests.csproj, docs/worker-notes/demand-9c38fa4a1cfa4f5ea2affc094042cfbe.md.
 - written: src, tests, example, README, gate step; now running gate
+- 2026-12-23T15:53:29Z launcher: no commit for 60 s; 458 s elapsed. Files changed so far: AGENTS.md, README.md, csharp/.gitignore, csharp/README.md, csharp/examples/Example.csproj, csharp/examples/Program.cs, csharp/src/Knots.cs, csharp/src/Native.cs, csharp/src/RiceMath.Knots.csproj, csharp/src/Types.cs, csharp/tests/Program.cs, csharp/tests/Tests.csproj.
