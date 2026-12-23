@@ -23,7 +23,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <!-- NativeStage: a folder with runtimes/&lt;rid&gt;/native/&lt;library file&gt; -->
-    <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes" Condition="'$(NativeStage)' != ''" Link="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- NativeStage: a folder that holds runtimes/RID/native/library-file -->
+    <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(NativeStage)' != ''" />
   </ItemGroup>
 </Project>
