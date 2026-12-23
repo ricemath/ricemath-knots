@@ -1,6 +1,6 @@
 """Check in-page anchors in the shared language page introduction."""
-from pathlib import Path
 import re
+from pathlib import Path
 
 PAGES = (
     "docs/c-api.md", "docs/perl.md", "docs/ada.md", "docs/matlab.md",
@@ -9,7 +9,8 @@ PAGES = (
 )
 
 
-def test_each_language_page_intro_anchor_has_a_heading():
+def test_each_language_page_intro_anchor_has_a_heading() -> None:
+    """Every in-page link in each introduction points to a heading."""
     for name in PAGES:
         text = Path(name).read_text(encoding="utf-8")
         intro = text.split("## In plain words\n", 1)[1].split("\n## ", 1)[0]
