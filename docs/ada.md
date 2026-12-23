@@ -7,13 +7,13 @@ This library tells you facts about [knots](https://en.wikipedia.org/wiki/Knot_th
 
 **What you can do with it:**
 
-- Count the separate loops of a drawing and its twist: [Component_Count](#componentcount), [Writhe](#writhe) and [Linking_Number](#linkingnumber).
-- Turn a braid into the drawing of its closed loop with [Braid_Closure](#braidclosure), then ask the questions below about it.
-- Tell two knots apart with a knot [invariant](https://en.wikipedia.org/wiki/Knot_invariant): [Alexander_Polynomial](#alexanderpolynomial), [Jones_Polynomial](#functions-that-ada-does-not-have-yet), [Homfly_Polynomial](#homflypolynomial) or [Knot_Determinant](#knotdeterminant).
-- Prove that a loop is really knotted, with the colouring tests [Is_Tricolorable](#istricolorable) and [Fox_Coloring_Count](#foxcoloringcount).
+- Count the separate loops of a drawing and its twist: [Component_Count](#component_count), [Writhe](#writhe) and [Linking_Number](#linking_number).
+- Turn a braid into the drawing of its closed loop with [Braid_Closure](#braid_closure), then ask the questions below about it.
+- Tell two knots apart with a knot [invariant](https://en.wikipedia.org/wiki/Knot_invariant): [Alexander_Polynomial](#alexander_polynomial), [Jones_Polynomial](#functions-that-ada-does-not-have-yet), [Homfly_Polynomial](#homfly_polynomial) or [Knot_Determinant](#knot_determinant).
+- Prove that a loop is really knotted, with the colouring tests [Is_Tricolorable](#is_tricolorable) and [Fox_Coloring_Count](#fox_coloring_count).
 - Check if two <abbr title="A list of numbers. Each number says which two neighbouring strands cross, and in which way.">braid words</abbr> give the same braid, and sort braids: [Braids_Equal](#functions-that-ada-does-not-have-yet), [Handle_Reduce](#functions-that-ada-does-not-have-yet) and [Sigma_Compare](#functions-that-ada-does-not-have-yet).
-- Make a drawing simpler or flip it: [Remove_Kinks](#removekinks) and [Mirror](#mirror).
-- Find the least number of strands that a braid for the knot needs: [Braid_Index_Lower_Bound](#braidindexlowerbound).
+- Make a drawing simpler or flip it: [Remove_Kinks](#remove_kinks) and [Mirror](#mirror).
+- Find the least number of strands that a braid for the knot needs: [Braid_Index_Lower_Bound](#braid_index_lower_bound).
 
 **Who uses it:**
 
