@@ -17,3 +17,4 @@ Perl syntax, documentation, lint, and formatting checks passed. The existing Per
 The gate is still in the existing Perl fixture suites. Completed suites pass, and no workflow or portability regression has appeared.
 All 2,982 repository Perl tests passed. The standalone Perl package is being tested outside the repository; the gate has no new failure.
 Standalone Perl tests and WebAssembly fixture replay passed. Python lint passed; pyo3 and wheel checks are running next.
+Pyo3 formatting, Clippy, and both Rust unit tests passed. The editable pyo3 build succeeded; the release wheel build and replay checks continue.
