@@ -398,6 +398,28 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+# CSHARP STEPS BEGIN
+step "C#: dotnet build (no package source), format check, tests"
+command -v dotnet >/dev/null 2>&1 || fail "required tool dotnet is not installed"
+CS_LIB="$PWD/target/release/libricemath_knots_capi.so"
+test -f "$CS_LIB" || CS_LIB="$PWD/target/release/libricemath_knots_capi.dylib"
+rm -rf target/csharp
+mkdir -p target/csharp
+printf '<configuration><packageSources><clear /></packageSources></configuration>\n' > target/csharp/nuget.config
+dotnet restore csharp/tests/Tests.csproj --configfile target/csharp/nuget.config --packages target/csharp/packages
+dotnet build csharp/tests/Tests.csproj -c Release --no-restore -warnaserror -o target/csharp/tests
+dotnet format csharp/tests/Tests.csproj --verify-no-changes --no-restore
+dotnet format csharp/src/RiceMath.Knots.csproj --verify-no-changes --no-restore
+RICEMATH_KNOTS_LIB="$CS_LIB" dotnet target/csharp/tests/RiceMath.Knots.Tests.dll "$PWD"
+dotnet restore csharp/examples/Example.csproj --configfile target/csharp/nuget.config --packages target/csharp/packages
+dotnet build csharp/examples/Example.csproj -c Release --no-restore -warnaserror -o target/csharp/example
+dotnet format csharp/examples/Example.csproj --verify-no-changes --no-restore
+RICEMATH_KNOTS_LIB="$CS_LIB" dotnet target/csharp/example/Example.dll > target/csharp/example.out
+while IFS= read -r line; do
+  grep -qxF -- "$line" csharp/README.md || fail "csharp/README.md does not show the example output line: $line"
+done < target/csharp/example.out
+# CSHARP STEPS END
+
 # JAVA STEPS BEGIN
 step "Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all"
 for tool in javac java javadoc; do
