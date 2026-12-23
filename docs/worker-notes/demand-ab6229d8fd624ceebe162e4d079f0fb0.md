@@ -18,3 +18,6 @@ The gate is still in the existing Perl fixture suites. Completed suites pass, an
 All 2,982 repository Perl tests passed. The standalone Perl package is being tested outside the repository; the gate has no new failure.
 Standalone Perl tests and WebAssembly fixture replay passed. Python lint passed; pyo3 and wheel checks are running next.
 Pyo3 formatting, Clippy, and both Rust unit tests passed. The editable pyo3 build succeeded; the release wheel build and replay checks continue.
+Wheel checks passed (4 tests), followed by all 116 Python package tests. MATLAB/Octave and R passed. The gate has reached Fortran and Excel checks.
+Fortran fixture replay passed all 1,853 rows. All 15 Excel tests and its build passed. The gate is finishing the Windows XLL checks.
+Final: tools/gate.sh exited 0 with last line GATE GREEN, using XDG_CACHE_HOME under target and process-local /usr/bin/git selection. All five platform contract tests and 17 focused Rust tests passed. The implementation was already complete on the supplied base; only this required worker record was written.
