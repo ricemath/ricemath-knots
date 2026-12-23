@@ -18,6 +18,9 @@ def test_each_language_page_intro_anchor_has_a_heading():
             re.sub(r"[^a-z0-9 -]", "", title.strip("`").lower().replace("_", "-"))
             .replace(" ", "-")
             for title in headings
+        } | {
+            re.sub(r"[^a-z0-9 _-]", "", title.strip("`").lower()).replace(" ", "-")
+            for title in headings
         }
         links = re.findall(r"\]\(#([^)]*)\)", intro)
         assert links, f"{name}: introduction has no in-page links"
