@@ -3,18 +3,17 @@
 **Languages:** [Rust](https://github.com/ricemath/ricemath-knots/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-knots/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-knots/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-knots/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-knots/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-knots/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-knots/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-knots/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-knots/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-knots/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-knots/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
-
 This library tells you facts about [knots](https://en.wikipedia.org/wiki/Knot_theory) and [braids](https://en.wikipedia.org/wiki/Braid_group). You give it a flat drawing of a knot as a list of crossings, and it gives back exact whole numbers and [polynomials](https://en.wikipedia.org/wiki/Polynomial) that tell one knot from another.
 
 **What you can do with it:**
 
-- Count the separate loops of a drawing and its twist: [Component_Count](#component-count), [Writhe](#writhe) and [Linking_Number](#linking-number).
-- Turn a braid into the drawing of its closed loop with [Braid_Closure](#braid-closure), then ask the questions below about it.
-- Tell two knots apart with a knot [invariant](https://en.wikipedia.org/wiki/Knot_invariant): [Alexander_Polynomial](#alexander-polynomial), [conway_polynomial](#conway-polynomial), [Homfly_Polynomial](#homfly-polynomial) or [Knot_Determinant](#knot-determinant).
-- Prove that a loop is really knotted, with the colouring tests [Is_Tricolorable](#is-tricolorable) and [Fox_Coloring_Count](#fox-coloring-count).
-- Check if two <abbr title="A list of numbers. Each number says which two neighbouring strands cross, and in which way.">braid words</abbr> give the same braid, and sort braids: [is_tricolorable](#is-tricolorable), [mirror](#mirror) and [kink_count](#kink-count).
-- Make a drawing simpler or flip it: [Remove_Kinks](#remove-kinks) and [Mirror](#mirror).
-- Find the least number of strands that a braid for the knot needs: [Braid_Index_Lower_Bound](#braid-index-lower-bound).
+- Count the separate loops of a drawing and its twist: [Component_Count](#component_count), [Writhe](#writhe) and [Linking_Number](#linking_number).
+- Turn a braid into the drawing of its closed loop with [Braid_Closure](#braid_closure), then ask the questions below about it.
+- Tell two knots apart with a knot [invariant](https://en.wikipedia.org/wiki/Knot_invariant): [Alexander_Polynomial](#alexander_polynomial), [Jones_Polynomial](#functions-that-ada-does-not-have-yet), [Homfly_Polynomial](#homfly_polynomial) or [Knot_Determinant](#knot_determinant).
+- Prove that a loop is really knotted, with the colouring tests [Is_Tricolorable](#is_tricolorable) and [Fox_Coloring_Count](#fox_coloring_count).
+- Check if two <abbr title="A list of numbers. Each number says which two neighbouring strands cross, and in which way.">braid words</abbr> give the same braid, and sort braids: [Braids_Equal](#functions-that-ada-does-not-have-yet), [Handle_Reduce](#functions-that-ada-does-not-have-yet) and [Sigma_Compare](#functions-that-ada-does-not-have-yet).
+- Make a drawing simpler or flip it: [Remove_Kinks](#remove_kinks) and [Mirror](#mirror).
+- Find the least number of strands that a braid for the knot needs: [Braid_Index_Lower_Bound](#braid_index_lower_bound).
 
 **Who uses it:**
 

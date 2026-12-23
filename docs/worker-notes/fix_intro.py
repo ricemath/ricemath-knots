@@ -42,6 +42,12 @@ def convert(block: str, headings: list, page: str) -> tuple:
         hits = [h for h in headings if norm(h.replace("(", "").replace(")", "")) == norm(name)]
         if not hits:
             hits = [h for h in headings if norm(h).endswith(norm(name))]
+        if not hits and page == "docs/ada.md":
+            # Ada has not got this function yet: the name links to the page section that lists them.
+            title = "_".join(part.capitalize() for part in name.split("_"))
+            block = block.replace(f"[{name}](#{name})", f"[{title}](#functions-that-ada-does-not-have-yet)")
+            block = block.replace(f"`{name}`", f"`{title}`")
+            continue
         if not hits:
             problems.append(f"no heading for {name}")
             continue
