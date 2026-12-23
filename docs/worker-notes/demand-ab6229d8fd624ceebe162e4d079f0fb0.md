@@ -11,3 +11,4 @@ The second gate run uses a writable cache in target/platform-cache. Workflow and
 The cache override resolved staticcheck: staticcheck and golangci-lint passed with zero issues. The gate is now checking Go tests and the remaining bindings. No task source edits are needed so far.
 Go lint, race tests, benchmarks, and cross builds passed. The launcher git shim returned a corrupt 12 KB archive; /usr/bin/git returned a valid 461 KB archive with 53 entries. I will rerun the gate with a process-local function that selects /usr/bin/git, plus the writable cache.
 The gate is running with both environment corrections. These changes are process-local; inherited workflow files, provenance, and tests remain intact.
+The third gate run passed the repeated workflow, Rust, no_std, and C checks and reached Go lint/tests. I am keeping all retained task changes because revision 7 permits them.
