@@ -110,7 +110,7 @@ internal static unsafe partial class Native
     internal static partial int ErrorKind(int code);
 
     [LibraryImport(Lib, EntryPoint = "rm_knots_version")]
-    internal static partial IntPtr Version();
+    internal static partial byte* Version();
 
     [LibraryImport(Lib, EntryPoint = "rm_knots_alexander_polynomial")]
     internal static partial int Alexander(RmPd* pd, RmLaurent* o, RmDetail* d);
