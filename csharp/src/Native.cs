@@ -62,6 +62,11 @@ internal static unsafe partial class Native
         : OperatingSystem.IsMacOS() ? "libricemath_knots_capi.dylib"
         : "libricemath_knots_capi.so";
 
+    // The folder name of the package: linux-x64, osx-arm64, win-x64 and so on.
+    internal static string PortableRid =>
+        (OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux")
+        + "-" + RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant();
+
     private static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {
         if (name != Lib)
@@ -80,10 +85,10 @@ internal static unsafe partial class Native
             throw Missing($"the file {file} named by {Variable} cannot be loaded");
         }
 
-        string rid = RuntimeInformation.RuntimeIdentifier;
         string[] folders =
         {
-            Path.Combine(AppContext.BaseDirectory, "runtimes", rid, "native"),
+            Path.Combine(AppContext.BaseDirectory, "runtimes", PortableRid, "native"),
+            Path.Combine(AppContext.BaseDirectory, "runtimes", RuntimeInformation.RuntimeIdentifier, "native"),
             AppContext.BaseDirectory,
         };
         foreach (string folder in folders)

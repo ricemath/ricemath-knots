@@ -418,6 +418,94 @@ RICEMATH_KNOTS_LIB="$CS_LIB" dotnet target/csharp/example/Example.dll > target/c
 while IFS= read -r line; do
   grep -qxF -- "$line" csharp/README.md || fail "csharp/README.md does not show the example output line: $line"
 done < target/csharp/example.out
+step "C#: dotnet pack for this platform, then the replay from the package folder only (no library variable)"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) CS_RID=linux-x64 ;;
+  Linux-aarch64) CS_RID=linux-arm64 ;;
+  Darwin-x86_64) CS_RID=osx-x64 ;;
+  Darwin-arm64) CS_RID=osx-arm64 ;;
+  *) fail "no NuGet runtime folder for this platform" ;;
+esac
+CS_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+rm -rf target/csharp-pack
+mkdir -p "target/csharp-pack/stage/runtimes/$CS_RID/native" target/csharp-pack/pkg target/csharp-pack/consumer
+cp "$CS_LIB" "target/csharp-pack/stage/runtimes/$CS_RID/native/"
+dotnet restore csharp/src/RiceMath.Knots.csproj --configfile target/csharp/nuget.config --packages target/csharp/packages
+dotnet pack csharp/src/RiceMath.Knots.csproj -c Release --no-restore -warnaserror -p:NativeStage="$PWD/target/csharp-pack/stage" -o target/csharp-pack/pkg
+CS_PKG="target/csharp-pack/pkg/RiceMath.Knots.$CS_VERSION.nupkg"
+test -f "$CS_PKG" || fail "dotnet pack did not make $CS_PKG (the package version must be the Cargo.toml version $CS_VERSION)"
+python3 -I - "$CS_PKG" "$CS_VERSION" "$CS_RID" <<'NUPKGCHECK'
+import re
+import sys
+import zipfile
+
+package, version, rid = sys.argv[1:4]
+archive = zipfile.ZipFile(package)
+names = archive.namelist()
+nuspec = archive.read("RiceMath.Knots.nuspec").decode()
+errors = []
+for tag in ("id", "version", "description", "projectUrl", "readme"):
+    if not re.search(rf"<{tag}>[^<]+</{tag}>", nuspec):
+        errors.append(f"nuspec lacks {tag}")
+if "<license type=\"expression\">MIT OR Apache-2.0</license>" not in nuspec:
+    errors.append("nuspec lacks the licence expression MIT OR Apache-2.0")
+if not re.search(r"<repository [^>]*url=\"[^\"]+\"", nuspec):
+    errors.append("nuspec lacks the repository url")
+if f"<version>{version}</version>" not in nuspec:
+    errors.append(f"nuspec version is not the Cargo.toml version {version}")
+if "<dependency " in nuspec:
+    errors.append("nuspec names a dependency")
+if "README.md" not in names:
+    errors.append("package lacks README.md")
+if not any(n.startswith(f"runtimes/{rid}/native/") for n in names):
+    errors.append(f"package lacks runtimes/{rid}/native/")
+if not any(n.endswith("RiceMath.Knots.xml") for n in names):
+    errors.append("package lacks the XML documentation")
+if errors:
+    print("\n".join(errors), file=sys.stderr)
+    sys.exit(1)
+NUPKGCHECK
+mkdir -p target/csharp-pack/consumer
+cp csharp/tests/Program.cs target/csharp-pack/consumer/Program.cs
+cat > target/csharp-pack/consumer/Consumer.csproj <<CONSUMER
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AssemblyName>Consumer</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="RiceMath.Knots" Version="$CS_VERSION" />
+  </ItemGroup>
+</Project>
+CONSUMER
+printf '<configuration><packageSources><clear /><add key="local" value="%s" /></packageSources></configuration>\n' "$PWD/target/csharp-pack/pkg" > target/csharp-pack/nuget.config
+dotnet restore target/csharp-pack/consumer/Consumer.csproj --configfile target/csharp-pack/nuget.config --packages target/csharp-pack/packages
+dotnet build target/csharp-pack/consumer/Consumer.csproj -c Release --no-restore -warnaserror -o target/csharp-pack/consumer-out
+(unset RICEMATH_KNOTS_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH; dotnet target/csharp-pack/consumer-out/Consumer.dll "$PWD")
+
+step "C#: nuget.yml publishes only on v* tags from the environment nuget, with pinned actions"
+python3 -I - <<'NUGETCHECK'
+import re
+import sys
+
+workflow = open(".github/workflows/nuget.yml").read()
+errors = []
+if "tags: ['v*']" not in workflow or "environment: nuget" not in workflow:
+    errors.append("nuget.yml must publish on v* tags from the environment nuget")
+if re.search(r"^\s*(?:-\s+)?uses:\s*ricemath/", workflow, re.M):
+    errors.append("nuget.yml must not use a workflow of another repository")
+for number, line in enumerate(workflow.splitlines(), 1):
+    m = re.match(r"^\s*(?:-\s+)?uses:\s*(\S+)", line)
+    if m and not re.search(r"@[0-9a-f]{40}$", m.group(1)):
+        errors.append(f"nuget.yml:{number}: action is not pinned to a full commit id")
+if errors:
+    print("\n".join(errors), file=sys.stderr)
+    sys.exit(1)
+NUGETCHECK
 # CSHARP STEPS END
 
 # JAVA STEPS BEGIN
