@@ -14,7 +14,7 @@ const jsDir = fileURLToPath(new URL('../js/', import.meta.url));
 const readme = readFileSync(join(jsDir, 'README.md'), 'utf8');
 
 const SECTIONS = [
-  '# @ricemath/knots, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions', '## Errors',
+  '# @ricemath/knots, for JavaScript and TypeScript', '## In plain words', '## Install', '## Quick start', '## Functions', '## Errors',
   '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes',
 ];
 

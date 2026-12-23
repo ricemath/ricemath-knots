@@ -34,6 +34,7 @@ def test_readme_sections() -> None:
     """Given the readme, the title and the sections are in the required order."""
     assert README.startswith("# pyrmathknots\n\n**Languages:**")
     assert re.findall(r"^## (.+)$", README, re.MULTILINE) == [
+        "In plain words",
         "Install",
         "Quick start",
         "Functions",
