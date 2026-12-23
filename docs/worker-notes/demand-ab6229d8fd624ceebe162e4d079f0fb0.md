@@ -16,3 +16,4 @@ The archive step, standalone Go module, Java tests, and Ada checks passed. The g
 Perl syntax, documentation, lint, and formatting checks passed. The existing Perl fixture suites are still running; there is no new failure to fix.
 The gate is still in the existing Perl fixture suites. Completed suites pass, and no workflow or portability regression has appeared.
 All 2,982 repository Perl tests passed. The standalone Perl package is being tested outside the repository; the gate has no new failure.
+Standalone Perl tests and WebAssembly fixture replay passed. Python lint passed; pyo3 and wheel checks are running next.
