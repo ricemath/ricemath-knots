@@ -119,6 +119,9 @@ fn reduce_pair(x: &[i8], y: &[i8]) -> Result<([i8; MAX_WORK_LETTERS], usize), Er
     Ok((buf, n))
 }
 
+/// Makes a braid word shorter without a change of the braid. You need it when you want a
+/// simpler word.
+///
 /// The reduced word of `b` by Dehornoy handle reduction (the handle that ends first).
 ///
 /// The result has the strands of `b`.
@@ -146,6 +149,13 @@ fn reduce_pair(x: &[i8], y: &[i8]) -> Result<([i8; MAX_WORK_LETTERS], usize), Er
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// [`is_trivial_braid`], [`braids_equal`] and
+/// [`sigma_compare`] all call this reduction. Call it yourself when you
+/// want to see the short word. Build the input with [`BraidWord::new`](crate::BraidWord::new).
+/// Read more on Wikipedia: [Dehornoy order](https://en.wikipedia.org/wiki/Dehornoy_order).
+///
 /// # See also
 ///
 /// [`is_trivial_braid`] checks identity without returning a word;
@@ -161,6 +171,9 @@ pub fn handle_reduce(b: &BraidWord) -> Result<BraidWord, Error> {
     BraidWord::new(b.strands(), word)
 }
 
+/// Tells you if a braid does nothing, so that it is the same as no crossings at all. You need
+/// it to test a long word.
+///
 /// True when the reduced word of `b` is empty.
 ///
 /// # Usage
@@ -185,6 +198,12 @@ pub fn handle_reduce(b: &BraidWord) -> Result<BraidWord, Error> {
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// It uses [`handle_reduce`]. To compare two words, use
+/// [`braids_equal`]. To order two braids, use
+/// [`sigma_compare`].
+///
 /// # See also
 ///
 /// [`handle_reduce`] returns a reduced word; [`BraidWord::is_empty`] checks stored length.
@@ -201,6 +220,9 @@ fn quotient(a: &BraidWord, b: &BraidWord) -> Result<([i8; MAX_WORK_LETTERS], usi
     reduce_pair(a.inverse().letters(), b.letters())
 }
 
+/// Tells you if two braid words give the same braid, even when they look different. You need it
+/// to compare two words.
+///
 /// True when `a` and `b` are the same braid: the reduced word of `a^-1 b` is empty.
 ///
 /// # Usage
@@ -227,6 +249,13 @@ fn quotient(a: &BraidWord, b: &BraidWord) -> Result<([i8; MAX_WORK_LETTERS], usi
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// It builds on [`handle_reduce`] and the same test as
+/// [`is_trivial_braid`]. [`sigma_compare`] goes
+/// one step further and tells you which braid is smaller. Read more on Wikipedia: [Braid
+/// group](https://en.wikipedia.org/wiki/Braid_group).
+///
 /// # See also
 ///
 /// [`sigma_compare`] orders the elements; [`is_trivial_braid`] compares with identity.
@@ -235,6 +264,8 @@ pub fn braids_equal(a: &BraidWord, b: &BraidWord) -> Result<bool, Error> {
     Ok(n == 0)
 }
 
+/// Tells you which of two braids is smaller in the Dehornoy order. You need it to sort braids.
+///
 /// The Dehornoy order of `a` and `b`: `Less` when the reduced `a^-1 b` has positive letters
 /// of smallest index, `Greater` when negative, `Equal` when it is empty.
 ///
@@ -262,6 +293,12 @@ pub fn braids_equal(a: &BraidWord, b: &BraidWord) -> Result<bool, Error> {
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// It uses [`handle_reduce`]. Use [`braids_equal`]
+/// when you only need a yes or no. Both words need the same strand count. Read more on
+/// Wikipedia: [Dehornoy order](https://en.wikipedia.org/wiki/Dehornoy_order).
+///
 /// # See also
 ///
 /// [`braids_equal`] checks equality only; [`handle_reduce`] exposes a reduced word.
@@ -279,6 +316,9 @@ pub fn sigma_compare(a: &BraidWord, b: &BraidWord) -> Result<Ordering, Error> {
     })
 }
 
+/// Gives you the Burau matrix of a braid: a table of polynomials that describes the braid. You
+/// need it for algebra work on braids.
+///
 /// The unreduced Burau matrix over the Laurent polynomials in `t`.
 ///
 /// # Usage
@@ -304,6 +344,14 @@ pub fn sigma_compare(a: &BraidWord, b: &BraidWord) -> Result<Ordering, Error> {
 /// assert_eq!(out[0].coefficients(), &[1, -1]);
 /// # Ok::<(), ricemath_knots::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// It works on a [`BraidWord::new`](crate::BraidWord::new) and does not need a diagram. Each
+/// entry is a Laurent polynomial, the same type as the output of
+/// [`alexander_polynomial`](crate::alexander_polynomial). To test if two words give the same
+/// braid, use [`braids_equal`]. Read more on Wikipedia: [Burau
+/// representation](https://en.wikipedia.org/wiki/Burau_representation).
 ///
 /// # See also
 ///

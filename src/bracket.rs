@@ -134,6 +134,9 @@ fn two_strand_bracket(pd: &PdCode) -> Result<Option<LaurentPoly>, Error> {
     Ok(Some(identity.checked_mul(&delta)?.checked_add(&joined)?))
 }
 
+/// Gives you the Kauffman bracket, a raw formula that you make from the diagram. You need it as
+/// the first step of the Jones polynomial.
+///
 /// The Kauffman bracket in `A`, with one circle equal to 1 and
 /// `delta = -A^2 - A^-2`, computed by the smoothing state sum.
 /// The input must have at most [`MAX_BRACKET_CROSSINGS`] crossings.
@@ -159,6 +162,15 @@ fn two_strand_bracket(pd: &PdCode) -> Result<Option<LaurentPoly>, Error> {
 ///     Ok(())
 /// }
 /// ```
+///
+/// # How it fits
+///
+/// Call [`jones_polynomial`] when you want the invariant: it
+/// multiplies this result by a factor that uses the [`writhe`](crate::writhe).
+/// [`all_a_state_circles`] and
+/// [`all_b_state_circles`] give the loop counts of the two extreme
+/// states. Read more on Wikipedia: [Bracket
+/// polynomial](https://en.wikipedia.org/wiki/Bracket_polynomial).
 ///
 /// # See also
 ///
@@ -205,6 +217,9 @@ pub fn kauffman_bracket(pd: &PdCode) -> Result<LaurentPoly, Error> {
     Ok(out)
 }
 
+/// Gives you the Jones polynomial, a well known knot formula. You need it to tell a knot from
+/// its mirror image, and to tell many knots apart.
+///
 /// The Jones polynomial in `s = t^(1/2)`, obtained from the bracket by
 /// `V = (-A^3)^(-w) <D>` and `A^k = s^(-k/2)`.
 /// The input must have at most [`MAX_BRACKET_CROSSINGS`] crossings.
@@ -232,6 +247,13 @@ pub fn kauffman_bracket(pd: &PdCode) -> Result<LaurentPoly, Error> {
 ///     Ok(())
 /// }
 /// ```
+///
+/// # How it fits
+///
+/// It calls [`kauffman_bracket`] and [`writhe`](crate::writhe). For a
+/// stronger two-letter invariant, use [`homfly_polynomial`](crate::homfly_polynomial).
+/// [`alexander_polynomial`](crate::alexander_polynomial) needs much less work. Read more on
+/// Wikipedia: [Jones polynomial](https://en.wikipedia.org/wiki/Jones_polynomial).
 ///
 /// # See also
 ///
@@ -289,6 +311,9 @@ fn extreme_state(pd: &PdCode, all_a: bool) -> (usize, bool) {
     (circles.max(1), adequate)
 }
 
+/// Tells you how many circles you get when you smooth every crossing the A way. You need it for
+/// the adequacy tests and for the width of the bracket.
+///
 /// Counts circles after the A-smoothing `(a, b), (c, d)` at every crossing.
 /// # Usage
 /// Accepts all valid diagrams (up to 64 crossings); the empty unknot has one circle.
@@ -297,6 +322,14 @@ fn extreme_state(pd: &PdCode, all_a: bool) -> (usize, bool) {
 /// use ricemath_knots::{PdCode, bracket::all_a_state_circles};
 /// assert_eq!(all_a_state_circles(&PdCode::unknot()), 1);
 /// ```
+/// # How it fits
+///
+/// [`is_plus_adequate`] uses this smoothing.
+/// [`all_b_state_circles`] is the other end of the sum.
+/// [`kauffman_bracket`] sums over every state, not only these two.
+/// Read more on Wikipedia: [Bracket
+/// polynomial](https://en.wikipedia.org/wiki/Bracket_polynomial).
+///
 /// # See also
 /// [`all_b_state_circles`], [`is_plus_adequate`], [`kauffman_bracket`].
 #[must_use]
@@ -304,6 +337,9 @@ pub fn all_a_state_circles(pd: &PdCode) -> usize {
     extreme_state(pd, true).0
 }
 
+/// Tells you how many circles you get when you smooth every crossing the B way. You need it
+/// together with `all_a_state_circles`.
+///
 /// Counts circles after the B-smoothing `(a, d), (b, c)` at every crossing.
 /// # Usage
 /// Accepts all valid diagrams (up to 64 crossings); the empty unknot has one circle.
@@ -312,6 +348,11 @@ pub fn all_a_state_circles(pd: &PdCode) -> usize {
 /// use ricemath_knots::{PdCode, bracket::all_b_state_circles};
 /// assert_eq!(all_b_state_circles(&PdCode::unknot()), 1);
 /// ```
+/// # How it fits
+///
+/// Use it together with [`all_a_state_circles`].
+/// [`is_minus_adequate`] uses this smoothing.
+///
 /// # See also
 /// [`all_a_state_circles`], [`is_minus_adequate`], [`kauffman_bracket`].
 #[must_use]
@@ -319,6 +360,9 @@ pub fn all_b_state_circles(pd: &PdCode) -> usize {
     extreme_state(pd, false).0
 }
 
+/// Tells you if a diagram passes the plus adequacy test. A diagram that passes it shows its
+/// crossing count in the Jones polynomial. You need it to know how good a diagram is.
+///
 /// Tests whether the two A-smoothing arcs lie on distinct circles at every crossing.
 /// # Usage
 /// Accepts all valid diagrams: `a` and `c` must have distinct all-A roots.
@@ -327,6 +371,12 @@ pub fn all_b_state_circles(pd: &PdCode) -> usize {
 /// use ricemath_knots::{PdCode, bracket::is_plus_adequate};
 /// assert!(is_plus_adequate(&PdCode::unknot()));
 /// ```
+/// # How it fits
+///
+/// Call it together with [`is_minus_adequate`].
+/// [`all_a_state_circles`] gives the circle count of the same
+/// state. See [`kauffman_bracket`] for the state sum.
+///
 /// # See also
 /// [`all_a_state_circles`], [`is_minus_adequate`], [`kauffman_bracket`].
 #[must_use]
@@ -334,6 +384,9 @@ pub fn is_plus_adequate(pd: &PdCode) -> bool {
     extreme_state(pd, true).1
 }
 
+/// Tells you if a diagram passes the minus adequacy test. It is the same test with the other
+/// smoothing. You need it together with `is_plus_adequate`.
+///
 /// Tests whether the two B-smoothing arcs lie on distinct circles at every crossing.
 /// # Usage
 /// Accepts all valid diagrams: `a` and `b` must have distinct all-B roots.
@@ -342,6 +395,12 @@ pub fn is_plus_adequate(pd: &PdCode) -> bool {
 /// use ricemath_knots::{PdCode, bracket::is_minus_adequate};
 /// assert!(is_minus_adequate(&PdCode::unknot()));
 /// ```
+/// # How it fits
+///
+/// Use it with [`is_plus_adequate`].
+/// [`all_b_state_circles`] gives the circle count of the all-B
+/// state.
+///
 /// # See also
 /// [`all_b_state_circles`], [`is_plus_adequate`], [`kauffman_bracket`].
 #[must_use]

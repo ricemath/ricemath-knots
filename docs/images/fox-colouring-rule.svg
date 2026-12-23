@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320" width="560" height="320" role="img" font-family="sans-serif">
+<title>The Fox colouring rule at one crossing</title>
+<desc>One crossing with three arcs. The under strand is cut by the over strand into two arcs, labelled x and z. The over arc is labelled y. The rule at the crossing is 2y = x + z modulo n. Illustration, not to scale.</desc>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+</defs>
+<rect width="560" height="320" rx="8" fill="#f7f7f2"/>
+<path d="M190,226 L190,164" stroke="#222" stroke-width="6" fill="none"/>
+<path d="M190,136 L190,74" stroke="#222" stroke-width="6" fill="none" marker-end="url(#arr)"/>
+<path d="M50,150 L320,150" stroke="#1f6fa8" stroke-width="6" fill="none" marker-end="url(#arr)"/>
+<text x="212" y="212" font-size="15" text-anchor="start" font-weight="normal" fill="#222">x (under arc, in)</text>
+<text x="212" y="90" font-size="15" text-anchor="start" font-weight="normal" fill="#222">z (under arc, out)</text>
+<text x="52" y="136" font-size="15" text-anchor="start" font-weight="normal" fill="#222">y (over arc)</text>
+<text x="430" y="120" font-size="15" text-anchor="middle" font-weight="bold" fill="#222">Rule at each crossing:</text>
+<text x="430" y="150" font-size="20" text-anchor="middle" font-weight="bold" fill="#222">2y = x + z</text>
+<text x="430" y="176" font-size="15" text-anchor="middle" font-weight="normal" fill="#222">(modulo n)</text>
+<text x="280.0" y="262" font-size="14" text-anchor="middle" font-weight="normal" fill="#222">Give every arc a number so that this rule holds at every crossing.</text>
+<text x="280.0" y="284" font-size="14" text-anchor="middle" font-weight="normal" fill="#222">fox_coloring_count counts the ways to do it.</text>
+<text x="280.0" y="306" font-size="13" text-anchor="middle" font-weight="normal" fill="#444">Blue: over arc. Black: under arcs. Illustration, not to scale.</text>
+</svg>
