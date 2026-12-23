@@ -7,13 +7,13 @@ This library tells you facts about [knots](https://en.wikipedia.org/wiki/Knot_th
 
 **What you can do with it:**
 
-- Count the separate loops of a drawing and its twist: [component_count](#component_count), [writhe](#writhe) and [linking_number](#linking_number).
-- Turn a braid into the drawing of its closed loop with [braid_closure](#braid_closure), then ask the questions below about it.
-- Tell two knots apart with a knot [invariant](https://en.wikipedia.org/wiki/Knot_invariant): [alexander_polynomial](#alexander_polynomial), [jones_polynomial](#jones_polynomial), [homfly_polynomial](#homfly_polynomial) or [knot_determinant](#knot_determinant).
-- Prove that a loop is really knotted, with the colouring tests [is_tricolorable](#is_tricolorable) and [fox_coloring_count](#fox_coloring_count).
-- Check if two <abbr title="A list of numbers. Each number says which two neighbouring strands cross, and in which way.">braid words</abbr> give the same braid, and sort braids: [braids_equal](#braids_equal), [handle_reduce](#handle_reduce) and [sigma_compare](#sigma_compare).
-- Make a drawing simpler or flip it: [remove_kinks](#remove_kinks) and [mirror](#mirror).
-- Find the least number of strands that a braid for the knot needs: [braid_index_lower_bound](#braid_index_lower_bound).
+- Count the separate loops of a drawing and its twist: [rm_knots_component_count](#component_count), [rm_knots_writhe](#writhe) and [rm_knots_linking_number](#linking_number).
+- Turn a braid into the drawing of its closed loop with [rm_knots_braid_closure](#braid_closure), then ask the questions below about it.
+- Tell two knots apart with a knot [invariant](https://en.wikipedia.org/wiki/Knot_invariant): [rm_knots_alexander_polynomial](#alexander_polynomial), [rm_knots_jones_polynomial](#jones_polynomial), [rm_knots_homfly_polynomial](#homfly_polynomial) or [rm_knots_knot_determinant](#knot_determinant).
+- Prove that a loop is really knotted, with the colouring tests [rm_knots_is_tricolorable](#is_tricolorable) and [rm_knots_fox_coloring_count](#fox_coloring_count).
+- Check if two <abbr title="A list of numbers. Each number says which two neighbouring strands cross, and in which way.">braid words</abbr> give the same braid, and sort braids: [rm_knots_braids_equal](#braids_equal), [rm_knots_handle_reduce](#handle_reduce) and [rm_knots_sigma_compare](#sigma_compare).
+- Make a drawing simpler or flip it: [rm_knots_remove_kinks](#remove_kinks) and [rm_knots_mirror](#mirror).
+- Find the least number of strands that a braid for the knot needs: [rm_knots_braid_index_lower_bound](#braid_index_lower_bound).
 
 **Who uses it:**
 
@@ -37,9 +37,9 @@ This library tells you facts about [knots](https://en.wikipedia.org/wiki/Knot_th
 
 **A small example.** The list of crossings `[[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]]` is a drawing of a trefoil (the simplest knot, with three crossings). For this drawing the library gives:
 
-- `writhe`: 3.
-- `knot_determinant`: 3.
-- `alexander_polynomial`: `t^-1 - 1 + t`, stored as the coefficients 1, -1, 1.
+- `rm_knots_writhe`: 3.
+- `rm_knots_knot_determinant`: 3.
+- `rm_knots_alexander_polynomial`: `t^-1 - 1 + t`, stored as the coefficients 1, -1, 1.
 
 The plain loop (the unknot) has Alexander polynomial 1. So this loop is knotted.
 
