@@ -459,7 +459,7 @@ if len(licenses) != 2 or not any("MIT" in x for x in licenses) or not any("Apach
 if text(ns + "groupId") != "com.ricemath" or text(ns + "artifactId") != "ricemath-knots":
     errors.append("pom.xml names the wrong coordinates")
 if root.find(ns + "dependencies") is not None:
-    errors.append("pom.xml must have no dependency")
+    errors.append("pom.xml names a dependency, and it must name none")
 cargo = re.search(r'^version = "([^"]*)"', open("Cargo.toml").read(), re.M).group(1)
 if text(ns + "version") != cargo:
     errors.append(f"pom.xml version {text(ns + 'version')} is not the Cargo.toml version {cargo}")
