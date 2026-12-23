@@ -48,3 +48,4 @@ locator is `missing` for every row, because no locator was read.
 | sympy 1.14.0 (BSD-3-Clause), generator value source only | routes S and X of `tools/oracle/gen_fixtures.py`; documentation only | none |
 
 Licence of the crate: **MIT OR Apache-2.0**, as declared in `Cargo.toml`. See `NOTICE` for third-party material.
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |

@@ -12,7 +12,7 @@ fn read(rel: &str) -> String {
 fn problems(text: &str) -> Vec<String> {
     let mut bad = Vec::new();
     for needle in [
-        "tags: [\"v*\", \"c-v*\"]",
+        "tags: ['v*', 'c-v*']",
         "workflow_dispatch:",
         "SHA256SUMS.txt",
         "x86_64-unknown-linux-gnu",
