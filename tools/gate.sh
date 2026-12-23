@@ -411,6 +411,13 @@ dotnet build csharp/tests/Tests.csproj -c Release --no-restore -warnaserror -o t
 dotnet format csharp/tests/Tests.csproj --verify-no-changes --no-restore
 dotnet format csharp/src/RiceMath.Knots.csproj --verify-no-changes --no-restore
 RICEMATH_KNOTS_LIB="$CS_LIB" dotnet target/csharp/tests/RiceMath.Knots.Tests.dll "$PWD"
+dotnet restore csharp/examples/Example.csproj --configfile target/csharp/nuget.config --packages target/csharp/packages
+dotnet build csharp/examples/Example.csproj -c Release --no-restore -warnaserror -o target/csharp/example
+dotnet format csharp/examples/Example.csproj --verify-no-changes --no-restore
+RICEMATH_KNOTS_LIB="$CS_LIB" dotnet target/csharp/example/Example.dll > target/csharp/example.out
+while IFS= read -r line; do
+  grep -qxF -- "$line" csharp/README.md || fail "csharp/README.md does not show the example output line: $line"
+done < target/csharp/example.out
 # CSHARP STEPS END
 
 # JAVA STEPS BEGIN
