@@ -418,6 +418,64 @@ for t in Coverage Replay Error Threads; do
 done
 $JAVA_RUN -cp target/java/classes:target/java/test-classes com.ricemath.knots.DocsTest target/java/example.out
 javadoc -Xdoclint:all -Werror -quiet --release 22 -d target/java/doc java/src/main/java/com/ricemath/knots/*.java
+$JAVA_RUN -cp target/java/classes:target/java/test-classes com.ricemath.knots.LoaderTest
+
+step "Java: the jar for this platform, the replay from the jar with no library property and no library path"
+case "$(uname -s)" in Linux) JAVA_OS=linux ;; Darwin) JAVA_OS=macos ;; *) JAVA_OS=windows ;; esac
+case "$(uname -m)" in x86_64|amd64) JAVA_ARCH=x86_64 ;; *) JAVA_ARCH=aarch64 ;; esac
+JAVA_PLATFORM="$JAVA_OS-$JAVA_ARCH"
+rm -rf target/java/jar-root target/java/jar-test
+mkdir -p "target/java/jar-root/native/$JAVA_PLATFORM" target/java/jar-test
+cp -R target/java/classes/. target/java/jar-root/
+cp "$JAVA_LIB" "target/java/jar-root/native/$JAVA_PLATFORM/$(basename "$JAVA_LIB")"
+jar --create --file target/java/ricemath-knots.jar -C target/java/jar-root .
+(
+  unset RICEMATH_KNOTS_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+  for t in Coverage Replay Error Threads Loader; do
+    java --enable-native-access=ALL-UNNAMED -cp "target/java/ricemath-knots.jar:target/java/test-classes" \
+      "com.ricemath.knots.${t}Test" > /dev/null
+  done
+)
+
+step "Java: pom.xml is well formed, has the Maven Central fields and the version of Cargo.toml; maven.yml publishes only on v* tags"
+python3 -I - <<'POMCHECK'
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+ns = "{http://maven.apache.org/POM/4.0.0}"
+root = ET.parse("java/pom.xml").getroot()
+def text(path):
+    node = root.find(path)
+    return (node.text or "").strip() if node is not None else ""
+errors = []
+for field in ("groupId", "artifactId", "version", "name", "description", "url",
+              "scm/url", "scm/connection", "developers/developer/name"):
+    if not text("/".join(ns + part for part in field.split("/"))):
+        errors.append("pom.xml lacks " + field)
+licenses = [(n.text or "") for n in root.findall(f"{ns}licenses/{ns}license/{ns}name")]
+if len(licenses) != 2 or not any("MIT" in x for x in licenses) or not any("Apache" in x for x in licenses):
+    errors.append("pom.xml needs the MIT and Apache-2.0 licences")
+if text(ns + "groupId") != "com.ricemath" or text(ns + "artifactId") != "ricemath-knots":
+    errors.append("pom.xml names the wrong coordinates")
+if root.find(ns + "dependencies") is not None:
+    errors.append("pom.xml names a dependency, and it must name none")
+cargo = re.search(r'^version = "([^"]*)"', open("Cargo.toml").read(), re.M).group(1)
+if text(ns + "version") != cargo:
+    errors.append(f"pom.xml version {text(ns + 'version')} is not the Cargo.toml version {cargo}")
+workflow = open(".github/workflows/maven.yml").read()
+if "tags: ['v*']" not in workflow or "environment: maven-central" not in workflow:
+    errors.append("maven.yml must publish on v* tags from the environment maven-central")
+if re.search(r"^\s*(?:-\s+)?uses:\s*ricemath/", workflow, re.M):
+    errors.append("maven.yml must not use a workflow of another repository")
+for number, line in enumerate(workflow.splitlines(), 1):
+    m = re.match(r"^\s*(?:-\s+)?uses:\s*(\S+)", line)
+    if m and not re.search(r"@[0-9a-f]{40}$", m.group(1)):
+        errors.append(f"maven.yml:{number}: action is not pinned to a full commit id")
+if errors:
+    print("\n".join(errors), file=sys.stderr)
+    sys.exit(1)
+POMCHECK
 # JAVA STEPS END
 
 # ADA STEPS BEGIN
