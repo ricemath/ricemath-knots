@@ -4,10 +4,13 @@
 
 ## In plain words
 
-`ricemath_knots` is the Ada version of the `ricemath-knots` library. It answers questions about knots and links with exact whole numbers. You give a list of crossings or a braid word. The library returns numbers and polynomials (called invariants) that stay the same for the same knot.
+Take a piece of string. Tie a knot in it. Join the two ends. You now have a closed loop with a knot in it.
 
-It uses no outside package. It works in the Ada 2022 language. Each result is exact, so it has no rounding error.
+You often need to answer a question about such a loop. Is it really knotted, or can you untie it without a cut? Are two loops the same knot?
 
+This library answers such questions with exact whole numbers. You describe the loop as a list of crossings. The library returns numbers and formulas (called invariants) that stay the same for the same knot.
+
+Mathematicians, students and software authors use it. A person who studies DNA loops or tangled ropes can use it too. For example: you give the list of crossings of a loop that looks like a trefoil (the simplest knot, with three crossings). The Jones polynomial tells you that the loop is not the plain loop.
 ## Install
 
 With Alire, add the library to your crate:

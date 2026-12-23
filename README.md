@@ -10,8 +10,6 @@ This library answers such questions with exact whole numbers. You describe the l
 
 Mathematicians, students and software authors use it. A person who studies DNA loops or tangled ropes can use it too. For example: you give the list of crossings of a loop that looks like a trefoil (the simplest knot, with three crossings). The Jones polynomial tells you that the loop is not the plain loop.
 
-This crate is the Rust version of the library. It has no dependency, no `unsafe` code and no memory allocation. It works without the Rust standard library (`no_std`). It has no `f32` or `f64` function: all work uses checked integer arithmetic, so an overflow gives an error and never a wrong value. The crate has no knot table data: every value comes from a diagram that you give.
-
 ## Install
 
 ### Ada

@@ -10,8 +10,6 @@ This library answers such questions with exact whole numbers. You describe the l
 
 Mathematicians, students and software authors use it. A person who studies DNA loops or tangled ropes can use it too. For example: you give the list of crossings of a loop that looks like a trefoil (the simplest knot, with three crossings). The Jones polynomial tells you that the loop is not the plain loop.
 
-The Go package `knots` has this library. It uses only the Go standard library. It has 31 functions, and the types that they need.
-
 ## Install
 
 Go has no release of this package today. `go get` does not work yet. Build it from a checkout of the repository:

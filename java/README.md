@@ -8,7 +8,7 @@ You often need to answer a question about such a loop. Is it really knotted, or 
 
 This library answers such questions with exact whole numbers. You describe the loop as a list of crossings. The library returns numbers and formulas (called invariants) that stay the same for the same knot.
 
-The Java package is `com.ricemath.knots`. It calls the C library of this project through the Foreign Function and Memory API. It has no other part and needs no other package.
+Mathematicians, students and software authors use it. A person who studies DNA loops or tangled ropes can use it too. For example: you give the list of crossings of a loop that looks like a trefoil (the simplest knot, with three crossings). The Jones polynomial tells you that the loop is not the plain loop.
 
 ## Install
 
