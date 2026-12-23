@@ -6,6 +6,9 @@ use crate::braid::{BraidWord, MAX_STRANDS};
 use crate::error::{Error, invalid};
 use crate::pd::{MAX_CROSSINGS, PdCode, Roles};
 
+/// Turns a braid into the diagram of its closed loop. You need it when you have a braid and
+/// want a knot invariant.
+///
 /// The closure of the braid word `b` as a PD code (design point C6 of `PLAN.md`).
 ///
 /// The strands go up. Before the first letter the strand at position `p` (from 1) is on the
@@ -38,6 +41,14 @@ use crate::pd::{MAX_CROSSINGS, PdCode, Roles};
 ///     Ok(())
 /// }
 /// ```
+///
+/// # How it fits
+///
+/// Build the word with [`BraidWord::new`](crate::BraidWord::new), then call this function, then
+/// pass the diagram to the invariants such as [`jones_polynomial`](crate::jones_polynomial) or
+/// [`alexander_polynomial`](crate::alexander_polynomial). If you only need the writhe of the
+/// closure, [`exponent_sum`] is enough. Read more on Wikipedia: [Braid
+/// group](https://en.wikipedia.org/wiki/Braid_group).
 ///
 /// # See also
 ///
@@ -111,6 +122,9 @@ pub fn braid_closure(b: &BraidWord) -> Result<PdCode, Error> {
     PdCode::from_oriented(roles)
 }
 
+/// Tells you the number of positive letters minus the number of negative letters of a braid
+/// word. You need it as a quick check of a braid.
+///
 /// The exponent sum: the number of positive letters less the number of negative letters (the
 /// writhe of the closure).
 ///
@@ -128,6 +142,12 @@ pub fn braid_closure(b: &BraidWord) -> Result<PdCode, Error> {
 /// let b = BraidWord::new(3, &[1, -2, 1, -2]).unwrap();
 /// assert_eq!(exponent_sum(&b), 0);
 /// ```
+///
+/// # How it fits
+///
+/// It is the cheap alternative to calling [`braid_closure`] and then
+/// [`writhe`](crate::writhe). It also helps to check the output of
+/// [`handle_reduce`](crate::handle_reduce): the reduced word must have the same exponent sum.
 ///
 /// # See also
 ///

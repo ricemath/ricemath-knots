@@ -44,6 +44,9 @@ const PRIME_LIMIT: u32 = 1 << 16;
 /// The colouring matrix: 64 rows by 128 columns of `u16` (16384 bytes).
 type Matrix = [[u16; MAX_EDGES]; MAX_CROSSINGS];
 
+/// Tells you how many ways you can colour the edges with numbers modulo a prime so that the
+/// colour rule holds at each crossing. You need it to tell knots apart.
+///
 /// The number of Fox `p`-colourings of `pd`.
 ///
 /// An arc starts at each outgoing under edge and runs along the orientation until the next
@@ -76,6 +79,13 @@ type Matrix = [[u16; MAX_EDGES]; MAX_CROSSINGS];
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// [`is_tricolorable`] is the quick test for `p = 3`.
+/// [`fox_coloring_count_mod`] accepts a modulus that is not
+/// prime. [`is_fox_colorable`] answers yes or no. Read more on
+/// Wikipedia: [Fox n-coloring](https://en.wikipedia.org/wiki/Fox_n-coloring).
+///
 /// # See also
 ///
 /// [`is_tricolorable`] tests for a nonconstant 3-colouring without count overflow;
@@ -90,6 +100,9 @@ pub fn fox_coloring_count(pd: &PdCode, p: u32) -> Result<u128, Error> {
     checked_pow(p, exponent)
 }
 
+/// Tells you if a diagram can be coloured with three colours and at least two different
+/// colours. You need it to prove that a knot is not the unknot.
+///
 /// Whether `pd` is tricolourable.
 ///
 /// True when a Fox 3-colouring uses more than one colour: the nullity of the colouring matrix
@@ -109,6 +122,12 @@ pub fn fox_coloring_count(pd: &PdCode, p: u32) -> Result<u128, Error> {
 /// use ricemath_knots::{PdCode, is_tricolorable};
 /// assert!(!is_tricolorable(&PdCode::unknot()));
 /// ```
+///
+/// # How it fits
+///
+/// It is the quick form of [`fox_coloring_count`] with `p = 3`, and
+/// of [`is_fox_colorable`] with `n = 3`. Read more on Wikipedia:
+/// [Tricolorability](https://en.wikipedia.org/wiki/Tricolorability).
 ///
 /// # See also
 ///
@@ -347,6 +366,9 @@ fn prime_below_limit(p: u32) -> bool {
     true
 }
 
+/// Tells you the same count for any modulus, not only a prime. You need it when you work modulo
+/// 4, 6 or 9.
+///
 /// The number of Fox colourings modulo `n`, including constant colourings.
 ///
 /// # Usage
@@ -368,6 +390,14 @@ fn prime_below_limit(p: u32) -> bool {
 /// # Ok::<(), ricemath_knots::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// For a prime `n`, it gives the same result as
+/// [`fox_coloring_count`].
+/// [`is_fox_colorable`] gives a yes or no and avoids a count that is
+/// too large. Read more on Wikipedia: [Chinese remainder
+/// theorem](https://en.wikipedia.org/wiki/Chinese_remainder_theorem).
+///
 /// # See also
 ///
 /// [`is_fox_colorable`] avoids count overflow; [`fox_coloring_count`] accepts primes.
@@ -375,6 +405,9 @@ pub fn fox_coloring_count_mod(pd: &PdCode, n: u32) -> Result<u128, Error> {
     coloring_mod(pd, n, true)
 }
 
+/// Tells you if a diagram has a colouring with at least two different colours modulo `n`. You
+/// need it for a quick yes or no.
+///
 /// Whether a Fox colouring modulo `n` uses more than one colour.
 ///
 /// # Usage
@@ -393,6 +426,11 @@ pub fn fox_coloring_count_mod(pd: &PdCode, n: u32) -> Result<u128, Error> {
 /// assert!(!is_fox_colorable(&PdCode::unknot(), 12)?);
 /// # Ok::<(), ricemath_knots::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// Use [`is_tricolorable`] for `n = 3`. Use
+/// [`fox_coloring_count_mod`] when you need the whole count.
 ///
 /// # See also
 ///

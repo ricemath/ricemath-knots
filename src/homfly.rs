@@ -64,6 +64,9 @@ struct Incoming {
     under: [bool; EDGE_SLOTS],
 }
 
+/// Gives you the HOMFLY-PT polynomial, a formula with two letters. It holds more than the Jones
+/// and Alexander formulas. You need it for a fine test of two knots.
+///
 /// The HOMFLY-PT polynomial `P(v, z)` of `pd`.
 ///
 /// `v^-1 P(L+) - v P(L-) = z P(L0)` and `P` of the unknot is 1. The value is the
@@ -99,6 +102,14 @@ struct Incoming {
 /// assert_eq!(p.coefficient(4, 0), -1);
 /// ```
 ///
+/// # How it fits
+///
+/// [`braid_index_lower_bound`] reads the `v` powers of this
+/// result. Use [`jones_polynomial`](crate::jones_polynomial) when you need up to 24 crossings.
+/// Use [`remove_kinks`](crate::remove_kinks) first to make the diagram smaller and the work
+/// faster. Read more on Wikipedia: [HOMFLY
+/// polynomial](https://en.wikipedia.org/wiki/HOMFLY_polynomial).
+///
 /// # See also
 ///
 /// [`crate::jones_polynomial`] returns the Jones polynomial in `s = t^(1/2)`;
@@ -121,6 +132,9 @@ pub fn homfly_polynomial(pd: &PdCode) -> Result<Poly2, Error> {
     Ok(acc)
 }
 
+/// Tells you the least number of strands that a braid needs to make this knot. The true number
+/// is this number or more. You need it to judge how complex a knot is.
+///
 /// The Morton–Franks–Williams lower bound on the braid index of `pd`.
 ///
 /// The value is `span_v(P) / 2 + 1`, where `P` is the HOMFLY-PT polynomial. The unknot
@@ -144,6 +158,13 @@ pub fn homfly_polynomial(pd: &PdCode) -> Result<Poly2, Error> {
 /// let trefoil = braid_closure(&BraidWord::new(2, &[1, 1, 1]).unwrap()).unwrap();
 /// assert_eq!(braid_index_lower_bound(&trefoil), Ok(2));
 /// ```
+///
+/// # How it fits
+///
+/// It calls [`homfly_polynomial`], so it has the same 20-crossing
+/// limit. [`seifert_circle_count`](crate::seifert_circle_count) counts the Seifert circles of
+/// the diagram that you give. Read more on Wikipedia: [Braid
+/// theory](https://en.wikipedia.org/wiki/Braid_theory).
 ///
 /// # See also
 ///

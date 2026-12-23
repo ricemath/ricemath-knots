@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" font-family="sans-serif">
+<title>The braid word 1 1 1 on two strands and its closure, a trefoil</title>
+<desc>Left: two strands go up and cross three times. Each crossing is a positive letter 1, so the strand from position 1 goes over. Right: the closure joins the top end of each strand to the bottom end at the same position with two nested arcs. The result is a trefoil with three crossings. Illustration, not to scale.</desc>
+<rect width="640" height="420" rx="8" fill="#f7f7f2"/>
+<path d="M260,330.0 C260,286.66666666666663 160,286.66666666666663 160,243.33333333333331" stroke="#222" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M160,330.0 C160,286.66666666666663 260,286.66666666666663 260,243.33333333333331" stroke="#f7f7f2" stroke-width="16" fill="none"/>
+<path d="M160,330.0 C160,286.66666666666663 260,286.66666666666663 260,243.33333333333331" stroke="#1f6fa8" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M260,243.33333333333331 C260,199.99999999999997 160,199.99999999999997 160,156.66666666666663" stroke="#222" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M160,243.33333333333331 C160,199.99999999999997 260,199.99999999999997 260,156.66666666666663" stroke="#f7f7f2" stroke-width="16" fill="none"/>
+<path d="M160,243.33333333333331 C160,199.99999999999997 260,199.99999999999997 260,156.66666666666663" stroke="#1f6fa8" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M260,156.66666666666666 C260,113.33333333333331 160,113.33333333333331 160,69.99999999999999" stroke="#222" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M160,156.66666666666666 C160,113.33333333333331 260,113.33333333333331 260,69.99999999999999" stroke="#f7f7f2" stroke-width="16" fill="none"/>
+<path d="M160,156.66666666666666 C160,113.33333333333331 260,113.33333333333331 260,69.99999999999999" stroke="#1f6fa8" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M260,70 C270,30 350,30 350,90 L350,310 C350,370 270,370 260,330" stroke="#222" stroke-width="4" stroke-dasharray="10 7" fill="none"/>
+<path d="M160,70 C160,10 420,10 420,90 L420,310 C420,390 160,390 160,330" stroke="#222" stroke-width="4" stroke-dasharray="10 7" fill="none"/>
+<text x="160" y="42" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">1</text>
+<text x="260" y="42" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">2</text>
+<text x="114" y="200.0" font-size="14" text-anchor="end" font-weight="normal" fill="#222">strands</text>
+<text x="114" y="218.0" font-size="14" text-anchor="end" font-weight="normal" fill="#222">go up</text>
+<text x="305" y="200.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#222">closure</text>
+<text x="305" y="218.0" font-size="14" text-anchor="middle" font-weight="normal" fill="#222">arcs</text>
+<text x="320.0" y="392" font-size="14" text-anchor="middle" font-weight="normal" fill="#222">Braid word 1 1 1: three positive crossings. Its closure is a trefoil (writhe 3).</text>
+<text x="320.0" y="412" font-size="13" text-anchor="middle" font-weight="normal" fill="#444">Blue: strand that goes over. Dashed: closure. Illustration, not to scale.</text>
+</svg>

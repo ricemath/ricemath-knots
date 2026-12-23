@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 330" width="800" height="330" role="img" font-family="sans-serif">
+<title>One crossing of a PD code: its four labels, its sign, and its two smoothings</title>
+<desc>Four small pictures of one crossing. The incoming under edge is a at the bottom. The labels b, c and d follow counterclockwise: b right, c top, d left. Picture 1 is a positive crossing: the over strand goes from d to b. Picture 2 is a negative crossing: the over strand goes from b to d. Picture 3 is the A smoothing, which joins a with b and c with d. Picture 4 is the B smoothing, which joins a with d and b with c. Illustration, not to scale.</desc>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+</defs>
+<rect width="800" height="330" rx="8" fill="#f7f7f2"/>
+<text x="110" y="34" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">1. Positive crossing</text>
+<text x="310" y="34" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">2. Negative crossing</text>
+<text x="510" y="34" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">3. A smoothing</text>
+<text x="710" y="34" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">4. B smoothing</text>
+<path d="M110,208 L110,164" stroke="#222" stroke-width="5" fill="none"/>
+<path d="M110,136 L110,94" stroke="#222" stroke-width="5" fill="none" marker-end="url(#arr)"/>
+<path d="M52,150 L166,150" stroke="#1f6fa8" stroke-width="5" fill="none" marker-end="url(#arr)"/>
+<text x="110" y="230" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">a</text>
+<text x="186" y="155" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">b</text>
+<text x="110" y="84" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">c</text>
+<text x="34" y="155" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">d</text>
+<path d="M310,208 L310,164" stroke="#222" stroke-width="5" fill="none"/>
+<path d="M310,136 L310,94" stroke="#222" stroke-width="5" fill="none" marker-end="url(#arr)"/>
+<path d="M368,150 L254,150" stroke="#1f6fa8" stroke-width="5" fill="none" marker-end="url(#arr)"/>
+<text x="310" y="230" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">a</text>
+<text x="386" y="155" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">b</text>
+<text x="310" y="84" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">c</text>
+<text x="234" y="155" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">d</text>
+<path d="M510,208 Q510,150 568,150" stroke="#222" stroke-width="5" fill="none"/>
+<path d="M510,92 Q510,150 452,150" stroke="#222" stroke-width="5" fill="none"/>
+<text x="510" y="230" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">a</text>
+<text x="586" y="155" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">b</text>
+<text x="510" y="84" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">c</text>
+<text x="434" y="155" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">d</text>
+<path d="M710,208 Q710,150 652,150" stroke="#222" stroke-width="5" fill="none"/>
+<path d="M768,150 Q710,150 710,92" stroke="#222" stroke-width="5" fill="none"/>
+<text x="710" y="230" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">a</text>
+<text x="786" y="155" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">b</text>
+<text x="710" y="84" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">c</text>
+<text x="634" y="155" font-size="16" text-anchor="middle" font-weight="bold" fill="#222">d</text>
+<text x="110" y="262" font-size="14" text-anchor="middle" font-weight="normal" fill="#222">over strand goes d to b</text>
+<text x="110" y="282" font-size="14" text-anchor="middle" font-weight="bold" fill="#222">sign +1</text>
+<text x="310" y="262" font-size="14" text-anchor="middle" font-weight="normal" fill="#222">over strand goes b to d</text>
+<text x="310" y="282" font-size="14" text-anchor="middle" font-weight="bold" fill="#222">sign -1</text>
+<text x="510" y="262" font-size="14" text-anchor="middle" font-weight="normal" fill="#222">joins a with b</text>
+<text x="510" y="282" font-size="14" text-anchor="middle" font-weight="normal" fill="#222">and c with d</text>
+<text x="710" y="262" font-size="14" text-anchor="middle" font-weight="normal" fill="#222">joins a with d</text>
+<text x="710" y="282" font-size="14" text-anchor="middle" font-weight="normal" fill="#222">and b with c</text>
+<text x="400.0" y="316" font-size="13" text-anchor="middle" font-weight="normal" fill="#444">Blue: over strand. Black: under strand. Illustration, not to scale.</text>
+</svg>
