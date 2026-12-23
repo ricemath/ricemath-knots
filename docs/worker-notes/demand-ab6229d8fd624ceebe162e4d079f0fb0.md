@@ -14,3 +14,4 @@ The gate is running with both environment corrections. These changes are process
 The third gate run passed the repeated workflow, Rust, no_std, and C checks and reached Go lint/tests. I am keeping all retained task changes because revision 7 permits them.
 The archive step, standalone Go module, Java tests, and Ada checks passed. The gate continues through Perl and the remaining language bindings with no source changes.
 Perl syntax, documentation, lint, and formatting checks passed. The existing Perl fixture suites are still running; there is no new failure to fix.
+The gate is still in the existing Perl fixture suites. Completed suites pass, and no workflow or portability regression has appeared.
