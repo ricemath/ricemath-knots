@@ -12,13 +12,41 @@ The Java package is `com.ricemath.knots`. It calls the C library of this project
 
 ## Install
 
-You need Java 22 or later and the C library `ricemath_knots_capi`. Build the C library once with `cargo build --release -p ricemath-knots-capi`. It makes the file `libricemath_knots_capi.so` (on macOS `libricemath_knots_capi.dylib`, on Windows `ricemath_knots_capi.dll`) in the folder `target/release`.
+You need Java 22 or later. The jar from Maven Central holds the C library for each platform, so you install no C library.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-knots</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-knots:0.1.2'
+```
+
+The jar holds the library for these platforms, in the jar folder `native/<os>-<arch>/`:
+
+- `linux-x86_64`
+- `linux-aarch64`
+- `macos-x86_64`
+- `macos-aarch64`
+- `windows-x86_64`
+
+At the first use the package copies the library of your platform to a private temporary folder, loads it, and removes it when the process ends. A platform that the jar does not hold gives an error that names the platform and the property `ricemath.knots.lib`.
+
+To build from source, build the C library once with `cargo build --release -p ricemath-knots-capi`. It makes the file `libricemath_knots_capi.so` (on macOS `libricemath_knots_capi.dylib`, on Windows `ricemath_knots_capi.dll`) in the folder `target/release`.
 
 The package finds the library in this order:
 
 1. The file named by the system property `ricemath.knots.lib`.
 2. The file named by the environment variable `RICEMATH_KNOTS_LIB`.
-3. A library packed in the jar.
+3. A library packed in the jar, in the folder `native/<os>-<arch>/`.
 4. The system library path.
 
 When none of them works, the error message names the property and the file name that it expects.
