@@ -24,6 +24,8 @@ pub struct BraidWord {
 }
 
 impl BraidWord {
+    /// Builds a braid word. You need it as the first step for the functions on braids.
+    ///
     /// Checks a braid word.
     ///
     /// # Usage
@@ -46,6 +48,14 @@ impl BraidWord {
     /// let b = BraidWord::new(3, &[1, -2]).unwrap();
     /// assert_eq!(b.letters(), &[1, -2]);
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// Build the word here, then call [`braid_closure`](crate::braid_closure) to get a diagram, or
+    /// use the braid functions: [`handle_reduce`](crate::handle_reduce),
+    /// [`braids_equal`](crate::braids_equal), [`sigma_compare`](crate::sigma_compare),
+    /// [`burau_matrix`](crate::burau_matrix) and [`exponent_sum`](crate::exponent_sum). Read more
+    /// on Wikipedia: [Braid group](https://en.wikipedia.org/wiki/Braid_group).
     ///
     /// # See also
     ///

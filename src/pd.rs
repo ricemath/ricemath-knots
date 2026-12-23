@@ -303,6 +303,9 @@ impl PdCode {
         }
     }
 
+    /// Builds a PD code from a list of crossings. You need it as the first step for most functions
+    /// above.
+    ///
     /// Checks a PD code and finds its orientation and crossing signs.
     ///
     /// Rules: at most [`MAX_CROSSINGS`] crossings; each label of `1..=2n` appears exactly
@@ -334,6 +337,15 @@ impl PdCode {
     /// assert_eq!(pd.crossing_count(), 1);
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// Use it when your data already has PD labels. Use
+    /// [`PdCode::from_oriented`](crate::PdCode::from_oriented) when you know the direction of each
+    /// strand. The result goes into every function above, for example [`writhe`](crate::writhe) and
+    /// [`jones_polynomial`](crate::jones_polynomial); a braid gives a diagram through
+    /// [`braid_closure`](crate::braid_closure). Read more on Wikipedia: [Knot
+    /// theory](https://en.wikipedia.org/wiki/Knot_theory).
+    ///
     /// # See also
     ///
     /// [`Self::from_oriented`] accepts explicit strand roles;
@@ -360,6 +372,9 @@ impl PdCode {
         Ok(pd)
     }
 
+    /// Builds a PD code when you already know the direction of each strand. You need it when your
+    /// data has the role of each strand.
+    ///
     /// Builds a diagram from oriented crossings with any edge ids `1..=255`, and gives it the
     /// labels of the crate: the components in the order of their smallest id, each labelled
     /// from its smallest id along the orientation, from 1 up.
@@ -387,6 +402,11 @@ impl PdCode {
     /// let pd = PdCode::from_oriented(&[crossing]).unwrap();
     /// assert_eq!(pd.crossings(), &[[1, 1, 2, 2]]);
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// It is the oriented form of [`PdCode::new`](crate::PdCode::new).
+    /// [`braid_closure`](crate::braid_closure) uses it to make the diagram of a braid.
     ///
     /// # See also
     ///
@@ -670,6 +690,9 @@ impl PdCode {
             .map(|r| if r.positive { 1 } else { -1 })
     }
 
+    /// Changes one crossing from over to under. You need it to see what happens when one crossing
+    /// changes.
+    ///
     /// The diagram with the crossing `crossing` changed (over and under swap; the sign
     /// changes; the labels stay).
     ///
@@ -692,6 +715,14 @@ impl PdCode {
     /// assert_eq!(changed.sign(0), pd.sign(0).map(|sign| -sign));
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// [`mirror`](crate::mirror) applies it at every crossing.
+    /// [`homfly_polynomial`](crate::homfly_polynomial) uses it inside its skein step.
+    /// [`PdCode::smoothed`](crate::PdCode::smoothed) is the other move: it removes the crossing.
+    /// Read more on Wikipedia: [Unknotting
+    /// problem](https://en.wikipedia.org/wiki/Unknotting_problem).
+    ///
     /// # See also
     ///
     /// [`crate::mirror`] changes every crossing;
@@ -708,6 +739,9 @@ impl PdCode {
         Ok(pd)
     }
 
+    /// Removes one crossing by a cut and a reconnect along the direction of the string. You need it
+    /// to simplify a diagram step by step.
+    ///
     /// The oriented smoothing of the crossing `crossing`: the incoming under edge joins the
     /// outgoing over edge and the incoming over edge joins the outgoing under edge.
     ///
@@ -735,6 +769,12 @@ impl PdCode {
     /// assert_eq!(smoothed, PdCode::unknot());
     /// assert_eq!(extra, 1);
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// [`remove_kinks`](crate::remove_kinks) and [`homfly_polynomial`](crate::homfly_polynomial)
+    /// use it. [`PdCode::switched`](crate::PdCode::switched) is the other move.
+    /// [`seifert_circle_count`](crate::seifert_circle_count) smooths all crossings at once.
     ///
     /// # See also
     ///

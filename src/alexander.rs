@@ -177,6 +177,9 @@ fn sample(pd: &PdCode, arcs: &[usize; 41], t: u128) -> Result<u128, Error> {
     determinant(matrix, size)
 }
 
+/// Gives you the Alexander polynomial, a formula that is the same for the same knot. You need
+/// it to tell two knots apart.
+///
 /// The symmetric Alexander polynomial `Delta(t)`, normalized by `Delta(1) = 1`.
 /// Accepts one-component diagrams with at most [`MAX_ALEXANDER_CROSSINGS`] crossings.
 ///
@@ -202,6 +205,16 @@ fn sample(pd: &PdCode, arcs: &[usize; 41], t: u128) -> Result<u128, Error> {
 ///     Ok(())
 /// }
 /// ```
+///
+/// # How it fits
+///
+/// It is the base of [`conway_polynomial`],
+/// [`knot_determinant`] and [`arf_invariant`].
+/// It sees less than [`jones_polynomial`](crate::jones_polynomial) and
+/// [`homfly_polynomial`](crate::homfly_polynomial) for many knots, but it is fast and works up
+/// to 20 crossings. Make the diagram with [`PdCode::new`](crate::PdCode::new) or
+/// [`braid_closure`](crate::braid_closure). Read more on Wikipedia: [Alexander
+/// polynomial](https://en.wikipedia.org/wiki/Alexander_polynomial).
 ///
 /// # See also
 ///
@@ -280,6 +293,9 @@ fn normalize(coefficients: &[i128]) -> Result<LaurentPoly, Error> {
     LaurentPoly::from_coefficients(low, &out)
 }
 
+/// Gives you the Conway polynomial, the same knot formula in another letter. You need it when
+/// you want small whole numbers in front of the powers of `z`.
+///
 /// The Conway polynomial `nabla(z)`, where `Delta(t) = nabla(t^(1/2) - t^(-1/2))`.
 /// Accepts knots with at most [`MAX_ALEXANDER_CROSSINGS`] crossings.
 ///
@@ -307,6 +323,13 @@ fn normalize(coefficients: &[i128]) -> Result<LaurentPoly, Error> {
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// It calls [`alexander_polynomial`] first.
+/// [`arf_invariant`] reads one coefficient of it. For a single number,
+/// use [`knot_determinant`]. Read more on Wikipedia: [Alexander
+/// polynomial](https://en.wikipedia.org/wiki/Alexander_polynomial).
+///
 /// # See also
 ///
 /// [`alexander_polynomial`] uses `t`; [`knot_determinant`] returns an integer invariant.
@@ -325,6 +348,9 @@ pub fn conway_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
     Ok(result)
 }
 
+/// Gives you one whole number of a knot. You need it as a quick test: different numbers mean
+/// different knots.
+///
 /// The knot determinant `|Delta(-1)|` as an exact unsigned integer.
 /// Accepts knots with at most [`MAX_ALEXANDER_CROSSINGS`] crossings.
 ///
@@ -352,6 +378,12 @@ pub fn conway_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// It uses [`alexander_polynomial`]. A related count for the
+/// trefoil is the number of Fox 3-colourings in
+/// [`fox_coloring_count`](crate::fox_coloring_count) (9, with 3 of them using one colour).
+///
 /// # See also
 ///
 /// [`alexander_polynomial`] returns the full polynomial;
@@ -361,6 +393,9 @@ pub fn knot_determinant(pd: &PdCode) -> Result<u64, Error> {
     u64::try_from(value.checked_abs().ok_or_else(overflow)?).map_err(|_| overflow())
 }
 
+/// Tells you the Arf invariant of a knot: 0 or 1. You need it to tell apart some knots that
+/// other numbers do not separate.
+///
 /// The Arf invariant of a knot, the Conway coefficient of `z^2` modulo 2.
 /// Accepts knots with at most [`MAX_ALEXANDER_CROSSINGS`] crossings.
 ///
@@ -379,6 +414,13 @@ pub fn knot_determinant(pd: &PdCode) -> Result<u64, Error> {
 /// use ricemath_knots::alexander::arf_invariant;
 /// assert_eq!(arf_invariant(&PdCode::unknot()), Ok(0));
 /// ```
+///
+/// # How it fits
+///
+/// It reads the output of [`conway_polynomial`]. It takes only two
+/// values, so use it together with [`knot_determinant`] and the
+/// polynomials. Read more on Wikipedia: [Arf invariant of a
+/// knot](https://en.wikipedia.org/wiki/Arf_invariant_of_a_knot).
 ///
 /// # See also
 ///

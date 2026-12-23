@@ -6,6 +6,9 @@
 use crate::error::{Error, invalid};
 use crate::pd::PdCode;
 
+/// Tells you how many separate loops the diagram has. You need it to know if you have a knot
+/// (one loop) or a link (more loops).
+///
 /// The number of components of the diagram (1 for the unknot code).
 ///
 /// # Usage
@@ -22,6 +25,15 @@ use crate::pd::PdCode;
 /// assert_eq!(component_count(&hopf), 2);
 /// ```
 ///
+/// # How it fits
+///
+/// Call it first to see if your diagram is a knot or a link. Use it before
+/// [`linking_number`], because the two loop numbers `i` and `j` must be
+/// below this count. The knot-only functions such as
+/// [`alexander_polynomial`](crate::alexander_polynomial) refuse a diagram when this count is
+/// not 1. Read more on Wikipedia: [Link (knot
+/// theory)](https://en.wikipedia.org/wiki/Link_%28knot_theory%29).
+///
 /// # See also
 ///
 /// [`PdCode::component_of`] identifies the component of an edge;
@@ -31,6 +43,9 @@ pub fn component_count(pd: &PdCode) -> usize {
     pd.component_count()
 }
 
+/// Tells you the sum of the signs of all crossings. It shows how much the diagram twists. You
+/// need it to turn a bracket into a Jones polynomial.
+///
 /// The writhe: the sum of the signs of all crossings.
 ///
 /// # Usage
@@ -47,6 +62,14 @@ pub fn component_count(pd: &PdCode) -> usize {
 /// assert_eq!(writhe(&trefoil), 3);
 /// ```
 ///
+/// # How it fits
+///
+/// [`jones_polynomial`](crate::jones_polynomial) uses it to correct the bracket. For a braid,
+/// [`exponent_sum`](crate::exponent_sum) gives the same number without a diagram. Use
+/// [`linking_number`] when only the crossings between two loops must
+/// count. [`mirror`](crate::mirror) gives the negative writhe. Read more on Wikipedia:
+/// [Writhe](https://en.wikipedia.org/wiki/Writhe).
+///
 /// # See also
 ///
 /// [`PdCode::sign`] gives one crossing's sign;
@@ -56,6 +79,9 @@ pub fn writhe(pd: &PdCode) -> i32 {
     (0..pd.crossing_count()).filter_map(|x| pd.sign(x)).sum()
 }
 
+/// Tells you how many times two loops of a link wind around each other. You need it when a link
+/// has two or more loops.
+///
 /// The linking number of the components `i` and `j`: half the sum of the signs of the
 /// crossings where one strand is of component `i` and the other of component `j`.
 ///
@@ -78,6 +104,13 @@ pub fn writhe(pd: &PdCode) -> i32 {
 /// let hopf = PdCode::new(&[[3, 2, 4, 1], [2, 3, 1, 4]]).unwrap();
 /// assert_eq!(linking_number(&hopf, 0, 1).unwrap(), 1);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`component_count`] first to know how many loops exist. Use
+/// [`writhe`] when all crossings must count, also the ones of a loop with
+/// itself. A link with linking number other than 0 cannot be pulled apart. Read more on
+/// Wikipedia: [Linking number](https://en.wikipedia.org/wiki/Linking_number).
 ///
 /// # See also
 ///

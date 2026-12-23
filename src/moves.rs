@@ -20,6 +20,9 @@ use crate::pd::{MAX_CROSSINGS, PdCode};
 /// The largest edge label a diagram can use (`2 * MAX_CROSSINGS`).
 const MAX_LABEL: usize = 2 * MAX_CROSSINGS;
 
+/// Gives you the mirror image of a diagram. You need it to test if a knot is the same as its
+/// mirror image.
+///
 /// The mirror image of `pd`: every crossing changed, and the labels stay.
 ///
 /// Each crossing is the result of [`PdCode::switched`]. Any [`PdCode`] is accepted, including
@@ -41,6 +44,13 @@ const MAX_LABEL: usize = 2 * MAX_CROSSINGS;
 /// assert_eq!(ricemath_knots::writhe(&image), -3);
 /// ```
 ///
+/// # How it fits
+///
+/// It does the same as [`PdCode::switched`](crate::PdCode::switched) at every crossing. The
+/// [`writhe`](crate::writhe) of the mirror is the negative of the writhe of the diagram. Read
+/// more on Wikipedia: [Chirality
+/// (mathematics)](https://en.wikipedia.org/wiki/Chirality_%28mathematics%29).
+///
 /// # See also
 ///
 /// [`PdCode::switched`] changes one crossing;
@@ -56,6 +66,9 @@ pub fn mirror(pd: &PdCode) -> PdCode {
     out
 }
 
+/// Tells you how many circles you get when you smooth every crossing along the direction of the
+/// string. You need it for questions about the genus and the braid index.
+///
 /// The number of Seifert circles of `pd`.
 ///
 /// The circles are the components of the oriented smoothing of every crossing: union-find on
@@ -76,6 +89,15 @@ pub fn mirror(pd: &PdCode) -> PdCode {
 /// let hopf = braid_closure(&BraidWord::new(2, &[1, 1]).unwrap()).unwrap();
 /// assert_eq!(seifert_circle_count(&hopf), 2);
 /// ```
+///
+/// # How it fits
+///
+/// It uses the same smoothing idea as [`PdCode::smoothed`](crate::PdCode::smoothed), but at
+/// every crossing at once. [`all_a_state_circles`](crate::all_a_state_circles) and
+/// [`all_b_state_circles`](crate::all_b_state_circles) smooth in the other, unoriented way.
+/// [`braid_index_lower_bound`](crate::braid_index_lower_bound) gives a bound on the braid index
+/// by another route. Read more on Wikipedia: [Seifert
+/// surface](https://en.wikipedia.org/wiki/Seifert_surface).
 ///
 /// # See also
 ///
@@ -102,6 +124,9 @@ pub fn seifert_circle_count(pd: &PdCode) -> usize {
         .count()
 }
 
+/// Tells you if the string goes over, under, over, under all along each loop. You need it
+/// because alternating knots have simpler rules.
+///
 /// Whether `pd` is alternating.
 ///
 /// True when every edge has one end at an under position (`a` or `c`) and the other end at an
@@ -122,6 +147,13 @@ pub fn seifert_circle_count(pd: &PdCode) -> usize {
 /// assert!(is_alternating(&trefoil));
 /// assert!(is_alternating(&PdCode::new(&[]).unwrap()));
 /// ```
+///
+/// # How it fits
+///
+/// It reads the PD code only. A diagram that is not alternating may still show an alternating
+/// knot. [`is_plus_adequate`](crate::is_plus_adequate) and
+/// [`is_minus_adequate`](crate::is_minus_adequate) are other tests on the quality of a diagram.
+/// Read more on Wikipedia: [Alternating knot](https://en.wikipedia.org/wiki/Alternating_knot).
 ///
 /// # See also
 ///
@@ -175,6 +207,9 @@ fn is_kink(pd: &PdCode, x: usize) -> bool {
         .is_some_and(|r| r.under_out == r.over_in || r.over_out == r.under_in)
 }
 
+/// Tells you how many small twists a diagram has. You need it to see if you can make the
+/// diagram simpler.
+///
 /// The number of Reidemeister I kinks of `pd`.
 ///
 /// A kink is a crossing whose roles have `under_out == over_in` or `over_out == under_in`
@@ -200,6 +235,12 @@ fn is_kink(pd: &PdCode, x: usize) -> bool {
 /// assert_eq!(kink_count(&PdCode::unknot()), 0);
 /// ```
 ///
+/// # How it fits
+///
+/// Call [`remove_kinks`] to remove them. Use this count to decide whether
+/// it is worth it. Read more on Wikipedia: [Reidemeister
+/// move](https://en.wikipedia.org/wiki/Reidemeister_move).
+///
 /// # See also
 ///
 /// [`remove_kinks`] removes them;
@@ -209,6 +250,9 @@ pub fn kink_count(pd: &PdCode) -> usize {
     (0..pd.crossing_count()).filter(|x| is_kink(pd, *x)).count()
 }
 
+/// Removes all small twists from a diagram. You need it as a first step, because a diagram with
+/// fewer crossings runs faster in the other functions.
+///
 /// Removes every Reidemeister I kink of `pd`, one at a time.
 ///
 /// While a kink exists, the first one is smoothed with [`PdCode::smoothed`] (labels as from
@@ -235,6 +279,14 @@ pub fn kink_count(pd: &PdCode) -> usize {
 /// let kink = PdCode::new(&[[1, 1, 2, 2]]).unwrap();
 /// assert_eq!(remove_kinks(&kink).unwrap(), (PdCode::unknot(), 0));
 /// ```
+///
+/// # How it fits
+///
+/// Call [`kink_count`] to see if there is anything to remove. Then pass the
+/// new diagram to [`jones_polynomial`](crate::jones_polynomial) or
+/// [`homfly_polynomial`](crate::homfly_polynomial). Removing a kink changes the
+/// [`writhe`](crate::writhe). Read more on Wikipedia: [Reidemeister
+/// move](https://en.wikipedia.org/wiki/Reidemeister_move).
 ///
 /// # See also
 ///
