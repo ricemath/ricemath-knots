@@ -21,7 +21,9 @@ test('Given the platform templates, when configured, then the local jobs use thi
       .replaceAll('ricemath_roots', 'ricemath_knots')
       .replaceAll('pyrmathroots', 'pyrmathknots')
       .replaceAll('LIB_REPLAY_EXAMPLE: catalog_results', 'LIB_REPLAY_EXAMPLE: fixture_results');
-    assert.equal(read(name), source);
+    // c-release.yml adds Windows ARM64 and processor level archives to the template.
+    if (name === 'release-ci.yml') assert.equal(read(name), source);
+    else for (const line of source.split('\n').filter((l) => /^  LIB_(CAPI|HEADER)/.test(l))) assert.ok(read(name).includes(`${line}\n`), line);
   }
   const release = read('release-ci.yml');
   for (const job of ['native', 'musl', 'emulated']) assert.ok(release.includes(`\n  ${job}:\n`));
