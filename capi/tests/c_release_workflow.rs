@@ -75,3 +75,33 @@ fn document_has_the_archives_section() {
     assert!(doc.contains("ricemath-knots-capi-<version>-<target>"));
     assert!(doc.contains("sha256sum -c SHA256SUMS.txt"));
 }
+
+#[test]
+fn matrix_has_ten_entries_and_level_flags() {
+    let text = read(".github/workflows/c-release.yml");
+    let build = text.split("\n  release:\n").next().unwrap_or("");
+    assert_eq!(build.matches("            level: ").count(), 10);
+    assert_eq!(build.matches("level: baseline").count(), 6);
+    assert_eq!(build.matches("level: x86-64-v3").count(), 2);
+    assert_eq!(build.matches("level: x86-64-v4").count(), 2);
+    assert!(build.contains("target: aarch64-pc-windows-msvc"));
+    assert!(build.contains("os: windows-11-arm"));
+    assert!(build.contains("RUSTFLAGS=-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!build.contains("target-cpu=native"));
+    assert!(build.contains("-arch=$arch -host_arch=$arch"));
+    assert!(build.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(build.contains("RICEMATH_KNOTS_LIB="));
+    assert!(build.contains("built and not run"));
+    assert!(text.contains("-eq 10"));
+    assert!(!text.contains("-eq 5\n"));
+}
+
+#[test]
+fn document_has_the_archive_table() {
+    let doc = read("docs/c-api.md");
+    let normal = doc.find("(normal, recommended)").unwrap_or(usize::MAX);
+    let v3 = doc.find("-x86-64-v3`").unwrap_or(0);
+    assert!(normal < v3);
+    assert!(doc.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    assert!(doc.contains("aarch64-pc-windows-msvc"));
+}

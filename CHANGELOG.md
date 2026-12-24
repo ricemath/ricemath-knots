@@ -9,6 +9,8 @@
 
 - New user page `cobol/README.md` for COBOL: install, one example with its real output, errors, and every function with inputs, units and result. The gate builds and runs the COBOL tests and the example, and the COBOL link is in the Languages line of all pages.
 
+- C release: new archives for Windows on ARM64 and for the levels x86-64-v3 and x86-64-v4 on Linux and Windows (x86-64); the normal archives stay baseline.
+
 - Ada: new packages `Ricemath_Knots.Dehornoy` and `Ricemath_Knots.Bracket` with `Handle_Reduce`, `Is_Trivial_Braid`, `Braids_Equal`, `Sigma_Compare`, `Burau_Matrix`, `Kauffman_Bracket`, `Jones_Polynomial`, `All_A_State_Circles`, `All_B_State_Circles`, `Is_Plus_Adequate` and `Is_Minus_Adequate`, tested against the exact fixtures.
 
 - New user page `r/README.md` for R: install, one example with its real output, errors, and every function with inputs, units and result. The R link in the Languages line of all pages now points to it.
