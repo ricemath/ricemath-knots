@@ -1330,15 +1330,19 @@ check(rm_knots_is_tricolorable(&in->trefoil, &out, NULL));
 
 Prebuilt C archives are on the releases page: https://github.com/ricemath/ricemath-knots/releases
 
-Each archive has this name: `ricemath-knots-capi-<version>-<target>.tar.gz`. On Windows the name ends in `.zip`.
+Each archive has this name: `ricemath-knots-capi-<version>-<target>.tar.gz`. On Windows the name ends in `.zip`. An archive for a fixed processor level has the level at the end of the name: `ricemath-knots-capi-<version>-<target>-<level>.tar.gz`.
 
-These targets are supported:
+| Archive | Target | Level | Use |
+| --- | --- | --- | --- |
+| `ricemath-knots-capi-<version>-<target>` (normal, recommended) | `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`, `x86_64-pc-windows-msvc`, `aarch64-pc-windows-msvc` | baseline | Runs on every processor of its target. Use this one unless you know your processor. |
+| `ricemath-knots-capi-<version>-<target>-x86-64-v3` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | `x86-64-v3` | Needs avx, avx2, bmi1, bmi2, f16c, fma, lzcnt and movbe. |
+| `ricemath-knots-capi-<version>-<target>-x86-64-v4` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | `x86-64-v4` | Needs the v3 features and avx512f, avx512bw, avx512cd, avx512dq and avx512vl. |
 
-- `x86_64-unknown-linux-gnu`
-- `aarch64-unknown-linux-gnu`
-- `x86_64-apple-darwin`
-- `aarch64-apple-darwin`
-- `x86_64-pc-windows-msvc`
+The level builds do not use fused multiply-add, so every result has the same bits as the normal archive.
+
+A program stops on a processor below the level of its archive. To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end shows the levels that the processor supports, for example `x86-64-v3 (supported, searched)`.
+
+A release text can say `<target> <level>: built and not run`. The build machine had no processor of that level, so the archive was built and not tested.
 
 Each archive has the header `include/ricemath_knots.h`, a shared library and a static library in `lib/`, and the licence files.
 
