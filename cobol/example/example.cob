@@ -32,11 +32,11 @@
            CALL "rm_knots_knot_determinant" USING BY REFERENCE PD
                BY REFERENCE DETERMINANT BY VALUE NUL RETURNING ST
            MOVE DETERMINANT TO SHOW-U
-           DISPLAY "determinant:" SHOW-U
+           DISPLAY "determinant: " FUNCTION TRIM(SHOW-U)
            CALL "rm_knots_component_count" USING BY REFERENCE PD
                BY REFERENCE COMPONENTS BY VALUE NUL RETURNING ST
            MOVE COMPONENTS TO SHOW-U
-           DISPLAY "components:" SHOW-U
+           DISPLAY "components: " FUNCTION TRIM(SHOW-U)
            CALL "rm_knots_jones_polynomial" USING BY REFERENCE PD
                BY REFERENCE JONES BY VALUE NUL RETURNING ST
            MOVE JONES-LOW TO SHOW-N
@@ -46,7 +46,7 @@
                MOVE JONES-COEFF (I) TO SHOW-N
                DISPLAY FUNCTION TRIM(SHOW-N) " " NO ADVANCING
            END-PERFORM
-           DISPLAY " "
+           DISPLAY SPACE
       *> A diagram with a wrong label gives an error, not a stop.
            MOVE 1 TO PD-COUNT
            MOVE 1 TO PD-LABEL (1, 1) PD-LABEL (1, 2)
@@ -57,6 +57,8 @@
            CALL "rm_knots_error_kind" USING BY VALUE ST
                RETURNING KIND
            MOVE KIND TO SHOW-N
-           DISPLAY "error kind:" SHOW-N
+           DISPLAY "error kind: " FUNCTION TRIM(SHOW-N)
+      *> The C library ends the text with NUL bytes: show spaces.
+           INSPECT DET-FIELD REPLACING ALL X"00" BY SPACE
            DISPLAY "field: " FUNCTION TRIM(DET-FIELD)
            STOP RUN.
