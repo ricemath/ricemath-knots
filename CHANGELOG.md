@@ -7,6 +7,8 @@
 
 ## Unreleased
 
+- New user page `r/README.md` for R: install, one example with its real output, errors, and every function with inputs, units and result. The R link in the Languages line of all pages now points to it.
+
 - Python ctypes package with exact fixture replay, thread checks and a gate-checked example in `docs/python.md` (not published; no wheel).
 
 - WebAssembly module and private JavaScript wrapper, with build instructions and a gate-checked Node example in `docs/wasm.md` (not published).

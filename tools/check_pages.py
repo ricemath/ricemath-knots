@@ -22,7 +22,7 @@ LANGS = [
     ("Python", B + "python/README.md"),
     ("JavaScript and TypeScript", B + "wasm/js/README.md"),
     ("C", B + "docs/c-api.md"),
-    ("R (under construction)", U + "r"),
+    ("R", B + "r/README.md"),
     ("Perl", B + "docs/perl.md"),
     ("Java", B + "java/README.md"),
     ("Ada", B + "docs/ada.md"),
