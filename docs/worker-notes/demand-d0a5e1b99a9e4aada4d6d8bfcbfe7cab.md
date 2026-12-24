@@ -1,1 +1,2 @@
 Start: check ada/ for 9 missing functions, add them in the style of finished ones.
+Plan: new generic child packages Dehornoy (5 fns) and Bracket (6 fns) in ada/src, test via exact.tsv/adequacy/burau replay in new check files. 11 fns all missing (braids_equal, jones too).
