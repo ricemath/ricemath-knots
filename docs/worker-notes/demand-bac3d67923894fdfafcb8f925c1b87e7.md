@@ -4,3 +4,4 @@
 - Plan: fix doc sentences that say a package is unpublished (go/README.md:48, docs/perl.md:1522 and others found by grep).
 - Plan: update the release.yml assertions in .github/workflows/gate-prerequisites.mjs, which the gate runs.
 - Plan: run tools/gate.sh and report the last line.
+- 2026-12-24T05:30:08Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/perl.md, docs/worker-notes/demand-bac3d67923894fdfafcb8f925c1b87e7.md, go/README.md.
