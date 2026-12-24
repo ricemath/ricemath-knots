@@ -28,7 +28,8 @@ function runGate(options = {}) {
     }
     stub('dirname', 'printf "%s\\n" "${1%/*}"');
     for (const name of tools) {
-      if (name !== options.missingTool) stub(name, 'exit 0');
+      if (name === options.missingTool) continue;
+      stub(name, name === 'cobc' ? 'echo "cobc (GnuCOBOL) 3.2.0"' : 'exit 0');
     }
     if (options.missingTool !== 'cargo') {
       stub('cargo', `if [[ "$2" == --version ]]; then

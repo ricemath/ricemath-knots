@@ -34,7 +34,9 @@ for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
   require_target "$target"
 done
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-cobc --version 2>/dev/null | head -n 1 | grep -Eq 'GnuCOBOL\) ([3-9]|[1-9][0-9])\.' || fail "required GnuCOBOL 3 or later (cobc) is missing"
+cobc_version=$(cobc --version 2>/dev/null) || cobc_version=""
+cobc_version=${cobc_version%%$'\n'*}
+[[ $cobc_version =~ GnuCOBOL\)\ ([3-9]|[1-9][0-9])\. ]] || fail "required GnuCOBOL 3 or later (cobc) is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 for module in @types/node typescript-eslint; do
