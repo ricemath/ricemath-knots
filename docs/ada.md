@@ -148,7 +148,13 @@ end Knots_Example;
 
 <!-- expected output of ada/examples/knots_example.adb -->
 ```text
-OUTPUT
+components: 1
+writhe: 3
+determinant: 3
+alexander t^-1: 1
+alexander t^ 0:-1
+alexander t^ 1: 1
+invalid input j: must be below the component count and differ from i
 ```
 
 ## Functions
