@@ -106,7 +106,8 @@ package body Check_Dehornoy_Bracket is
                if not R.Has_Value then
                   return Failed (R.Fault);
                end if;
-               Text := To_Unbounded_String (Image (Int (Strand_Count (R.Value))));
+               Text :=
+                 To_Unbounded_String (Image (Int (Strand_Count (R.Value))));
                for P in 0 .. Letter_Count (R.Value) - 1 loop
                   Append (Text, ";" & Image (Int (Letter (R.Value, P))));
                end loop;
