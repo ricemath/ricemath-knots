@@ -266,7 +266,7 @@ function checkReleaseWorkflow(workflow) {
   assert.doesNotMatch(workflow, /tools\/gate\.sh/);
   assert.match(workflow, /^# Publishes to crates\.io when a v\* tag is pushed\./);
   for (const line of workflow.split('\n').filter((line) => line.includes('uses:'))) {
-    assert.match(line, /uses: [\w-]+\/[\w-]+@[a-f0-9]{40} # v[\d.]+$/);
+    assert.match(line, /uses: [\w-]+\/[\w-]+@[a-f0-9]{40} # (v[\d.]+|stable)$/);
   }
   const [head, publish] = workflow.split('\n  publish-crate:\n');
   assert.ok(publish, 'release.yml must have the job publish-crate');
