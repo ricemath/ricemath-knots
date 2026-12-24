@@ -11,7 +11,10 @@ package Ricemath_Knots.Laurent_Ops with SPARK_Mode => On is
    function Make (Low : Integer; C : Coeff_Array) return Laurent_Poly;
    --  Trailing and leading zeros are trimmed. Needs C'Length <= 128.
    procedure Shifted
-     (P : Laurent_Poly; By : Integer; R : out Laurent_Poly; Ok : in out Boolean);
+     (P  : Laurent_Poly;
+      By : Integer;
+      R  : out Laurent_Poly;
+      Ok : in out Boolean);
    procedure Add
      (A, B : Laurent_Poly; R : out Laurent_Poly; Ok : in out Boolean);
    procedure Sub

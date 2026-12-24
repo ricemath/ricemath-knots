@@ -4,10 +4,11 @@ package Ricemath_Knots.Dehornoy with SPARK_Mode => On is
    package Boolean_Results is new Results (Boolean);
    type Order is (Less, Equal, Greater);
    package Order_Results is new Results (Order);
+   type Entry_Array is
+     array (Natural range 0 .. Max_Strands * Max_Strands - 1) of Laurent_Poly;
    type Burau is record
       Strands : Natural := 0;
-      Entries : array (Natural range 0 .. Max_Strands * Max_Strands - 1)
-        of Laurent_Poly;
+      Entries : Entry_Array;
    end record;
    package Burau_Results is new Results (Burau);
    --  Dimensionless. Reduced word of B by Dehornoy handle reduction, with the

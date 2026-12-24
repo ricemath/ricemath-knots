@@ -39,7 +39,8 @@ is
          Last := Last - 1;
       end loop;
       if Last - First + 1 > Laurent_Terms
-        or else Low + First not in Integer (Integer_32'First) .. Integer (Integer_32'Last)
+        or else Low + First
+                not in Integer (Integer_32'First) .. Integer (Integer_32'Last)
       then
          Ok := False;
          return;
@@ -67,7 +68,10 @@ is
       return R;
    end Make;
    procedure Shifted
-     (P : Laurent_Poly; By : Integer; R : out Laurent_Poly; Ok : in out Boolean)
+     (P  : Laurent_Poly;
+      By : Integer;
+      R  : out Laurent_Poly;
+      Ok : in out Boolean)
    is
    begin
       R := P;
@@ -82,6 +86,9 @@ is
          end if;
       end if;
    end Shifted;
+   procedure Combine
+     (A, B : Laurent_Poly; Neg : Boolean; R : out Laurent_Poly;
+      Ok : in out Boolean);
    procedure Combine
      (A, B : Laurent_Poly; Neg : Boolean; R : out Laurent_Poly;
       Ok : in out Boolean)
@@ -166,7 +173,8 @@ is
       end loop;
       for I in 0 .. A.Length - 1 loop
          for J in 0 .. B.Length - 1 loop
-            W (I + J) := W (I + J) + Wide (A.Coeffs (I)) * Wide (B.Coeffs (J));
+            W (I + J) :=
+              W (I + J) + Wide (A.Coeffs (I)) * Wide (B.Coeffs (J));
          end loop;
       end loop;
       Finish

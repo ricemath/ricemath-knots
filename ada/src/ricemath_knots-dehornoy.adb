@@ -13,6 +13,8 @@ is
    is (Integer (B.Letters (I)));
    --  Smallest K with a handle (J, K), or Found = False.
    procedure Find_Handle
+     (W : Work; N : Natural; J, K : out Natural; Found : out Boolean);
+   procedure Find_Handle
      (W : Work; N : Natural; J, K : out Natural; Found : out Boolean)
    is
       Near : Integer;
@@ -39,12 +41,14 @@ is
       end loop;
    end Find_Handle;
    --  Reduce W (0 .. N - 1) in place. Ok is False when work passes the buffer.
+   procedure Reduce (W : in out Work; N : in out Natural; Ok : out Boolean);
    procedure Reduce (W : in out Work; N : in out Natural; Ok : out Boolean) is
       S     : Work := [others => 0];
       J, K  : Natural;
       Found : Boolean;
       M     : Natural;
       I, E  : Integer;
+      procedure Push (V : Integer);
       procedure Push (V : Integer) is
       begin
          if M >= Max_Work_Letters then
@@ -67,7 +71,7 @@ is
          end loop;
          for P in J + 1 .. K - 1 loop
             if abs W (P) = I + 1 then
-               Push (-E * (I + 1));
+               Push (-(E * (I + 1)));
                Push ((if W (P) > 0 then I else -I));
                Push (E * (I + 1));
             else
@@ -86,15 +90,24 @@ is
    end Reduce;
    --  Load X then Y into W.
    procedure Pair
-     (X : Braid_Word; Invert : Boolean; Y : Braid_Word; W : out Work;
-      N : out Natural)
+     (X      : Braid_Word;
+      Invert : Boolean;
+      Y      : Braid_Word;
+      W      : out Work;
+      N      : out Natural);
+   procedure Pair
+     (X      : Braid_Word;
+      Invert : Boolean;
+      Y      : Braid_Word;
+      W      : out Work;
+      N      : out Natural)
    is
    begin
       W := [others => 0];
       N := 0;
       if Invert then
          for P in reverse 0 .. X.Length - 1 loop
-            W (N) := -Integer (X.Letters (P));
+            W (N) := -(Integer (X.Letters (P)));
             N := N + 1;
          end loop;
       else
@@ -108,7 +121,8 @@ is
          N := N + 1;
       end loop;
    end Pair;
-   Too_Long : constant String := "the work word passes MAX_WORK_LETTERS letters";
+   Too_Long : constant String :=
+     "the work word passes MAX_WORK_LETTERS letters";
    Empty    : constant Braid_Word := (others => <>);
    function Handle_Reduce (B : Braid_Word) return Word_Results.Result is
       W  : Work;
