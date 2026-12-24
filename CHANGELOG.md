@@ -7,6 +7,8 @@
 
 ## Unreleased
 
+- Ada: new packages `Ricemath_Knots.Dehornoy` and `Ricemath_Knots.Bracket` with `Handle_Reduce`, `Is_Trivial_Braid`, `Braids_Equal`, `Sigma_Compare`, `Burau_Matrix`, `Kauffman_Bracket`, `Jones_Polynomial`, `All_A_State_Circles`, `All_B_State_Circles`, `Is_Plus_Adequate` and `Is_Minus_Adequate`, tested against the exact fixtures.
+
 - Python ctypes package with exact fixture replay, thread checks and a gate-checked example in `docs/python.md` (not published; no wheel).
 
 - WebAssembly module and private JavaScript wrapper, with build instructions and a gate-checked Node example in `docs/wasm.md` (not published).
