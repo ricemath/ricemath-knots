@@ -109,6 +109,9 @@ package body Knots_Example is
    package D is new K.Diagram;
 
    procedure Put
+     (Output : in out Ada.Strings.Unbounded.Unbounded_String; Line : String);
+
+   procedure Put
      (Output : in out Ada.Strings.Unbounded.Unbounded_String; Line : String) is
    begin
       Ada.Strings.Unbounded.Append (Output, Line & ASCII.LF);
@@ -145,7 +148,13 @@ end Knots_Example;
 
 <!-- expected output of ada/examples/knots_example.adb -->
 ```text
-OUTPUT
+components: 1
+writhe: 3
+determinant: 3
+alexander t^-1: 1
+alexander t^ 0:-1
+alexander t^ 1: 1
+invalid input j: must be below the component count and differ from i
 ```
 
 ## Functions
@@ -472,6 +481,182 @@ In each section, `Pd` is a `K.Pd_Code` and `Word` is a `K.Braid_Word`.
 **It fails when:** `n` is outside the range 2 to 65535.
 
 **Example:** `C.Is_Fox_Colorable (Pd, 3).Value` is `True` for a trefoil.
+
+### Handle_Reduce
+
+**In plain words:** Makes a braid word shorter without a change of the braid. You need it when you want a simpler word.
+
+**Ada call:** `H.Handle_Reduce (Word)` in `Ricemath_Knots.Dehornoy` (instance `H`). The result type is `Word_Results.Result`.
+
+**Inputs:** `Word`: a braid word.
+
+**Units:** none. All values are plain numbers.
+
+**Result:** The reduced word, with the strands of `Word`. Read it with `H.Strand_Count`, `H.Letter_Count` and `H.Letter`.
+
+**It fails when:** The work word passes 4096 letters (`NoValue`). Also `NoValue` when the result has more than 64 letters.
+
+**Example:** `H.Handle_Reduce` of strands 3, letters 1 2 -1 gives the letters -2 1 2 (real output of the tests).
+
+### Is_Trivial_Braid
+
+**In plain words:** Tells you if a braid does nothing, so that it is the same as no crossings at all. You need it to test a long word.
+
+**Ada call:** `H.Is_Trivial_Braid (Word)` in `Ricemath_Knots.Dehornoy` (instance `H`). The result type is `Boolean_Results.Result`.
+
+**Inputs:** `Word`: a braid word.
+
+**Units:** none. All values are plain numbers.
+
+**Result:** `True` when the reduced word is empty.
+
+**It fails when:** The work word passes 4096 letters (`NoValue`).
+
+**Example:** Strands 3, letters 1 2 -2 -1 gives `TRUE`.
+
+### Braids_Equal
+
+**In plain words:** Tells you if two braid words give the same braid, even when they look different. You need it to compare two words.
+
+**Ada call:** `H.Braids_Equal (A, B)` in `Ricemath_Knots.Dehornoy` (instance `H`). The result type is `Boolean_Results.Result`.
+
+**Inputs:** `A`, `B`: braid words with the same number of strands.
+
+**Units:** none. All values are plain numbers.
+
+**Result:** `True` when the reduced word of A^-1 B is empty.
+
+**It fails when:** The strands differ (`InvalidInput` named `b`). The work word passes 4096 letters (`NoValue`).
+
+**Example:** Strands 3, letters 1 2 1 and 2 1 2 gives `TRUE`.
+
+### Sigma_Compare
+
+**In plain words:** Tells you which of two braids is smaller in the Dehornoy order. You need it to sort braids.
+
+**Ada call:** `H.Sigma_Compare (A, B)` in `Ricemath_Knots.Dehornoy` (instance `H`). The result type is `Order_Results.Result` (`Less`, `Equal`, `Greater`).
+
+**Inputs:** `A`, `B`: braid words with the same number of strands.
+
+**Units:** none. All values are plain numbers.
+
+**Result:** `Less` when A < B, `Greater` when A > B, `Equal` when they are the same braid.
+
+**It fails when:** The strands differ (`InvalidInput` named `b`). The work word passes 4096 letters (`NoValue`).
+
+**Example:** The empty word and strands 3, letters 1 gives `LESS`.
+
+### Burau_Matrix
+
+**In plain words:** Gives you the Burau matrix of a braid: a table of polynomials that describes the braid. You need it for algebra work on braids.
+
+**Ada call:** `H.Burau_Matrix (Word)` in `Ricemath_Knots.Dehornoy` (instance `H`). The result type is `Burau_Results.Result`; the value has `Strands` and `Entries` (row-major, index 0 to Strands**2 - 1).
+
+**Inputs:** `Word`: a braid word.
+
+**Units:** none. All values are plain numbers.
+
+**Result:** The unreduced matrix, with Laurent polynomials as entries. Letters multiply on the right. Unlike the Rust function, there is no output buffer, so there is no buffer error.
+
+**It fails when:** A term count above 128 or a coefficient outside 64 bits (`NoValue`).
+
+**Example:** For strands 2, letters 1, entry 0 has the coefficients 1 and -1 from t^0 (real output of the tests).
+
+### Kauffman_Bracket
+
+**In plain words:** Gives you the Kauffman bracket, a raw formula that you make from the diagram. You need it as the first step of the Jones polynomial.
+
+**Ada call:** `S.Kauffman_Bracket (Pd)` in `Ricemath_Knots.Bracket` (instance `S`). The result type is `Poly_Results.Result`.
+
+**Inputs:** `Pd`: a PD code.
+
+**Units:** none. All values are plain numbers.
+
+**Result:** A Laurent polynomial in A; the unknot gives 1. Read it with `A.Low_Exponent`, `A.High_Exponent` and `A.Coefficient` of `Ricemath_Knots.Alexander`.
+
+**It fails when:** The diagram has more than 24 crossings (`InvalidInput` named `pd`), or the polynomial does not fit (`NoValue`). This function uses the state sum only, not the two-strand shortcut of Rust; the values are the same.
+
+**Example:** For the closure of strands 2, letters 1 1 1 the lowest exponent is -7 and the coefficients are 1 0 0 0 -1 0 0 0 0 0 0 0 -1.
+
+### Jones_Polynomial
+
+**In plain words:** Gives you the Jones polynomial, a well known knot formula. You need it to tell a knot from its mirror image, and to tell many knots apart.
+
+**Ada call:** `S.Jones_Polynomial (Pd)` in `Ricemath_Knots.Bracket` (instance `S`). The result type is `Poly_Results.Result`.
+
+**Inputs:** `Pd`: a PD code.
+
+**Units:** none. All values are plain numbers.
+
+**Result:** A Laurent polynomial in s, so the exponent e means t^(e/2). The unknot gives 1.
+
+**It fails when:** Same errors as `Kauffman_Bracket`.
+
+**Example:** For the closure of strands 2, letters 1 1 1 the lowest exponent is 2 and the coefficients are 1 0 0 0 1 0 -1, that is t + t^3 - t^4.
+
+### All_A_State_Circles
+
+**In plain words:** Tells you how many circles you get when you smooth every crossing the A way. You need it for the adequacy tests and for the width of the bracket.
+
+**Ada call:** `S.All_A_State_Circles (Pd)` in `Ricemath_Knots.Bracket` (instance `S`). The result type is `Positive`.
+
+**Inputs:** `Pd`: a PD code.
+
+**Units:** none. All values are plain numbers.
+
+**Result:** The number of circles, at least 1.
+
+**It fails when:** It does not fail.
+
+**Example:** The trefoil closure gives 2.
+
+### All_B_State_Circles
+
+**In plain words:** Tells you how many circles you get when you smooth every crossing the B way. You need it together with `all_a_state_circles`.
+
+**Ada call:** `S.All_B_State_Circles (Pd)` in `Ricemath_Knots.Bracket` (instance `S`). The result type is `Positive`.
+
+**Inputs:** `Pd`: a PD code.
+
+**Units:** none. All values are plain numbers.
+
+**Result:** The number of circles, at least 1.
+
+**It fails when:** It does not fail.
+
+**Example:** The trefoil closure gives 3.
+
+### Is_Plus_Adequate
+
+**In plain words:** Tells you if a diagram passes the plus adequacy test. A diagram that passes it shows its crossing count in the Jones polynomial. You need it to know how good a diagram is.
+
+**Ada call:** `S.Is_Plus_Adequate (Pd)` in `Ricemath_Knots.Bracket` (instance `S`). The result type is `Boolean`.
+
+**Inputs:** `Pd`: a PD code.
+
+**Units:** none. All values are plain numbers.
+
+**Result:** `True` when no crossing joins a circle of the all-A state to itself. A diagram with no crossing gives `True`.
+
+**It fails when:** It does not fail.
+
+**Example:** The trefoil closure gives `TRUE`.
+
+### Is_Minus_Adequate
+
+**In plain words:** Tells you if a diagram passes the minus adequacy test. It is the same test with the other smoothing. You need it together with `is_plus_adequate`.
+
+**Ada call:** `S.Is_Minus_Adequate (Pd)` in `Ricemath_Knots.Bracket` (instance `S`). The result type is `Boolean`.
+
+**Inputs:** `Pd`: a PD code.
+
+**Units:** none. All values are plain numbers.
+
+**Result:** `True` when no crossing joins a circle of the all-B state to itself. A diagram with no crossing gives `True`.
+
+**It fails when:** It does not fail.
+
+**Example:** The trefoil closure gives `TRUE`.
 
 ### Helper functions
 
