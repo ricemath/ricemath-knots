@@ -7,6 +7,8 @@
 
 ## Unreleased
 
+- New user page `cobol/README.md` for COBOL: install, one example with its real output, errors, and every function with inputs, units and result. The gate builds and runs the COBOL tests and the example, and the COBOL link is in the Languages line of all pages.
+
 - New user page `r/README.md` for R: install, one example with its real output, errors, and every function with inputs, units and result. The R link in the Languages line of all pages now points to it.
 
 - Python ctypes package with exact fixture replay, thread checks and a gate-checked example in `docs/python.md` (not published; no wheel).
