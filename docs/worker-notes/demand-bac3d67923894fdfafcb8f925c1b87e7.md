@@ -5,3 +5,4 @@
 - Plan: update the release.yml assertions in .github/workflows/gate-prerequisites.mjs, which the gate runs.
 - Plan: run tools/gate.sh and report the last line.
 - 2026-12-24T05:30:08Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/perl.md, docs/worker-notes/demand-bac3d67923894fdfafcb8f925c1b87e7.md, go/README.md.
+- 2026-12-24T05:31:09Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/perl.md, docs/worker-notes/demand-bac3d67923894fdfafcb8f925c1b87e7.md, go/README.md.
