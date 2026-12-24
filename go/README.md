@@ -45,7 +45,7 @@ The plain loop (the unknot) has Alexander polynomial 1. So this loop is knotted.
 
 ## Install
 
-Go has no release of this package today. `go get` does not work yet. Build it from a checkout of the repository:
+Install version 0.1.2 with `go get ricemath.com/knots@v0.1.2`. To build it from a checkout of the repository instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-knots
@@ -1403,7 +1403,7 @@ The Kauffman bracket and HOMFLY-PT calculations have a cost that grows very fast
 Newest first. This list holds what a Go user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-knots/blob/main/CHANGELOG.md).
 
 - **Unreleased:** no change in the Go package.
-- **0.1.2:** the first version of the Go package, with all 31 functions and the types `PdCode`, `Roles`, `BraidWord`, `LaurentPoly` and `Poly2`. No release is on the Go module proxy today.
+- **0.1.2:** the first version of the Go package, with all 31 functions and the types `PdCode`, `Roles`, `BraidWord`, `LaurentPoly` and `Poly2`. Version 0.1.2 is on the Go module proxy: `go get ricemath.com/knots@v0.1.2` installs it.
 - **0.1.0:** the first set of functions, in the Rust crate (crates.io, 2026-12-08): diagram functions, braid functions, bracket and Jones, Alexander, Conway and HOMFLY-PT, Fox colourings, handle reduction and diagram moves.
 
 ## Help
