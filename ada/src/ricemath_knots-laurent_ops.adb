@@ -9,18 +9,18 @@ is
    function One return Laurent_Poly
    is (Low => 0, Length => 1, Coeffs => [0 => 1, others => 0]);
    procedure Finish
-     (W      : Wide_Array;
-      Low    : Integer;
-      Count  : Natural;
-      R      : out Laurent_Poly;
-      Ok     : in out Boolean)
+     (W     : Wide_Array;
+      Low   : Integer;
+      Count : Natural;
+      R     : out Laurent_Poly;
+      Ok    : in out Boolean)
    with Pre => Count <= Wide_Array'Last + 1;
    procedure Finish
-     (W      : Wide_Array;
-      Low    : Integer;
-      Count  : Natural;
-      R      : out Laurent_Poly;
-      Ok     : in out Boolean)
+     (W     : Wide_Array;
+      Low   : Integer;
+      Count : Natural;
+      R     : out Laurent_Poly;
+      Ok    : in out Boolean)
    is
       First : Natural := 0;
       Last  : Integer := Count - 1;
@@ -71,8 +71,7 @@ is
      (P  : Laurent_Poly;
       By : Integer;
       R  : out Laurent_Poly;
-      Ok : in out Boolean)
-   is
+      Ok : in out Boolean) is
    begin
       R := P;
       if Ok and then P.Length > 0 then
@@ -87,11 +86,15 @@ is
       end if;
    end Shifted;
    procedure Combine
-     (A, B : Laurent_Poly; Neg : Boolean; R : out Laurent_Poly;
-      Ok : in out Boolean);
+     (A, B : Laurent_Poly;
+      Neg  : Boolean;
+      R    : out Laurent_Poly;
+      Ok   : in out Boolean);
    procedure Combine
-     (A, B : Laurent_Poly; Neg : Boolean; R : out Laurent_Poly;
-      Ok : in out Boolean)
+     (A, B : Laurent_Poly;
+      Neg  : Boolean;
+      R    : out Laurent_Poly;
+      Ok   : in out Boolean)
    is
       W         : Wide_Array := [others => 0];
       Low, High : Integer;
@@ -104,8 +107,10 @@ is
          return;
       end if;
       Low :=
-        (if A.Length = 0 then Integer (B.Low)
-         elsif B.Length = 0 then Integer (A.Low)
+        (if A.Length = 0
+         then Integer (B.Low)
+         elsif B.Length = 0
+         then Integer (A.Low)
          else Integer'Min (Integer (A.Low), Integer (B.Low)));
       High :=
         Integer'Max
@@ -127,21 +132,20 @@ is
             At_J : constant Natural := Integer (B.Low) - Low + J;
          begin
             W (At_J) :=
-              (if Neg then W (At_J) - Wide (B.Coeffs (J))
+              (if Neg
+               then W (At_J) - Wide (B.Coeffs (J))
                else W (At_J) + Wide (B.Coeffs (J)));
          end;
       end loop;
       Finish (W, Low, High - Low + 1, R, Ok);
    end Combine;
    procedure Add
-     (A, B : Laurent_Poly; R : out Laurent_Poly; Ok : in out Boolean)
-   is
+     (A, B : Laurent_Poly; R : out Laurent_Poly; Ok : in out Boolean) is
    begin
       Combine (A, B, False, R, Ok);
    end Add;
    procedure Sub
-     (A, B : Laurent_Poly; R : out Laurent_Poly; Ok : in out Boolean)
-   is
+     (A, B : Laurent_Poly; R : out Laurent_Poly; Ok : in out Boolean) is
    begin
       Combine (A, B, True, R, Ok);
    end Sub;
@@ -173,15 +177,16 @@ is
       end loop;
       for I in 0 .. A.Length - 1 loop
          for J in 0 .. B.Length - 1 loop
-            W (I + J) :=
-              W (I + J) + Wide (A.Coeffs (I)) * Wide (B.Coeffs (J));
+            W (I + J) := W (I + J) + Wide (A.Coeffs (I)) * Wide (B.Coeffs (J));
          end loop;
       end loop;
       Finish
         (W, Integer (A.Low) + Integer (B.Low), A.Length + B.Length - 1, R, Ok);
    end Mul;
    procedure Scale
-     (P : Laurent_Poly; K : Integer_64; R : out Laurent_Poly;
+     (P  : Laurent_Poly;
+      K  : Integer_64;
+      R  : out Laurent_Poly;
       Ok : in out Boolean)
    is
       W : Wide_Array := [others => 0];

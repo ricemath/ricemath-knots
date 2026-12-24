@@ -1,4 +1,5 @@
 with Ricemath_Knots.Laurent_Ops;
+
 package body Ricemath_Knots.Bracket
   with SPARK_Mode => On
 is
@@ -21,8 +22,7 @@ is
    --  Join two edges; M is 1 when two circles merge, else 0.
    procedure Join
      (P : in out Parent_Array; A, B : Edge_Label; M : out Natural);
-   procedure Join
-     (P : in out Parent_Array; A, B : Edge_Label; M : out Natural)
+   procedure Join (P : in out Parent_Array; A, B : Edge_Label; M : out Natural)
    is
       Ra : constant Natural := Root (P, Natural (A));
       Rb : constant Natural := Root (P, Natural (B));
@@ -48,15 +48,15 @@ is
    function Loop_Value return Laurent_Poly
    is (L.Make (-2, [-1, 0, 0, 0, -1]));
    function Kauffman_Bracket (Pd : Pd_Code) return Poly_Results.Result is
-      N         : constant Natural := Pd.Count;
-      Counts    : Count_Table := [others => [others => 0]];
-      Most      : Natural := 0;
-      Parent    : Parent_Array := [for I in Parent_Array'Range => I];
+      N           : constant Natural := Pd.Count;
+      Counts      : Count_Table := [others => [others => 0]];
+      Most        : Natural := 0;
+      Parent      : Parent_Array := [for I in Parent_Array'Range => I];
       Loops, A, M : Natural;
-      Power     : Laurent_Poly := L.One;
-      Total     : Laurent_Poly := L.Zero;
-      Term, Tmp : Laurent_Poly;
-      Ok        : Boolean := True;
+      Power       : Laurent_Poly := L.One;
+      Total       : Laurent_Poly := L.Zero;
+      Term, Tmp   : Laurent_Poly;
+      Ok          : Boolean := True;
    begin
       if N > Max_Bracket_Crossings then
          return
@@ -116,11 +116,13 @@ is
       return (True, No_Value, 0, 0, Total);
    end Kauffman_Bracket;
    function Jones_Polynomial (Pd : Pd_Code) return Poly_Results.Result is
-      B : constant Poly_Results.Result := Kauffman_Bracket (Pd);
-      W : constant Integer := Writhe (Pd);
-      Coeffs : L.Coeff_Array (0 .. Laurent_Terms - 1) := [others => 0];
+      B                         : constant Poly_Results.Result :=
+        Kauffman_Bracket (Pd);
+      W                         : constant Integer := Writhe (Pd);
+      Coeffs                    : L.Coeff_Array (0 .. Laurent_Terms - 1) :=
+        [others => 0];
       Low, High, Start, K, At_K : Integer;
-      Fail   : constant String :=
+      Fail                      : constant String :=
         "the bracket state or polynomial exceeds its storage";
    begin
       if not B.Has_Value then
@@ -145,17 +147,22 @@ is
                return Poly_Results.Unavailable (Fail);
             end if;
             Coeffs (At_K) :=
-              (if W mod 2 = 0 then B.Value.Coeffs (I)
+              (if W mod 2 = 0
+               then B.Value.Coeffs (I)
                else -B.Value.Coeffs (I));
          end if;
       end loop;
       return (True, No_Value, 0, 0, L.Make (Start, Coeffs));
    end Jones_Polynomial;
    procedure Extreme
-     (Pd : Pd_Code; All_A : Boolean; Circles : out Positive;
+     (Pd       : Pd_Code;
+      All_A    : Boolean;
+      Circles  : out Positive;
       Adequate : out Boolean);
    procedure Extreme
-     (Pd : Pd_Code; All_A : Boolean; Circles : out Positive;
+     (Pd       : Pd_Code;
+      All_A    : Boolean;
+      Circles  : out Positive;
       Adequate : out Boolean)
    is
       Parent : Parent_Array := [for I in Parent_Array'Range => I];
@@ -182,7 +189,7 @@ is
       Adequate := True;
       for X in 0 .. Pd.Count - 1 loop
          declare
-            C : constant Crossing := Pd.Crossings (X);
+            C     : constant Crossing := Pd.Crossings (X);
             Other : constant Edge_Label := (if All_A then C (2) else C (1));
          begin
             if Root (Parent, Natural (C (0))) = Root (Parent, Natural (Other))

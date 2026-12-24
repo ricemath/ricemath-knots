@@ -1,4 +1,5 @@
 with Ricemath_Knots.Laurent_Ops;
+
 package body Ricemath_Knots.Dehornoy
   with SPARK_Mode => On
 is
@@ -100,8 +101,7 @@ is
       Invert : Boolean;
       Y      : Braid_Word;
       W      : out Work;
-      N      : out Natural)
-   is
+      N      : out Natural) is
    begin
       W := [others => 0];
       N := 0;
@@ -121,9 +121,9 @@ is
          N := N + 1;
       end loop;
    end Pair;
-   Too_Long : constant String :=
+   Too_Long    : constant String :=
      "the work word passes MAX_WORK_LETTERS letters";
-   Empty    : constant Braid_Word := (others => <>);
+   Empty       : constant Braid_Word := (others => <>);
    function Handle_Reduce (B : Braid_Word) return Word_Results.Result is
       W  : Work;
       N  : Natural;
@@ -203,10 +203,10 @@ is
       return (True, No_Value, 0, 0, (if Sign > 0 then Less else Greater));
    end Sigma_Compare;
    function Burau_Matrix (B : Braid_Word) return Burau_Results.Result is
-      N       : constant Natural := B.Strands;
-      M       : Burau;
-      Ok      : Boolean := True;
-      I       : Natural;
+      N                                    : constant Natural := B.Strands;
+      M                                    : Burau;
+      Ok                                   : Boolean := True;
+      I                                    : Natural;
       Left, Right, Shifted, T1, T2, NL, NR : Laurent_Poly;
    begin
       M.Strands := N;

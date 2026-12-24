@@ -116,10 +116,11 @@ package body Check_Dehornoy_Bracket is
          end;
       elsif Name in "braids_equal" | "sigma_compare" then
          declare
-            S  : constant String := F (4);
+            S   : constant String := F (4);
             Bar : constant Natural := Pipe (S);
-            X  : constant Word_Results.Result := Word (S (S'First .. Bar - 1));
-            Y  : constant Word_Results.Result := Word (S (Bar + 1 .. S'Last));
+            X   : constant Word_Results.Result :=
+              Word (S (S'First .. Bar - 1));
+            Y   : constant Word_Results.Result := Word (S (Bar + 1 .. S'Last));
          begin
             if not X.Has_Value then
                return Failed (X.Fault);
@@ -144,8 +145,8 @@ package body Check_Dehornoy_Bracket is
                return
                  Value
                    (case R.Value is
-                      when Less => "-1",
-                      when Equal => "0",
+                      when Less    => "-1",
+                      when Equal   => "0",
                       when Greater => "1");
             end;
          end;
@@ -186,9 +187,9 @@ package body Check_Dehornoy_Bracket is
             return Failed (R.Fault);
          end if;
          Text := To_Unbounded_String (Image (Int (R.Value.Strands)));
-         for P in 0 .. R.Value.Strands ** 2 - 1 loop
+         for P in 0 .. R.Value.Strands**2 - 1 loop
             declare
-               E : constant K.Laurent_Poly := R.Value.Entries (P);
+               E  : constant K.Laurent_Poly := R.Value.Entries (P);
                Lo : constant Integer := A.Low_Exponent (E);
                Hi : constant Integer := A.High_Exponent (E);
             begin
@@ -247,8 +248,7 @@ package body Check_Dehornoy_Bracket is
       declare
          X : constant Word_Results.Result := Word ("2:1");
          Y : constant Word_Results.Result := Word ("3:1");
-         R : constant Order_Results.Result :=
-           Sigma_Compare (X.Value, Y.Value);
+         R : constant Order_Results.Result := Sigma_Compare (X.Value, Y.Value);
       begin
          Assert
            (not R.Has_Value and then R.Fault.Name = "b",

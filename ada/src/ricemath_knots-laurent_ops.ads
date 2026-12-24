@@ -22,6 +22,8 @@ package Ricemath_Knots.Laurent_Ops with SPARK_Mode => On is
    procedure Mul
      (A, B : Laurent_Poly; R : out Laurent_Poly; Ok : in out Boolean);
    procedure Scale
-     (P : Laurent_Poly; K : Interfaces.Integer_64; R : out Laurent_Poly;
+     (P  : Laurent_Poly;
+      K  : Interfaces.Integer_64;
+      R  : out Laurent_Poly;
       Ok : in out Boolean);
 end Ricemath_Knots.Laurent_Ops;

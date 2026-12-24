@@ -3,3 +3,4 @@ Plan: new generic child packages Dehornoy (5 fns) and Bracket (6 fns) in ada/src
 wrote Laurent_Ops (shared checked poly arithmetic)
 Dehornoy+Laurent_Ops compile; committed. next: Bracket, tests, docs
 fixed pre-existing docs/ada.md drift vs example (Put spec). Bracket+Dehornoy+test compile; running tests
+all Ada tests pass (7/7) incl new Check_Dehornoy_Bracket; filled OUTPUT in docs/ada.md. next: gnatformat, docs, CHANGELOG
