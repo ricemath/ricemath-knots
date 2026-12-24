@@ -281,7 +281,9 @@
            IF LAU-LEN NOT = EXPECT-LEN
                MOVE 0 TO OK
            ELSE
-               IF LAU-LEN > 0 AND LAU-LOW NOT = O (1) MOVE 0 TO OK END-IF
+               IF LAU-LEN > 0 AND LAU-LOW NOT = O (1)
+                   MOVE 0 TO OK
+               END-IF
                PERFORM VARYING I FROM 1 BY 1 UNTIL I > LAU-LEN
                    IF LAU-COEFF (I) NOT = O (I + 1) MOVE 0 TO OK END-IF
                END-PERFORM
@@ -294,7 +296,9 @@
                PERFORM VARYING I FROM 1 BY 1 UNTIL I > PDO-COUNT
                    PERFORM VARYING J FROM 1 BY 1 UNTIL J > 4
                        COMPUTE K = 2 + 5 * (I - 1) + J - 1
-                       IF PDO-LABEL (I, J) NOT = O (K) MOVE 0 TO OK END-IF
+                       IF PDO-LABEL (I, J) NOT = O (K)
+                           MOVE 0 TO OK
+                       END-IF
                    END-PERFORM
                    COMPUTE K = 6 + 5 * (I - 1)
                    IF PDO-SIGN (I) NOT = O (K) MOVE 0 TO OK END-IF
