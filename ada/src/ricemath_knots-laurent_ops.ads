@@ -7,7 +7,9 @@ package Ricemath_Knots.Laurent_Ops with SPARK_Mode => On is
    function Zero return Laurent_Poly;
    function One return Laurent_Poly;
    --  Dimensionless. Stored lowest exponent, then coefficients up from it.
-   function Make (Low : Integer; C : Coefficient_List) return Laurent_Poly;
+   type Coeff_Array is array (Natural range <>) of Interfaces.Integer_64;
+   function Make (Low : Integer; C : Coeff_Array) return Laurent_Poly;
+   --  Trailing and leading zeros are trimmed. Needs C'Length <= 128.
    procedure Shifted
      (P : Laurent_Poly; By : Integer; R : out Laurent_Poly; Ok : in out Boolean);
    procedure Add
