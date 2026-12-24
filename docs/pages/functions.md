@@ -634,6 +634,10 @@ The braid of the next picture closes to a trefoil:
 
 **How it fits:** It is the quick form of [fox_coloring_count](#fox_coloring_count) with `p = 3`, and of [is_fox_colorable](#is_fox_colorable) with `n = 3`.
 
+## R
+
+The R package has every function of this page, with the same names. It takes a diagram as an integer matrix made with `pd_code()` and a braid as a list made with `braid_word()`. It returns exact results: polynomials as a list with `low` and `coeffs`, and Fox colouring counts as decimal strings. There is no `_f32` form. A rejected input stops with an R error of class `ricemath_knots_error`. Read the [R page](https://github.com/ricemath/ricemath-knots/blob/main/r/README.md) for units, errors and one example with its real output for each function.
+
 ## Building the inputs
 
 ### PdCode::new
