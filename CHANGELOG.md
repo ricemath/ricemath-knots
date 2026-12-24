@@ -8,6 +8,7 @@
 ## Unreleased
 
 - Ada: new packages `Ricemath_Knots.Dehornoy` and `Ricemath_Knots.Bracket` with `Handle_Reduce`, `Is_Trivial_Braid`, `Braids_Equal`, `Sigma_Compare`, `Burau_Matrix`, `Kauffman_Bracket`, `Jones_Polynomial`, `All_A_State_Circles`, `All_B_State_Circles`, `Is_Plus_Adequate` and `Is_Minus_Adequate`, tested against the exact fixtures.
+- New user page `r/README.md` for R: install, one example with its real output, errors, and every function with inputs, units and result. The R link in the Languages line of all pages now points to it.
 
 - Python ctypes package with exact fixture replay, thread checks and a gate-checked example in `docs/python.md` (not published; no wheel).
 
