@@ -1,0 +1,2 @@
+Start: read README + register, add entries for 6 modules.
+Read src for 6 modules; next write works/functions/methods
