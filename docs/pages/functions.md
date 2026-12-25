@@ -207,6 +207,8 @@ The braid of the next picture closes to a trefoil:
 
 ![The braid word 1 1 1 on two strands: three positive crossings. Dashed arcs close the braid into a trefoil.](../images/braid-closure-trefoil.svg)
 
+**Sources:** algorithm; artin1925 (not read (publication data only)). Status: gap: source not read (read none, locator missing): artin1925. Method record: `docs/methods/braids.md#braid_closure`.
+
 **How it fits:** Build the word with [BraidWord::new](#braidwordnew), then call this function, then pass the diagram to the invariants such as [jones_polynomial](#jones_polynomial) or [alexander_polynomial](#alexander_polynomial). If you only need the writhe of the closure, [exponent_sum](#exponent_sum) is enough.
 
 ### exponent_sum
@@ -222,6 +224,8 @@ The braid of the next picture closes to a trefoil:
 **Method:** It counts the letters by sign.
 
 **More detail:** Each positive letter counts +1 and each negative letter counts -1. The sum is the same as the [writhe](#writhe) of the closure of the braid, and the tests check this. The sum does not change when you apply the braid relations. A word has at most 64 letters, so the result lies between -64 and 64.
+
+**Sources:** definition; artin1925 (not read (publication data only)). Status: complete. Method record: `docs/methods/braids.md#exponent_sum`.
 
 **How it fits:** It is the cheap alternative to calling [braid_closure](#braid_closure) and then [writhe](#writhe). It also helps to check the output of [handle_reduce](#handle_reduce): the reduced word must have the same exponent sum.
 
@@ -321,6 +325,8 @@ The braid of the next picture closes to a trefoil:
 
 **More detail:** The [Alexander polynomial](https://en.wikipedia.org/wiki/Alexander_polynomial) is a knot invariant: moving the string without a cut does not change it. The code cuts the knot into arcs and writes one linear equation for each crossing, with the terms `1 - t`, `t` and `-1`. It removes one row and one column of the table and takes the determinant. It computes the determinant exactly: it evaluates it modulo the prime 2^61 - 1 at the points `t = 0, 1, ..., m`, interpolates ([Newton interpolation](https://en.wikipedia.org/wiki/Newton_polynomial)) and lifts the result to whole numbers. Last it multiplies by a power of `t` and a sign, so that the lowest power is minus the highest power and the value at `t = 1` is +1. The trefoil gives `t^-1 - 1 + t`, and the unknot gives 1.
 
+**Sources:** published; alexander1928 (not read (publication data only)), lickorish1997 (not read (publication data only)), burau1935 (not read (publication data only)). Status: gap: source not read (read none, locator missing): alexander1928, lickorish1997, burau1935. Method record: `docs/methods/alexander.md#alexander_polynomial`.
+
 **How it fits:** It is the base of [conway_polynomial](#conway_polynomial), [knot_determinant](#knot_determinant) and [arf_invariant](#arf_invariant). It sees less than [jones_polynomial](#jones_polynomial) and [homfly_polynomial](#homfly_polynomial) for many knots, but it is fast and works up to 20 crossings. Make the diagram with [PdCode::new](#pdcodenew) or [braid_closure](#braid_closure).
 
 ### conway_polynomial
@@ -336,6 +342,8 @@ The braid of the next picture closes to a trefoil:
 **Method:** It computes the Alexander polynomial and writes it in `z`.
 
 **More detail:** The [Conway polynomial](https://en.wikipedia.org/wiki/Alexander_polynomial) holds the same information as the Alexander polynomial, in another letter. The change is `z = t^(1/2) - t^(-1/2)`. The code writes each `t^k + t^-k` as a polynomial in `z^2 + 2`, so the result has whole-number coefficients with the powers of `z` from 0 up. The trefoil gives `1 + z^2`. The unknot gives 1.
+
+**Sources:** published; conway1970 (not read (publication data only)), alexander1928 (not read (publication data only)). Status: gap: source not read (read none, locator missing): conway1970, alexander1928. Method record: `docs/methods/alexander.md#conway_polynomial`.
 
 **How it fits:** It calls [alexander_polynomial](#alexander_polynomial) first. [arf_invariant](#arf_invariant) reads one coefficient of it. For a single number, use [knot_determinant](#knot_determinant).
 
@@ -353,6 +361,8 @@ The braid of the next picture closes to a trefoil:
 
 **More detail:** The determinant is the absolute value of the Alexander polynomial at `t = -1`. The trefoil gives 3. The unknot gives 1. Two knots with different determinants are different knots. Two knots with the same determinant may still differ. The result is a `u64` whole number.
 
+**Sources:** definition; lickorish1997 (not read (publication data only)). Status: complete. Method record: `docs/methods/alexander.md#knot_determinant`.
+
 **How it fits:** It uses [alexander_polynomial](#alexander_polynomial). A related count for the trefoil is the number of Fox 3-colourings in [fox_coloring_count](#fox_coloring_count) (9, with 3 of them using one colour).
 
 ### arf_invariant
@@ -368,6 +378,8 @@ The braid of the next picture closes to a trefoil:
 **Method:** It reads the coefficient of `z` squared in the Conway polynomial, modulo 2.
 
 **More detail:** The [Arf invariant](https://en.wikipedia.org/wiki/Arf_invariant_of_a_knot) of a knot is 0 or 1. The code takes the coefficient of `z^2` in the Conway polynomial and reduces it modulo 2. The trefoil has the coefficient 1, so its Arf invariant is 1. The unknot has the coefficient 0, so its Arf invariant is 0. A knot with Arf invariant 1 is not the unknot.
+
+**Sources:** published; robertello1965 (not read (publication data only)), levine1966 (not read (publication data only)). Status: gap: source not read (read none, locator missing): robertello1965, levine1966. Method record: `docs/methods/alexander.md#arf_invariant`.
 
 **How it fits:** It reads the output of [conway_polynomial](#conway_polynomial). It takes only two values, so use it together with [knot_determinant](#knot_determinant) and the polynomials.
 
@@ -387,6 +399,8 @@ The braid of the next picture closes to a trefoil:
 
 ![One crossing with its four labels a, b, c and d, with the A smoothing and the B smoothing of the crossing.](../images/crossing-signs-smoothings.svg)
 
+**Sources:** published; kauffman1987 (not read (publication data only)), lickorish1997 (not read (publication data only)). Status: gap: source not read (read none, locator missing): kauffman1987, lickorish1997. Method record: `docs/methods/bracket.md#kauffman_bracket`.
+
 **How it fits:** Call [jones_polynomial](#jones_polynomial) when you want the invariant: it multiplies this result by a factor that uses the [writhe](#writhe). [all_a_state_circles](#all_a_state_circles) and [all_b_state_circles](#all_b_state_circles) give the loop counts of the two extreme states.
 
 ### jones_polynomial
@@ -402,6 +416,8 @@ The braid of the next picture closes to a trefoil:
 **Method:** It computes the bracket and multiplies it by a factor that uses the writhe.
 
 **More detail:** The [Jones polynomial](https://en.wikipedia.org/wiki/Jones_polynomial) is a knot invariant with exact whole-number coefficients. The code computes `V = (-A^3)^(-w)` times the bracket, where `w` is the writhe, and replaces `A^k` by `s^(-k/2)`. Here `s` is the square root of `t`, and a knot has only even powers of `s`. The closure of the braid word `1 1 1` gives `t + t^3 - t^4`: the coefficients 1, 1 and -1 at `s^2`, `s^6` and `s^8`. The mirror image of a knot has `t` replaced by `t^-1`, so the Jones polynomial often tells a knot from its mirror image. At most 24 crossings are allowed, and a large case takes some seconds.
+
+**Sources:** published; jones1985 (not read (publication data only)), kauffman1987 (not read (publication data only)). Status: gap: source not read (read none, locator missing): jones1985, kauffman1987. Method record: `docs/methods/bracket.md#jones_polynomial`.
 
 **How it fits:** It calls [kauffman_bracket](#kauffman_bracket) and [writhe](#writhe). For a stronger two-letter invariant, use [homfly_polynomial](#homfly_polynomial). [alexander_polynomial](#alexander_polynomial) needs much less work.
 
@@ -517,6 +533,8 @@ The braid of the next picture closes to a trefoil:
 
 **More detail:** A diagram is plus adequate when, after the A-smoothing of every crossing, the two arcs that meet at each crossing lie on different circles. For such a diagram nothing cancels the highest power of `A` in the bracket: it is `n + 2(s - 1)` for `n` crossings and `s` circles in the all-A state. The code smooths every crossing the A way, joins the edges, and tests each crossing.
 
+**Sources:** published; thistlethwaite1988 (not read (publication data only)), lickorish1997 (not read (publication data only)). Status: gap: source not read (read none, locator missing): thistlethwaite1988, lickorish1997. Method record: `docs/methods/bracket.md#is_plus_adequate`.
+
 **How it fits:** Call it together with [is_minus_adequate](#is_minus_adequate). [all_a_state_circles](#all_a_state_circles) gives the circle count of the same state. See [kauffman_bracket](#kauffman_bracket) for the state sum.
 
 ### is_minus_adequate
@@ -532,6 +550,8 @@ The braid of the next picture closes to a trefoil:
 **Method:** It smooths each crossing the B way, and tests that the two arcs at each crossing lie on different circles.
 
 **More detail:** A diagram is minus adequate when, after the B-smoothing of every crossing, the two arcs that meet at each crossing lie on different circles. It is the same test as for the plus case, with the other smoothing. The lowest power of `A` in the bracket then cannot cancel.
+
+**Sources:** published; thistlethwaite1988 (not read (publication data only)), lickorish1997 (not read (publication data only)). Status: gap: source not read (read none, locator missing): thistlethwaite1988, lickorish1997. Method record: `docs/methods/bracket.md#is_minus_adequate`.
 
 **How it fits:** Use it with [is_plus_adequate](#is_plus_adequate). [all_b_state_circles](#all_b_state_circles) gives the circle count of the all-B state.
 
@@ -549,6 +569,8 @@ The braid of the next picture closes to a trefoil:
 
 **More detail:** The A-smoothing joins the edges `a` with `b`, and `c` with `d`, at each crossing. After all crossings, the code counts the groups of edges that are joined. This is the number of circles in the all-A state of the [Kauffman bracket](https://en.wikipedia.org/wiki/Bracket_polynomial) sum. With `n` crossings, the highest power of `A` that this state can give is `n + 2(s - 1)`, where `s` is this count. The empty diagram gives 1.
 
+**Sources:** definition; kauffman1987 (not read (publication data only)). Status: complete. Method record: `docs/methods/bracket.md#all_a_state_circles`.
+
 **How it fits:** [is_plus_adequate](#is_plus_adequate) uses this smoothing. [all_b_state_circles](#all_b_state_circles) is the other end of the sum. [kauffman_bracket](#kauffman_bracket) sums over every state, not only these two.
 
 ### all_b_state_circles
@@ -564,6 +586,8 @@ The braid of the next picture closes to a trefoil:
 **Method:** It joins the edges of each smoothing and counts the groups.
 
 **More detail:** The B-smoothing joins the edges `a` with `d`, and `b` with `c`, at each crossing. After all crossings, the code counts the groups of edges that are joined. This is the number of circles in the all-B state of the Kauffman bracket sum. It gives the lowest possible power of `A` in the same way as the all-A count gives the highest. The empty diagram gives 1.
+
+**Sources:** definition; kauffman1987 (not read (publication data only)). Status: complete. Method record: `docs/methods/bracket.md#all_b_state_circles`.
 
 **How it fits:** Use it together with [all_a_state_circles](#all_a_state_circles). [is_minus_adequate](#is_minus_adequate) uses this smoothing.
 
@@ -585,6 +609,8 @@ The braid of the next picture closes to a trefoil:
 
 ![One crossing with three arcs x, y and z. The rule 2y = x + z, modulo n, must hold at each crossing.](../images/fox-colouring-rule.svg)
 
+**Sources:** derived; przytycki1998 (not read (publication data only)). Status: complete. Method record: `docs/methods/colorings.md#fox_coloring_count`.
+
 **How it fits:** [is_tricolorable](#is_tricolorable) is the quick test for `p = 3`. [fox_coloring_count_mod](#fox_coloring_count_mod) accepts a modulus that is not prime. [is_fox_colorable](#is_fox_colorable) answers yes or no.
 
 ### fox_coloring_count_mod
@@ -600,6 +626,8 @@ The braid of the next picture closes to a trefoil:
 **Method:** It reduces the equations for each prime power of `n` and combines the results.
 
 **More detail:** It counts the same colourings, but the modulus `n` may be any whole number from 2 to 65535. The code splits `n` into prime powers, counts the colourings for each prime power, and multiplies the counts (the [Chinese remainder theorem](https://en.wikipedia.org/wiki/Chinese_remainder_theorem) shows that this is right). A modulus such as 4 or 9 can tell apart knots that no prime modulus separates.
+
+**Sources:** algorithm; przytycki1998 (not read (publication data only)). Status: gap: source not read (read none, locator missing): przytycki1998. Method record: `docs/methods/colorings.md#fox_coloring_count_mod`.
 
 **How it fits:** For a prime `n`, it gives the same result as [fox_coloring_count](#fox_coloring_count). [is_fox_colorable](#is_fox_colorable) gives a yes or no and avoids a count that is too large.
 
@@ -617,6 +645,8 @@ The braid of the next picture closes to a trefoil:
 
 **More detail:** A diagram is Fox colourable modulo `n` when it has a colouring with at least two different colours. The colourings with one colour always exist. So the code compares the count from [fox_coloring_count_mod](#fox_coloring_count_mod) with the number of one-colour colourings, which is `n`. The unknot is never colourable in this sense.
 
+**Sources:** algorithm; przytycki1998 (not read (publication data only)). Status: gap: source not read (read none, locator missing): przytycki1998. Method record: `docs/methods/colorings.md#is_fox_colorable`.
+
 **How it fits:** Use [is_tricolorable](#is_tricolorable) for `n = 3`. Use [fox_coloring_count_mod](#fox_coloring_count_mod) when you need the whole count.
 
 ### is_tricolorable
@@ -632,6 +662,8 @@ The braid of the next picture closes to a trefoil:
 **Method:** It checks for a colouring modulo 3 that is not constant.
 
 **More detail:** A diagram is [tricolourable](https://en.wikipedia.org/wiki/Tricolorability) when you can colour its arcs with three colours so that, at each crossing, the three arcs have all one colour or all different colours, and at least two colours appear. The code tests that the nullity of the colouring table over the field with 3 elements is at least 2. It does not compute a power of 3, so it never overflows. The unknot is not tricolourable, so a tricolourable diagram is a knot that is not the unknot. The trefoil is tricolourable.
+
+**Sources:** derived; przytycki1998 (not read (publication data only)). Status: complete. Method record: `docs/methods/colorings.md#is_tricolorable`.
 
 **How it fits:** It is the quick form of [fox_coloring_count](#fox_coloring_count) with `p = 3`, and of [is_fox_colorable](#is_fox_colorable) with `n = 3`.
 
@@ -720,6 +752,8 @@ The R package has every function of this page, with the same names. It takes a d
 **Method:** It checks each rule and stores the word.
 
 **More detail:** A [braid](https://en.wikipedia.org/wiki/Braid_group) on `n` strands has `n - 1` basic moves, the Artin generators `sigma_1` to `sigma_(n-1)`. Letter `i` means that the strands at positions `i` and `i + 1` cross, with a positive crossing. Letter `-i` is the inverse. Zero is not a letter. An empty list is the identity braid. A word with `strands` less than 2 or above 16 is refused.
+
+**Sources:** definition; no outside work. Status: complete. Method record: `docs/methods/braid.md#braidwordnew`.
 
 **How it fits:** Build the word here, then call [braid_closure](#braid_closure) to get a diagram, or use the braid functions: [handle_reduce](#handle_reduce), [braids_equal](#braids_equal), [sigma_compare](#sigma_compare), [burau_matrix](#burau_matrix) and [exponent_sum](#exponent_sum).
 
