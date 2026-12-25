@@ -14,14 +14,19 @@ replay = importlib.import_module("test_replay")
 threads = importlib.import_module("test_threads")
 
 
+def replay_all(rows: list[list[str]]) -> list[tuple]:
+    """Replay every row once, in the calling thread."""
+    return [threads.snapshot(row) for row in rows]
+
+
 def test_four_threads_equal_one_thread() -> None:
     """Given four threads, each replay row has the same bits as the run in one thread."""
     rows, end = replay.read_results()
     assert len(rows) == end
-    serial = [threads.snapshot(row) for row in rows]
+    serial = replay_all(rows)
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         # Each worker takes a full copy of the rows, so the four threads run at the same time.
-        runs = [pool.submit(lambda: [threads.snapshot(row) for row in rows]) for _ in range(WORKERS)]
+        runs = [pool.submit(replay_all, rows) for _ in range(WORKERS)]
         for run in runs:
             assert run.result() == serial
 
