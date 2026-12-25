@@ -105,12 +105,12 @@ def headings(root, method):
 
 
 def is_complete(root, name, data, seen=()):
-    key, entry = entry_of(name, data["funcs"])
+    _key, entry = entry_of(name, data["funcs"])
     if entry is None or name in seen:
         return False
     kind = entry.get("kind")
     if kind == "same-as":
-        return is_complete(root, entry.get("of", ""), data, seen + (name,))
+        return is_complete(root, entry.get("of", ""), data, (*seen, name))
     section = headings(root, entry.get("method", ""))
     if section is None:
         return False
@@ -173,7 +173,7 @@ def check(root, data):
         if name not in data["first"]:
             errs.append(f"{name}: in docs/missing-citations.txt but not in first-gaps.txt (the list only gets shorter)")
     for name in sorted(pub):
-        key, entry = entry_of(name, funcs)
+        _key, entry = entry_of(name, funcs)
         done = is_complete(root, name, data)
         if entry is None and name not in gaps:
             errs.append(f"{name}: no entry in functions.toml; write one or add `{name}<TAB>reason` to docs/missing-citations.txt")
@@ -243,7 +243,7 @@ def status_words(root, data):
 
 
 def refs_block(root, data, name, indent):
-    key, entry = entry_of(name, data["funcs"])
+    _key, entry = entry_of(name, data["funcs"])
     lines = ["", "# References", ""]
     if entry.get("kind") == "same-as":
         lines.append(f"- Same method as [`{entry.get('of')}`]; see its References.")
@@ -284,7 +284,7 @@ def rewrite_source(root, data, path, names):
             block = block[: marks[0]]
         while block and block[-1].strip() == "///":
             block.pop()
-        lines[start:top] = block + refs_block(root, data, name, indent)
+        lines[start:top] = [*block, *refs_block(root, data, name, indent)]
     return "\n".join(lines) + "\n"
 
 
@@ -294,10 +294,10 @@ def generate(root, data):
     out["docs/bibliography/works.bib"] = "\n".join(bib(k, works[k]) for k in sorted(works))
     by_work = users(data)
     total, done, gaps = status_words(root, data)
-    page = [PAGE_NOTE, "", "# Sources of the public functions", "",
-            f"{total} public functions: {done} complete, {gaps} in the gap list "
-            "(`docs/missing-citations.txt`). A work that nobody read stays marked as not read, "
-            "and the functions that depend on it stay in the gap list.", ""]
+    intro = (f"{total} public functions: {done} complete, {gaps} in the gap list "
+             "(`docs/missing-citations.txt`). A work that nobody read stays marked as not read, "
+             "and the functions that depend on it stay in the gap list.")
+    page = [PAGE_NOTE, "", "# Sources of the public functions", "", intro, ""]
     for key in sorted(works):
         work = works[key]
         page += [f"## {key}", "", cite(work), "", f"Publication data checked: {work.get('checked', 'no')}.", ""]
@@ -329,7 +329,7 @@ def generate(root, data):
 
 
 def sources_line(root, data, name):
-    key, entry = entry_of(name, data["funcs"])
+    _key, entry = entry_of(name, data["funcs"])
     if entry is None:
         return None
     if entry.get("kind") == "same-as":

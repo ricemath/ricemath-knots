@@ -14,7 +14,8 @@ year = 2000\ncontainer = \"Journal\"\nchecked = \"no\"\n";
 const FUNCTIONS: &str = "[\"foo\"]\nkind = \"published\"\nmethod = \"docs/methods/a.md#foo\"\n\
 refs = [ { work = \"smith2000\", locator = \"p. 3\", read = \"direct\", role = \"formula\" } ]\n\n\
 [\"bar\"]\nkind = \"definition\"\nmethod = \"docs/methods/a.md#bar\"\n";
-const METHODS: &str = "# Methods\n\n## foo\n\nfoo calculates one thing.\n\n## bar\n\n**Definition.** bar is bar.\n";
+const METHODS: &str =
+    "# Methods\n\n## foo\n\nfoo calculates one thing.\n\n## bar\n\n**Definition.** bar is bar.\n";
 const SOURCE: &str = "/// Docs of foo.\npub fn foo() {}\n\n/// Docs of bar.\n#[must_use]\npub fn bar() -> u8 {\n    1\n}\n";
 
 fn script() -> PathBuf {
@@ -36,7 +37,8 @@ fn run(root: &Path, flag: &str) -> (bool, String) {
         .arg(root)
         .output()
         .expect("start python3");
-    let text = String::from_utf8_lossy(&out.stderr).into_owned() + &String::from_utf8_lossy(&out.stdout);
+    let text =
+        String::from_utf8_lossy(&out.stderr).into_owned() + &String::from_utf8_lossy(&out.stdout);
     (out.status.success(), text)
 }
 
@@ -87,7 +89,11 @@ fn good_sample_passes_and_write_is_stable() {
 #[test]
 fn function_without_entry_fails_and_is_named() {
     // Given a new public function with no entry, when the check runs, then it fails and names it.
-    fails_with("noentry", |r| put(r, "src/a.rs", &format!("{SOURCE}\npub fn baz() {{}}\n")), "baz: no entry");
+    fails_with(
+        "noentry",
+        |r| put(r, "src/a.rs", &format!("{SOURCE}\npub fn baz() {{}}\n")),
+        "baz: no entry",
+    );
 }
 
 #[test]
@@ -95,7 +101,13 @@ fn read_none_function_must_be_in_the_gap_list() {
     // Given a function whose only ref has read none, when it is not in the gap list, then it fails.
     fails_with(
         "readnone",
-        |r| put(r, "docs/bibliography/functions.toml", &FUNCTIONS.replace("direct", "none")),
+        |r| {
+            put(
+                r,
+                "docs/bibliography/functions.toml",
+                &FUNCTIONS.replace("direct", "none"),
+            )
+        },
         "foo: is not complete",
     );
 }
@@ -128,7 +140,15 @@ fn name_not_in_src_fails() {
     // Given an entry for a name that is not in src/, when the check runs, then it fails.
     fails_with(
         "nosrc",
-        |r| put(r, "docs/bibliography/functions.toml", &format!("{FUNCTIONS}\n[\"ghost\"]\nkind = \"definition\"\nmethod = \"docs/methods/a.md#bar\"\n")),
+        |r| {
+            put(
+                r,
+                "docs/bibliography/functions.toml",
+                &format!(
+                    "{FUNCTIONS}\n[\"ghost\"]\nkind = \"definition\"\nmethod = \"docs/methods/a.md#bar\"\n"
+                ),
+            )
+        },
         "ghost: no such public function in src/",
     );
 }
@@ -138,7 +158,13 @@ fn ref_to_unknown_work_fails() {
     // Given a ref that names no work, when the check runs, then it fails.
     fails_with(
         "nowork",
-        |r| put(r, "docs/bibliography/functions.toml", &FUNCTIONS.replace("smith2000", "nobody1999")),
+        |r| {
+            put(
+                r,
+                "docs/bibliography/functions.toml",
+                &FUNCTIONS.replace("smith2000", "nobody1999"),
+            )
+        },
         "nobody1999",
     );
 }
@@ -148,17 +174,35 @@ fn via_and_heading_and_locator_are_required() {
     // Given read via with no via key, a missing heading, or a direct ref with no locator, then it fails.
     fails_with(
         "via",
-        |r| put(r, "docs/bibliography/functions.toml", &FUNCTIONS.replace("\"direct\"", "\"via\"")),
+        |r| {
+            put(
+                r,
+                "docs/bibliography/functions.toml",
+                &FUNCTIONS.replace("\"direct\"", "\"via\""),
+            )
+        },
         "needs via = a key",
     );
     fails_with(
         "heading",
-        |r| put(r, "docs/methods/a.md", "# Methods\n\n## bar\n\n**Definition.** bar.\n"),
+        |r| {
+            put(
+                r,
+                "docs/methods/a.md",
+                "# Methods\n\n## bar\n\n**Definition.** bar.\n",
+            )
+        },
         "foo: write method",
     );
     fails_with(
         "locator",
-        |r| put(r, "docs/bibliography/functions.toml", &FUNCTIONS.replace("p. 3", "missing")),
+        |r| {
+            put(
+                r,
+                "docs/bibliography/functions.toml",
+                &FUNCTIONS.replace("p. 3", "missing"),
+            )
+        },
         "needs a locator",
     );
 }
@@ -179,7 +223,11 @@ fn spec_citation_may_not_say_more_than_the_register() {
     fails_with(
         "spec",
         |r| {
-            put(r, "docs/bibliography/functions.toml", &FUNCTIONS.replace("direct", "none"));
+            put(
+                r,
+                "docs/bibliography/functions.toml",
+                &FUNCTIONS.replace("direct", "none"),
+            );
             put(r, "docs/missing-citations.txt", "foo\treason\n");
             put(r, "docs/bibliography/first-gaps.txt", "foo\n");
             put(
