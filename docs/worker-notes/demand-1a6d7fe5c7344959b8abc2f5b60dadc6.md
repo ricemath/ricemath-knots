@@ -1,1 +1,0 @@
-- fix clippy doc_markdown backticks for PdCode::new in functions.toml, missing-citations.txt; regenerated; clippy clean, bibliography --check ok
