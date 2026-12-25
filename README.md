@@ -1269,7 +1269,7 @@ The `Error` enum is non-exhaustive. It implements `Display` and `core::error::Er
 
 Every result is an exact integer or an exact integer polynomial, so the crate has no rounding error.
 
-- The [validation report](https://github.com/ricemath/ricemath-knots/blob/main/docs/validation-report.json) records 1,853 cases across 20 functions. 1,531 results match an independent calculation exactly, and 322 cases give the expected error. The largest error is 0, because the comparison is for exact equality.
+- The [validation report](https://github.com/ricemath/ricemath-knots/blob/main/docs/validation-report.json) has an entry for each documented function that has reference rows. For each function it counts the results that match an independent calculation exactly and the cases that give the expected error. The largest error is 0, because the comparison is for exact equality.
 - Some of the error cases come from constructor checks that reject an input before a function call.
 - 425 cases also match a second independent calculation (the Alexander polynomial and Fox colourings).
 - These counts are the cases that were checked. They are not a guarantee of coverage. The crate makes no claim about speed.

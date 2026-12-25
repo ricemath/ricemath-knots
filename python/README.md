@@ -1539,8 +1539,8 @@ The crossing limits are limits on the input, not limits on the time.
 
 Every result is an exact integer, so the tests compare results for equality. They use no tolerance.
 The largest error is zero in every case that was compared.
-The [validation report](https://github.com/ricemath/ricemath-knots/blob/main/docs/validation-report.json) records 1,853 cases across 20 functions.
-It has 1,531 cases where the result equals an independent calculation with Python integers, and 322 cases where the function must give an error.
+The [validation report](https://github.com/ricemath/ricemath-knots/blob/main/docs/validation-report.json) has an entry for each documented function that has reference rows.
+For each function it counts the cases where the result equals an independent calculation with Python integers, and the cases where the function must give an error.
 These counts are the cases that were checked. They do not prove that every input is correct.
 
 ## Release notes

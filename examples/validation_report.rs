@@ -1,4 +1,4 @@
-//! Prints the validation report of the 20 functions as JSON: each function is called on each
+//! Prints the validation report of the documented functions that have reference rows as JSON: each function is called on each
 //! of its rows of `tests/fixtures/exact.tsv` through the crate root path. The keys are sorted
 //! and the layout is fixed; the gate compares the output with `docs/validation-report.json`.
 //!
@@ -25,8 +25,13 @@ mod common {
 
     impl Table {
         pub(super) fn read_file(name: &str) -> Result<Self, String> {
+            Self::read_in("tests/fixtures", name)
+        }
+
+        /// Reads a table of the folder `dir` (relative to the crate root).
+        pub(super) fn read_in(dir: &str, name: &str) -> Result<Self, String> {
             let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("tests/fixtures")
+                .join(dir)
                 .join(name);
             let text =
                 std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -60,6 +65,15 @@ mod common {
             Ok(table)
         }
 
+        /// Adds the rows of `other`, which must have the same columns.
+        pub(super) fn extend(&mut self, other: Self) -> Result<(), String> {
+            if self.columns != other.columns {
+                return Err("tables with different columns".to_string());
+            }
+            self.rows.extend(other.rows);
+            Ok(())
+        }
+
         pub(super) fn col(&self, column: &str) -> Option<usize> {
             self.columns.iter().position(|c| c == column)
         }
@@ -88,6 +102,11 @@ mod common {
                     .collect::<Result<Vec<_>, _>>()?
             };
             PdCode::new(&crossings)
+        }
+
+        /// The integer fields of the column `ints`.
+        pub(super) fn ints(&self) -> Result<Vec<i128>, Error> {
+            exact(self.ints)
         }
 
         pub(super) fn braid(&self, k: usize) -> Result<BraidWord, Error> {
@@ -154,6 +173,11 @@ mod common {
         Ok(v)
     }
 
+    /// A flag as 0 or 1.
+    pub(super) fn flag(b: bool) -> Vec<i128> {
+        vec![i128::from(b)]
+    }
+
     /// A braid word as its strand count, then its letters.
     pub(super) fn braid(b: &BraidWord) -> Result<Vec<i128>, Error> {
         let mut v = one(b.strands())?;
@@ -197,17 +221,60 @@ fn arg<T: TryFrom<i128>>(row: &Row<'_>, k: usize) -> Result<T, Error> {
         })
 }
 
-/// The 20 functions, sorted by name.
-const FUNCTIONS: [(&str, Call); 20] = [
+/// The unreduced Burau matrix: the strand count, then for each entry the number of
+/// coefficients and the polynomial. The column `ints` may give a wrong length of `out`.
+fn burau(r: &Row<'_>) -> Result<Vec<i128>, Error> {
+    let b = r.braid(0)?;
+    let n = b.strands();
+    let size = match r.ints()?.first() {
+        Some(v) => usize::try_from(*v).map_err(|_| Error::InvalidInput {
+            name: "ints",
+            reason: "no such integer argument",
+        })?,
+        None => n * n,
+    };
+    let mut out = vec![knots::LaurentPoly::zero(); size + usize::from(size == n * n)];
+    knots::burau_matrix(&b, &mut out)?;
+    let mut v = common::one(n)?;
+    for p in out.iter().take(size) {
+        v.extend(common::one(p.coefficients().len())?);
+        v.extend(common::laurent(p));
+    }
+    Ok(v)
+}
+
+/// The diagram without kinks, then the number of removed circles.
+fn kinks(r: &Row<'_>) -> Result<Vec<i128>, Error> {
+    let (pd, circles) = knots::remove_kinks(&r.pd()?)?;
+    let mut v = common::pd(&pd)?;
+    v.extend(common::one(circles)?);
+    Ok(v)
+}
+
+/// The functions, sorted by name.
+const FUNCTIONS: [(&str, Call); 31] = [
     ("alexander_polynomial", |r| {
         knots::alexander_polynomial(&r.pd()?).map(|p| common::laurent(&p))
+    }),
+    ("all_a_state_circles", |r| {
+        common::one(knots::all_a_state_circles(&r.pd()?))
+    }),
+    ("all_b_state_circles", |r| {
+        common::one(knots::all_b_state_circles(&r.pd()?))
+    }),
+    ("arf_invariant", |r| {
+        knots::arf_invariant(&r.pd()?).map(|v| vec![i128::from(v)])
     }),
     ("braid_closure", |r| {
         knots::braid_closure(&r.braid(0)?).and_then(|p| common::pd(&p))
     }),
+    ("braid_index_lower_bound", |r| {
+        knots::braid_index_lower_bound(&r.pd()?).and_then(common::one)
+    }),
     ("braids_equal", |r| {
         knots::braids_equal(&r.braid(0)?, &r.braid(1)?).and_then(common::one)
     }),
+    ("burau_matrix", |r| burau(r)),
     ("component_count", |r| {
         common::one(knots::component_count(&r.pd()?))
     }),
@@ -220,6 +287,9 @@ const FUNCTIONS: [(&str, Call); 20] = [
     ("fox_coloring_count", |r| {
         knots::fox_coloring_count(&r.pd()?, arg(r, 0)?).and_then(common::one)
     }),
+    ("fox_coloring_count_mod", |r| {
+        knots::fox_coloring_count_mod(&r.pd()?, arg(r, 0)?).and_then(common::one)
+    }),
     ("handle_reduce", |r| {
         knots::handle_reduce(&r.braid(0)?).and_then(|w| common::braid(&w))
     }),
@@ -228,6 +298,15 @@ const FUNCTIONS: [(&str, Call); 20] = [
     }),
     ("is_alternating", |r| {
         common::one(knots::is_alternating(&r.pd()?))
+    }),
+    ("is_fox_colorable", |r| {
+        knots::is_fox_colorable(&r.pd()?, arg(r, 0)?).map(common::flag)
+    }),
+    ("is_minus_adequate", |r| {
+        Ok(common::flag(knots::is_minus_adequate(&r.pd()?)))
+    }),
+    ("is_plus_adequate", |r| {
+        Ok(common::flag(knots::is_plus_adequate(&r.pd()?)))
     }),
     ("is_tricolorable", |r| {
         common::one(knots::is_tricolorable(&r.pd()?))
@@ -241,6 +320,7 @@ const FUNCTIONS: [(&str, Call); 20] = [
     ("kauffman_bracket", |r| {
         knots::kauffman_bracket(&r.pd()?).map(|p| common::laurent(&p))
     }),
+    ("kink_count", |r| common::one(knots::kink_count(&r.pd()?))),
     ("knot_determinant", |r| {
         knots::knot_determinant(&r.pd()?).and_then(common::one)
     }),
@@ -248,6 +328,7 @@ const FUNCTIONS: [(&str, Call); 20] = [
         knots::linking_number(&r.pd()?, arg(r, 0)?, arg(r, 1)?).and_then(common::one)
     }),
     ("mirror", |r| common::pd(&knots::mirror(&r.pd()?))),
+    ("remove_kinks", |r| kinks(r)),
     ("seifert_circle_count", |r| {
         common::one(knots::seifert_circle_count(&r.pd()?))
     }),
@@ -374,8 +455,27 @@ fn emit(table: &Table, out: &mut impl Write, err: &mut impl Write) -> u8 {
     }
 }
 
+/// `exact.tsv` and the files of `tests/data/` as one table.
+fn read_all() -> Result<Table, String> {
+    let mut table = Table::read_file("exact.tsv")?;
+    for name in DATA_FILES {
+        table.extend(Table::read_in("tests/data", name)?)?;
+    }
+    Ok(table)
+}
+
+/// The reference files of `tests/data/`.
+const DATA_FILES: [&str; 6] = [
+    "adequacy.tsv",
+    "arf.tsv",
+    "braid_index.tsv",
+    "burau.tsv",
+    "coloring_mod.tsv",
+    "kinks.tsv",
+];
+
 fn main() -> ExitCode {
-    let table = match Table::read_file("exact.tsv") {
+    let table = match read_all() {
         Ok(table) => table,
         Err(error) => {
             let _ = writeln!(std::io::stderr().lock(), "{error}");
@@ -393,7 +493,7 @@ fn main() -> ExitCode {
 /// changed value in the column `o` gives exit code 1 and prints the row.
 #[test]
 fn a_changed_o_value_gives_exit_code_1() {
-    let mut table = Table::read_file("exact.tsv").unwrap();
+    let mut table = read_all().unwrap();
     let (mut out, mut err) = (Vec::new(), Vec::new());
     assert_eq!(emit(&table, &mut out, &mut err), 0);
     let (error, o) = (table.col("error").unwrap(), table.col("o").unwrap());
