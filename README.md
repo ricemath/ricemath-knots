@@ -130,6 +130,10 @@ Read a coefficient with `jones.coefficient(e)`. The exponent `e` is the power of
 
 ## Functions
 
+<!-- bibliography-start -->
+Sources: 12 of 75 public functions have a complete source and method record; see [the bibliography](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/bibliography.md).
+<!-- bibliography-end -->
+
 A knot is one closed loop. A link can have several loops. A component is one loop of a link.
 A diagram is a flat drawing that marks which strand goes over at each crossing.
 A polynomial is a sum of powers of a variable. A coefficient is the whole number in front of a power.

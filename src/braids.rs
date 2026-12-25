@@ -54,6 +54,12 @@ use crate::pd::{MAX_CROSSINGS, PdCode, Roles};
 ///
 /// [`exponent_sum`] gets writhe without building a diagram;
 /// [`BraidWord::new`] validates the input word.
+///
+/// # References
+///
+/// - Method: `docs/methods/braids.md#braid_closure`; kind algorithm.
+/// - Artin, E. (1925). Theorie der Zöpfe. Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg 4(1), 47-72. doi:10.1007/bf02950718 Role: see-also; locator: missing; not read.
+/// - Gap: source not read (read none, locator missing): artin1925.
 pub fn braid_closure(b: &BraidWord) -> Result<PdCode, Error> {
     let n = b.strands();
     let mut touched = [false; MAX_STRANDS];
@@ -152,6 +158,12 @@ pub fn braid_closure(b: &BraidWord) -> Result<PdCode, Error> {
 /// # See also
 ///
 /// [`braid_closure`] constructs the diagram; [`crate::writhe`] counts its signed crossings.
+///
+/// # References
+///
+/// - Method: `docs/methods/braids.md#exponent_sum`; kind definition.
+/// - Artin, E. (1925). Theorie der Zöpfe. Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg 4(1), 47-72. doi:10.1007/bf02950718 Role: see-also; locator: missing; not read.
+/// - Complete: the register has no gap for this function.
 #[must_use]
 pub fn exponent_sum(b: &BraidWord) -> i32 {
     b.letters().iter().map(|l| i32::from(l.signum())).sum()

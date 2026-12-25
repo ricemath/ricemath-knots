@@ -13,6 +13,7 @@ formula: "the strands go up; letter +i: the strand from position i goes over (a 
 range_note: "every BraidWord (at most 16 strands, at most 64 letters) whose letters touch every strand position"
 citations:
   - source: "Artin, E., Theorie der Zoepfe (1925) (not read in the seed session)"
+    work: artin1925
     locator: "missing"
     read: none
   - source: "Birman, J. S., Braids, Links, and Mapping Class Groups (book) (not read in the seed session)"

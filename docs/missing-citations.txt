@@ -1,0 +1,63 @@
+LaurentPoly::checked_add	next part
+LaurentPoly::checked_mul	next part
+LaurentPoly::checked_scale	next part
+LaurentPoly::checked_sub	next part
+LaurentPoly::coefficient	next part
+LaurentPoly::coefficients	next part
+LaurentPoly::evaluate	next part
+LaurentPoly::from_coefficients	next part
+LaurentPoly::high_exponent	next part
+LaurentPoly::is_zero	next part
+LaurentPoly::low_exponent	next part
+LaurentPoly::monomial	next part
+LaurentPoly::one	next part
+LaurentPoly::shifted	next part
+LaurentPoly::zero	next part
+PdCode::component_count	next part
+PdCode::component_of	next part
+PdCode::crossing_count	next part
+PdCode::crossings	next part
+PdCode::edge_count	next part
+PdCode::from_oriented	next part
+PdCode::new	next part
+PdCode::next_edge	next part
+PdCode::roles	next part
+PdCode::sign	next part
+PdCode::smoothed	next part
+PdCode::switched	next part
+PdCode::unknot	next part
+Poly2::add_term	next part
+Poly2::checked_add	next part
+Poly2::coefficient	next part
+Poly2::is_zero	next part
+Poly2::one	next part
+Poly2::v_range	next part
+Poly2::z_range	next part
+Poly2::zero	next part
+Roles::switched	next part
+Roles::tuple	next part
+alexander_polynomial	source not read (read none, locator missing): alexander1928, lickorish1997, burau1935
+arf_invariant	source not read (read none, locator missing): robertello1965, levine1966
+braid_closure	source not read (read none, locator missing): artin1925
+braid_index_lower_bound	next part
+braids_equal	next part
+burau_matrix	next part
+component_count	next part
+conway_polynomial	source not read (read none, locator missing): conway1970, alexander1928
+fox_coloring_count_mod	source not read (read none, locator missing): przytycki1998
+handle_reduce	next part
+homfly_polynomial	next part
+is_alternating	next part
+is_fox_colorable	source not read (read none, locator missing): przytycki1998
+is_minus_adequate	source not read (read none, locator missing): thistlethwaite1988, lickorish1997
+is_plus_adequate	source not read (read none, locator missing): thistlethwaite1988, lickorish1997
+is_trivial_braid	next part
+jones_polynomial	source not read (read none, locator missing): jones1985, kauffman1987
+kauffman_bracket	source not read (read none, locator missing): kauffman1987, lickorish1997
+kink_count	next part
+linking_number	next part
+mirror	next part
+remove_kinks	next part
+seifert_circle_count	next part
+sigma_compare	next part
+writhe	next part

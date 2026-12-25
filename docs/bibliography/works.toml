@@ -1,0 +1,138 @@
+# One table for each work. `checked` says where the publication data were checked and when.
+# Checked data prove the publication data, not that anybody read the work (see functions.toml).
+
+[alexander1928]
+kind = "paper"
+authors = ["Alexander, J. W."]
+title = "Topological invariants of knots and links"
+year = 1928
+container = "Transactions of the American Mathematical Society"
+volume = "30"
+issue = "2"
+pages = "275-306"
+doi = "10.1090/s0002-9947-1928-1501429-1"
+checked = "Crossref register, 2026-12-25"
+
+[burau1935]
+kind = "paper"
+authors = ["Burau, W."]
+title = "Über Zopfgruppen und gleichsinnig verdrillte Verkettungen"
+year = 1935
+container = "Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg"
+volume = "11"
+issue = "1"
+pages = "179-186"
+doi = "10.1007/bf02940722"
+checked = "Crossref register, 2026-12-25"
+
+[levine1966]
+kind = "paper"
+authors = ["Levine, J."]
+title = "Polynomial Invariants of Knots of Codimension Two"
+year = 1966
+container = "The Annals of Mathematics"
+volume = "84"
+issue = "3"
+pages = "537"
+doi = "10.2307/1970459"
+checked = "Crossref register, 2026-12-25"
+
+[robertello1965]
+kind = "paper"
+authors = ["Robertello, R. A."]
+title = "An invariant of knot cobordism"
+year = 1965
+container = "Communications on Pure and Applied Mathematics"
+volume = "18"
+issue = "3"
+pages = "543-555"
+doi = "10.1002/cpa.3160180309"
+checked = "Crossref register, 2026-12-25"
+
+[jones1985]
+kind = "paper"
+authors = ["Jones, V. F. R."]
+title = "A polynomial invariant for knots via von Neumann algebras"
+year = 1985
+container = "Bulletin of the American Mathematical Society"
+volume = "12"
+issue = "1"
+pages = "103-111"
+doi = "10.1090/s0273-0979-1985-15304-2"
+checked = "Crossref register, 2026-12-25"
+
+[jones1987]
+kind = "paper"
+authors = ["Jones, V. F. R."]
+title = "Hecke Algebra Representations of Braid Groups and Link Polynomials"
+year = 1987
+container = "The Annals of Mathematics"
+volume = "126"
+issue = "2"
+pages = "335"
+doi = "10.2307/1971403"
+checked = "Crossref register, 2026-12-25"
+
+[kauffman1987]
+kind = "paper"
+authors = ["Kauffman, L. H."]
+title = "State models and the Jones polynomial"
+year = 1987
+container = "Topology"
+volume = "26"
+issue = "3"
+pages = "395-407"
+doi = "10.1016/0040-9383(87)90009-7"
+checked = "Crossref register, 2026-12-25 (the register lists the first author as \"H. Kauffman, L.\")"
+
+[lickorish1997]
+kind = "book"
+authors = ["Lickorish, W. B. R."]
+title = "An Introduction to Knot Theory"
+year = 1997
+container = "Graduate Texts in Mathematics"
+doi = "10.1007/978-1-4612-0691-0"
+checked = "Crossref register, 2026-12-25"
+
+[thistlethwaite1988]
+kind = "paper"
+authors = ["Thistlethwaite, M. B."]
+title = "Kauffman's polynomial and alternating links"
+year = 1988
+container = "Topology"
+volume = "27"
+issue = "3"
+pages = "311-318"
+doi = "10.1016/0040-9383(88)90012-2"
+checked = "Crossref register, 2026-12-25"
+
+[artin1925]
+kind = "paper"
+authors = ["Artin, E."]
+title = "Theorie der Zöpfe"
+year = 1925
+container = "Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg"
+volume = "4"
+issue = "1"
+pages = "47-72"
+doi = "10.1007/bf02950718"
+checked = "Crossref register, 2026-12-25"
+
+[przytycki1998]
+kind = "paper"
+authors = ["Przytycki, J."]
+title = "3-coloring and other elementary invariants of knots"
+year = 1998
+container = "Banach Center Publications"
+volume = "42"
+issue = "1"
+pages = "275-295"
+doi = "10.4064/-42-1-275-295"
+checked = "Crossref register, 2026-12-25"
+
+[conway1970]
+kind = "paper"
+authors = ["Conway, J. H."]
+title = "An enumeration of knots and links, and some of their algebraic properties"
+year = 1970
+checked = "no"

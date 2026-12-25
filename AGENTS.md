@@ -8,7 +8,15 @@
    source was read for the formulas). To add a source: check its licence, then add a row to
    `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL, SnapPy and any other GPL or LGPL code. Papers, reports, standards and books may be read.
+   text), GSL, SnapPy and any other GPL or LGPL code. Owner decision of 2026-12-25. Use only public
+   academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0.
+   Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with
+   a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was
+   read; a number from memory is not a source. A free paper gives us the formula, not the right to copy
+   its text, tables or figures. A function whose only named source is a paid standard stays in the gap
+   list (`docs/missing-citations.txt`) with the reason "only a paid standard; closed by the owner's
+   decision of 2026-12-25", and a comment with the same words stands beside its code. Write "the formula
+   is published in ...", never that a paper makes a work public domain.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    A row does not write SnapPy, KnotTheory, Regina, pyknotid or any other knot program from memory.
    sympy was called for route S and X values only.
@@ -78,6 +86,11 @@
    Rolfsen, Birman and Dehornoy et al., and the papers of Alexander, Jones, Kauffman, Conway, the
    HOMFLY-PT authors, Burau, Artin, Fox, Seifert and Dehornoy were not read (they were not on the
    machine of the seed session).
+
+3. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method
+   section in `docs/methods/`, or with a line in `docs/missing-citations.txt`. `tools/bibliography.py
+   --check` (in the gate) fails otherwise; `--write` makes the generated files. The form is in
+   `docs/bibliography/README.md`. `docs/bibliography/first-gaps.txt` only gets shorter.
 
 ## 6. Quality rules
 

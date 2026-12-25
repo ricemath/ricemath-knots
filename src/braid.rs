@@ -60,6 +60,11 @@ impl BraidWord {
     /// # See also
     ///
     /// [`Self::inverse`] reverses the braid action; [`Self::letters`] borrows the stored generators.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/braid.md#braidwordnew`; kind definition.
+    /// - Complete: the register has no gap for this function.
     pub fn new(strands: usize, letters: &[i8]) -> Result<Self, Error> {
         if !(2..=MAX_STRANDS).contains(&strands) {
             return Err(invalid("strands", "must be in 2..=MAX_STRANDS"));
@@ -100,6 +105,11 @@ impl BraidWord {
     /// # See also
     ///
     /// [`Self::len`] counts letters; [`Self::new`] validates the strand count.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/braid.md#braidword-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn strands(&self) -> usize {
         usize::from(self.strands)
@@ -125,6 +135,11 @@ impl BraidWord {
     /// # See also
     ///
     /// [`Self::inverse`] reverses and negates letters; [`Self::len`] counts them.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/braid.md#braidword-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn letters(&self) -> &[i8] {
         self.letters.get(..self.len).unwrap_or(&[])
@@ -150,6 +165,11 @@ impl BraidWord {
     ///
     /// [`Self::is_empty`] checks zero length;
     /// [`crate::is_trivial_braid`] checks algebraic identity.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/braid.md#braidword-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub const fn len(&self) -> usize {
         self.len
@@ -175,6 +195,11 @@ impl BraidWord {
     ///
     /// [`Self::len`] returns the stored count;
     /// [`crate::is_trivial_braid`] decides algebraic identity.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/braid.md#braidword-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub const fn is_empty(&self) -> bool {
         self.len == 0
@@ -201,6 +226,12 @@ impl BraidWord {
     ///
     /// [`Self::letters`] borrows the original word;
     /// [`crate::braids_equal`] compares braid elements.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/braid.md#braidwordinverse`; kind derived.
+    /// - Artin, E. (1925). Theorie der Zöpfe. Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg 4(1), 47-72. doi:10.1007/bf02950718 Role: see-also; locator: missing; not read.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn inverse(&self) -> Self {
         let mut w = *self;

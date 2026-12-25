@@ -14,15 +14,19 @@ formula: "the determinant of a minor of the Alexander matrix (rows: crossings; o
 range_note: "knots (one component) of at most 20 crossings"
 citations:
   - source: "Alexander, J. W., Topological invariants of knots and links (1928) (not read in the seed session)"
+    work: alexander1928
     locator: "missing"
     read: none
   - source: "Conway, J. H., An enumeration of knots and links, and some of their algebraic properties (1970) (not read in the seed session)"
+    work: conway1970
     locator: "missing"
     read: none
   - source: "Burau, W., Ueber Zopfgruppen und gleichsinnig verdrillte Verkettungen (1936) (not read in the seed session)"
+    work: burau1935
     locator: "missing"
     read: none
   - source: "Lickorish, W. B. R., An Introduction to Knot Theory (book; not read in the seed session)"
+    work: lickorish1997
     locator: "missing"
     read: none
   - source: "sympy 1.14.0 (BSD-3-Clause), a value source of the generator"

@@ -12,9 +12,11 @@ formula: "the z^2 coefficient of the Conway polynomial modulo 2; equivalently Le
 range_note: "knots (one component) of at most 20 crossings"
 citations:
   - source: "Robertello, R. A., An invariant of knot cobordism (1965) (not read in the seed session)"
+    work: robertello1965
     locator: "missing"
     read: none
   - source: "Levine, J., Polynomial invariants of knots of higher genus (1966) (not read in the seed session)"
+    work: levine1966
     locator: "missing"
     read: none
 validation:

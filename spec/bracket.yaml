@@ -13,12 +13,15 @@ formula: "<D> = sum over states A^(#A - #B) delta^(loops - 1), delta = -A^2 - A^
 range_note: "at most 24 crossings (the state sum has 2^n states); canonical two-strand closures combine two smoothing connectivities without enumerating states; the fixture diagrams have at most 15"
 citations:
   - source: "Kauffman, L. H., State models and the Jones polynomial (1987) (not read in the seed session)"
+    work: kauffman1987
     locator: "missing"
     read: none
   - source: "Jones, V. F. R., A polynomial invariant for knots via von Neumann algebras (1985) (not read in the seed session)"
+    work: jones1985
     locator: "missing"
     read: none
   - source: "Lickorish, W. B. R., An Introduction to Knot Theory (book; not read in the seed session)"
+    work: lickorish1997
     locator: "missing"
     read: none
 validation:

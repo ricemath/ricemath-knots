@@ -14,12 +14,15 @@ formula: "A joins (a,b),(c,d); B joins (a,d),(b,c). Circles are classes of label
 range_note: "all valid diagrams, 0..=64 crossings; unknot counts 1,1 and is adequate in both states; fixed storage, no allocation"
 citations:
   - source: "Kauffman, L. H., State models and the Jones polynomial (1987)"
+    work: kauffman1987
     locator: "missing"
     read: none
   - source: "Lickorish, W. B. R., An Introduction to Knot Theory (1997)"
+    work: lickorish1997
     locator: "missing"
     read: none
   - source: "Thistlethwaite (1988)"
+    work: thistlethwaite1988
     locator: "missing"
     read: none
 validation:
