@@ -2,6 +2,11 @@
 
 #[cfg(test)]
 mod common;
+#[cfg(test)]
+mod tool_present;
+
+#[cfg(unix)]
+use tool_present::tool_present;
 
 const README: &str = include_str!("../README.md");
 
@@ -164,12 +169,16 @@ fn readme_names_the_supported_rust_version() {
 }
 
 #[test]
+#[cfg(unix)]
 fn readme_is_checked_by_the_user_page_checker() {
     // Given the repository README, when the gate runs this test, then the page checker accepts it.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let checker = root.join("tools/check_pages.py");
     // The published crate omits the repository-wide page checker and the other language pages.
     if !checker.is_file() {
+        return;
+    }
+    if !tool_present("python3", "--version") {
         return;
     }
     for arguments in [Some("--self-test"), None] {

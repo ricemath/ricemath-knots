@@ -2,6 +2,10 @@
 
 #[cfg(test)]
 mod common;
+#[cfg(test)]
+mod tool_present;
+
+use tool_present::tool_present;
 
 /// Counts the Rust blocks of `page`, and checks that each body is in this file.
 fn tested_blocks(page: &str) -> usize {
@@ -97,6 +101,10 @@ fn readme_examples_print_the_documented_output() {
         "{}",
         String::from_utf8_lossy(&compile_library.stderr)
     );
+    // Linking an executable needs the C compiler as the linker on Unix; without it, only the Rust part ran.
+    if cfg!(unix) && !tool_present("cc", "--version") {
+        return;
+    }
     let program = scratch.0.join("examples.rs");
     let executable = scratch
         .0
