@@ -160,6 +160,14 @@ fn reduce_pair(x: &[i8], y: &[i8]) -> Result<([i8; MAX_WORK_LETTERS], usize), Er
 ///
 /// [`is_trivial_braid`] checks identity without returning a word;
 /// [`braids_equal`] compares braid elements rather than letter slices.
+///
+/// # References
+///
+/// - Method: `docs/methods/dehornoy.md#handle_reduce`; kind algorithm.
+/// - Dehornoy, P. (1997). A Fast Method for Comparing Braids. Advances in Mathematics 125(2), 200-235. doi:10.1006/aima.1997.1605 Role: algorithm; locator: missing; not read.
+/// - Artin, E. (1947). Theory of Braids. The Annals of Mathematics 48(1), 101. doi:10.2307/1969218 Role: see-also; locator: missing; not read.
+/// - Note: The spec cites Dehornoy 1997 and Artin 1947 as not read. The code is the handle reduction of the spec formula; the register does not show that it matches the paper.
+/// - Gap: source not read (read none, locator missing): dehornoy1997, artin1947.
 pub fn handle_reduce(b: &BraidWord) -> Result<BraidWord, Error> {
     let (buf, n) = reduce_pair(b.letters(), &[])?;
     let word = buf.get(..n).ok_or_else(|| no_value("internal index"))?;
@@ -207,6 +215,13 @@ pub fn handle_reduce(b: &BraidWord) -> Result<BraidWord, Error> {
 /// # See also
 ///
 /// [`handle_reduce`] returns a reduced word; [`BraidWord::is_empty`] checks stored length.
+///
+/// # References
+///
+/// - Method: `docs/methods/dehornoy.md#is_trivial_braid`; kind algorithm.
+/// - Dehornoy, P. (1997). A Fast Method for Comparing Braids. Advances in Mathematics 125(2), 200-235. doi:10.1006/aima.1997.1605 Role: algorithm; locator: missing; not read.
+/// - Note: The claim that a word without handles is trivial only when empty is the theorem of the cited paper, which nobody read here.
+/// - Gap: source not read (read none, locator missing): dehornoy1997.
 pub fn is_trivial_braid(b: &BraidWord) -> Result<bool, Error> {
     let (_, n) = reduce_pair(b.letters(), &[])?;
     Ok(n == 0)
@@ -259,6 +274,13 @@ fn quotient(a: &BraidWord, b: &BraidWord) -> Result<([i8; MAX_WORK_LETTERS], usi
 /// # See also
 ///
 /// [`sigma_compare`] orders the elements; [`is_trivial_braid`] compares with identity.
+///
+/// # References
+///
+/// - Method: `docs/methods/dehornoy.md#braids_equal`; kind algorithm.
+/// - Dehornoy, P. (1997). A Fast Method for Comparing Braids. Advances in Mathematics 125(2), 200-235. doi:10.1006/aima.1997.1605 Role: algorithm; locator: missing; not read.
+/// - Artin, E. (1947). Theory of Braids. The Annals of Mathematics 48(1), 101. doi:10.2307/1969218 Role: see-also; locator: missing; not read.
+/// - Gap: source not read (read none, locator missing): dehornoy1997, artin1947.
 pub fn braids_equal(a: &BraidWord, b: &BraidWord) -> Result<bool, Error> {
     let (_, n) = quotient(a, b)?;
     Ok(n == 0)
@@ -302,6 +324,13 @@ pub fn braids_equal(a: &BraidWord, b: &BraidWord) -> Result<bool, Error> {
 /// # See also
 ///
 /// [`braids_equal`] checks equality only; [`handle_reduce`] exposes a reduced word.
+///
+/// # References
+///
+/// - Method: `docs/methods/dehornoy.md#sigma_compare`; kind algorithm.
+/// - Dehornoy, P. (1997). A Fast Method for Comparing Braids. Advances in Mathematics 125(2), 200-235. doi:10.1006/aima.1997.1605 Role: algorithm; locator: missing; not read.
+/// - Note: The spec also names the book Ordering Braids; it has no entry in works.toml because its publication data were not checked.
+/// - Gap: source not read (read none, locator missing): dehornoy1997.
 pub fn sigma_compare(a: &BraidWord, b: &BraidWord) -> Result<Ordering, Error> {
     let (buf, n) = quotient(a, b)?;
     let word = buf.get(..n).ok_or_else(|| no_value("internal index"))?;
@@ -356,6 +385,14 @@ pub fn sigma_compare(a: &BraidWord, b: &BraidWord) -> Result<Ordering, Error> {
 /// # See also
 ///
 /// [`braids_equal`] decides equality; [`crate::LaurentPoly`] provides checked arithmetic.
+///
+/// # References
+///
+/// - Method: `docs/methods/dehornoy.md#burau_matrix`; kind published.
+/// - Burau, W. (1935). Über Zopfgruppen und gleichsinnig verdrillte Verkettungen. Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg 11(1), 179-186. doi:10.1007/bf02940722 Role: formula; locator: missing; not read.
+/// - Birman, J. S. (1975). Braids, Links, and Mapping Class Groups. (AM-82). Princeton University Press. doi:10.1515/9781400881420 Role: see-also; locator: missing; not read.
+/// - Note: The spec names Burau with the year 1936 and Birman with 1974; the register gives 1935 and 1975, which are used here. The code multiplies by one block for each letter on the right; the blocks are in the section.
+/// - Gap: source not read (read none, locator missing): burau1935, birman1975.
 pub fn burau_matrix(b: &BraidWord, out: &mut [LaurentPoly]) -> Result<usize, Error> {
     let n = b.strands();
     let count = n * n;

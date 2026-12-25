@@ -52,6 +52,11 @@ impl Roles {
     /// # See also
     ///
     /// [`crate::PdCode::from_oriented`] builds a diagram from roles.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/pd.md#rolestuple`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub const fn tuple(&self) -> [u8; 4] {
         if self.positive {
@@ -80,6 +85,11 @@ impl Roles {
     /// # See also
     ///
     /// [`crate::PdCode::switched`] changes a crossing of a whole diagram.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/pd.md#rolesswitched`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub const fn switched(&self) -> Self {
         Self {
@@ -293,6 +303,11 @@ impl PdCode {
     /// # See also
     ///
     /// [`Self::new`] checks a PD code with crossings.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/pd.md#pdcodeunknot`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub const fn unknot() -> Self {
         Self {
@@ -350,6 +365,12 @@ impl PdCode {
     ///
     /// [`Self::from_oriented`] accepts explicit strand roles;
     /// [`Self::crossings`] returns the checked tuples.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/pd.md#pdcodenew`; kind algorithm.
+    /// - Note: No source is named. The planarity test counts the faces of the rotation system and compares with n + 2k; this is Euler's formula, which the row does not derive.
+    /// - Gap: no source named; the planarity test by Euler formula is not derived.
     pub fn new(crossings: &[[u8; 4]]) -> Result<Self, Error> {
         if crossings.len() > MAX_CROSSINGS {
             return Err(bad("more than MAX_CROSSINGS crossings"));
@@ -412,6 +433,12 @@ impl PdCode {
     ///
     /// [`Self::new`] infers orientation from PD labels;
     /// [`Self::roles`] retrieves the relabelled oriented crossing.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/pd.md#pdcodefrom_oriented`; kind algorithm.
+    /// - Note: No source is named. The planarity test is the one of PdCode::new.
+    /// - Gap: no source named; the planarity test is the one of PdCode::new.
     pub fn from_oriented(roles: &[Roles]) -> Result<Self, Error> {
         let bad_roles = |r| invalid("roles", r);
         if roles.len() > MAX_CROSSINGS {
@@ -464,6 +491,11 @@ impl PdCode {
     ///
     /// [`Self::roles`] returns oriented strands and a sign;
     /// [`Self::crossing_count`] gives the slice length.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/pd.md#pdcode-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn crossings(&self) -> &[[u8; 4]] {
         self.crossings.get(..self.count).unwrap_or(&[])
@@ -486,6 +518,11 @@ impl PdCode {
     /// # See also
     ///
     /// [`Self::crossings`] gives the tuples; [`Self::edge_count`] counts the edges.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/pd.md#pdcode-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub const fn crossing_count(&self) -> usize {
         self.count
@@ -508,6 +545,11 @@ impl PdCode {
     /// # See also
     ///
     /// [`Self::crossing_count`] counts the crossings; [`Self::next_edge`] follows an edge.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/pd.md#pdcode-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub const fn edge_count(&self) -> usize {
         2 * self.count
@@ -533,6 +575,11 @@ impl PdCode {
     ///
     /// [`Self::component_of`] identifies an edge's component;
     /// [`crate::linking_number`] measures linking between distinct components.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/pd.md#pdcode-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn component_count(&self) -> usize {
         if self.count == 0 {
@@ -568,6 +615,11 @@ impl PdCode {
     ///
     /// [`Self::component_count`] bounds returned indices;
     /// [`Self::next_edge`] follows the same component's orientation.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/pd.md#pdcodecomponent_of`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn component_of(&self, edge: u8) -> Option<usize> {
         let e = u32::from(edge);
@@ -604,6 +656,11 @@ impl PdCode {
     ///
     /// [`Self::component_of`] identifies the component being walked;
     /// [`Self::edge_count`] gives the largest valid label.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/pd.md#pdcodenext_edge`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn next_edge(&self, edge: u8) -> Option<u8> {
         let e = usize::from(edge);
@@ -645,6 +702,11 @@ impl PdCode {
     ///
     /// [`Self::sign`] returns only the sign;
     /// [`Self::from_oriented`] builds a diagram from strand roles.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/pd.md#pdcoderoles`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn roles(&self, crossing: usize) -> Option<Roles> {
         let [a, b, c, d] = *self.crossings().get(crossing)?;
@@ -684,6 +746,12 @@ impl PdCode {
     ///
     /// [`crate::writhe`] sums crossing signs;
     /// [`Self::switched`] negates one crossing's sign.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/pd.md#pdcodesign`; kind definition.
+    /// - Lickorish, W. B. R. (1997). An Introduction to Knot Theory. Graduate Texts in Mathematics. doi:10.1007/978-1-4612-0691-0 Role: see-also; locator: missing; not read.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn sign(&self, crossing: usize) -> Option<i32> {
         self.roles(crossing)
@@ -727,6 +795,11 @@ impl PdCode {
     ///
     /// [`crate::mirror`] changes every crossing;
     /// [`Self::smoothed`] removes a crossing by oriented smoothing.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/pd.md#pdcodeswitched`; kind definition.
+    /// - Complete: the register has no gap for this function.
     pub fn switched(&self, crossing: usize) -> Result<Self, Error> {
         let r = self
             .roles(crossing)
@@ -780,6 +853,13 @@ impl PdCode {
     ///
     /// [`Self::switched`] changes a crossing without removing it;
     /// [`crate::seifert_circle_count`] counts circles after smoothing all crossings.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/pd.md#pdcodesmoothed`; kind algorithm.
+    /// - Freyd, P.; Yetter, D.; Hoste, J.; Lickorish, W. B. R.; et al. (1985). A new polynomial invariant of knots and links. Bulletin of the American Mathematical Society 12(2), 239-246. doi:10.1090/s0273-0979-1985-15361-3 Role: see-also; locator: missing; not read.
+    /// - Note: The oriented smoothing is the third term of the skein relation of the cited paper. The code and its loop count are written in the section; the register has no source for them.
+    /// - Gap: source not read (read none, locator missing): freyd1985.
     pub fn smoothed(&self, crossing: usize) -> Result<(Self, usize), Error> {
         let r = self
             .roles(crossing)

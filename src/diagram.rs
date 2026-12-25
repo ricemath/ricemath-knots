@@ -38,6 +38,11 @@ use crate::pd::PdCode;
 ///
 /// [`PdCode::component_of`] identifies the component of an edge;
 /// [`linking_number`] measures linking between two distinct components.
+///
+/// # References
+///
+/// - Method: `docs/methods/diagram.md#component_count`; kind definition.
+/// - Complete: the register has no gap for this function.
 #[must_use]
 pub fn component_count(pd: &PdCode) -> usize {
     pd.component_count()
@@ -74,6 +79,12 @@ pub fn component_count(pd: &PdCode) -> usize {
 ///
 /// [`PdCode::sign`] gives one crossing's sign;
 /// [`crate::mirror`] changes every sign.
+///
+/// # References
+///
+/// - Method: `docs/methods/diagram.md#writhe`; kind definition.
+/// - Lickorish, W. B. R. (1997). An Introduction to Knot Theory. Graduate Texts in Mathematics. doi:10.1007/978-1-4612-0691-0 Role: see-also; locator: missing; not read.
+/// - Complete: the register has no gap for this function.
 #[must_use]
 pub fn writhe(pd: &PdCode) -> i32 {
     (0..pd.crossing_count()).filter_map(|x| pd.sign(x)).sum()
@@ -116,6 +127,13 @@ pub fn writhe(pd: &PdCode) -> i32 {
 ///
 /// [`component_count`] bounds the component indices;
 /// [`PdCode::component_of`] maps an edge label to its component.
+///
+/// # References
+///
+/// - Method: `docs/methods/diagram.md#linking_number`; kind definition.
+/// - Lickorish, W. B. R. (1997). An Introduction to Knot Theory. Graduate Texts in Mathematics. doi:10.1007/978-1-4612-0691-0 Role: see-also; locator: missing; not read.
+/// - Note: The spec also names Rolfsen, Knots and Links; it has no entry in works.toml.
+/// - Complete: the register has no gap for this function.
 pub fn linking_number(pd: &PdCode, i: usize, j: usize) -> Result<i32, Error> {
     let c = pd.component_count();
     if i >= c {

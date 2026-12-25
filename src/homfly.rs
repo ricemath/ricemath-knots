@@ -114,6 +114,15 @@ struct Incoming {
 ///
 /// [`crate::jones_polynomial`] returns the Jones polynomial in `s = t^(1/2)`;
 /// [`crate::conway_polynomial`] returns the Conway polynomial for knots only.
+///
+/// # References
+///
+/// - Method: `docs/methods/homfly.md#homfly_polynomial`; kind published.
+/// - Freyd, P.; Yetter, D.; Hoste, J.; Lickorish, W. B. R.; et al. (1985). A new polynomial invariant of knots and links. Bulletin of the American Mathematical Society 12(2), 239-246. doi:10.1090/s0273-0979-1985-15361-3 Role: formula; locator: missing; not read.
+/// - Jones, V. F. R. (1987). Hecke Algebra Representations of Braid Groups and Link Polynomials. The Annals of Mathematics 126(2), 335. doi:10.2307/1971403 Role: see-also; locator: missing; not read.
+/// - Lickorish, W. B. R. (1997). An Introduction to Knot Theory. Graduate Texts in Mathematics. doi:10.1007/978-1-4612-0691-0 Role: see-also; locator: missing; not read.
+/// - Note: The spec also names Przytycki and Traczyk (1987); it has no entry in works.toml. The code uses the skein relation on descending diagrams; the paper gives the relation, not this recursion.
+/// - Gap: source not read (read none, locator missing): freyd1985, jones1987, lickorish1997.
 pub fn homfly_polynomial(pd: &PdCode) -> Result<Poly2, Error> {
     if pd.crossing_count() > MAX_HOMFLY_CROSSINGS {
         return Err(invalid("pd", "more than MAX_HOMFLY_CROSSINGS crossings"));
@@ -169,6 +178,14 @@ pub fn homfly_polynomial(pd: &PdCode) -> Result<Poly2, Error> {
 /// # See also
 ///
 /// [`homfly_polynomial`] provides the polynomial whose `v` span defines this bound.
+///
+/// # References
+///
+/// - Method: `docs/methods/homfly.md#braid_index_lower_bound`; kind published.
+/// - Franks, J.; Williams, R. F. (1987). Braids and the Jones polynomial. Transactions of the American Mathematical Society 303(1), 97-108. doi:10.1090/s0002-9947-1987-0896009-2 Role: formula; locator: missing; not read.
+/// - Morton, H. R. (1986). Seifert circles and knot polynomials. Mathematical Proceedings of the Cambridge Philosophical Society 99(1), 107-109. doi:10.1017/s0305004100063982 Role: formula; locator: missing; not read.
+/// - Note: The spec names the Morton paper as 'Seifert circles and the Alexander polynomial of an open braid'; the register title is used here. The code takes (vhi - vlo) / 2 + 1 with integer division of the v span of the HOMFLY-PT polynomial; the row does not prove that the span is even.
+/// - Gap: source not read (read none, locator missing): franks1987, morton1986.
 pub fn braid_index_lower_bound(pd: &PdCode) -> Result<usize, Error> {
     let polynomial = homfly_polynomial(pd)?;
     let Some((vlo, vhi)) = polynomial.v_range() else {

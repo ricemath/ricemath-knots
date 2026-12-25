@@ -59,6 +59,11 @@ impl LaurentPoly {
     ///
     /// - [`Self::one`]: the multiplicative identity.
     /// - [`Self::is_zero`]: test an existing polynomial.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#laurentpoly-constructors-and-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub const fn zero() -> Self {
         Self {
@@ -87,6 +92,11 @@ impl LaurentPoly {
     ///
     /// - [`Self::zero`]: the additive identity.
     /// - [`Self::monomial`]: choose a coefficient and exponent.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#laurentpoly-constructors-and-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn one() -> Self {
         Self::monomial(1, 0)
@@ -113,6 +123,11 @@ impl LaurentPoly {
     ///
     /// - [`Self::from_coefficients`]: construct consecutive powers.
     /// - [`Self::one`]: construct the constant one.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#laurentpoly-constructors-and-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn monomial(coefficient: i64, exponent: i32) -> Self {
         let mut p = Self::zero();
@@ -152,6 +167,11 @@ impl LaurentPoly {
     ///
     /// - [`Self::monomial`]: construct a single term.
     /// - [`Self::coefficients`]: read the trimmed coefficient slice.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#laurentpolyfrom_coefficients`; kind definition.
+    /// - Complete: the register has no gap for this function.
     pub fn from_coefficients(low: i32, coefficients: &[i64]) -> Result<Self, Error> {
         build(i64::from(low), coefficients)
             .map_err(|_| invalid("coefficients", "too many terms or an exponent above i32"))
@@ -177,6 +197,11 @@ impl LaurentPoly {
     ///
     /// - [`Self::zero`]: construct zero.
     /// - [`Self::coefficient`]: inspect one exponent.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#laurentpoly-constructors-and-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub const fn is_zero(&self) -> bool {
         self.len == 0
@@ -203,6 +228,11 @@ impl LaurentPoly {
     ///
     /// - [`Self::high_exponent`]: the highest nonzero power.
     /// - [`Self::coefficients`]: coefficients starting at this power.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#laurentpoly-constructors-and-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn low_exponent(&self) -> Option<i32> {
         (self.len > 0).then_some(self.low)
@@ -229,6 +259,11 @@ impl LaurentPoly {
     ///
     /// - [`Self::low_exponent`]: the lowest nonzero power.
     /// - [`Self::coefficients`]: the stored exponent span.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#laurentpoly-constructors-and-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn high_exponent(&self) -> Option<i32> {
         let span = i32::try_from(self.len).ok()?;
@@ -257,6 +292,11 @@ impl LaurentPoly {
     ///
     /// - [`Self::coefficient`]: query by exponent rather than slice index.
     /// - [`Self::low_exponent`]: locate the slice's first coefficient.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#laurentpoly-constructors-and-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn coefficients(&self) -> &[i64] {
         self.coeffs.get(..self.len).unwrap_or(&[])
@@ -284,6 +324,11 @@ impl LaurentPoly {
     ///
     /// - [`Self::coefficients`]: borrow the stored coefficient slice.
     /// - [`Self::evaluate`]: evaluate the polynomial at an integer.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#laurentpoly-constructors-and-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn coefficient(&self, exponent: i32) -> i64 {
         let at = i64::from(exponent) - i64::from(self.low);
@@ -321,6 +366,11 @@ impl LaurentPoly {
     ///
     /// - [`Self::checked_sub`]: subtract the other polynomial.
     /// - [`Self::checked_scale`]: multiply all coefficients by an integer.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#laurentpolychecked_add`; kind definition.
+    /// - Complete: the register has no gap for this function.
     pub fn checked_add(&self, other: &Self) -> Result<Self, Error> {
         combine(self, other, 1)
     }
@@ -355,6 +405,11 @@ impl LaurentPoly {
     ///
     /// - [`Self::checked_add`]: add the other polynomial.
     /// - [`Self::checked_scale`]: multiply all coefficients by an integer.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#laurentpolychecked_sub`; kind definition.
+    /// - Complete: the register has no gap for this function.
     pub fn checked_sub(&self, other: &Self) -> Result<Self, Error> {
         combine(self, other, -1)
     }
@@ -382,6 +437,11 @@ impl LaurentPoly {
     /// # See also
     ///
     /// [`Self::checked_mul`] multiplies polynomials; [`Self::shifted`] shifts exponents.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#laurentpolychecked_scale`; kind definition.
+    /// - Complete: the register has no gap for this function.
     pub fn checked_scale(&self, c: i64) -> Result<Self, Error> {
         let mut out = [0_i64; LAURENT_TERMS];
         for (o, a) in out.iter_mut().zip(self.coefficients()) {
@@ -417,6 +477,11 @@ impl LaurentPoly {
     /// # See also
     ///
     /// [`Self::checked_scale`] uses an integer factor; [`Self::shifted`] multiplies by `x^k`.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#laurentpolychecked_mul`; kind definition.
+    /// - Complete: the register has no gap for this function.
     pub fn checked_mul(&self, other: &Self) -> Result<Self, Error> {
         if self.is_zero() || other.is_zero() {
             return Ok(Self::zero());
@@ -461,6 +526,11 @@ impl LaurentPoly {
     ///
     /// [`Self::checked_scale`] scales coefficients; [`Self::checked_mul`] uses any polynomial
     /// factor; [`Self::evaluate`] substitutes an integer for the variable.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#laurentpolyshifted`; kind definition.
+    /// - Complete: the register has no gap for this function.
     pub fn shifted(&self, k: i32) -> Result<Self, Error> {
         build(i64::from(self.low) + i64::from(k), self.coefficients())
     }
@@ -493,6 +563,11 @@ impl LaurentPoly {
     ///
     /// [`Self::coefficient`] reads one coefficient; [`Self::shifted`] multiplies by a power
     /// without evaluating.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#laurentpolyevaluate`; kind definition.
+    /// - Complete: the register has no gap for this function.
     pub fn evaluate(&self, t: i64) -> Result<i128, Error> {
         if self.is_zero() {
             return Ok(0);
@@ -600,6 +675,11 @@ impl Poly2 {
     ///
     /// [`Self::one`] constructs the constant 1; [`Self::add_term`] adds a monomial;
     /// [`Self::is_zero`] checks whether all coefficients vanish.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#poly2-constructors-and-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub const fn zero() -> Self {
         Self {
@@ -628,6 +708,11 @@ impl Poly2 {
     ///
     /// [`Self::zero`] constructs the additive identity; [`Self::add_term`] builds other
     /// constants or monomials; [`Self::coefficient`] reads a coefficient.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#poly2-constructors-and-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn one() -> Self {
         let mut p = Self::zero();
@@ -676,6 +761,11 @@ impl Poly2 {
     ///
     /// [`Self::checked_add`] adds whole polynomials; [`Self::coefficient`] reads a term;
     /// [`Self::zero`] starts an accumulator.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#poly2add_term`; kind definition.
+    /// - Complete: the register has no gap for this function.
     pub fn add_term(&mut self, coefficient: i64, v_exp: i32, z_exp: i32) -> Result<(), Error> {
         if coefficient == 0 {
             return Ok(());
@@ -714,6 +804,11 @@ impl Poly2 {
     /// # See also
     ///
     /// [`Self::add_term`] mutates one coefficient; [`Self::coefficient`] inspects the sum.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#poly2checked_add`; kind definition.
+    /// - Complete: the register has no gap for this function.
     pub fn checked_add(&self, other: &Self) -> Result<Self, Error> {
         let mut out = *self;
         for (row, orow) in out.coeffs.iter_mut().zip(&other.coeffs) {
@@ -747,6 +842,11 @@ impl Poly2 {
     ///
     /// [`Self::add_term`] changes a coefficient; [`Self::v_range`] finds occupied `v` bounds;
     /// [`Self::z_range`] finds occupied `z` bounds.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#poly2-constructors-and-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn coefficient(&self, v_exp: i32, z_exp: i32) -> i64 {
         Self::index(v_exp, z_exp)
@@ -771,6 +871,11 @@ impl Poly2 {
     /// # See also
     ///
     /// [`Self::coefficient`] reads one term; [`Self::zero`] constructs the zero polynomial.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#poly2-constructors-and-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn is_zero(&self) -> bool {
         self.coeffs.iter().flatten().all(|c| *c == 0)
@@ -795,6 +900,11 @@ impl Poly2 {
     /// # See also
     ///
     /// [`Self::z_range`] bounds the `z` powers; [`Self::coefficient`] reads a term.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#poly2-constructors-and-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn v_range(&self) -> Option<(i32, i32)> {
         let used = |row: &[i64; Z_TERMS]| row.iter().any(|c| *c != 0);
@@ -822,6 +932,11 @@ impl Poly2 {
     /// # See also
     ///
     /// [`Self::v_range`] bounds the `v` powers; [`Self::coefficient`] reads a term.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/poly.md#poly2-constructors-and-accessors`; kind definition.
+    /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn z_range(&self) -> Option<(i32, i32)> {
         let used = |j: &usize| {

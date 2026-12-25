@@ -139,6 +139,8 @@ The braid of the next picture closes to a trefoil:
 
 **More detail:** A knot has one component. A [link](https://en.wikipedia.org/wiki/Link_%28knot_theory%29) has two or more. The Hopf link, the simplest link, has 2. The code gives each edge the number of the loop that it lies on. The count is the number of different loop numbers. It reads only the PD code, so it is fast for every valid diagram.
 
+**Sources:** definition; no outside work. Status: complete. Method record: `docs/methods/diagram.md#component_count`.
+
 **How it fits:** Call it first to see if your diagram is a knot or a link. Use it before [linking_number](#linking_number), because the two loop numbers `i` and `j` must be below this count. The knot-only functions such as [alexander_polynomial](#alexander_polynomial) refuse a diagram when this count is not 1.
 
 ### writhe
@@ -154,6 +156,8 @@ The braid of the next picture closes to a trefoil:
 **Method:** It adds the sign of each crossing.
 
 **More detail:** A crossing is positive when the over strand turns counterclockwise onto the under strand (the right-hand rule). It adds +1. Other crossings add -1. The [writhe](https://en.wikipedia.org/wiki/Writhe) depends on the diagram, not only on the knot: a small kink changes it by 1. The result lies between -64 and 64. The closure of the braid word `1 1 1` (a trefoil) has writhe 3, and the closure of `1 -2 1 -2` (the figure-eight knot) has writhe 0.
+
+**Sources:** definition; lickorish1997 (not read). Status: complete. Method record: `docs/methods/diagram.md#writhe`.
 
 **How it fits:** [jones_polynomial](#jones_polynomial) uses it to correct the bracket. For a braid, [exponent_sum](#exponent_sum) gives the same number without a diagram. Use [linking_number](#linking_number) when only the crossings between two loops must count. [mirror](#mirror) gives the negative writhe.
 
@@ -171,6 +175,8 @@ The braid of the next picture closes to a trefoil:
 
 **More detail:** The [linking number](https://en.wikipedia.org/wiki/Linking_number) counts how many times one loop winds around the other. Only the crossings between loop `i` and loop `j` count. Each one adds +1 or -1, and the sum is halved. These crossings always come in an even number, so the half is a whole number. The two Hopf link loops give 1. The sign changes if you reverse the direction of one loop.
 
+**Sources:** definition; lickorish1997 (not read). Status: complete. Method record: `docs/methods/diagram.md#linking_number`.
+
 **How it fits:** Use [component_count](#component_count) first to know how many loops exist. Use [writhe](#writhe) when all crossings must count, also the ones of a loop with itself. A link with linking number other than 0 cannot be pulled apart.
 
 ### seifert_circle_count
@@ -186,6 +192,8 @@ The braid of the next picture closes to a trefoil:
 **Method:** It joins the edges that meet at each smoothed crossing and counts the groups.
 
 **More detail:** At each crossing the code joins the incoming under edge to the outgoing over edge, and the incoming over edge to the outgoing under edge. This keeps the direction of the string. The result is a set of disjoint circles, the [Seifert circles](https://en.wikipedia.org/wiki/Seifert_surface). Seifert's method joins them with twisted bands. For a knot with `c` crossings and `s` circles this gives a surface of genus (c - s + 1)/2, and the genus of the knot is at most this number. The closure of the braid word `1 1 1` has 2 circles.
+
+**Sources:** algorithm; seifert1935 (not read), lickorish1997 (not read). Status: gap: source not read (read none, locator missing): seifert1935, lickorish1997. Method record: `docs/methods/moves.md#seifert_circle_count`.
 
 **How it fits:** It uses the same smoothing idea as [PdCode::smoothed](#pdcodesmoothed), but at every crossing at once. [all_a_state_circles](#all_a_state_circles) and [all_b_state_circles](#all_b_state_circles) smooth in the other, unoriented way. [braid_index_lower_bound](#braid_index_lower_bound) gives a bound on the braid index by another route.
 
@@ -243,6 +251,8 @@ The braid of the next picture closes to a trefoil:
 
 **More detail:** A *handle* is a pair of letters `i` and `-i` (or `-i` and `i`) with no letter `i` or `i - 1` between them. The code finds the handle that ends first and removes it. It rewrites each letter `i + 1` between the two letters as three letters. It repeats until no handle is left. This is [Dehornoy's handle reduction](https://en.wikipedia.org/wiki/Dehornoy_order). For example, `1 2 -1` becomes `-2 1 2`.
 
+**Sources:** algorithm; dehornoy1997 (not read), artin1947 (not read). Status: gap: source not read (read none, locator missing): dehornoy1997, artin1947. Method record: `docs/methods/dehornoy.md#handle_reduce`.
+
 **How it fits:** [is_trivial_braid](#is_trivial_braid), [braids_equal](#braids_equal) and [sigma_compare](#sigma_compare) all call this reduction. Call it yourself when you want to see the short word. Build the input with [BraidWord::new](#braidwordnew).
 
 ### is_trivial_braid
@@ -258,6 +268,8 @@ The braid of the next picture closes to a trefoil:
 **Method:** It reduces the word by handle reduction and tests whether no letters stay.
 
 **More detail:** A braid is trivial when its strands can be pulled straight, with no crossing. A word can look complex and still give the trivial braid. For example, `1 -1` gives it. Dehornoy's theorem says that a word is trivial exactly when handle reduction gives the empty word. So the code reduces the word and tests that no letter is left. It fails when the work needs more than 4096 letters.
+
+**Sources:** algorithm; dehornoy1997 (not read). Status: gap: source not read (read none, locator missing): dehornoy1997. Method record: `docs/methods/dehornoy.md#is_trivial_braid`.
 
 **How it fits:** It uses [handle_reduce](#handle_reduce). To compare two words, use [braids_equal](#braids_equal). To order two braids, use [sigma_compare](#sigma_compare).
 
@@ -275,6 +287,8 @@ The braid of the next picture closes to a trefoil:
 
 **More detail:** Two braid words give the same braid when the first word followed by the inverse of the second word gives the trivial braid. The code builds `a` inverse followed by `b` and tests whether it reduces to the empty word. For example, the words `1 2 1` and `2 1 2` look different and give the same braid (the [braid relation](https://en.wikipedia.org/wiki/Braid_group)). The two words must use the same number of strands.
 
+**Sources:** algorithm; dehornoy1997 (not read), artin1947 (not read). Status: gap: source not read (read none, locator missing): dehornoy1997, artin1947. Method record: `docs/methods/dehornoy.md#braids_equal`.
+
 **How it fits:** It builds on [handle_reduce](#handle_reduce) and the same test as [is_trivial_braid](#is_trivial_braid). [sigma_compare](#sigma_compare) goes one step further and tells you which braid is smaller.
 
 ### sigma_compare
@@ -291,6 +305,8 @@ The braid of the next picture closes to a trefoil:
 
 **More detail:** The [Dehornoy order](https://en.wikipedia.org/wiki/Dehornoy_order) is a way to put all braids on the same number of strands in one line, from smaller to larger. The code reduces `a` inverse followed by `b`. If the result is empty, the braids are equal. Otherwise the letters with the smallest absolute value all have the same sign (a theorem of Dehornoy). A positive sign means that `a` is smaller than `b`. A negative sign means that `a` is greater.
 
+**Sources:** algorithm; dehornoy1997 (not read). Status: gap: source not read (read none, locator missing): dehornoy1997. Method record: `docs/methods/dehornoy.md#sigma_compare`.
+
 **How it fits:** It uses [handle_reduce](#handle_reduce). Use [braids_equal](#braids_equal) when you only need a yes or no. Both words need the same strand count.
 
 ### burau_matrix
@@ -306,6 +322,8 @@ The braid of the next picture closes to a trefoil:
 **Method:** It multiplies one small matrix for each letter.
 
 **More detail:** The [Burau representation](https://en.wikipedia.org/wiki/Burau_representation) turns each braid into a square table of [Laurent polynomials](https://en.wikipedia.org/wiki/Laurent_polynomial) in `t`. The code uses the unreduced form, with one row and one column for each strand. It starts with the identity table and multiplies it by one small table for each letter. A table with `n` strands has `n` times `n` entries, and the result tells you how many were written. Two words for the same braid give the same table.
+
+**Sources:** published; burau1935 (not read), birman1975 (not read). Status: gap: source not read (read none, locator missing): burau1935, birman1975. Method record: `docs/methods/dehornoy.md#burau_matrix`.
 
 **How it fits:** It works on a [BraidWord](#braidwordnew) and does not need a diagram. Each entry is a Laurent polynomial, the same type as the output of [alexander_polynomial](#alexander_polynomial). To test if two words give the same braid, use [braids_equal](#braids_equal).
 
@@ -435,6 +453,8 @@ The braid of the next picture closes to a trefoil:
 
 **More detail:** The [HOMFLY-PT polynomial](https://en.wikipedia.org/wiki/HOMFLY_polynomial) obeys the [skein relation](https://en.wikipedia.org/wiki/Skein_relation) `v^-1 P(L+) - v P(L-) = z P(L0)`, and the unknot gives 1. Here `L+` and `L-` differ at one crossing, and `L0` smooths that crossing. The code finds the first crossing that it meets first as an under pass, then changes it and smooths it. A diagram with no such crossing is an unlink (separate circles) and has a known value. The work grows at most as `2^n` for `n` crossings. The closure of the braid word `1 1 1` gives `2 v^2 - v^4 + v^2 z^2`.
 
+**Sources:** published; freyd1985 (not read), jones1987 (not read), lickorish1997 (not read). Status: gap: source not read (read none, locator missing): freyd1985, jones1987, lickorish1997. Method record: `docs/methods/homfly.md#homfly_polynomial`.
+
 **How it fits:** [braid_index_lower_bound](#braid_index_lower_bound) reads the `v` powers of this result. Use [jones_polynomial](#jones_polynomial) when you need up to 24 crossings. Use [remove_kinks](#remove_kinks) first to make the diagram smaller and the work faster.
 
 ### braid_index_lower_bound
@@ -450,6 +470,8 @@ The braid of the next picture closes to a trefoil:
 **Method:** It takes the width of the `v` powers of the HOMFLY-PT polynomial, halves it and adds 1.
 
 **More detail:** The braid index of a knot is the smallest number of strands of a braid whose closure is the knot. The [Morton-Franks-Williams inequality](https://en.wikipedia.org/wiki/Braid_theory) says that the braid index is at least the width of the `v` powers of the HOMFLY-PT polynomial, halved, plus 1. The code computes exactly this lower bound. The unknot gives 1. The trefoil gives 2. The bound is often the exact value, but not always.
+
+**Sources:** published; franks1987 (not read), morton1986 (not read). Status: gap: source not read (read none, locator missing): franks1987, morton1986. Method record: `docs/methods/homfly.md#braid_index_lower_bound`.
 
 **How it fits:** It calls [homfly_polynomial](#homfly_polynomial), so it has the same 20-crossing limit. [seifert_circle_count](#seifert_circle_count) counts the Seifert circles of the diagram that you give.
 
@@ -469,6 +491,8 @@ The braid of the next picture closes to a trefoil:
 
 **More detail:** In an [alternating diagram](https://en.wikipedia.org/wiki/Alternating_knot) the string goes over, then under, then over, and so on, all along each loop. The code tests this at each edge: one end of the edge must be an under position and the other end an over position. The empty diagram gives `true`.
 
+**Sources:** definition; no outside work. Status: complete. Method record: `docs/methods/moves.md#is_alternating`.
+
 **How it fits:** It reads the PD code only. A diagram that is not alternating may still show an alternating knot. [is_plus_adequate](#is_plus_adequate) and [is_minus_adequate](#is_minus_adequate) are other tests on the quality of a diagram.
 
 ### kink_count
@@ -484,6 +508,8 @@ The braid of the next picture closes to a trefoil:
 **Method:** It looks for a crossing whose two edges join each other.
 
 **More detail:** A kink is a small loop in the string with one crossing. It is the picture of the first [Reidemeister move](https://en.wikipedia.org/wiki/Reidemeister_move). The code tests each crossing: an edge that leaves the crossing and comes back to it is a kink. A kink does not change the knot, but it changes the writhe and makes the work in the other functions longer.
+
+**Sources:** definition; no outside work. Status: complete. Method record: `docs/methods/moves.md#kink_count`.
 
 **How it fits:** Call [remove_kinks](#remove_kinks) to remove them. Use this count to decide whether it is worth it.
 
@@ -501,6 +527,8 @@ The braid of the next picture closes to a trefoil:
 
 **More detail:** The code finds the first kink and smooths its crossing with [PdCode::smoothed](#pdcodesmoothed). It repeats this until no kink is left. This applies the first [Reidemeister move](https://en.wikipedia.org/wiki/Reidemeister_move) again and again. Each removed kink costs the bracket and HOMFLY-PT methods a factor of 2 in work, so the result is faster to handle. The second value of the pair is the number of extra circles with no crossing that the smoothing leaves; the diagram alone does not show them. A diagram without a kink comes back unchanged with 0.
 
+**Sources:** algorithm; no outside work. Status: gap: no source named; the spec names Reidemeister 1927, which is not in works.toml. Method record: `docs/methods/moves.md#remove_kinks`.
+
 **How it fits:** Call [kink_count](#kink_count) to see if there is anything to remove. Then pass the new diagram to [jones_polynomial](#jones_polynomial) or [homfly_polynomial](#homfly_polynomial). Removing a kink changes the [writhe](#writhe).
 
 ### mirror
@@ -516,6 +544,8 @@ The braid of the next picture closes to a trefoil:
 **Method:** It swaps the over and under strand at each crossing.
 
 **More detail:** The mirror image of a knot is the knot that you see in a mirror. The code changes every crossing, so that over becomes under. The labels do not change. A knot that is not equal to its mirror image is *chiral* ([chirality](https://en.wikipedia.org/wiki/Chirality_%28mathematics%29)). The trefoil is chiral. To test this, compare an invariant such as [jones_polynomial](#jones_polynomial) for the diagram and its mirror: if the two differ, the knot is chiral.
+
+**Sources:** definition; no outside work. Status: complete. Method record: `docs/methods/moves.md#mirror`.
 
 **How it fits:** It does the same as [PdCode::switched](#pdcodeswitched) at every crossing. The [writhe](#writhe) of the mirror is the negative of the writhe of the diagram.
 
@@ -689,6 +719,8 @@ The R package has every function of this page, with the same names. It takes a d
 
 ![One crossing with its four labels a, b, c and d: a is the incoming under edge. The first two pictures show a positive and a negative crossing.](../images/crossing-signs-smoothings.svg)
 
+**Sources:** algorithm; no outside work. Status: gap: no source named; the planarity test by Euler formula is not derived. Method record: `docs/methods/pd.md#pdcodenew`.
+
 **How it fits:** Use it when your data already has PD labels. Use [PdCode::from_oriented](#pdcodefrom_oriented) when you know the direction of each strand. The result goes into every function above, for example [writhe](#writhe) and [jones_polynomial](#jones_polynomial); a braid gives a diagram through [braid_closure](#braid_closure).
 
 ### PdCode::from_oriented
@@ -704,6 +736,8 @@ The R package has every function of this page, with the same names. It takes a d
 **Method:** It checks the roles and renumbers the edges.
 
 **More detail:** Each crossing is given by its four roles: incoming and outgoing under edge, incoming and outgoing over edge, and a sign. The edge ids may be any numbers from 1 to 255. The code gives each component its labels again, from 1 up, in the order of the smallest id, and then checks the planarity. This is the way to build a diagram when you know the orientation but not the PD labels.
+
+**Sources:** algorithm; no outside work. Status: gap: no source named; the planarity test is the one of PdCode::new. Method record: `docs/methods/pd.md#pdcodefrom_oriented`.
 
 **How it fits:** It is the oriented form of [PdCode::new](#pdcodenew). [braid_closure](#braid_closure) uses it to make the diagram of a braid.
 
@@ -721,6 +755,8 @@ The R package has every function of this page, with the same names. It takes a d
 
 **More detail:** A crossing change turns the over strand into the under strand, and the sign of the crossing changes. This is the move that [unknots](https://en.wikipedia.org/wiki/Unknotting_problem) a knot when you apply it at the right places. Two changes at the same crossing give the first diagram again. The labels do not change.
 
+**Sources:** definition; no outside work. Status: complete. Method record: `docs/methods/pd.md#pdcodeswitched`.
+
 **How it fits:** [mirror](#mirror) applies it at every crossing. [homfly_polynomial](#homfly_polynomial) uses it inside its skein step. [PdCode::smoothed](#pdcodesmoothed) is the other move: it removes the crossing.
 
 ### PdCode::smoothed
@@ -736,6 +772,8 @@ The R package has every function of this page, with the same names. It takes a d
 **Method:** It joins the strands at the crossing so that they do not cross.
 
 **More detail:** The smoothing follows the direction of the string. The incoming under edge joins the outgoing over edge, and the incoming over edge joins the outgoing under edge. The crossing is gone. The code gives the other crossings new labels. It also counts the extra circles that have no crossing, because the diagram alone cannot show them. When no crossing is left, the diagram is the unknot code and the count is the number of circles less one.
+
+**Sources:** algorithm; freyd1985 (not read). Status: gap: source not read (read none, locator missing): freyd1985. Method record: `docs/methods/pd.md#pdcodesmoothed`.
 
 **How it fits:** [remove_kinks](#remove_kinks) and [homfly_polynomial](#homfly_polynomial) use it. [PdCode::switched](#pdcodeswitched) is the other move. [seifert_circle_count](#seifert_circle_count) smooths all crossings at once.
 
