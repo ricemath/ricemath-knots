@@ -87,7 +87,7 @@
    HOMFLY-PT authors, Burau, Artin, Fox, Seifert and Dehornoy were not read (they were not on the
    machine of the seed session).
 
-6. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method
+3. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method
    section in `docs/methods/`, or with a line in `docs/missing-citations.txt`. `tools/bibliography.py
    --check` (in the gate) fails otherwise; `--write` makes the generated files. The form is in
    `docs/bibliography/README.md`. `docs/bibliography/first-gaps.txt` only gets shorter.

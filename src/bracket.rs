@@ -180,8 +180,8 @@ fn two_strand_bracket(pd: &PdCode) -> Result<Option<LaurentPoly>, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/bracket.md#kauffman_bracket`; kind published.
-/// - Kauffman, L. H. (1987). State models and the Jones polynomial. Topology 26(3), 395-407. doi:10.1016/0040-9383(87)90009-7 Role: formula; locator: missing; not read (publication data only).
-/// - Lickorish, W. B. R. (1997). An Introduction to Knot Theory. Graduate Texts in Mathematics. doi:10.1007/978-1-4612-0691-0 Role: see-also; locator: missing; not read (publication data only).
+/// - Kauffman, L. H. (1987). State models and the Jones polynomial. Topology 26(3), 395-407. doi:10.1016/0040-9383(87)90009-7 Role: formula; locator: missing; not read.
+/// - Lickorish, W. B. R. (1997). An Introduction to Knot Theory. Graduate Texts in Mathematics. doi:10.1007/978-1-4612-0691-0 Role: see-also; locator: missing; not read.
 /// - Gap: source not read (read none, locator missing): kauffman1987, lickorish1997.
 pub fn kauffman_bracket(pd: &PdCode) -> Result<LaurentPoly, Error> {
     let n = pd.crossing_count();
@@ -270,8 +270,8 @@ pub fn kauffman_bracket(pd: &PdCode) -> Result<LaurentPoly, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/bracket.md#jones_polynomial`; kind published.
-/// - Jones, V. F. R. (1985). A polynomial invariant for knots via von Neumann algebras. Bulletin of the American Mathematical Society 12(1), 103-111. doi:10.1090/s0273-0979-1985-15304-2 Role: formula; locator: missing; not read (publication data only).
-/// - Kauffman, L. H. (1987). State models and the Jones polynomial. Topology 26(3), 395-407. doi:10.1016/0040-9383(87)90009-7 Role: algorithm; locator: missing; not read (publication data only).
+/// - Jones, V. F. R. (1985). A polynomial invariant for knots via von Neumann algebras. Bulletin of the American Mathematical Society 12(1), 103-111. doi:10.1090/s0273-0979-1985-15304-2 Role: formula; locator: missing; not read.
+/// - Kauffman, L. H. (1987). State models and the Jones polynomial. Topology 26(3), 395-407. doi:10.1016/0040-9383(87)90009-7 Role: algorithm; locator: missing; not read.
 /// - Gap: source not read (read none, locator missing): jones1985, kauffman1987.
 pub fn jones_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
     let bracket = kauffman_bracket(pd)?;
@@ -350,7 +350,7 @@ fn extreme_state(pd: &PdCode, all_a: bool) -> (usize, bool) {
 /// # References
 ///
 /// - Method: `docs/methods/bracket.md#all_a_state_circles`; kind definition.
-/// - Kauffman, L. H. (1987). State models and the Jones polynomial. Topology 26(3), 395-407. doi:10.1016/0040-9383(87)90009-7 Role: see-also; locator: missing; not read (publication data only).
+/// - Kauffman, L. H. (1987). State models and the Jones polynomial. Topology 26(3), 395-407. doi:10.1016/0040-9383(87)90009-7 Role: see-also; locator: missing; not read.
 /// - Complete: the register has no gap for this function.
 #[must_use]
 pub fn all_a_state_circles(pd: &PdCode) -> usize {
@@ -379,7 +379,7 @@ pub fn all_a_state_circles(pd: &PdCode) -> usize {
 /// # References
 ///
 /// - Method: `docs/methods/bracket.md#all_b_state_circles`; kind definition.
-/// - Kauffman, L. H. (1987). State models and the Jones polynomial. Topology 26(3), 395-407. doi:10.1016/0040-9383(87)90009-7 Role: see-also; locator: missing; not read (publication data only).
+/// - Kauffman, L. H. (1987). State models and the Jones polynomial. Topology 26(3), 395-407. doi:10.1016/0040-9383(87)90009-7 Role: see-also; locator: missing; not read.
 /// - Complete: the register has no gap for this function.
 #[must_use]
 pub fn all_b_state_circles(pd: &PdCode) -> usize {
@@ -409,8 +409,8 @@ pub fn all_b_state_circles(pd: &PdCode) -> usize {
 /// # References
 ///
 /// - Method: `docs/methods/bracket.md#is_plus_adequate`; kind published.
-/// - Thistlethwaite, M. B. (1988). Kauffman's polynomial and alternating links. Topology 27(3), 311-318. doi:10.1016/0040-9383(88)90012-2 Role: formula; locator: missing; not read (publication data only).
-/// - Lickorish, W. B. R. (1997). An Introduction to Knot Theory. Graduate Texts in Mathematics. doi:10.1007/978-1-4612-0691-0 Role: see-also; locator: missing; not read (publication data only).
+/// - Thistlethwaite, M. B. (1988). Kauffman's polynomial and alternating links. Topology 27(3), 311-318. doi:10.1016/0040-9383(88)90012-2 Role: formula; locator: missing; not read.
+/// - Lickorish, W. B. R. (1997). An Introduction to Knot Theory. Graduate Texts in Mathematics. doi:10.1007/978-1-4612-0691-0 Role: see-also; locator: missing; not read.
 /// - Gap: source not read (read none, locator missing): thistlethwaite1988, lickorish1997.
 #[must_use]
 pub fn is_plus_adequate(pd: &PdCode) -> bool {
@@ -440,8 +440,8 @@ pub fn is_plus_adequate(pd: &PdCode) -> bool {
 /// # References
 ///
 /// - Method: `docs/methods/bracket.md#is_minus_adequate`; kind published.
-/// - Thistlethwaite, M. B. (1988). Kauffman's polynomial and alternating links. Topology 27(3), 311-318. doi:10.1016/0040-9383(88)90012-2 Role: formula; locator: missing; not read (publication data only).
-/// - Lickorish, W. B. R. (1997). An Introduction to Knot Theory. Graduate Texts in Mathematics. doi:10.1007/978-1-4612-0691-0 Role: see-also; locator: missing; not read (publication data only).
+/// - Thistlethwaite, M. B. (1988). Kauffman's polynomial and alternating links. Topology 27(3), 311-318. doi:10.1016/0040-9383(88)90012-2 Role: formula; locator: missing; not read.
+/// - Lickorish, W. B. R. (1997). An Introduction to Knot Theory. Graduate Texts in Mathematics. doi:10.1007/978-1-4612-0691-0 Role: see-also; locator: missing; not read.
 /// - Gap: source not read (read none, locator missing): thistlethwaite1988, lickorish1997.
 #[must_use]
 pub fn is_minus_adequate(pd: &PdCode) -> bool {

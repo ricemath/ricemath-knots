@@ -230,7 +230,7 @@ impl BraidWord {
     /// # References
     ///
     /// - Method: `docs/methods/braid.md#braidwordinverse`; kind derived.
-    /// - Artin, E. (1925). Theorie der Zöpfe. Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg 4(1), 47-72. doi:10.1007/bf02950718 Role: see-also; locator: missing; not read (publication data only).
+    /// - Artin, E. (1925). Theorie der Zöpfe. Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg 4(1), 47-72. doi:10.1007/bf02950718 Role: see-also; locator: missing; not read.
     /// - Complete: the register has no gap for this function.
     #[must_use]
     pub fn inverse(&self) -> Self {

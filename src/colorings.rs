@@ -94,7 +94,7 @@ type Matrix = [[u16; MAX_EDGES]; MAX_CROSSINGS];
 /// # References
 ///
 /// - Method: `docs/methods/colorings.md#fox_coloring_count`; kind derived.
-/// - Przytycki, J. (1998). 3-coloring and other elementary invariants of knots. Banach Center Publications 42(1), 275-295. doi:10.4064/-42-1-275-295 Role: see-also; locator: missing; not read (publication data only).
+/// - Przytycki, J. (1998). 3-coloring and other elementary invariants of knots. Banach Center Publications 42(1), 275-295. doi:10.4064/-42-1-275-295 Role: see-also; locator: missing; not read.
 /// - Complete: the register has no gap for this function.
 pub fn fox_coloring_count(pd: &PdCode, p: u32) -> Result<u128, Error> {
     if !prime_below_limit(p) {
@@ -142,7 +142,7 @@ pub fn fox_coloring_count(pd: &PdCode, p: u32) -> Result<u128, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/colorings.md#is_tricolorable`; kind derived.
-/// - Przytycki, J. (1998). 3-coloring and other elementary invariants of knots. Banach Center Publications 42(1), 275-295. doi:10.4064/-42-1-275-295 Role: see-also; locator: missing; not read (publication data only).
+/// - Przytycki, J. (1998). 3-coloring and other elementary invariants of knots. Banach Center Publications 42(1), 275-295. doi:10.4064/-42-1-275-295 Role: see-also; locator: missing; not read.
 /// - Complete: the register has no gap for this function.
 #[must_use]
 pub fn is_tricolorable(pd: &PdCode) -> bool {
@@ -417,7 +417,7 @@ fn prime_below_limit(p: u32) -> bool {
 /// # References
 ///
 /// - Method: `docs/methods/colorings.md#fox_coloring_count_mod`; kind algorithm.
-/// - Przytycki, J. (1998). 3-coloring and other elementary invariants of knots. Banach Center Publications 42(1), 275-295. doi:10.4064/-42-1-275-295 Role: algorithm; locator: missing; not read (publication data only).
+/// - Przytycki, J. (1998). 3-coloring and other elementary invariants of knots. Banach Center Publications 42(1), 275-295. doi:10.4064/-42-1-275-295 Role: algorithm; locator: missing; not read.
 /// - Gap: source not read (read none, locator missing): przytycki1998.
 pub fn fox_coloring_count_mod(pd: &PdCode, n: u32) -> Result<u128, Error> {
     coloring_mod(pd, n, true)
@@ -457,7 +457,7 @@ pub fn fox_coloring_count_mod(pd: &PdCode, n: u32) -> Result<u128, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/colorings.md#is_fox_colorable`; kind algorithm.
-/// - Przytycki, J. (1998). 3-coloring and other elementary invariants of knots. Banach Center Publications 42(1), 275-295. doi:10.4064/-42-1-275-295 Role: algorithm; locator: missing; not read (publication data only).
+/// - Przytycki, J. (1998). 3-coloring and other elementary invariants of knots. Banach Center Publications 42(1), 275-295. doi:10.4064/-42-1-275-295 Role: algorithm; locator: missing; not read.
 /// - Gap: source not read (read none, locator missing): przytycki1998.
 pub fn is_fox_colorable(pd: &PdCode, n: u32) -> Result<bool, Error> {
     coloring_mod(pd, n, false).map(|flag| flag != 0)

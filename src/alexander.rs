@@ -223,9 +223,9 @@ fn sample(pd: &PdCode, arcs: &[usize; 41], t: u128) -> Result<u128, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/alexander.md#alexander_polynomial`; kind published.
-/// - Alexander, J. W. (1928). Topological invariants of knots and links. Transactions of the American Mathematical Society 30(2), 275-306. doi:10.1090/s0002-9947-1928-1501429-1 Role: formula; locator: missing; not read (publication data only).
-/// - Lickorish, W. B. R. (1997). An Introduction to Knot Theory. Graduate Texts in Mathematics. doi:10.1007/978-1-4612-0691-0 Role: see-also; locator: missing; not read (publication data only).
-/// - Burau, W. (1935). Über Zopfgruppen und gleichsinnig verdrillte Verkettungen. Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg 11(1), 179-186. doi:10.1007/bf02940722 Role: see-also; locator: missing; not read (publication data only).
+/// - Alexander, J. W. (1928). Topological invariants of knots and links. Transactions of the American Mathematical Society 30(2), 275-306. doi:10.1090/s0002-9947-1928-1501429-1 Role: formula; locator: missing; not read.
+/// - Lickorish, W. B. R. (1997). An Introduction to Knot Theory. Graduate Texts in Mathematics. doi:10.1007/978-1-4612-0691-0 Role: see-also; locator: missing; not read.
+/// - Burau, W. (1935). Über Zopfgruppen und gleichsinnig verdrillte Verkettungen. Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg 11(1), 179-186. doi:10.1007/bf02940722 Role: see-also; locator: missing; not read.
 /// - Note: The spec names Burau with the year 1936; the register gives 1935, which is used here. The code finds the minor by interpolation modulo a prime, not by a Burau matrix.
 /// - Gap: source not read (read none, locator missing): alexander1928, lickorish1997, burau1935.
 pub fn alexander_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
@@ -346,8 +346,8 @@ fn normalize(coefficients: &[i128]) -> Result<LaurentPoly, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/alexander.md#conway_polynomial`; kind published.
-/// - Conway, J. H. (1970). An enumeration of knots and links, and some of their algebraic properties. Role: formula; locator: missing; not read (publication data only).
-/// - Alexander, J. W. (1928). Topological invariants of knots and links. Transactions of the American Mathematical Society 30(2), 275-306. doi:10.1090/s0002-9947-1928-1501429-1 Role: see-also; locator: missing; not read (publication data only).
+/// - Conway, J. H. (1970). An enumeration of knots and links, and some of their algebraic properties. Role: formula; locator: missing; not read.
+/// - Alexander, J. W. (1928). Topological invariants of knots and links. Transactions of the American Mathematical Society 30(2), 275-306. doi:10.1090/s0002-9947-1928-1501429-1 Role: see-also; locator: missing; not read.
 /// - Note: The code reads only the coefficients of t^k for k >= 0 of the Alexander polynomial, so it relies on the symmetry of that polynomial. The row does not prove the symmetry.
 /// - Gap: source not read (read none, locator missing): conway1970, alexander1928.
 pub fn conway_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
@@ -409,7 +409,7 @@ pub fn conway_polynomial(pd: &PdCode) -> Result<LaurentPoly, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/alexander.md#knot_determinant`; kind definition.
-/// - Lickorish, W. B. R. (1997). An Introduction to Knot Theory. Graduate Texts in Mathematics. doi:10.1007/978-1-4612-0691-0 Role: see-also; locator: missing; not read (publication data only).
+/// - Lickorish, W. B. R. (1997). An Introduction to Knot Theory. Graduate Texts in Mathematics. doi:10.1007/978-1-4612-0691-0 Role: see-also; locator: missing; not read.
 /// - Complete: the register has no gap for this function.
 pub fn knot_determinant(pd: &PdCode) -> Result<u64, Error> {
     let value = alexander_polynomial(pd)?.evaluate(-1)?;
@@ -452,8 +452,8 @@ pub fn knot_determinant(pd: &PdCode) -> Result<u64, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/alexander.md#arf_invariant`; kind published.
-/// - Robertello, R. A. (1965). An invariant of knot cobordism. Communications on Pure and Applied Mathematics 18(3), 543-555. doi:10.1002/cpa.3160180309 Role: formula; locator: missing; not read (publication data only).
-/// - Levine, J. (1966). Polynomial Invariants of Knots of Codimension Two. The Annals of Mathematics 84(3), 537. doi:10.2307/1970459 Role: formula; locator: missing; not read (publication data only).
+/// - Robertello, R. A. (1965). An invariant of knot cobordism. Communications on Pure and Applied Mathematics 18(3), 543-555. doi:10.1002/cpa.3160180309 Role: formula; locator: missing; not read.
+/// - Levine, J. (1966). Polynomial Invariants of Knots of Codimension Two. The Annals of Mathematics 84(3), 537. doi:10.2307/1970459 Role: formula; locator: missing; not read.
 /// - Note: The code takes the z^2 coefficient of the Conway polynomial modulo 2. The spec also gives Levine's rule on the value of the Alexander polynomial at -1 modulo 8; the code does not use it. The spec names the Levine paper as 'Polynomial invariants of knots of higher genus'; the register title is used here.
 /// - Gap: source not read (read none, locator missing): robertello1965, levine1966.
 pub fn arf_invariant(pd: &PdCode) -> Result<u8, Error> {

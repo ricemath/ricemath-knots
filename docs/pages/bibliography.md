@@ -11,8 +11,8 @@ Alexander, J. W. (1928). Topological invariants of knots and links. Transactions
 Publication data checked: Crossref register, 2026-12-25.
 
 Used by:
-- `alexander_polynomial`: formula, locator missing, not read (publication data only)
-- `conway_polynomial`: see-also, locator missing, not read (publication data only)
+- `alexander_polynomial`: formula, locator missing, not read
+- `conway_polynomial`: see-also, locator missing, not read
 
 ## artin1925
 
@@ -21,9 +21,9 @@ Artin, E. (1925). Theorie der Zöpfe. Abhandlungen aus dem Mathematischen Semina
 Publication data checked: Crossref register, 2026-12-25.
 
 Used by:
-- `BraidWord::inverse`: see-also, locator missing, not read (publication data only)
-- `braid_closure`: see-also, locator missing, not read (publication data only)
-- `exponent_sum`: see-also, locator missing, not read (publication data only)
+- `BraidWord::inverse`: see-also, locator missing, not read
+- `braid_closure`: see-also, locator missing, not read
+- `exponent_sum`: see-also, locator missing, not read
 
 ## burau1935
 
@@ -32,7 +32,7 @@ Burau, W. (1935). Über Zopfgruppen und gleichsinnig verdrillte Verkettungen. Ab
 Publication data checked: Crossref register, 2026-12-25.
 
 Used by:
-- `alexander_polynomial`: see-also, locator missing, not read (publication data only)
+- `alexander_polynomial`: see-also, locator missing, not read
 
 ## conway1970
 
@@ -41,7 +41,7 @@ Conway, J. H. (1970). An enumeration of knots and links, and some of their algeb
 Publication data checked: no.
 
 Used by:
-- `conway_polynomial`: formula, locator missing, not read (publication data only)
+- `conway_polynomial`: formula, locator missing, not read
 
 ## jones1985
 
@@ -50,7 +50,7 @@ Jones, V. F. R. (1985). A polynomial invariant for knots via von Neumann algebra
 Publication data checked: Crossref register, 2026-12-25.
 
 Used by:
-- `jones_polynomial`: formula, locator missing, not read (publication data only)
+- `jones_polynomial`: formula, locator missing, not read
 
 ## jones1987
 
@@ -67,10 +67,10 @@ Kauffman, L. H. (1987). State models and the Jones polynomial. Topology 26(3), 3
 Publication data checked: Crossref register, 2026-12-25 (the register lists the first author as "H. Kauffman, L.").
 
 Used by:
-- `all_a_state_circles`: see-also, locator missing, not read (publication data only)
-- `all_b_state_circles`: see-also, locator missing, not read (publication data only)
-- `jones_polynomial`: algorithm, locator missing, not read (publication data only)
-- `kauffman_bracket`: formula, locator missing, not read (publication data only)
+- `all_a_state_circles`: see-also, locator missing, not read
+- `all_b_state_circles`: see-also, locator missing, not read
+- `jones_polynomial`: algorithm, locator missing, not read
+- `kauffman_bracket`: formula, locator missing, not read
 
 ## levine1966
 
@@ -79,7 +79,7 @@ Levine, J. (1966). Polynomial Invariants of Knots of Codimension Two. The Annals
 Publication data checked: Crossref register, 2026-12-25.
 
 Used by:
-- `arf_invariant`: formula, locator missing, not read (publication data only)
+- `arf_invariant`: formula, locator missing, not read
 
 ## lickorish1997
 
@@ -88,11 +88,11 @@ Lickorish, W. B. R. (1997). An Introduction to Knot Theory. Graduate Texts in Ma
 Publication data checked: Crossref register, 2026-12-25.
 
 Used by:
-- `alexander_polynomial`: see-also, locator missing, not read (publication data only)
-- `is_minus_adequate`: see-also, locator missing, not read (publication data only)
-- `is_plus_adequate`: see-also, locator missing, not read (publication data only)
-- `kauffman_bracket`: see-also, locator missing, not read (publication data only)
-- `knot_determinant`: see-also, locator missing, not read (publication data only)
+- `alexander_polynomial`: see-also, locator missing, not read
+- `is_minus_adequate`: see-also, locator missing, not read
+- `is_plus_adequate`: see-also, locator missing, not read
+- `kauffman_bracket`: see-also, locator missing, not read
+- `knot_determinant`: see-also, locator missing, not read
 
 ## przytycki1998
 
@@ -101,10 +101,10 @@ Przytycki, J. (1998). 3-coloring and other elementary invariants of knots. Banac
 Publication data checked: Crossref register, 2026-12-25.
 
 Used by:
-- `fox_coloring_count`: see-also, locator missing, not read (publication data only)
-- `fox_coloring_count_mod`: algorithm, locator missing, not read (publication data only)
-- `is_fox_colorable`: algorithm, locator missing, not read (publication data only)
-- `is_tricolorable`: see-also, locator missing, not read (publication data only)
+- `fox_coloring_count`: see-also, locator missing, not read
+- `fox_coloring_count_mod`: algorithm, locator missing, not read
+- `is_fox_colorable`: algorithm, locator missing, not read
+- `is_tricolorable`: see-also, locator missing, not read
 
 ## robertello1965
 
@@ -113,7 +113,7 @@ Robertello, R. A. (1965). An invariant of knot cobordism. Communications on Pure
 Publication data checked: Crossref register, 2026-12-25.
 
 Used by:
-- `arf_invariant`: formula, locator missing, not read (publication data only)
+- `arf_invariant`: formula, locator missing, not read
 
 ## thistlethwaite1988
 
@@ -122,5 +122,5 @@ Thistlethwaite, M. B. (1988). Kauffman's polynomial and alternating links. Topol
 Publication data checked: Crossref register, 2026-12-25.
 
 Used by:
-- `is_minus_adequate`: formula, locator missing, not read (publication data only)
-- `is_plus_adequate`: formula, locator missing, not read (publication data only)
+- `is_minus_adequate`: formula, locator missing, not read
+- `is_plus_adequate`: formula, locator missing, not read

@@ -58,7 +58,7 @@ use crate::pd::{MAX_CROSSINGS, PdCode, Roles};
 /// # References
 ///
 /// - Method: `docs/methods/braids.md#braid_closure`; kind algorithm.
-/// - Artin, E. (1925). Theorie der Zöpfe. Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg 4(1), 47-72. doi:10.1007/bf02950718 Role: see-also; locator: missing; not read (publication data only).
+/// - Artin, E. (1925). Theorie der Zöpfe. Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg 4(1), 47-72. doi:10.1007/bf02950718 Role: see-also; locator: missing; not read.
 /// - Gap: source not read (read none, locator missing): artin1925.
 pub fn braid_closure(b: &BraidWord) -> Result<PdCode, Error> {
     let n = b.strands();
@@ -162,7 +162,7 @@ pub fn braid_closure(b: &BraidWord) -> Result<PdCode, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/braids.md#exponent_sum`; kind definition.
-/// - Artin, E. (1925). Theorie der Zöpfe. Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg 4(1), 47-72. doi:10.1007/bf02950718 Role: see-also; locator: missing; not read (publication data only).
+/// - Artin, E. (1925). Theorie der Zöpfe. Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg 4(1), 47-72. doi:10.1007/bf02950718 Role: see-also; locator: missing; not read.
 /// - Complete: the register has no gap for this function.
 #[must_use]
 pub fn exponent_sum(b: &BraidWord) -> i32 {
