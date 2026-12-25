@@ -4,9 +4,8 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from test_threads import snapshot
-
 from test_replay import read_results
+from test_threads import snapshot
 
 WORKERS = 4
 
