@@ -190,6 +190,8 @@ def check(root, data):
             errs.append(f"spec/{file}: citation names work {work!r} that is not in works.toml")
         elif RANK.get(read, 0) > best.get(work, 0):
             errs.append(f"spec/{file}: citation of {work} says read: {read}, the register says more is not true")
+    if errs:
+        return errs  # the generated files cannot be made from a register with errors
     for rel, text in generate(root, data).items():
         path = root / rel
         if not path.exists() or path.read_text(encoding="utf-8") != text:

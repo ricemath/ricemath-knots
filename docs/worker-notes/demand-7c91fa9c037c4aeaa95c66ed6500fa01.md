@@ -5,3 +5,4 @@ read all code; writing tools/bibliography.py next, then data files, methods, tes
 wrote works.toml functions.toml, spec work: keys, tools/bibliography.py; next methods md, gap lists, tests, gate, README, agents
 methods md written (5 files)
 gate step, AGENTS, README marker, gap lists done; check ok; writing tests/bibliography/main.rs
+tests/bibliography pass (10); running cargo doc, lint, commit
