@@ -3,13 +3,25 @@
 
 #[cfg(test)]
 mod common;
+#[cfg(test)]
+mod tool_present;
 
+#[cfg(unix)]
+use tool_present::tool_present;
+
+#[cfg(unix)]
 use std::path::Path;
+#[cfg(unix)]
 use std::process::{Command, Output};
 
+#[cfg(unix)]
 const FULL: &str = "/// # Usage\n/// # Examples\n/// # See also\n";
 
+#[cfg(unix)]
 fn check(root: &Path) -> Option<Output> {
+    if !tool_present("python3", "--version") {
+        return None;
+    }
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint/check_fn_docs.py");
     match Command::new("python3")
         .arg("-I")
@@ -25,7 +37,9 @@ fn check(root: &Path) -> Option<Output> {
     }
 }
 
+#[cfg(unix)]
 /// Runs the check on a crate of one source file; returns success and the error text.
+#[cfg(unix)]
 fn check_source(case: &str, source: &str) -> Option<(bool, String)> {
     let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join(case);
     std::fs::create_dir_all(root.join("src/sub")).unwrap();
@@ -38,6 +52,7 @@ fn check_source(case: &str, source: &str) -> Option<(bool, String)> {
 }
 
 #[test]
+#[cfg(unix)]
 fn undocumented_function_fails_with_file_line_and_sections() {
     let Some((ok, err)) = check_source("bare", "/// Text.\n#[must_use]\npub const fn f() {}\n")
     else {
@@ -51,6 +66,7 @@ fn undocumented_function_fails_with_file_line_and_sections() {
 }
 
 #[test]
+#[cfg(unix)]
 fn result_function_needs_errors_even_with_a_long_signature() {
     let source = format!("{FULL}pub fn f(\n    a: [u8; 4],\n) -> Result<(), ()>\n{{}}\n");
     let Some((ok, err)) = check_source("result", &source) else {
@@ -61,6 +77,7 @@ fn result_function_needs_errors_even_with_a_long_signature() {
 }
 
 #[test]
+#[cfg(unix)]
 fn heading_inside_a_code_fence_does_not_count() {
     let source = "/// # Usage\n/// # Examples\n/// ```\n/// # See also\n/// ```\npub fn f() {}\n";
     let Some((ok, err)) = check_source("fence", source) else {
@@ -71,6 +88,7 @@ fn heading_inside_a_code_fence_does_not_count() {
 }
 
 #[test]
+#[cfg(unix)]
 fn documented_and_private_functions_pass() {
     let source = format!(
         "{FULL}pub fn f(g: fn() -> Result<(), ()>) {{}}\n\
@@ -83,6 +101,7 @@ fn documented_and_private_functions_pass() {
 }
 
 #[test]
+#[cfg(unix)]
 fn a_source_tree_without_public_functions_fails() {
     let Some((ok, err)) = check_source("empty", "fn f() {}\n") else {
         return;
@@ -92,6 +111,7 @@ fn a_source_tree_without_public_functions_fails() {
 }
 
 #[test]
+#[cfg(unix)]
 fn the_crate_passes() {
     let Some(out) = check(Path::new(env!("CARGO_MANIFEST_DIR"))) else {
         return;
