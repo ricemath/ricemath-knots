@@ -132,3 +132,10 @@ The Rust type has the methods `low_exponent()` and `coefficients()`.
 `burau_matrix` writes its result into the list `out` and returns the number of entries.
 A function that answers yes or no returns a Python `bool`.
 `sigma_compare` returns an `Ordering` value: `LESS`, `EQUAL` or `GREATER`.
+
+## Source package and free-threaded Python
+
+The source package holds the Rust sources and no built C library.
+The pyo3 module file carries the C functions, and the ctypes layer loads them from that file.
+The free-threaded build uses the feature `free-threaded` and not the feature `abi3`.
+The workflow `wheels.yml` builds both, with artifact names that start with `extra-`.

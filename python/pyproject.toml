@@ -9,7 +9,6 @@ version = "0.1.2"
 description = "Exact knot and braid invariants for Python, such as Jones, Alexander and HOMFLY-PT polynomials."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 keywords = ["knot theory", "braid", "knot invariant", "jones polynomial", "alexander polynomial", "homfly", "topology", "mathematics"]
 dependencies = []
@@ -49,4 +48,4 @@ module-name = "pyrmathknots._native_pyo3"
 # and the abi3 extension pyrmathknots/_native_pyo3.abi3.so (.pyd on Windows).
 python-source = "."
 python-packages = ["pyrmathknots"]
-features = ["pyo3/extension-module", "pyo3/abi3-py311"]
+# The default feature abi3 of pyo3/Cargo.toml selects the abi3 build.

@@ -822,6 +822,39 @@ WHEEL_IMPL=$(cd target/wheel-run && env -u RICEMATH_KNOTS_LIB -u PYTHONPATH \
   RICEMATH_KNOTS_REPLAY_LAYER=pyrmathknots._native_pyo3 \
   ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$PWD/../../python/tests/test_replay.py")
 
+step "Python: source package (no C library), keep.rs list, free-threaded feature check"
+python3 -I tools/gen_keep.py --check
+(cd python/pyo3 && cargo check --offline --locked $J --no-default-features --features free-threaded)
+rm -rf target/sdist-out
+(cd python && maturin sdist --out ../target/sdist-out)
+python3 -I - target/sdist-out <<'PYSDIST'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("pyrmathknots-*.tar.gz"))
+if len(archives) != 1:
+    raise SystemExit(f"gate: ERROR: source package: expected one archive, found {len(archives)}")
+with tarfile.open(archives[0]) as tar:
+    names = [name.split("/", 1)[1] for name in tar.getnames() if "/" in name]
+banned = (".so", ".dylib", ".dll", ".a", ".lib", ".pyd")
+for name in names:
+    if name.endswith(banned):
+        raise SystemExit(f"gate: ERROR: source package holds a built file: {name}")
+need = ["Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs", "capi/Cargo.toml",
+        "capi/src/lib.rs", "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
+        "python/pyo3/src/keep.rs"]
+for name in need:
+    if name not in names:
+        raise SystemExit(f"gate: ERROR: source package lacks {name}")
+print(f"source package: {len(names)} files, no built library")
+PYSDIST
+SDIST_START=$(date +%s)
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+SDIST_SECONDS=$(( $(date +%s) - SDIST_START ))
+echo "source package install check: $SDIST_SECONDS s"
+[ "$SDIST_SECONDS" -lt 120 ] || fail "the source package install check took $SDIST_SECONDS s, the limit is 120 s"
+
 step "Python: package tests under pytest (ctypes over the C library)"
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_KNOTS_LIB="$PWD/target/release/libricemath_knots_capi.so" RICEMATH_KNOTS_RESULTS="$PWD/target/python/fixture_results.tsv" RICEMATH_KNOTS_WHEEL="$PYRMATHKNOTS_WHEEL" RICEMATH_KNOTS_WHEEL_PYTHON="$PWD/target/wheel-venv/bin/python" python3 -m pytest -q -p no:cacheprovider python/tests
 step "MATLAB: generated files match the C header"

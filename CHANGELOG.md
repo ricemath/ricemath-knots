@@ -7,6 +7,8 @@
 
 ## Unreleased
 
+- Python: the workflow `wheels.yml` builds a source package (no C library in it) and wheels for free-threaded Python 3.14t; both are named `extra-` and are not on PyPI.
+
 - New user page `cobol/README.md` for COBOL: install, one example with its real output, errors, and every function with inputs, units and result. The gate builds and runs the COBOL tests and the example, and the COBOL link is in the Languages line of all pages.
 
 - C release: new archives for Windows on ARM64 and for the levels x86-64-v3 and x86-64-v4 on Linux and Windows (x86-64); the normal archives stay baseline.
