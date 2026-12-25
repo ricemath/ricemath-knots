@@ -300,7 +300,7 @@ const FUNCTIONS: [(&str, Call); 31] = [
         common::one(knots::is_alternating(&r.pd()?))
     }),
     ("is_fox_colorable", |r| {
-        knots::is_fox_colorable(&r.pd()?, arg(r, 0)?).map(|b| common::flag(b))
+        knots::is_fox_colorable(&r.pd()?, arg(r, 0)?).map(common::flag)
     }),
     ("is_minus_adequate", |r| {
         Ok(common::flag(knots::is_minus_adequate(&r.pd()?)))
