@@ -16,6 +16,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Przytycki, J. H., 3-coloring and other elementary invariants of knots (1998) (not read in the seed session)"
+    work: przytycki1998
     locator: "missing"
     read: none
   - source: "sympy 1.14.0 (BSD-3-Clause), a value source of the generator"
