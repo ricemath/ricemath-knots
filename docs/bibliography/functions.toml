@@ -1,6 +1,6 @@
-# One table for each public function (see README.md in this folder). Part 1 of 2: the modules
-# alexander, bracket, braid, braids and colorings. Every other function is in the gap lists
-# with the reason "next part". Every `read` is the value the specs had; no work was read.
+# One table for each public function (see README.md in this folder). All modules of src/ are here.
+# A function that is not complete is in docs/missing-citations.txt with its reason.
+# Every `read` is the value the specs had; no work was read.
 
 ["alexander_polynomial"]
 kind = "published"
@@ -139,3 +139,210 @@ method = "docs/methods/colorings.md#is_fox_colorable"
 refs = [
   { work = "przytycki1998", locator = "missing", read = "none", role = "algorithm" },
 ]
+
+["handle_reduce"]
+kind = "algorithm"
+method = "docs/methods/dehornoy.md#handle_reduce"
+note = "The spec cites Dehornoy 1997 and Artin 1947 as not read. The code is the handle reduction of the spec formula; the register does not show that it matches the paper."
+refs = [
+  { work = "dehornoy1997", locator = "missing", read = "none", role = "algorithm" },
+  { work = "artin1947", locator = "missing", read = "none", role = "see-also" },
+]
+
+["is_trivial_braid"]
+kind = "algorithm"
+method = "docs/methods/dehornoy.md#is_trivial_braid"
+note = "The claim that a word without handles is trivial only when empty is the theorem of the cited paper, which nobody read here."
+refs = [
+  { work = "dehornoy1997", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["braids_equal"]
+kind = "algorithm"
+method = "docs/methods/dehornoy.md#braids_equal"
+refs = [
+  { work = "dehornoy1997", locator = "missing", read = "none", role = "algorithm" },
+  { work = "artin1947", locator = "missing", read = "none", role = "see-also" },
+]
+
+["sigma_compare"]
+kind = "algorithm"
+method = "docs/methods/dehornoy.md#sigma_compare"
+note = "The spec also names the book Ordering Braids; it has no entry in works.toml because its publication data were not checked."
+refs = [
+  { work = "dehornoy1997", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["burau_matrix"]
+kind = "published"
+method = "docs/methods/dehornoy.md#burau_matrix"
+note = "The spec names Burau with the year 1936 and Birman with 1974; the register gives 1935 and 1975, which are used here. The code multiplies by one block for each letter on the right; the blocks are in the section."
+refs = [
+  { work = "burau1935", locator = "missing", read = "none", role = "formula" },
+  { work = "birman1975", locator = "missing", read = "none", role = "see-also" },
+]
+
+["component_count"]
+kind = "definition"
+method = "docs/methods/diagram.md#component_count"
+
+["writhe"]
+kind = "definition"
+method = "docs/methods/diagram.md#writhe"
+refs = [
+  { work = "lickorish1997", locator = "missing", read = "none", role = "see-also" },
+]
+
+["linking_number"]
+kind = "definition"
+method = "docs/methods/diagram.md#linking_number"
+note = "The spec also names Rolfsen, Knots and Links; it has no entry in works.toml."
+refs = [
+  { work = "lickorish1997", locator = "missing", read = "none", role = "see-also" },
+]
+
+["homfly_polynomial"]
+kind = "published"
+method = "docs/methods/homfly.md#homfly_polynomial"
+note = "The spec also names Przytycki and Traczyk (1987); it has no entry in works.toml. The code uses the skein relation on descending diagrams; the paper gives the relation, not this recursion."
+refs = [
+  { work = "freyd1985", locator = "missing", read = "none", role = "formula" },
+  { work = "jones1987", locator = "missing", read = "none", role = "see-also" },
+  { work = "lickorish1997", locator = "missing", read = "none", role = "see-also" },
+]
+
+["braid_index_lower_bound"]
+kind = "published"
+method = "docs/methods/homfly.md#braid_index_lower_bound"
+note = "The spec names the Morton paper as 'Seifert circles and the Alexander polynomial of an open braid'; the register title is used here. The code takes (vhi - vlo) / 2 + 1 with integer division of the v span of the HOMFLY-PT polynomial; the row does not prove that the span is even."
+refs = [
+  { work = "franks1987", locator = "missing", read = "none", role = "formula" },
+  { work = "morton1986", locator = "missing", read = "none", role = "formula" },
+]
+
+["mirror"]
+kind = "definition"
+method = "docs/methods/moves.md#mirror"
+
+["seifert_circle_count"]
+kind = "algorithm"
+method = "docs/methods/moves.md#seifert_circle_count"
+note = "The spec names the Seifert paper as 'Ueber das Geschlecht von Knoten'; the register title is used here."
+refs = [
+  { work = "seifert1935", locator = "missing", read = "none", role = "algorithm" },
+  { work = "lickorish1997", locator = "missing", read = "none", role = "see-also" },
+]
+
+["is_alternating"]
+kind = "definition"
+method = "docs/methods/moves.md#is_alternating"
+
+["kink_count"]
+kind = "definition"
+method = "docs/methods/moves.md#kink_count"
+
+["remove_kinks"]
+kind = "algorithm"
+method = "docs/methods/moves.md#remove_kinks"
+note = "The spec names Reidemeister, Knotentheorie (1927); it has no entry in works.toml because its publication data were not checked."
+
+["Roles::tuple"]
+kind = "definition"
+method = "docs/methods/pd.md#rolestuple"
+
+["Roles::switched"]
+kind = "definition"
+method = "docs/methods/pd.md#rolesswitched"
+
+["PdCode::unknot"]
+kind = "definition"
+method = "docs/methods/pd.md#pdcodeunknot"
+
+["PdCode::new"]
+kind = "algorithm"
+method = "docs/methods/pd.md#pdcodenew"
+note = "No source is named. The planarity test counts the faces of the rotation system and compares with n + 2k; this is Euler's formula, which the row does not derive."
+
+["PdCode::from_oriented"]
+kind = "algorithm"
+method = "docs/methods/pd.md#pdcodefrom_oriented"
+note = "No source is named. The planarity test is the one of PdCode::new."
+
+["PdCode::*"]
+kind = "definition"
+method = "docs/methods/pd.md#pdcode-accessors"
+
+["PdCode::component_of"]
+kind = "definition"
+method = "docs/methods/pd.md#pdcodecomponent_of"
+
+["PdCode::next_edge"]
+kind = "definition"
+method = "docs/methods/pd.md#pdcodenext_edge"
+
+["PdCode::roles"]
+kind = "definition"
+method = "docs/methods/pd.md#pdcoderoles"
+
+["PdCode::sign"]
+kind = "definition"
+method = "docs/methods/pd.md#pdcodesign"
+refs = [
+  { work = "lickorish1997", locator = "missing", read = "none", role = "see-also" },
+]
+
+["PdCode::switched"]
+kind = "definition"
+method = "docs/methods/pd.md#pdcodeswitched"
+
+["PdCode::smoothed"]
+kind = "algorithm"
+method = "docs/methods/pd.md#pdcodesmoothed"
+note = "The oriented smoothing is the third term of the skein relation of the cited paper. The code and its loop count are written in the section; the register has no source for them."
+refs = [
+  { work = "freyd1985", locator = "missing", read = "none", role = "see-also" },
+]
+
+["LaurentPoly::from_coefficients"]
+kind = "definition"
+method = "docs/methods/poly.md#laurentpolyfrom_coefficients"
+
+["LaurentPoly::checked_add"]
+kind = "definition"
+method = "docs/methods/poly.md#laurentpolychecked_add"
+
+["LaurentPoly::checked_sub"]
+kind = "definition"
+method = "docs/methods/poly.md#laurentpolychecked_sub"
+
+["LaurentPoly::checked_scale"]
+kind = "definition"
+method = "docs/methods/poly.md#laurentpolychecked_scale"
+
+["LaurentPoly::checked_mul"]
+kind = "definition"
+method = "docs/methods/poly.md#laurentpolychecked_mul"
+
+["LaurentPoly::shifted"]
+kind = "definition"
+method = "docs/methods/poly.md#laurentpolyshifted"
+
+["LaurentPoly::evaluate"]
+kind = "definition"
+method = "docs/methods/poly.md#laurentpolyevaluate"
+
+["LaurentPoly::*"]
+kind = "definition"
+method = "docs/methods/poly.md#laurentpoly-constructors-and-accessors"
+
+["Poly2::add_term"]
+kind = "definition"
+method = "docs/methods/poly.md#poly2add_term"
+
+["Poly2::checked_add"]
+kind = "definition"
+method = "docs/methods/poly.md#poly2checked_add"
+
+["Poly2::*"]
+kind = "definition"
+method = "docs/methods/poly.md#poly2-constructors-and-accessors"
