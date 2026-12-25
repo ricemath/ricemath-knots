@@ -136,3 +136,84 @@ authors = ["Conway, J. H."]
 title = "An enumeration of knots and links, and some of their algebraic properties"
 year = 1970
 checked = "no"
+
+[artin1947]
+kind = "paper"
+authors = ["Artin, E."]
+title = "Theory of Braids"
+year = 1947
+container = "The Annals of Mathematics"
+volume = "48"
+issue = "1"
+pages = "101"
+doi = "10.2307/1969218"
+checked = "Crossref register, 2026-12-25"
+
+[birman1975]
+kind = "book"
+authors = ["Birman, J. S."]
+title = "Braids, Links, and Mapping Class Groups. (AM-82)"
+year = 1975
+publisher = "Princeton University Press"
+doi = "10.1515/9781400881420"
+checked = "Crossref register, 2026-12-25"
+
+[dehornoy1997]
+kind = "paper"
+authors = ["Dehornoy, P."]
+title = "A Fast Method for Comparing Braids"
+year = 1997
+container = "Advances in Mathematics"
+volume = "125"
+issue = "2"
+pages = "200-235"
+doi = "10.1006/aima.1997.1605"
+checked = "Crossref register, 2026-12-25"
+
+[franks1987]
+kind = "paper"
+authors = ["Franks, J.", "Williams, R. F."]
+title = "Braids and the Jones polynomial"
+year = 1987
+container = "Transactions of the American Mathematical Society"
+volume = "303"
+issue = "1"
+pages = "97-108"
+doi = "10.1090/s0002-9947-1987-0896009-2"
+checked = "Crossref register, 2026-12-25"
+
+[freyd1985]
+kind = "paper"
+authors = ["Freyd, P.", "Yetter, D.", "Hoste, J.", "Lickorish, W. B. R.", "et al."]
+title = "A new polynomial invariant of knots and links"
+year = 1985
+container = "Bulletin of the American Mathematical Society"
+volume = "12"
+issue = "2"
+pages = "239-246"
+doi = "10.1090/s0273-0979-1985-15361-3"
+checked = "Crossref register, 2026-12-25"
+
+[morton1986]
+kind = "paper"
+authors = ["Morton, H. R."]
+title = "Seifert circles and knot polynomials"
+year = 1986
+container = "Mathematical Proceedings of the Cambridge Philosophical Society"
+volume = "99"
+issue = "1"
+pages = "107-109"
+doi = "10.1017/s0305004100063982"
+checked = "Crossref register, 2026-12-25"
+
+[seifert1935]
+kind = "paper"
+authors = ["Seifert, H."]
+title = "Über das Geschlecht von Knoten"
+year = 1935
+container = "Mathematische Annalen"
+volume = "110"
+issue = "1"
+pages = "571-592"
+doi = "10.1007/bf01448044"
+checked = "Crossref register, 2026-12-25"
