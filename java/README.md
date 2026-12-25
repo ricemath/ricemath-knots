@@ -45,7 +45,17 @@ The plain loop (the unknot) has Alexander polynomial 1. So this loop is knotted.
 
 ## Install
 
-You need Java 22 or later. The jar from Maven Central holds the C library for each platform, so you install no C library.
+You need Java 22 or later.
+
+Until then, build it from the source:
+
+1. Build the C library: `cargo build --release -p ricemath-knots-capi`. It makes the file `libricemath_knots_capi.so` (on macOS `libricemath_knots_capi.dylib`, on Windows `ricemath_knots_capi.dll`) in the folder `target/release`.
+2. Compile the sources: `javac --release 22 -d out $(find java/src/main/java -name '*.java')`.
+3. Make the jar: `jar --create --file ricemath-knots.jar -C out .`.
+4. Put the jar on your class path. Set the system property `ricemath.knots.lib` to the full path of the C library file from step 1, for example `-Dricemath.knots.lib=target/release/libricemath_knots_capi.so`.
+5. Start your program with `--enable-native-access=ALL-UNNAMED`. Without that option Java prints a warning.
+
+When the package is on Maven Central, this command installs it:
 
 Maven:
 
@@ -63,7 +73,7 @@ Gradle:
 implementation 'com.ricemath:ricemath-knots:0.1.2'
 ```
 
-The jar holds the library for these platforms, in the jar folder `native/<os>-<arch>/`:
+The jar from Maven Central will hold the library for these platforms, in the jar folder `native/<os>-<arch>/`:
 
 - `linux-x86_64`
 - `linux-aarch64`
@@ -73,8 +83,6 @@ The jar holds the library for these platforms, in the jar folder `native/<os>-<a
 
 At the first use the package copies the library of your platform to a private temporary folder, loads it, and removes it when the process ends. A platform that the jar does not hold gives an error that names the platform and the property `ricemath.knots.lib`.
 
-To build from source, build the C library once with `cargo build --release -p ricemath-knots-capi`. It makes the file `libricemath_knots_capi.so` (on macOS `libricemath_knots_capi.dylib`, on Windows `ricemath_knots_capi.dll`) in the folder `target/release`.
-
 The package finds the library in this order:
 
 1. The file named by the system property `ricemath.knots.lib`.
@@ -83,8 +91,6 @@ The package finds the library in this order:
 4. The system library path.
 
 When none of them works, the error message names the property and the file name that it expects.
-
-Compile the sources in `java/src/main/java` with `javac --release 22`. Start your program with `--enable-native-access=ALL-UNNAMED`. Without that option Java prints a warning.
 
 ## An example
 

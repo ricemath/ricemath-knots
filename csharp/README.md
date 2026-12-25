@@ -46,23 +46,31 @@ The plain loop (the unknot) has Alexander polynomial 1. So this loop is knotted.
 
 ## Install
 
-You need .NET 10 or later. Add the package. It holds the C library, so you install nothing else:
+You need .NET 10 or later.
 
-```text
-dotnet add package RiceMath.Knots
-```
+Until then, build it from the source:
 
-The package has no other package as a dependency. It holds the C library `ricemath_knots_capi` in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
-
-The platform win-arm64 is not built yet (the release workflows build no Windows Arm library), so the package has no library for it. On that platform, build the C library yourself and set `RICEMATH_KNOTS_LIB`.
-
-To build from the source, run `cargo build --release -p ricemath-knots-capi`. It makes the file `libricemath_knots_capi.so` (on macOS `libricemath_knots_capi.dylib`, on Windows `ricemath_knots_capi.dll`) in the folder `target/release`. Then add the project to your solution, or build it with `dotnet build csharp/src/RiceMath.Knots.csproj -c Release`:
+1. Build the C library: `cargo build --release -p ricemath-knots-capi`. It makes the file `libricemath_knots_capi.so` (on macOS `libricemath_knots_capi.dylib`, on Windows `ricemath_knots_capi.dll`) in the folder `target/release`.
+2. Build the project: `dotnet build csharp/src/RiceMath.Knots.csproj -c Release`.
+3. In your project, add a reference to it: `dotnet add reference csharp/src/RiceMath.Knots.csproj`. In a project file, this is:
 
 ```xml
 <ItemGroup>
   <ProjectReference Include="csharp/src/RiceMath.Knots.csproj" />
 </ItemGroup>
 ```
+
+4. Set the environment variable `RICEMATH_KNOTS_LIB` to the full path of the C library file from step 1.
+
+When the package is on NuGet, this command installs it:
+
+```text
+dotnet add package RiceMath.Knots
+```
+
+The package then holds the C library `ricemath_knots_capi` in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. It has no other package as a dependency.
+
+The platform win-arm64 is not built yet (the release workflows build no Windows Arm library). On that platform, build the C library yourself and set `RICEMATH_KNOTS_LIB`.
 
 The assembly finds the C library in this order:
 
