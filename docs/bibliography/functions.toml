@@ -1,0 +1,141 @@
+# One table for each public function (see README.md in this folder). Part 1 of 2: the modules
+# alexander, bracket, braid, braids and colorings. Every other function is in the gap lists
+# with the reason "next part". Every `read` is the value the specs had; no work was read.
+
+["alexander_polynomial"]
+kind = "published"
+method = "docs/methods/alexander.md#alexander_polynomial"
+note = "The spec names Burau with the year 1936; the register gives 1935, which is used here. The code finds the minor by interpolation modulo a prime, not by a Burau matrix."
+refs = [
+  { work = "alexander1928", locator = "missing", read = "none", role = "formula" },
+  { work = "lickorish1997", locator = "missing", read = "none", role = "see-also" },
+  { work = "burau1935", locator = "missing", read = "none", role = "see-also" },
+]
+
+["conway_polynomial"]
+kind = "published"
+method = "docs/methods/alexander.md#conway_polynomial"
+note = "The code reads only the coefficients of t^k for k >= 0 of the Alexander polynomial, so it relies on the symmetry of that polynomial. The row does not prove the symmetry."
+refs = [
+  { work = "conway1970", locator = "missing", read = "none", role = "formula" },
+  { work = "alexander1928", locator = "missing", read = "none", role = "see-also" },
+]
+
+["knot_determinant"]
+kind = "definition"
+method = "docs/methods/alexander.md#knot_determinant"
+refs = [
+  { work = "lickorish1997", locator = "missing", read = "none", role = "see-also" },
+]
+
+["arf_invariant"]
+kind = "published"
+method = "docs/methods/alexander.md#arf_invariant"
+note = "The code takes the z^2 coefficient of the Conway polynomial modulo 2. The spec also gives Levine's rule on the value of the Alexander polynomial at -1 modulo 8; the code does not use it. The spec names the Levine paper as 'Polynomial invariants of knots of higher genus'; the register title is used here."
+refs = [
+  { work = "robertello1965", locator = "missing", read = "none", role = "formula" },
+  { work = "levine1966", locator = "missing", read = "none", role = "formula" },
+]
+
+["kauffman_bracket"]
+kind = "published"
+method = "docs/methods/bracket.md#kauffman_bracket"
+refs = [
+  { work = "kauffman1987", locator = "missing", read = "none", role = "formula" },
+  { work = "lickorish1997", locator = "missing", read = "none", role = "see-also" },
+]
+
+["jones_polynomial"]
+kind = "published"
+method = "docs/methods/bracket.md#jones_polynomial"
+refs = [
+  { work = "jones1985", locator = "missing", read = "none", role = "formula" },
+  { work = "kauffman1987", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["all_a_state_circles"]
+kind = "definition"
+method = "docs/methods/bracket.md#all_a_state_circles"
+refs = [
+  { work = "kauffman1987", locator = "missing", read = "none", role = "see-also" },
+]
+
+["all_b_state_circles"]
+kind = "definition"
+method = "docs/methods/bracket.md#all_b_state_circles"
+refs = [
+  { work = "kauffman1987", locator = "missing", read = "none", role = "see-also" },
+]
+
+["is_plus_adequate"]
+kind = "published"
+method = "docs/methods/bracket.md#is_plus_adequate"
+refs = [
+  { work = "thistlethwaite1988", locator = "missing", read = "none", role = "formula" },
+  { work = "lickorish1997", locator = "missing", read = "none", role = "see-also" },
+]
+
+["is_minus_adequate"]
+kind = "published"
+method = "docs/methods/bracket.md#is_minus_adequate"
+refs = [
+  { work = "thistlethwaite1988", locator = "missing", read = "none", role = "formula" },
+  { work = "lickorish1997", locator = "missing", read = "none", role = "see-also" },
+]
+
+["BraidWord::new"]
+kind = "definition"
+method = "docs/methods/braid.md#braidwordnew"
+
+["BraidWord::inverse"]
+kind = "derived"
+method = "docs/methods/braid.md#braidwordinverse"
+refs = [
+  { work = "artin1925", locator = "missing", read = "none", role = "see-also" },
+]
+
+["BraidWord::*"]
+kind = "definition"
+method = "docs/methods/braid.md#braidword-accessors"
+
+["braid_closure"]
+kind = "algorithm"
+method = "docs/methods/braids.md#braid_closure"
+refs = [
+  { work = "artin1925", locator = "missing", read = "none", role = "see-also" },
+]
+
+["exponent_sum"]
+kind = "definition"
+method = "docs/methods/braids.md#exponent_sum"
+refs = [
+  { work = "artin1925", locator = "missing", read = "none", role = "see-also" },
+]
+
+["fox_coloring_count"]
+kind = "derived"
+method = "docs/methods/colorings.md#fox_coloring_count"
+refs = [
+  { work = "przytycki1998", locator = "missing", read = "none", role = "see-also" },
+]
+
+["is_tricolorable"]
+kind = "derived"
+method = "docs/methods/colorings.md#is_tricolorable"
+refs = [
+  { work = "przytycki1998", locator = "missing", read = "none", role = "see-also" },
+]
+
+["fox_coloring_count_mod"]
+kind = "algorithm"
+method = "docs/methods/colorings.md#fox_coloring_count_mod"
+refs = [
+  { work = "przytycki1998", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["is_fox_colorable"]
+kind = "algorithm"
+method = "docs/methods/colorings.md#is_fox_colorable"
+refs = [
+  { work = "przytycki1998", locator = "missing", read = "none", role = "algorithm" },
+]
