@@ -266,7 +266,7 @@ note = "No source is named. The planarity test counts the faces of the rotation 
 ["PdCode::from_oriented"]
 kind = "algorithm"
 method = "docs/methods/pd.md#pdcodefrom_oriented"
-note = "No source is named. The planarity test is the one of PdCode::new."
+note = "No source is named. The planarity test is the one of `PdCode::new`."
 
 ["PdCode::*"]
 kind = "definition"

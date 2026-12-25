@@ -437,8 +437,8 @@ impl PdCode {
     /// # References
     ///
     /// - Method: `docs/methods/pd.md#pdcodefrom_oriented`; kind algorithm.
-    /// - Note: No source is named. The planarity test is the one of PdCode::new.
-    /// - Gap: no source named; the planarity test is the one of PdCode::new.
+    /// - Note: No source is named. The planarity test is the one of `PdCode::new`.
+    /// - Gap: no source named; the planarity test is the one of `PdCode::new`.
     pub fn from_oriented(roles: &[Roles]) -> Result<Self, Error> {
         let bad_roles = |r| invalid("roles", r);
         if roles.len() > MAX_CROSSINGS {

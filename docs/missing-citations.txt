@@ -1,4 +1,4 @@
-PdCode::from_oriented	no source named; the planarity test is the one of PdCode::new
+PdCode::from_oriented	no source named; the planarity test is the one of `PdCode::new`
 PdCode::new	no source named; the planarity test by Euler formula is not derived
 PdCode::smoothed	source not read (read none, locator missing): freyd1985
 alexander_polynomial	source not read (read none, locator missing): alexander1928, lickorish1997, burau1935

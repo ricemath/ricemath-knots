@@ -737,7 +737,7 @@ The R package has every function of this page, with the same names. It takes a d
 
 **More detail:** Each crossing is given by its four roles: incoming and outgoing under edge, incoming and outgoing over edge, and a sign. The edge ids may be any numbers from 1 to 255. The code gives each component its labels again, from 1 up, in the order of the smallest id, and then checks the planarity. This is the way to build a diagram when you know the orientation but not the PD labels.
 
-**Sources:** algorithm; no outside work. Status: gap: no source named; the planarity test is the one of PdCode::new. Method record: `docs/methods/pd.md#pdcodefrom_oriented`.
+**Sources:** algorithm; no outside work. Status: gap: no source named; the planarity test is the one of `PdCode::new`. Method record: `docs/methods/pd.md#pdcodefrom_oriented`.
 
 **How it fits:** It is the oriented form of [PdCode::new](#pdcodenew). [braid_closure](#braid_closure) uses it to make the diagram of a braid.
 
