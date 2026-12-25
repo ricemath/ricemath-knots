@@ -160,7 +160,10 @@ fn raise_status(py: Python<'_>, kind: i32) -> PyResult<()> {
 
 /// The module `pyrmathknots._native_pyo3`: the exception classes, `ABI3_MINIMUM` and the test hook.
 #[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
-#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let builtins = py.import("builtins")?;
