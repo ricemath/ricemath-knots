@@ -13,6 +13,7 @@ import re
 import sys
 import tomllib
 from collections.abc import Iterator
+from operator import itemgetter
 from typing import Any
 
 Data = dict[str, Any]
@@ -274,7 +275,7 @@ def cite(work: Data) -> str:
 
 def bib(key: str, work: Data) -> str:
     """Write a work as a BibTeX entry."""
-    kind = {"paper": "article", "book": "book"}.get(work.get("kind"), "misc")
+    kind = {"paper": "article", "book": "book"}.get(str(work.get("kind")), "misc")
     lines = [
         f"@{kind}{{{key},",
         f"  author = {{{' and '.join(work.get('authors', []))}}},",
@@ -302,7 +303,7 @@ def users(data: Data) -> dict[str, list[tuple[str, Data]]]:
     for name, entry in data["funcs"].items():
         for ref in entry.get("refs", []):
             out.setdefault(ref.get("work"), []).append((name, ref))
-    return {k: sorted(v, key=lambda x: x[0]) for k, v in out.items()}
+    return {k: sorted(v, key=itemgetter(0)) for k, v in out.items()}
 
 
 def status_words(root: Path, data: Data) -> tuple[int, int, int]:
@@ -342,7 +343,7 @@ def rewrite_source(data: Data, path: Path, names: list[tuple[str, int]]) -> str:
     for name, number in sorted(names, key=lambda x: -x[1]):
         if entry_of(name, data["funcs"])[1] is None:
             continue
-        indent = re.match(r"\s*", lines[number]).group(0)
+        indent = lines[number][: len(lines[number]) - len(lines[number].lstrip())]
         top = number
         while top > 0 and lines[top - 1].strip().startswith("#["):
             top -= 1
@@ -392,7 +393,7 @@ def generate(root: Path, data: Data) -> dict[str, str]:
         page.append("Used by:")
         page += [
             f"- `{n}`: {r.get('role')}, locator {r.get('locator')}, "
-            f"{FOR_WORDS.get(r.get('read'), '')}"
+            f"{FOR_WORDS.get(str(r.get('read')), '')}"
             for n, r in uses
         ]
         page.append("")
@@ -428,7 +429,7 @@ def sources_line(data: Data, name: str) -> str | None:
         text = f"same method as `{entry.get('of')}`."
     else:
         text = f"{entry.get('kind')}; "
-        refs = [f"{r['work']} ({FOR_WORDS.get(r.get('read'), '')})" for r in entry.get("refs", [])]
+        refs = [f"{r['work']} ({FOR_WORDS.get(str(r.get('read')), '')})" for r in entry.get("refs", [])]
         text += (", ".join(refs) if refs else "no outside work") + "."
     state = "gap: " + data["gaps"][name] if name in data["gaps"] else "complete"
     method = entry.get("method", entry.get("of"))
