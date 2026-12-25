@@ -36,4 +36,5 @@ def test_import_keeps_the_gil_state() -> None:
     if GIL_BEFORE is not False:
         pytest.skip("this Python has no sys._is_gil_enabled, or the GIL is on before the import")
     importlib.import_module("pyrmathknots")
+    assert GIL_CHECK is not None
     assert GIL_CHECK() is False
