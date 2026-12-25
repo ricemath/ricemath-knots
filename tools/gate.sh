@@ -25,7 +25,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
   require_tool "$tool"
@@ -34,6 +34,9 @@ for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
   require_target "$target"
 done
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
+cobc_version=$(cobc --version 2>/dev/null) || cobc_version=""
+cobc_version=${cobc_version%%$'\n'*}
+[[ $cobc_version =~ GnuCOBOL\)\ ([3-9]|[1-9][0-9])\. ]] || fail "required GnuCOBOL 3 or later (cobc) is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 for module in @types/node typescript-eslint; do
@@ -379,6 +382,12 @@ done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
 # golangci-lint takes one lock per host: wait for another gate run instead of exit 3.
+# The default cache dir may be unwritable (read-only HOME): fall back to a temp dir.
+if [ -z "${GOLANGCI_LINT_CACHE:-}" ] && ! mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/golangci-lint" 2>/dev/null; then
+    GOLANGCI_LINT_CACHE="${TMPDIR:-/tmp}/golangci-lint-cache-$(id -u)"
+    mkdir -p "$GOLANGCI_LINT_CACHE"
+    export GOLANGCI_LINT_CACHE
+fi
 (cd go && golangci-lint run --allow-serial-runners --build-tags ricemath_capi ./...)
 
 step "Go: tests with the race detector, benchmarks once"
@@ -860,6 +869,27 @@ awk '
 ' fortran/README.md > target/fortran-lib/example.expected
 test -s target/fortran-lib/example.expected
 diff -u target/fortran-lib/example.expected target/fortran-lib/example.out
+
+step "COBOL: cobc builds the tests over the C library; tests replay tests/fixtures; example output as in cobol/README.md"
+cargo build --offline --locked $J --release -p ricemath-knots-capi
+rm -rf target/cobol
+mkdir -p target/cobol
+COBOL_LIB="$PWD/target/release/libricemath_knots_capi.a"
+for unit in tests/api tests/replay example/example; do
+  (cd cobol && cobc -x -Wall -Werror -fstatic-call -I copy -o "../target/cobol/$(basename "$unit")" "$unit.cob" "$COBOL_LIB" -ldl -lpthread -lm)
+done
+python3 -I cobol/tests/tsv2rec.py tests/fixtures/exact.tsv target/cobol/records.txt
+target/cobol/api
+RICEMATH_KNOTS_RECORDS="$PWD/target/cobol/records.txt" target/cobol/replay
+target/cobol/example | sed 's/[[:space:]]*$//' > target/cobol/example.out
+awk '
+  $0 == "<!-- expected output of cobol/example/example.cob -->" { marked = 1; next }
+  marked && $0 == "```text" { block = 1; marked = 0; next }
+  block && $0 == "```" { exit }
+  block { print }
+' cobol/README.md > target/cobol/example.expected
+test -s target/cobol/example.expected
+diff -u target/cobol/example.expected target/cobol/example.out
 
 EXCEL_START=$(date +%s)
 step "Excel: functions.json matches the JSDoc"

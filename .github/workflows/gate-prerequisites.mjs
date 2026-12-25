@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
-const tools = 'c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier'.split(' ');
+const tools = 'c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier'.split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function runGate(options = {}) {
@@ -28,7 +28,8 @@ function runGate(options = {}) {
     }
     stub('dirname', 'printf "%s\\n" "${1%/*}"');
     for (const name of tools) {
-      if (name !== options.missingTool) stub(name, 'exit 0');
+      if (name === options.missingTool) continue;
+      stub(name, name === 'cobc' ? 'echo "cobc (GnuCOBOL) 3.2.0"' : 'exit 0');
     }
     if (options.missingTool !== 'cargo') {
       stub('cargo', `if [[ "$2" == --version ]]; then
@@ -382,7 +383,7 @@ const setupSources = {
   'golangci-lint': 'golangci-lint/v2/cmd/golangci-lint@v', staticcheck: 'staticcheck@v',
   tsc: 'typescript@5.9.3', eslint: 'eslint@', prettier: 'prettier@',
   mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
-  gfortran: 'gfortran', fpm: 'fpm==',
+  gfortran: 'gfortran', fpm: 'fpm==', cobc: 'gnucobol',
 };
 const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
 for (const name of tools) {

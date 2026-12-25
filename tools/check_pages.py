@@ -28,6 +28,7 @@ LANGS = [
     ("Ada", B + "docs/ada.md"),
     ("Kotlin (under construction)", U + "kotlin"),
     ("Fortran", B + "fortran/README.md"),
+    ("COBOL", B + "cobol/README.md"),
     ("MATLAB and Octave", B + "docs/matlab.md"),
     ("C# and .NET", B + "csharp/README.md"),
     ("Excel", B + "docs/excel.md"),
@@ -49,7 +50,7 @@ BANNED = [
 ]
 PAGES = [
     "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "java/README.md",
-    "csharp/README.md", "fortran/README.md", "docs/*.md", "docs/pages/*.md",
+    "csharp/README.md", "fortran/README.md", "cobol/README.md", "docs/*.md", "docs/pages/*.md",
 ]
 SPECIAL = ("docs/pages/functions.md", "docs/pages/under-construction.md")
 PLAIN = re.compile(r"^\*\*In plain words:\*\*[ \t]*(.*?)(?:\n\s*\n|\Z)", re.MULTILINE | re.DOTALL)

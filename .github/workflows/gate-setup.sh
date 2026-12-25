@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 sudo apt-get update
 sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 \
-  octave-dev libperl-critic-perl libtest2-suite-perl octave cpanminus wine wine64 r-base r-cran-testthat gfortran
+  octave-dev libperl-critic-perl libtest2-suite-perl octave cpanminus wine wine64 r-base r-cran-testthat gfortran gnucobol
 # One fixed Perl::Tidy version: the format differs between versions.
 sudo cpanm --notest --reinstall SHANCOCK/Perl-Tidy-20250105.tar.gz
 perltidy --version | grep -q 'perltidy, v20250105'
