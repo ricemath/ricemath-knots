@@ -57,6 +57,12 @@ Wheels exist for these platforms:
 - macOS x86_64 and arm64
 - Windows AMD64
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows with Python 3.11 or newer | wheels (abi3) | on PyPI |
+| Other platforms with Rust, such as FreeBSD, riscv64 or ppc64le | source package | not on PyPI yet |
+| Free-threaded Python 3.14t on Linux, macOS and Windows | wheels (not abi3) | built by the workflow, not on PyPI yet |
+
 Use this line to load the package:
 
 ```python
