@@ -106,7 +106,7 @@ fn read_none_function_must_be_in_the_gap_list() {
                 r,
                 "docs/bibliography/functions.toml",
                 &FUNCTIONS.replace("direct", "none"),
-            )
+            );
         },
         "foo: is not complete",
     );
@@ -147,7 +147,7 @@ fn name_not_in_src_fails() {
                 &format!(
                     "{FUNCTIONS}\n[\"ghost\"]\nkind = \"definition\"\nmethod = \"docs/methods/a.md#bar\"\n"
                 ),
-            )
+            );
         },
         "ghost: no such public function in src/",
     );
@@ -163,7 +163,7 @@ fn ref_to_unknown_work_fails() {
                 r,
                 "docs/bibliography/functions.toml",
                 &FUNCTIONS.replace("smith2000", "nobody1999"),
-            )
+            );
         },
         "nobody1999",
     );
@@ -179,7 +179,7 @@ fn via_and_heading_and_locator_are_required() {
                 r,
                 "docs/bibliography/functions.toml",
                 &FUNCTIONS.replace("\"direct\"", "\"via\""),
-            )
+            );
         },
         "needs via = a key",
     );
@@ -190,7 +190,7 @@ fn via_and_heading_and_locator_are_required() {
                 r,
                 "docs/methods/a.md",
                 "# Methods\n\n## bar\n\n**Definition.** bar.\n",
-            )
+            );
         },
         "foo: write method",
     );
@@ -201,7 +201,7 @@ fn via_and_heading_and_locator_are_required() {
                 r,
                 "docs/bibliography/functions.toml",
                 &FUNCTIONS.replace("p. 3", "missing"),
-            )
+            );
         },
         "needs a locator",
     );
