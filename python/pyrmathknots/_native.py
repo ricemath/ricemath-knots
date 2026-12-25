@@ -1,6 +1,7 @@
 """C layouts and prototypes, in C export order; no shared call buffers."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -101,7 +102,10 @@ PROTOTYPES += [
 
 
 def load() -> ct.CDLL:
-    """Load the explicit override, else the wheel library in `_lib/`, else the repository one.
+    """Load the explicit override, else `_lib/`, else the repository one, else the module file.
+
+    The module file is the pyo3 extension of this package; it holds the C exports (found
+    without an import), so a source package needs no separate C library.
 
     A set `RICEMATH_KNOTS_LIB` is the only path tried, so a wrong override never falls back.
     """
@@ -117,6 +121,11 @@ def load() -> ct.CDLL:
     else:
         candidates = [str(bundled)] if bundled.is_file() else []
         candidates.append(str(fallback))
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+        module_file = spec.origin if spec is not None else None
+        if module_file:
+            candidates.append(module_file)
+    module_file = None
     lib, failure = None, None
     for candidate in candidates:
         try:
@@ -127,7 +136,7 @@ def load() -> ct.CDLL:
     if lib is None:
         msg = (
             f"RICEMATH_KNOTS_LIB={configured!r}; wheel library={bundled}; "
-            f"repository library={fallback}: {failure}"
+            f"repository library={fallback}; module file={module_file}: {failure}"
         )
         raise LibraryNotFoundError(msg) from failure
     for name, args, result in PROTOTYPES:
