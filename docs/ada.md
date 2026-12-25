@@ -45,16 +45,21 @@ The plain loop (the unknot) has Alexander polynomial 1. So this loop is knotted.
 
 ## Install
 
-With Alire, add the library to your crate:
-
-```sh
-alr with ricemath_knots
-```
-
-From a clone of the repository, build the library with `gprbuild`:
+The library is not on the Alire index yet. No crate named `ricemath_knots` is in the index. Use a copy of this repository:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-knots
+```
+
+With Alire, add the crate from the copy. The crate name is the name in `ada/alire.toml`. Give the path of the `ada` folder of the copy to `--use`:
+
+```sh
+alr with ricemath_knots --use=<path of the copy>/ada
+```
+
+Or build the library with `gprbuild`:
+
+```sh
 cd ricemath-knots/ada
 gprbuild -P ricemath_knots.gpr
 ```

@@ -48,7 +48,7 @@ This crate is the Rust version of the library. It has no dependency, no `unsafe`
 
 ### Ada
 
-Run `alr with ricemath_knots` in your Alire crate. Read the [Ada page](docs/ada.md).
+The library is not on the Alire index yet. Read the [Ada page](docs/ada.md) for the steps from the source.
 
 ### Perl
 
