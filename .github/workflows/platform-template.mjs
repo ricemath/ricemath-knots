@@ -44,8 +44,8 @@ test('Given wheel builds, when replayed, then each platform uses the installed k
   assert.match(wheels, /manylinux2014_i686/);
   assert.match(wheels, /musllinux_1_2_aarch64/);
   assert.match(wheels, /windows-11-arm/);
-  assert.equal(wheels.match(/python\/tests\/test_replay.py/g)?.length, 2);
-  assert.equal(wheels.match(/RICEMATH_KNOTS_REPLAY_LAYER=/g)?.length, 2);
+  assert.equal(wheels.match(/python\/tests\/test_replay.py/g)?.length, 3);
+  assert.equal(wheels.match(/RICEMATH_KNOTS_REPLAY_LAYER=/g)?.length, 3);
   assert.match(wheels, /RICEMATH_KNOTS_REPLAY_LAYER="\$LIB_PYTHON_PACKAGE\._native_pyo3"/);
   assert.doesNotMatch(wheels, /--features catalog|wheel_replay.py|catalog_results/);
   assert.match(wheels, /url: https:\/\/pypi.org\/p\/pyrmathknots/);
