@@ -89,7 +89,7 @@ def entry_of(name: str, funcs: Data) -> tuple[str | None, Any]:
     if name in funcs:
         return name, funcs[name]
     if "::" in name:
-        wild = name.split("::")[0] + "::*"
+        wild = name.split("::", maxsplit=1)[0] + "::*"
         if wild in funcs:
             return wild, funcs[wild]
     return None, None
@@ -144,81 +144,106 @@ def spec_citations(root: Path) -> Iterator[tuple[str, str, str]]:
                 yield path.name, work.group(1), read.group(1) if read else "none"
 
 
-def check(root: Path, data: Data) -> list[str]:
-    """Return the error messages of the register; an empty list is a pass."""
+def check_works(works: Data) -> list[str]:
+    """Check the form of each work."""
     errs = []
-    works, funcs, gaps, pub = data["works"], data["funcs"], data["gaps"], data["pub"]
     for key, work in works.items():
         if work.get("kind") not in WORK_KINDS or not work.get("title") or not work.get("authors"):
             errs.append(f"works.toml [{key}]: write kind, authors and title")
         if not work.get("checked"):
             errs.append(f'works.toml [{key}]: write checked (where and when, or "no")')
-    for name, entry in funcs.items():
-        covers = [
-            n for n in pub if (n == name) or (name.endswith("::*") and n.startswith(name[:-1]))
-        ]
-        if not covers:
-            errs.append(f"{name}: no such public function in src/")
-            continue
-        if entry.get("kind") not in FN_KINDS:
-            errs.append(f"{name}: write kind, one of {sorted(FN_KINDS)}")
-        if entry.get("kind") == "same-as":
-            if entry.get("of") not in funcs and entry.get("of") not in pub:
-                errs.append(f"{name}: write of = the plain function that exists in src/")
-        elif headings(root, entry.get("method", "")) is None:
-            errs.append(
-                f"{name}: write method = docs/methods/<module>.md#<heading> with a section under it"
-            )
-        for ref in entry.get("refs", []):
-            if ref.get("work") not in works:
-                errs.append(f"{name}: ref names work {ref.get('work')!r} that is not in works.toml")
-                continue
-            if ref.get("read") not in READS:
-                errs.append(f"{name}: ref {ref['work']} needs read = direct, via or none")
-            if ref.get("role") not in ROLES:
-                errs.append(f"{name}: ref {ref['work']} needs role, one of {sorted(ROLES)}")
-            if ref.get("read") == "via" and ref.get("via") not in works:
-                errs.append(
-                    f"{name}: ref {ref['work']} has read = via and needs via = a key of works.toml"
-                )
-            if ref.get("read") in ("direct", "via") and ref.get("locator", "missing") in (
-                "",
-                "missing",
-            ):
-                errs.append(f"{name}: ref {ref['work']} is read {ref['read']} and needs a locator")
-    for name in gaps:
-        if name not in pub and not (
-            name.endswith("::*") and any(n.startswith(name[:-1]) for n in pub)
-        ):
+    return errs
+
+
+def check_ref(name: str, ref: Data, works: Data) -> list[str]:
+    """Check one ref of a function."""
+    if ref.get("work") not in works:
+        return [f"{name}: ref names work {ref.get('work')!r} that is not in works.toml"]
+    errs = []
+    work, read = ref["work"], ref.get("read")
+    if read not in READS:
+        errs.append(f"{name}: ref {work} needs read = direct, via or none")
+    if ref.get("role") not in ROLES:
+        errs.append(f"{name}: ref {work} needs role, one of {sorted(ROLES)}")
+    if read == "via" and ref.get("via") not in works:
+        errs.append(f"{name}: ref {work} has read = via and needs via = a key of works.toml")
+    if read in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
+        errs.append(f"{name}: ref {work} is read {read} and needs a locator")
+    return errs
+
+
+def check_entry(root: Path, name: str, data: Data) -> list[str]:
+    """Check one entry of functions.toml."""
+    entry, pub = data["funcs"][name], data["pub"]
+    if not any(n == name or (name.endswith("::*") and n.startswith(name[:-1])) for n in pub):
+        return [f"{name}: no such public function in src/"]
+    errs = []
+    if entry.get("kind") not in FN_KINDS:
+        errs.append(f"{name}: write kind, one of {sorted(FN_KINDS)}")
+    if entry.get("kind") == "same-as":
+        if entry.get("of") not in data["funcs"] and entry.get("of") not in pub:
+            errs.append(f"{name}: write of = the plain function that exists in src/")
+    elif headings(root, entry.get("method", "")) is None:
+        errs.append(f"{name}: write method = docs/methods/<module>.md#<heading> and its section")
+    for ref in entry.get("refs", []):
+        errs += check_ref(name, ref, data["works"])
+    return errs
+
+
+def check_gaps(data: Data) -> list[str]:
+    """Check the names of the gap list against src/ and first-gaps.txt."""
+    errs = []
+    for name in data["gaps"]:
+        wild = name.endswith("::*") and any(n.startswith(name[:-1]) for n in data["pub"])
+        if name not in data["pub"] and not wild:
             errs.append(f"{name}: in docs/missing-citations.txt but not in src/")
         if name not in data["first"]:
             errs.append(
-                f"{name}: in docs/missing-citations.txt but not in first-gaps.txt (the list only gets shorter)"
+                f"{name}: in docs/missing-citations.txt but not in first-gaps.txt "
+                "(the list only gets shorter)"
             )
-    for name in sorted(pub):
-        _key, entry = entry_of(name, funcs)
+    return errs
+
+
+def check_coverage(root: Path, data: Data) -> list[str]:
+    """Check that each public function has an entry or a gap, and that the gap is true."""
+    errs, gaps = [], data["gaps"]
+    for name in sorted(data["pub"]):
+        _key, entry = entry_of(name, data["funcs"])
         done = is_complete(root, name, data)
+        add = f"add `{name}<TAB>reason` to docs/missing-citations.txt"
         if entry is None and name not in gaps:
-            errs.append(
-                f"{name}: no entry in functions.toml; write one or add `{name}<TAB>reason` to docs/missing-citations.txt"
-            )
+            errs.append(f"{name}: no entry in functions.toml; write one or {add}")
         elif done and name in gaps:
             errs.append(f"{name}: is complete; remove it from docs/missing-citations.txt")
         elif entry is not None and not done and name not in gaps:
-            errs.append(
-                f"{name}: is not complete; add `{name}<TAB>reason` to docs/missing-citations.txt"
-            )
-    best = {}
-    for entry in funcs.values():
+            errs.append(f"{name}: is not complete; {add}")
+    return errs
+
+
+def check_spec_reads(root: Path, data: Data) -> list[str]:
+    """Check that a spec citation does not say more than the register."""
+    best: dict[str, int] = {}
+    for entry in data["funcs"].values():
         for ref in entry.get("refs", []):
             best[ref.get("work")] = max(best.get(ref.get("work"), 0), RANK.get(ref.get("read"), 0))
+    errs = []
     for file, work, read in spec_citations(root):
-        if work not in works:
+        if work not in data["works"]:
             errs.append(f"spec/{file}: citation names work {work!r} that is not in works.toml")
         elif RANK.get(read, 0) > best.get(work, 0):
             errs.append(
-                f"spec/{file}: citation of {work} says read: {read}, the register says more is not true"
+                f"spec/{file}: citation of {work} says read: {read}; the register says less"
             )
+    return errs
+
+
+def check(root: Path, data: Data) -> list[str]:
+    """Return the error messages of the register; an empty list is a pass."""
+    errs = check_works(data["works"])
+    for name in data["funcs"]:
+        errs += check_entry(root, name, data)
+    errs += check_gaps(data) + check_coverage(root, data) + check_spec_reads(root, data)
     if errs:
         return errs  # the generated files cannot be made from a register with errors
     for rel, text in generate(root, data).items():
@@ -366,7 +391,8 @@ def generate(root: Path, data: Data) -> dict[str, str]:
             continue
         page.append("Used by:")
         page += [
-            f"- `{n}`: {r.get('role')}, locator {r.get('locator')}, {FOR_WORDS.get(r.get('read'), '')}"
+            f"- `{n}`: {r.get('role')}, locator {r.get('locator')}, "
+            f"{FOR_WORDS.get(r.get('read'), '')}"
             for n, r in uses
         ]
         page.append("")
@@ -382,7 +408,8 @@ def generate(root: Path, data: Data) -> dict[str, str]:
     readme = root / "README.md"
     if readme.exists() and README_MARK[0] in readme.read_text(encoding="utf-8"):
         line = (
-            f"Sources: {done} of {total} public functions have a complete source and method record; "
+            f"Sources: {done} of {total} public functions have a complete source and method "
+            "record; "
             f"see [the bibliography]({SITE}docs/pages/bibliography.md)."
         )
         text = readme.read_text(encoding="utf-8")
@@ -404,7 +431,8 @@ def sources_line(data: Data, name: str) -> str | None:
         refs = [f"{r['work']} ({FOR_WORDS.get(r.get('read'), '')})" for r in entry.get("refs", [])]
         text += (", ".join(refs) if refs else "no outside work") + "."
     state = "gap: " + data["gaps"][name] if name in data["gaps"] else "complete"
-    return f"**Sources:** {text} Status: {state}. Method record: `{entry.get('method', entry.get('of'))}`."
+    method = entry.get("method", entry.get("of"))
+    return f"**Sources:** {text} Status: {state}. Method record: `{method}`."
 
 
 def rewrite_functions_page(data: Data, text: str) -> str:

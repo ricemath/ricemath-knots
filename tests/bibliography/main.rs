@@ -237,6 +237,6 @@ fn spec_citation_may_not_say_more_than_the_register() {
             );
             assert!(run(r, "--write").0);
         },
-        "says read: direct",
+        "says read: direct; the register says less",
     );
 }
