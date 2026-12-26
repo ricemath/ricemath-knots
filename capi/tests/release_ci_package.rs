@@ -6,15 +6,15 @@ use std::path::Path;
 
 fn workflow() -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/release-ci.yml");
-    fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+    fs::read_to_string(&path).unwrap()
 }
 
 /// The text of one job: from its `  name:` line to the next job or the end.
 fn job<'a>(text: &'a str, name: &str) -> &'a str {
     let start = text
         .find(&format!("\n  {name}:\n"))
-        .unwrap_or_else(|| panic!("no job {name}"));
-    let rest = &text[start + 1..];
+        .unwrap();
+    let rest = text.get(start + 1..).unwrap();
     let end = rest
         .lines()
         .skip(1)
@@ -27,7 +27,7 @@ fn job<'a>(text: &'a str, name: &str) -> &'a str {
         .map_or(rest.len(), |(at, _)| {
             at + rest.lines().next().map_or(0, |l| l.len() + 1)
         });
-    &rest[..end]
+    rest.get(..end).unwrap()
 }
 
 #[test]
