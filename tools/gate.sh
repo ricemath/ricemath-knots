@@ -608,7 +608,7 @@ POMCHECK
 export ADA_BUILD_ROOT="$PWD/target/ada"
 export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
-  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 fi
 step "Ada: build with warnings as errors"
 if command -v gprbuild >/dev/null 2>&1; then
