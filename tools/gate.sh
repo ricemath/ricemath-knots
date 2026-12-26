@@ -216,8 +216,8 @@ FILES = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", 
          "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md",
          "CITATION.cff")
 FOLDERS = ("src/", "tests/", "examples/")
-# Paths outside src, tests and examples that a test reads (see `include` in Cargo.toml).
-EXTRA = ("docs/guide/", "spec/", "tools/gate.sh", "tools/lint/check_fn_docs.py")
+# Paths outside src, tests and examples that a packaged test reads (see `include` in Cargo.toml).
+EXTRA = ("docs/guide/", "spec/")
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5_000_000
 
@@ -260,6 +260,69 @@ if size > LIMIT:
     fail(f"archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(listed)} files, archive {size} bytes")
 PYPACKAGE
+
+step "crates.io package: unpack and run its own tests (no python3, node or git)"
+python3 -I - <<'PYPKGTEST'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+ROOT = os.getcwd()
+TARGET = os.path.join(ROOT, "target", "package-test")
+
+
+def fail(message):
+    raise SystemExit(f"gate: ERROR: package test: {message}")
+
+
+package = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+                         capture_output=True, text=True, check=False)
+if package.returncode != 0:
+    fail(f"cargo package failed: {package.stderr.strip()}")
+crates = glob.glob(os.path.join(os.environ.get("CARGO_TARGET_DIR", os.path.join(ROOT, "target")),
+                                "package", "ricemath-knots-*.crate"))
+if len(crates) != 1:
+    fail(f"expected one .crate file of ricemath-knots, found {len(crates)}")
+work = tempfile.mkdtemp(prefix="knots-package-test-")
+try:
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(work)
+    folders = glob.glob(os.path.join(work, "ricemath-knots-*"))
+    if len(folders) != 1:
+        fail("the .crate file has no single top folder")
+    bin_dir = os.path.join(work, "bin")
+    os.mkdir(bin_dir)
+    for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(name)
+        if found:
+            os.symlink(found, os.path.join(bin_dir, name))
+    for name in ("python3", "node", "git"):
+        script = os.path.join(bin_dir, name)
+        with open(script, "w") as handle:
+            handle.write(f'#!/bin/sh\necho "{name}: not available in the package test" >&2\nexit 127\n')
+        os.chmod(script, 0o755)
+    # The unpacked files carry the same old time stamps, so a build of an earlier folder in
+    # this target folder is reused with the path of the earlier folder in it. Start clean.
+    shutil.rmtree(TARGET, ignore_errors=True)
+    env = dict(os.environ, PATH=bin_dir, CARGO_TARGET_DIR=TARGET)
+    run = subprocess.run(["cargo", "test", "--offline"], cwd=folders[0], env=env,
+                         capture_output=True, text=True, check=False)
+    if run.returncode != 0:
+        sys.stdout.write(run.stdout)
+        sys.stderr.write(run.stderr)
+        fail(f"cargo test in the unpacked package failed (exit {run.returncode})")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", run.stdout))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        fail("no test ran in the unpacked package")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PYPKGTEST
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py

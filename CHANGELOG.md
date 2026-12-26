@@ -1,5 +1,7 @@
 # Changelog
 
+- Gate and platform run: the tests now run from the unpacked crate package, with no python3, node or git; tests of the repository itself (documents, lint, generators) are left out of the package and still run in the gate; no library result changed.
+
 - Gate: gnatcheck now runs where installed (gate-bin is put on PATH), ada/gnatcheck.rules uses the four valid rules, and a non-zero exit makes the gate red with the findings; no Ada library result changed.
 
 - Gate: the Ada AUnit tests now run (7 tests pass) and a missing gprbuild or AUnit fails the gate; no Ada library result changed.
