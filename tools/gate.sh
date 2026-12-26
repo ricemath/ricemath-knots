@@ -640,7 +640,7 @@ fi
 aunit_found=0
 IFS=: read -r -a gpr_dirs <<< "${GPR_PROJECT_PATH:-}"
 for gpr_dir in "${gpr_dirs[@]}"; do
-  if [ -n "$gpr_dir" ] && [ -f "$gpr_dir/aunit.gpr" ]; then aunit_found=1; break; fi
+  if [ -n "$gpr_dir" ] && [ -f "$gpr_dir/${ADA_AUNIT_PROJECT:-aunit.gpr}" ]; then aunit_found=1; break; fi
 done
 if [ "$aunit_found" -ne 1 ]; then
   echo "gate: ERROR: required tool AUnit is not installed (aunit.gpr not found on GPR_PROJECT_PATH)" >&2
@@ -681,7 +681,7 @@ test('Given no gprbuild, when the Ada gate runs, then it fails and names gprbuil
   assert.ok(!run.stdout.includes('GATE GREEN'));
 });
 test('Given gprbuild but no AUnit project, when the Ada AUnit step runs, then it fails and names AUnit', () => {
-  const run = runAda('command() { return 0; }; gprbuild() { return 0; }; gprls() { return 1; }; gnatformat() { return 0; }; gnatcheck() { return 0; }; gnatprove() { return 0; }');
+  const run = runAda('command() { return 0; }; gprbuild() { return 0; }; export ADA_AUNIT_PROJECT=no-such-aunit.gpr; gnatformat() { return 0; }; gnatcheck() { return 0; }; gnatprove() { return 0; }');
   assert.equal(run.status, 1, run.stderr);
   assert.match(run.stderr, /required tool AUnit is not installed/);
   assert.ok(!run.stdout.includes(['SKIP' + 'PED', 'AUnit'].join(': ')));
