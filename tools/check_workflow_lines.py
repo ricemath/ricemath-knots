@@ -145,6 +145,7 @@ def self_test() -> int:
 
 
 def main(argv: list[str]) -> int:
+    """Run the self-test or check the workflow files named by the one argument."""
     if argv == ["--self-test"]:
         return self_test()
     if len(argv) != 1:
