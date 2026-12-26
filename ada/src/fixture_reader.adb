@@ -15,6 +15,8 @@ is
    procedure Split (Line : String; Fields : in out Row) is
       First : Positive := Line'First;
    begin
+      goto Done;
+      <<Done>>
       Fields.Clear;
       for I in Line'Range loop
          if Line (I) = Tab then

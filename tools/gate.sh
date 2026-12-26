@@ -607,6 +607,9 @@ POMCHECK
 # ADA STEPS BEGIN
 export ADA_BUILD_ROOT="$PWD/target/ada"
 export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
 step "Ada: build with warnings as errors"
 if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -p -j2 -P ada/ricemath_knots.gpr
@@ -622,7 +625,15 @@ else
 fi
 step "Ada: gnatcheck"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
-  gnatcheck -P ada/ricemath_knots.gpr -U -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+  gnatcheck_status=0
+  gnatcheck_screen="$ADA_BUILD_ROOT/gnatcheck.screen"
+  rm -f "$ADA_BUILD_ROOT/gnatcheck.out"
+  gnatcheck -P ada/ricemath_knots.gpr -U -o "$ADA_BUILD_ROOT/gnatcheck.out" -rules -from="$PWD/ada/gnatcheck.rules" > "$gnatcheck_screen" 2>&1 || gnatcheck_status=$?
+  if [ "$gnatcheck_status" -ne 0 ]; then
+    echo "gate: ERROR: gnatcheck exited with $gnatcheck_status" >&2
+    if [ -s "$ADA_BUILD_ROOT/gnatcheck.out" ]; then cat "$ADA_BUILD_ROOT/gnatcheck.out" >&2; else cat "$gnatcheck_screen" >&2; fi
+    exit 1
+  fi
 else
   echo "SKIPPED: gnatcheck"
 fi
