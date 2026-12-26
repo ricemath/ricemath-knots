@@ -297,7 +297,7 @@ test('Given a stored crates.io secret in release.yml, when checked, then the wor
 test('Given CI, when push or pull_request occurs, then pinned actions provision tools and run the gate in order', () => {
   const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
   assert.match(workflow, /^name: gate$/m);
-  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
   assert.match(workflow, /permissions:\n  contents: read\n/);
   assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04\n/);
   for (const line of workflow.split('\n').filter((line) => line.includes('uses:'))) {
