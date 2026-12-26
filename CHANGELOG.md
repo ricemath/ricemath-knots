@@ -7,6 +7,8 @@
 
 ## Unreleased
 
+- CI: the GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests only; task branches are gated on the local machine before the merge.
+
 - Python: the workflow `wheels.yml` builds a source package (no C library in it) and wheels for free-threaded Python 3.14t; both are named `extra-` and are not on PyPI.
 
 - New user page `cobol/README.md` for COBOL: install, one example with its real output, errors, and every function with inputs, units and result. The gate builds and runs the COBOL tests and the example, and the COBOL link is in the Languages line of all pages.
