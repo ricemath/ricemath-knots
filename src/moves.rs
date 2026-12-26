@@ -55,6 +55,11 @@ const MAX_LABEL: usize = 2 * MAX_CROSSINGS;
 ///
 /// [`PdCode::switched`] changes one crossing;
 /// [`crate::writhe`] gives the signed sum that mirroring negates.
+///
+/// # References
+///
+/// - Method: `docs/methods/moves.md#mirror`; kind definition.
+/// - Complete: the register has no gap for this function.
 #[must_use]
 pub fn mirror(pd: &PdCode) -> PdCode {
     let mut out = *pd;
@@ -103,6 +108,14 @@ pub fn mirror(pd: &PdCode) -> PdCode {
 ///
 /// [`PdCode::smoothed`] smooths one crossing and returns the resulting diagram;
 /// [`crate::component_count`] counts the original components.
+///
+/// # References
+///
+/// - Method: `docs/methods/moves.md#seifert_circle_count`; kind algorithm.
+/// - Seifert, H. (1935). Über das Geschlecht von Knoten. Mathematische Annalen 110(1), 571-592. doi:10.1007/bf01448044 Role: algorithm; locator: missing; not read.
+/// - Lickorish, W. B. R. (1997). An Introduction to Knot Theory. Graduate Texts in Mathematics. doi:10.1007/978-1-4612-0691-0 Role: see-also; locator: missing; not read.
+/// - Note: The spec names the Seifert paper as 'Ueber das Geschlecht von Knoten'; the register title is used here.
+/// - Gap: source not read (read none, locator missing): seifert1935, lickorish1997.
 #[must_use]
 pub fn seifert_circle_count(pd: &PdCode) -> usize {
     let crossings = pd.crossing_count();
@@ -159,6 +172,11 @@ pub fn seifert_circle_count(pd: &PdCode) -> usize {
 ///
 /// [`PdCode::roles`] exposes the oriented strands of one crossing;
 /// [`mirror`] changes all crossings and preserves alternation.
+///
+/// # References
+///
+/// - Method: `docs/methods/moves.md#is_alternating`; kind definition.
+/// - Complete: the register has no gap for this function.
 #[must_use]
 pub fn is_alternating(pd: &PdCode) -> bool {
     let mut under = [0_u8; MAX_LABEL + 1];
@@ -245,6 +263,11 @@ fn is_kink(pd: &PdCode, x: usize) -> bool {
 ///
 /// [`remove_kinks`] removes them;
 /// [`PdCode::roles`] gives the roles that define a kink.
+///
+/// # References
+///
+/// - Method: `docs/methods/moves.md#kink_count`; kind definition.
+/// - Complete: the register has no gap for this function.
 #[must_use]
 pub fn kink_count(pd: &PdCode) -> usize {
     (0..pd.crossing_count()).filter(|x| is_kink(pd, *x)).count()
@@ -292,6 +315,12 @@ pub fn kink_count(pd: &PdCode) -> usize {
 ///
 /// [`kink_count`] counts the kinks;
 /// [`PdCode::smoothed`] is the move used for each kink.
+///
+/// # References
+///
+/// - Method: `docs/methods/moves.md#remove_kinks`; kind algorithm.
+/// - Note: The spec names Reidemeister, Knotentheorie (1927); it has no entry in works.toml because its publication data were not checked.
+/// - Gap: no source named; the spec names Reidemeister 1927, which is not in works.toml.
 pub fn remove_kinks(pd: &PdCode) -> Result<(PdCode, usize), Error> {
     let mut current = *pd;
     let mut circles = 0_usize;

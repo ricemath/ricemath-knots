@@ -2,7 +2,7 @@
 
 # Sources of the public functions
 
-75 public functions: 12 complete, 63 in the gap list (`docs/missing-citations.txt`). A work that nobody read stays marked as not read, and the functions that depend on it stay in the gap list.
+75 public functions: 53 complete, 22 in the gap list (`docs/missing-citations.txt`). A work that nobody read stays marked as not read, and the functions that depend on it stay in the gap list.
 
 ## alexander1928
 
@@ -25,6 +25,25 @@ Used by:
 - `braid_closure`: see-also, locator missing, not read
 - `exponent_sum`: see-also, locator missing, not read
 
+## artin1947
+
+Artin, E. (1947). Theory of Braids. The Annals of Mathematics 48(1), 101. doi:10.2307/1969218
+
+Publication data checked: Crossref register, 2026-12-25.
+
+Used by:
+- `braids_equal`: see-also, locator missing, not read
+- `handle_reduce`: see-also, locator missing, not read
+
+## birman1975
+
+Birman, J. S. (1975). Braids, Links, and Mapping Class Groups. (AM-82). Princeton University Press. doi:10.1515/9781400881420
+
+Publication data checked: Crossref register, 2026-12-25.
+
+Used by:
+- `burau_matrix`: see-also, locator missing, not read
+
 ## burau1935
 
 Burau, W. (1935). Über Zopfgruppen und gleichsinnig verdrillte Verkettungen. Abhandlungen aus dem Mathematischen Seminar der Universität Hamburg 11(1), 179-186. doi:10.1007/bf02940722
@@ -33,6 +52,7 @@ Publication data checked: Crossref register, 2026-12-25.
 
 Used by:
 - `alexander_polynomial`: see-also, locator missing, not read
+- `burau_matrix`: formula, locator missing, not read
 
 ## conway1970
 
@@ -42,6 +62,37 @@ Publication data checked: no.
 
 Used by:
 - `conway_polynomial`: formula, locator missing, not read
+
+## dehornoy1997
+
+Dehornoy, P. (1997). A Fast Method for Comparing Braids. Advances in Mathematics 125(2), 200-235. doi:10.1006/aima.1997.1605
+
+Publication data checked: Crossref register, 2026-12-25.
+
+Used by:
+- `braids_equal`: algorithm, locator missing, not read
+- `handle_reduce`: algorithm, locator missing, not read
+- `is_trivial_braid`: algorithm, locator missing, not read
+- `sigma_compare`: algorithm, locator missing, not read
+
+## franks1987
+
+Franks, J.; Williams, R. F. (1987). Braids and the Jones polynomial. Transactions of the American Mathematical Society 303(1), 97-108. doi:10.1090/s0002-9947-1987-0896009-2
+
+Publication data checked: Crossref register, 2026-12-25.
+
+Used by:
+- `braid_index_lower_bound`: formula, locator missing, not read
+
+## freyd1985
+
+Freyd, P.; Yetter, D.; Hoste, J.; Lickorish, W. B. R.; et al. (1985). A new polynomial invariant of knots and links. Bulletin of the American Mathematical Society 12(2), 239-246. doi:10.1090/s0273-0979-1985-15361-3
+
+Publication data checked: Crossref register, 2026-12-25.
+
+Used by:
+- `PdCode::smoothed`: see-also, locator missing, not read
+- `homfly_polynomial`: formula, locator missing, not read
 
 ## jones1985
 
@@ -58,7 +109,8 @@ Jones, V. F. R. (1987). Hecke Algebra Representations of Braid Groups and Link P
 
 Publication data checked: Crossref register, 2026-12-25.
 
-Used by: no function. Not read.
+Used by:
+- `homfly_polynomial`: see-also, locator missing, not read
 
 ## kauffman1987
 
@@ -88,11 +140,25 @@ Lickorish, W. B. R. (1997). An Introduction to Knot Theory. Graduate Texts in Ma
 Publication data checked: Crossref register, 2026-12-25.
 
 Used by:
+- `PdCode::sign`: see-also, locator missing, not read
 - `alexander_polynomial`: see-also, locator missing, not read
+- `homfly_polynomial`: see-also, locator missing, not read
 - `is_minus_adequate`: see-also, locator missing, not read
 - `is_plus_adequate`: see-also, locator missing, not read
 - `kauffman_bracket`: see-also, locator missing, not read
 - `knot_determinant`: see-also, locator missing, not read
+- `linking_number`: see-also, locator missing, not read
+- `seifert_circle_count`: see-also, locator missing, not read
+- `writhe`: see-also, locator missing, not read
+
+## morton1986
+
+Morton, H. R. (1986). Seifert circles and knot polynomials. Mathematical Proceedings of the Cambridge Philosophical Society 99(1), 107-109. doi:10.1017/s0305004100063982
+
+Publication data checked: Crossref register, 2026-12-25.
+
+Used by:
+- `braid_index_lower_bound`: formula, locator missing, not read
 
 ## przytycki1998
 
@@ -114,6 +180,15 @@ Publication data checked: Crossref register, 2026-12-25.
 
 Used by:
 - `arf_invariant`: formula, locator missing, not read
+
+## seifert1935
+
+Seifert, H. (1935). Über das Geschlecht von Knoten. Mathematische Annalen 110(1), 571-592. doi:10.1007/bf01448044
+
+Publication data checked: Crossref register, 2026-12-25.
+
+Used by:
+- `seifert_circle_count`: algorithm, locator missing, not read
 
 ## thistlethwaite1988
 
