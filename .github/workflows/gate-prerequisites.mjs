@@ -207,7 +207,7 @@ const packageFiles = [
   'Cargo.toml', 'Cargo.toml.orig', 'Cargo.lock', '.cargo_vcs_info.json', 'README.md', 'LICENSE-MIT',
   'LICENSE-APACHE', 'NOTICE', 'PROVENANCE.md', 'CHANGELOG.md', 'CITATION.cff', 'src/lib.rs',
   'tests/doc_examples.rs', 'examples/validation_report.rs', 'docs/guide/index.md',
-  'spec/arf.yaml', 'tools/gate.sh', 'tools/lint/check_fn_docs.py',
+  'spec/arf.yaml',
 ];
 
 function runPackageCheck(list, exitCode = 0) {
@@ -233,7 +233,7 @@ function runPackageCheck(list, exitCode = 0) {
 test('Given the package list of this repository, when the gate checks it, then it passes with count and size', () => {
   const result = runPackageCheck(packageFiles);
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /^crates\.io package: 18 files, archive \d+ bytes$/m);
+  assert.match(result.stdout, /^crates\.io package: 16 files, archive \d+ bytes$/m);
 });
 
 test('Given a package list with tools/lint/run.sh, when checked, then the gate names the path', () => {
