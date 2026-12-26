@@ -224,7 +224,8 @@ jobs:
           done
       - name: Write the built-and-not-run line
         if: env.CAN_RUN != 'yes'
-        run: echo "$TARGET $LEVEL: built and not run" > "dist/built-not-run-${TARGET}-${LEVEL}.txt"
+        run: |
+          echo "$TARGET $LEVEL: built and not run" > "dist/built-not-run-${TARGET}-${LEVEL}.txt"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: c-archive-${{ matrix.target }}-${{ matrix.level }}

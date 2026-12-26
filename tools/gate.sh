@@ -88,6 +88,10 @@ step "action pins: no known-bad publish pin, every uses: line has a full commit 
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "workflow lines: no unquoted colon-space in run/name and no uses+run/shell (standard-library check)"
+python3 -I tools/check_workflow_lines.py --self-test
+python3 -I tools/check_workflow_lines.py .github/workflows
+
 step "npm.yml publishes only from tag npm-v<version> in environment npm; a manual run is a dry run (standard-library check)"
 python3 tools/check_npm_workflow.py --self-test
 python3 tools/check_npm_workflow.py .github/workflows/npm.yml
