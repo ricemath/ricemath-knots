@@ -606,11 +606,13 @@ POMCHECK
 
 # ADA STEPS BEGIN
 export ADA_BUILD_ROOT="$PWD/target/ada"
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
 step "Ada: build with warnings as errors"
 if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -p -j2 -P ada/ricemath_knots.gpr
 else
-  echo "SKIPPED: gprbuild"
+  echo "gate: ERROR: required tool gprbuild is not installed" >&2
+  exit 1
 fi
 step "Ada: gnatformat --check"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
@@ -631,12 +633,25 @@ else
   echo "SKIPPED: gnatprove"
 fi
 step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/ricemath_knots.gpr -XADA_TESTS=true --implicit-with=aunit -s >/dev/null 2>&1; then
-  gprbuild -p -j2 -P ada/ricemath_knots.gpr -XADA_TESTS=true --implicit-with=aunit
-  "$ADA_BUILD_ROOT/bin/run_tests"
-else
-  echo "SKIPPED: AUnit"
+if ! command -v gprbuild >/dev/null 2>&1; then
+  echo "gate: ERROR: required tool gprbuild is not installed" >&2
+  exit 1
 fi
+if ! gprls -P ada/ricemath_knots.gpr -XADA_TESTS=true --implicit-with=aunit -s >/dev/null 2>&1; then
+  echo "gate: ERROR: required tool AUnit is not installed (aunit.gpr not found on GPR_PROJECT_PATH)" >&2
+  exit 1
+fi
+rm -rf "$ADA_BUILD_ROOT/test-obj" "$ADA_BUILD_ROOT/bin"
+gprbuild -p -j2 -P ada/ricemath_knots.gpr -XADA_TESTS=true --implicit-with=aunit
+ada_log="$ADA_BUILD_ROOT/run_tests.out"
+ada_status=0
+"$ADA_BUILD_ROOT/bin/run_tests" > "$ada_log" 2>&1 || ada_status=$?
+cat "$ada_log"
+if [ "$ada_status" -ne 0 ]; then
+  echo "gate: ERROR: Ada tests failed (exit $ada_status)" >&2
+  exit "$ada_status"
+fi
+grep -E '^Total Tests Run' "$ada_log"
 # ADA STEPS END
 step "Ada: gate regression tests"
 node --input-type=module <<'JSADA'
@@ -654,12 +669,24 @@ ${mock}
 ${block}
 ${suffix}
 `], { encoding: 'utf8', timeout: 1000 });
-test('Given no gprbuild, when the Ada gate runs, then each step is skipped', () => {
+test('Given no gprbuild, when the Ada gate runs, then it fails and names gprbuild', () => {
   assert.ok(block);
   const run = runAda('command() { return 1; }', "printf 'GATE GREEN\\n'");
-  assert.equal(run.status, 0, run.stderr);
-  for (const tool of tools) assert.ok(run.stdout.includes(`SKIPPED: ${tool}\n`));
-  assert.ok(run.stdout.endsWith('GATE GREEN\n'));
+  assert.equal(run.status, 1, run.stderr);
+  assert.match(run.stderr, /required tool gprbuild is not installed/);
+  assert.ok(!run.stdout.includes('GATE GREEN'));
+});
+test('Given gprbuild but no AUnit project, when the Ada AUnit step runs, then it fails and names AUnit', () => {
+  const run = runAda('command() { return 0; }; gprbuild() { return 0; }; gprls() { return 1; }; gnatformat() { return 0; }; gnatcheck() { return 0; }; gnatprove() { return 0; }');
+  assert.equal(run.status, 1, run.stderr);
+  assert.match(run.stderr, /required tool AUnit is not installed/);
+  assert.ok(!run.stdout.includes('SKIPPED: AUnit'));
+});
+test('Given gnatformat, gnatcheck and gnatprove are missing, when the Ada gate runs, then those steps are skipped', () => {
+  assert.ok(block.includes('echo "SKIPPED: gnatformat"'));
+  assert.ok(block.includes('echo "SKIPPED: gnatcheck"'));
+  assert.ok(block.includes('echo "SKIPPED: gnatprove"'));
+  assert.ok(!block.includes('SKIPPED: AUnit') && !block.includes('SKIPPED: gprbuild'));
 });
 test('Given a failed Ada build, when the gate runs, then it fails', () => {
   const run = runAda('command() { return 0; }; gprbuild() { return 42; }');
