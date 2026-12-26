@@ -11,7 +11,9 @@ fn workflow() -> String {
 
 /// The text of one job: from its `  name:` line to the next job or the end.
 fn job<'a>(text: &'a str, name: &str) -> &'a str {
-    let start = text.find(&format!("\n  {name}:\n")).unwrap_or_else(|| panic!("no job {name}"));
+    let start = text
+        .find(&format!("\n  {name}:\n"))
+        .unwrap_or_else(|| panic!("no job {name}"));
     let rest = &text[start + 1..];
     let end = rest
         .lines()
@@ -22,7 +24,9 @@ fn job<'a>(text: &'a str, name: &str) -> &'a str {
             Some((here, line))
         })
         .find(|(_, l)| l.starts_with("  ") && !l.starts_with("   ") && l.trim_end().ends_with(':'))
-        .map_or(rest.len(), |(at, _)| at + rest.lines().next().map_or(0, |l| l.len() + 1));
+        .map_or(rest.len(), |(at, _)| {
+            at + rest.lines().next().map_or(0, |l| l.len() + 1)
+        });
     &rest[..end]
 }
 
@@ -32,9 +36,15 @@ fn each_job_tests_the_unpacked_package() {
     let text = workflow();
     for name in ["native", "musl", "emulated"] {
         let body = job(&text, name);
-        assert!(body.contains("cargo package --no-verify --allow-dirty --locked"), "{name}: package");
+        assert!(
+            body.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}: package"
+        );
         assert!(body.contains("tar -xzf"), "{name}: unpack");
-        assert!(body.contains("${LIB_CRATE}-*"), "{name}: crate name from LIB_CRATE");
+        assert!(
+            body.contains("${LIB_CRATE}-*"),
+            "{name}: crate name from LIB_CRATE"
+        );
     }
     assert!(job(&text, "emulated").contains("cross test --release --target ${{ matrix.target }}"));
     assert!(job(&text, "emulated").contains("CROSS_CONFIG"));
@@ -45,7 +55,10 @@ fn native_and_alpine_check_for_exactly_one_crate_file() {
     // Given the native and Alpine jobs, when reading them, then each fails unless one .crate file exists.
     let text = workflow();
     for name in ["native", "musl"] {
-        assert!(job(&text, name).contains("expected exactly one .crate file"), "{name}");
+        assert!(
+            job(&text, name).contains("expected exactly one .crate file"),
+            "{name}"
+        );
     }
 }
 
@@ -64,7 +77,10 @@ fn cross_config_has_the_native_runner_for_the_two_qemu_targets() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/cross.toml");
     let text = fs::read_to_string(path).unwrap();
     for target in ["s390x-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu"] {
-        let table = text.split("[target.").find(|t| t.starts_with(target)).unwrap();
+        let table = text
+            .split("[target.")
+            .find(|t| t.starts_with(target))
+            .unwrap();
         assert!(table.contains("runner = \"native\""), "{target}");
     }
 }
