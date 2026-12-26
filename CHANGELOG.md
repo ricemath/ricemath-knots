@@ -1,5 +1,7 @@
 # Changelog
 
+- Gate: the Ada AUnit tests now run (7 tests pass) and a missing gprbuild or AUnit fails the gate; no Ada library result changed.
+
 ## 0.1.2 (2026-12-14)
 
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.

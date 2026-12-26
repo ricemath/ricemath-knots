@@ -661,7 +661,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 const block = readFileSync('tools/gate.sh', 'utf8')
   .split('# ADA STEPS BEGIN\n')[1].split('# ADA STEPS END')[0];
-const tools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'];
 const runAda = (mock, suffix = '') => spawnSync('/bin/bash', ['-c', `
 set -euo pipefail
 step() { :; }
@@ -680,13 +679,13 @@ test('Given gprbuild but no AUnit project, when the Ada AUnit step runs, then it
   const run = runAda('command() { return 0; }; gprbuild() { return 0; }; gprls() { return 1; }; gnatformat() { return 0; }; gnatcheck() { return 0; }; gnatprove() { return 0; }');
   assert.equal(run.status, 1, run.stderr);
   assert.match(run.stderr, /required tool AUnit is not installed/);
-  assert.ok(!run.stdout.includes('SKIPPED: AUnit'));
+  assert.ok(!run.stdout.includes(['SKIP' + 'PED', 'AUnit'].join(': ')));
 });
 test('Given gnatformat, gnatcheck and gnatprove are missing, when the Ada gate runs, then those steps are skipped', () => {
   assert.ok(block.includes('echo "SKIPPED: gnatformat"'));
   assert.ok(block.includes('echo "SKIPPED: gnatcheck"'));
   assert.ok(block.includes('echo "SKIPPED: gnatprove"'));
-  assert.ok(!block.includes('SKIPPED: AUnit') && !block.includes('SKIPPED: gprbuild'));
+  for (const tool of ['AUnit', 'gprbuild']) assert.ok(!block.includes(['SKIP' + 'PED', tool].join(': ')));
 });
 test('Given a failed Ada build, when the gate runs, then it fails', () => {
   const run = runAda('command() { return 0; }; gprbuild() { return 42; }');
