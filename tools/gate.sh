@@ -306,6 +306,9 @@ try:
         with open(script, "w") as handle:
             handle.write(f'#!/bin/sh\necho "{name}: not available in the package test" >&2\nexit 127\n')
         os.chmod(script, 0o755)
+    # The unpacked files all have the same old time stamps, so a build of an earlier folder in
+    # this target folder is reused with the path of the earlier folder in it. Start clean.
+    shutil.rmtree(TARGET, ignore_errors=True)
     env = dict(os.environ, PATH=bin_dir, CARGO_TARGET_DIR=TARGET)
     run = subprocess.run(["cargo", "test", "--offline"], cwd=folders[0], env=env,
                          capture_output=True, text=True, check=False)
