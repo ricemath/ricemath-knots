@@ -9,14 +9,20 @@ readme = "README.md"
 keywords = ["knot", "braid", "jones", "alexander", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-knots"
-# The crates.io package: the crate and its release files only. Extra paths, each read by a test:
-# docs/guide (tests/doc_examples.rs), spec (tests/sverif.rs), tools/gate.sh (tests/lint_standard.rs,
-# tests/fn_docs_lint.rs), tools/lint/check_fn_docs.py (tests/fn_docs_lint.rs).
+# The crates.io package: the crate and its release files only. A test that reads a file outside
+# the package or starts python3, node, git or bash is left out, with the files only it uses:
+# tests/fn_docs_lint.rs, tests/lint_standard.rs, tests/readme_for_users.rs,
+# tests/validation_report_coverage.rs, tests/bibliography/ and tests/test_bdd_*.py.
+# tools/gate.sh runs them in the repository. Extra paths, each read by a test:
+# docs/guide (tests/doc_examples.rs), spec (tests/sverif.rs).
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    "/docs/guide/**", "/spec/**", "/tools/gate.sh", "/tools/lint/check_fn_docs.py",
+    "/docs/guide/**", "/spec/**",
+    "!/tests/fn_docs_lint.rs", "!/tests/lint_standard.rs", "!/tests/readme_for_users.rs",
+    "!/tests/validation_report_coverage.rs", "!/tests/bibliography/**",
+    "!/tests/test_bdd_*.py", "!/tests/features/**",
 ]
 
 [lib]
