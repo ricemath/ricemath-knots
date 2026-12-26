@@ -1,6 +1,0 @@
-KNOTS-GNATCHECK-RUNS-IN-THE-GATE: keep one export PATH in tools/gate.sh
-
-The gate-bin PATH line used a second `export PATH=`; the gate-prerequisites
-test allows exactly one. PATH is already exported, so assign it plainly.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
