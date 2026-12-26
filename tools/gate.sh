@@ -637,7 +637,12 @@ if ! command -v gprbuild >/dev/null 2>&1; then
   echo "gate: ERROR: required tool gprbuild is not installed" >&2
   exit 1
 fi
-if ! gprls -P ada/ricemath_knots.gpr -XADA_TESTS=true --implicit-with=aunit -s >/dev/null 2>&1; then
+aunit_found=0
+IFS=: read -r -a gpr_dirs <<< "${GPR_PROJECT_PATH:-}"
+for gpr_dir in "${gpr_dirs[@]}"; do
+  if [ -n "$gpr_dir" ] && [ -f "$gpr_dir/aunit.gpr" ]; then aunit_found=1; break; fi
+done
+if [ "$aunit_found" -ne 1 ]; then
   echo "gate: ERROR: required tool AUnit is not installed (aunit.gpr not found on GPR_PROJECT_PATH)" >&2
   exit 1
 fi
