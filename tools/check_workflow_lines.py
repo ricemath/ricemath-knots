@@ -16,27 +16,63 @@ import sys
 KEY_VALUE_RE = re.compile(r"^(\s*)(-\s+)?([A-Za-z0-9_-]+):(?:\s+(.*))?$")
 
 
+class _StepState:
+    """Track whether the current YAML list step has `uses:` and `shell:`/`run:`."""
+
+    def __init__(self, path: str) -> None:
+        self.path = path
+        self.indent: int | None = None
+        self.has_uses = False
+        self.bad_line: int | None = None
+        self.bad_key: str | None = None
+
+    def flush(self, errors: list[str]) -> None:
+        if self.has_uses and self.bad_line is not None and self.bad_key is not None:
+            errors.append(
+                f"{self.path}:{self.bad_line}: step with uses: also has {self.bad_key}:"
+            )
+        self.indent = None
+        self.has_uses = False
+        self.bad_line = None
+        self.bad_key = None
+
+    def advance(self, indent: int, dash: str | None, errors: list[str]) -> None:
+        if dash is not None:
+            if self.indent is None or indent <= self.indent:
+                self.flush(errors)
+                self.indent = indent
+        elif self.indent is not None and indent <= self.indent:
+            self.flush(errors)
+
+    def record_key(self, key: str, lineno: int) -> None:
+        if self.indent is None:
+            return
+        if key == "uses":
+            self.has_uses = True
+        elif key in ("shell", "run") and self.bad_line is None:
+            self.bad_line = lineno
+            self.bad_key = key
+
+
+def _check_value(path: str, lineno: int, key: str, val: str, errors: list[str]) -> bool:
+    """Check a `run:` or `name:` value; return True if it starts a block scalar."""
+    if key not in ("run", "name") or not val:
+        return False
+    if val[0] in ("|", ">"):
+        return True
+    if val[0] not in ("'", '"') and (": " in val or val.endswith(":")):
+        errors.append(
+            f"{path}:{lineno}: unquoted {key}: value has ': ' or ends with ':'"
+        )
+    return False
+
+
 def check_text(path: str, text: str) -> list[str]:
     """Return a list of error strings for a workflow file."""
     errors: list[str] = []
     in_block = False
     block_indent = 0
-
-    step_indent: int | None = None
-    step_has_uses = False
-    step_bad_line: int | None = None
-    step_bad_key: str | None = None
-
-    def flush_step() -> None:
-        nonlocal step_indent, step_has_uses, step_bad_line, step_bad_key
-        if step_has_uses and step_bad_line is not None and step_bad_key is not None:
-            errors.append(
-                f"{path}:{step_bad_line}: step with uses: also has {step_bad_key}:"
-            )
-        step_indent = None
-        step_has_uses = False
-        step_bad_line = None
-        step_bad_key = None
+    step = _StepState(path)
 
     for lineno, raw in enumerate(text.splitlines(), 1):
         stripped = raw.strip()
@@ -44,44 +80,25 @@ def check_text(path: str, text: str) -> list[str]:
             continue
 
         indent = len(raw) - len(raw.lstrip(" "))
-        if in_block:
-            if indent > block_indent:
-                continue
-            in_block = False
+        if in_block and indent > block_indent:
+            continue
+        in_block = False
 
         m = KEY_VALUE_RE.match(raw)
         if not m:
             continue
 
-        dash = m.group(2)
         key = m.group(3)
         val = (m.group(4) or "").rstrip()
+        step.advance(indent, m.group(2), errors)
 
-        if dash is not None:
-            if step_indent is None or indent <= step_indent:
-                flush_step()
-                step_indent = indent
-        elif step_indent is not None and indent <= step_indent:
-            flush_step()
+        if _check_value(path, lineno, key, val, errors):
+            in_block = True
+            block_indent = indent
 
-        if key in ("run", "name") and val:
-            if val[0] in ("|", ">"):
-                in_block = True
-                block_indent = indent
-            elif val[0] not in ("'", '"'):
-                if ": " in val or val.endswith(":"):
-                    errors.append(
-                        f"{path}:{lineno}: unquoted {key}: value has ': ' or ends with ':'"
-                    )
+        step.record_key(key, lineno)
 
-        if step_indent is not None:
-            if key == "uses":
-                step_has_uses = True
-            elif key in ("shell", "run") and step_bad_line is None:
-                step_bad_line = lineno
-                step_bad_key = key
-
-    flush_step()
+    step.flush(errors)
     return errors
 
 
@@ -123,7 +140,7 @@ def self_test() -> int:
         '          echo "a: b"\n'
         "      - uses: actions/checkout@1234\n"
     )
-    assert check_text("good.yml", good) == []
+    assert not check_text("good.yml", good)
     return 0
 
 
