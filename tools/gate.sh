@@ -918,29 +918,15 @@ step "Python: wheel build (maturin, pyo3 abi3), install and replay through pyo3"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-knots-wasm --example fixture_results > target/python/fixture_results.tsv
 rm -rf target/wheels target/wheel-venv target/wheel-run
-cp -f LICENSE-MIT LICENSE-APACHE NOTICE python/
+bash tools/python/stage_licences.sh
 (cd python && maturin build --release --offline --locked $J --out ../target/wheels)
+python3 -I tools/python/check_wheel_licences.py target/wheels
 shopt -s nullglob
 WHEELS=(target/wheels/pyrmathknots-0.1.2-cp311-abi3-*.whl)
 shopt -u nullglob
 [ "${#WHEELS[@]}" -eq 1 ] || fail "expected one pyrmathknots-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 PYRMATHKNOTS_WHEEL="$PWD/${WHEELS[0]}"
-python3 -I - "$PYRMATHKNOTS_WHEEL" <<'PYWHEELNOTICE'
-import sys
-import zipfile
-from pathlib import Path
 
-root = Path('.')
-with zipfile.ZipFile(sys.argv[1]) as wheel:
-    names = wheel.namelist()
-    for name in ('LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'):
-        found = [n for n in names if '.dist-info/' in n and n.endswith('/' + name)]
-        if len(found) != 1:
-            raise SystemExit(f'gate: ERROR: wheel lacks {name} (found {found})')
-        if wheel.read(found[0]) != (root / name).read_bytes():
-            raise SystemExit(f'gate: ERROR: wheel {name} differs from the root {name}')
-print('wheel: LICENSE-MIT, LICENSE-APACHE and NOTICE equal the root files')
-PYWHEELNOTICE
 # System site packages give pytest to the venv; the installed wheel comes first on sys.path.
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$PYRMATHKNOTS_WHEEL"

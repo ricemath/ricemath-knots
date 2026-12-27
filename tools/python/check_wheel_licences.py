@@ -29,7 +29,9 @@ def check(folder: Path, root: Path = Path.cwd()) -> None:
                     found = [
                         name for name in names
                         if name.endswith(f".dist-info/licenses/{filename}")
-                        and name.rsplit("/", 2)[-2].endswith(".dist-info")
+                        and len(name.split("/")) >= 3
+                        and name.split("/")[-3].endswith(".dist-info")
+                        and name.split("/")[-2] == "licenses"
                     ]
                     if len(found) != 1:
                         raise SystemExit(
