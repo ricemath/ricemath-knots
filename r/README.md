@@ -66,9 +66,9 @@ A polynomial is a list with `low` (the lowest power) and `coeffs` (the coefficie
 
 Every function of the library is in this package. The package has no `_f32` forms: it uses exact integers only.
 
-**Setup:**
+The examples use two diagrams, `trefoil` and `hopf`. Run this block first, before the first example, to define them.
 
-The examples use two diagrams, `trefoil` and `hopf`. Run this block first, before the first example, to define them:
+**Setup:**
 
 ```r
 trefoil <- pd_code(c(4,2,5,1), c(2,6,3,5), c(6,4,1,3))
