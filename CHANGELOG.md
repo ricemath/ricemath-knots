@@ -1,5 +1,6 @@
 # Changelog
 
+- Docs: pages for Kotlin, PHP, Swift and Visual Basic (package in preparation), the Languages line links them, and the gate has one step for each folder; no library result changed.
 - Docs: the C page has one set-up block before its first example (includes, `check`, the printing helpers and the diagrams `in` holds), taken from capi/examples/functions.c; a test compiles each example of the page after that block; no library result changed.
 
 - Release: the source package is built by tools/python/build_sdist.sh, which moves the licence copies out of python/ for the maturin sdist build and puts them back at exit; the workflow job no longer copies them first, so the source package builds with its three licence files once each; no library result changed.
