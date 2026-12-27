@@ -187,7 +187,7 @@ private fun replay() {
         .forEach { replayFile(it, counts, failures) }
     println("replay rows: ${counts[0]}, error rows: ${counts[1]}")
     println("The replay data is exact (whole numbers and text); the library has no real-number form, so there is no double and no float replay.")
-    for (fn in seen.sorted()) println("no replay data: $fn (the replay data has no row that this Kotlin test can compare)")
+    for (fn in seen.sorted()) println("no replay data: $fn (rows exist, but the Java replay does not compare this function either, so there is nothing to agree with)")
     need(counts[0] >= 1000 && counts[1] > 0, "too few rows replayed")
     need(failures.isEmpty(), failures.take(20).joinToString("\n") + (if (failures.size > 20) "\n... ${failures.size} failures" else ""))
     println("replay ok")
