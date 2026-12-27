@@ -1,3 +1,4 @@
 - Plan: add tools/third_party_notices.py, run --write, add gate --check step, fix libm licence in NOTICE, copy NOTICE/LICENSE files into python/ and wasm/capi, add npm/C NOTICE check.
 - Reading AGENTS.md, gate.sh, NOTICE first.
 - go/NOTICE was stale: copied root NOTICE. Untracked python/LICENSE-* (gitignored copies). Running focused tests.
+- Last: focused tests passed (cargo third_party_notice 5/5, go TestLicenceFiles ok, notice --check rc=0). Committing.
