@@ -79,7 +79,7 @@ are local sideload placeholders, not a deployed service.
    The build preserves browser import paths and copies the page, metadata,
    manifest, wrapper and module. A missing module is reported as skipped; it must
    be present for Excel use.
-4. Serve **`target/excel/dist`** over HTTPS on **`localhost:3000`**, using a
+4. Serve **`target/excel/dist`** over HTTPS on **`localhost:3000`**, using your
    chosen local server and a certificate trusted by Excel. Keep the directory
    structure: the page is `/excel/src/functions.html`, metadata is
    `/excel/generated/functions.json`, and the module is adjacent to `register.js`.
