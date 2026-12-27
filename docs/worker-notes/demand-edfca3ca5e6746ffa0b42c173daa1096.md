@@ -1,0 +1,1 @@
+- Plan: define trefoil in r/README.md homfly example; add testthat test that runs README examples in order.
