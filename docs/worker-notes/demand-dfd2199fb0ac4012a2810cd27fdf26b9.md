@@ -1,0 +1,4 @@
+- Gate package test failed: tests/third_party_notice.rs reads tools/gate.sh, .gitignore, wasm/, .github/ which are outside the crate package.
+- Plan: exclude that test from the package in Cargo.toml (like the other repo-only tests), keep it running in the repo.
+- Then check cargo package --list and commit. Not running the full gate (time limit).
+- Done: Cargo.toml excludes tests/third_party_notice.rs from the package; cargo package --list confirms it is absent. Committing.
