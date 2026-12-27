@@ -5,27 +5,21 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-fn shared_library() -> PathBuf {
+fn shared_library() -> Option<PathBuf> {
     // cargo test does not build the cdylib, so use the one that `cargo build -p ricemath-knots-capi` made.
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| root.join("target"));
-    for profile in ["release", "debug"] {
-        let lib = target.join(profile).join("libricemath_knots_capi.so");
-        if lib.exists() {
-            return lib;
-        }
-    }
-    panic!(
-        "no libricemath_knots_capi.so under {}; run cargo build -p ricemath-knots-capi first",
-        target.display()
-    );
+        .map_or_else(|| root.join("target"), PathBuf::from);
+    ["release", "debug"]
+        .iter()
+        .map(|profile| target.join(profile).join("libricemath_knots_capi.so"))
+        .find(|lib| lib.exists())
 }
 
 #[test]
 fn shared_library_has_soname() {
-    let lib = shared_library();
+    let lib = shared_library()
+        .expect("no libricemath_knots_capi.so; run cargo build -p ricemath-knots-capi first");
     let out = Command::new("readelf")
         .arg("-d")
         .arg(&lib)
@@ -40,7 +34,8 @@ fn shared_library_has_soname() {
 
 #[test]
 fn program_needs_only_short_name() {
-    let lib = shared_library();
+    let lib = shared_library()
+        .expect("no libricemath_knots_capi.so; run cargo build -p ricemath-knots-capi first");
     let dir = std::env::temp_dir().join(format!("soname-test-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp dir");
     let src = dir.join("main.c");
