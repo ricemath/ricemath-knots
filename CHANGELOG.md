@@ -61,3 +61,5 @@ Other entries:
   functions in `exact.tsv`; fixture, spec and lint checks in the gate.
 - Validation report `docs/validation-report.json` (made by `examples/validation_report.rs`), checked
   by a gate step.
+
+- C library: the shared library names itself (SONAME on Linux, install name on macOS) instead of the build folder, so a program linked with it starts on another machine; the release checks the name and runs the library from a folder with no build folder; no library result changed.
