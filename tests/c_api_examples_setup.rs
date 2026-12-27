@@ -33,7 +33,14 @@ fn compiles(root: &str, program: &str, name: &str) -> Result<(), String> {
     fs::write(&source, program).unwrap();
     // -Wno-unused-function: the set-up helpers are shared, and one example uses only some of them.
     let out = Command::new("cc")
-        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-Wno-unused-function"])
+        .args([
+            "-std=c99",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-Wno-unused-function",
+        ])
         .arg("-I")
         .arg(format!("{root}/capi/include"))
         .arg("-c")
@@ -54,8 +61,8 @@ fn c_examples_compile_after_the_set_up_of_the_page() {
     // Given the page with its set-up block, when each example is put after that block, then each compiles.
     let root = env!("CARGO_MANIFEST_DIR");
     let page = fs::read_to_string(format!("{root}/{PAGE}")).unwrap();
-    let setup = block_after(&page, SETUP_MARK)
-        .expect("docs/c-api.md has no set-up block for its examples");
+    let setup =
+        block_after(&page, SETUP_MARK).expect("docs/c-api.md has no set-up block for its examples");
     let found = examples(&page);
     assert!(!found.is_empty(), "docs/c-api.md has no examples");
     for (index, body) in found.iter().enumerate() {
