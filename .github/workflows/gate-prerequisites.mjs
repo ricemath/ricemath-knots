@@ -294,7 +294,7 @@ test('Given a stored crates.io secret in release.yml, when checked, then the wor
   assert.throws(() => checkReleaseWorkflow(misplaced), assert.AssertionError);
 });
 
-test('Given CI, when push or pull_request occurs, then pinned actions provision tools and run the gate in order', () => {
+test('Given CI, when push or pull_request occurs, then pinned actions check out the repository and run the gate in order', () => {
   const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
   assert.match(workflow, /^name: gate$/m);
   assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
@@ -306,9 +306,6 @@ test('Given CI, when push or pull_request occurs, then pinned actions provision 
   let previous = -1;
   for (const step of [
     'uses: actions/checkout@',
-    'rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt',
-    'rustup default 1.100.1', 'uses: actions/setup-node@', 'node-version: 22',
-    'uses: actions/setup-go@', "go-version: '1.26.11'", 'cache: false',
     'bash .github/workflows/gate-setup.sh',
     'node --test .github/workflows/gate-prerequisites.mjs', 'nice -n 10 tools/gate.sh',
   ]) {
@@ -316,6 +313,30 @@ test('Given CI, when push or pull_request occurs, then pinned actions provision 
     assert.ok(current > previous, `workflow must include ${step} in order`);
     previous = current;
   }
+});
+
+test('Given the gate job, when it starts, then it runs in the shared gate image by sha256 digest', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /^ {4}container:\n {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}\n/m);
+  assert.match(workflow, /^ {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m);
+  assert.doesNotMatch(workflow, /ricemath-gate:/);
+});
+
+test('Given the gate job checkout, when it runs, then fetch-depth is 0', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /uses: actions\/checkout@[a-f0-9]{40} # v[\d.]+\n {8}with:\n {10}fetch-depth: 0\n/);
+});
+
+test('Given the gate job, when it runs, then git trusts the workspace with safe.directory', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"\n/);
+});
+
+test('Given the gate job, when it runs, then no step installs a tool or language', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.doesNotMatch(workflow, /uses: actions\/setup-(node|go|python)@/);
+  assert.doesNotMatch(workflow, /rustup (toolchain install|default|target add|component add)/);
+  assert.doesNotMatch(workflow, /\b(apt-get|apt|npm install|pip|cpanm|go install|cargo install)\b/);
 });
 
 test('gate fails when a workflow names a retired macOS runner', () => {
@@ -374,30 +395,15 @@ test('Given no python/pyproject.toml, when the gate checks the version, then it 
   assert.match(result.stderr, /gate: ERROR: version: cannot read python\/pyproject\.toml/);
 });
 
-// Each tool of the gate must come from the setup script or from the runner image.
-const imageTools = new Set('c++ cargo cc g++ gcc go node perl podchecker prove python3 rustup'.split(' '));
-const setupSources = {
-  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', mkoctfile: 'octave-dev', octave: 'octave',
-  R: 'r-base', Rscript: 'r-base', perlcritic: 'libperl-critic-perl', perltidy: 'Perl-Tidy-20250105', wine: 'wine', ruff: 'ruff==',
-  'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', gofumpt: 'gofumpt@v', goimports: 'goimports@v',
-  'golangci-lint': 'golangci-lint/v2/cmd/golangci-lint@v', staticcheck: 'staticcheck@v',
-  tsc: 'typescript@5.9.3', eslint: 'eslint@', prettier: 'prettier@',
-  mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
-  gfortran: 'gfortran', fpm: 'fpm==', cobc: 'gnucobol',
-};
+// The tools come from the shared gate image, so the setup script installs none of them.
 const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
-for (const name of tools) {
-  test(`Given the setup script, when tool ${name} is checked, then the setup installs it or the image has it`, () => {
-    if (imageTools.has(name)) return;
-    const needle = setupSources[name];
-    assert.ok(needle, `no setup source is known for tool ${name}`);
-    assert.ok(setup.includes(needle), `setup does not install tool ${name}`);
-  });
-}
-test('Given the setup script, when read, then it fixes the Perl::Tidy version used by the CI step', () => {
-  const ci = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
-  assert.match(setup, /Perl-Tidy-20250105/);
-  assert.match(ci, /perltidy, v20250105/);
+test('Given the setup script, when read, then it installs no tool or language', () => {
+  assert.doesNotMatch(setup, /\b(apt-get|apt|npm|pip|pip3|cpanm|go install|cargo install|rustup|gem|python3 -m pip)\b/);
+  assert.doesNotMatch(setup, /\bsudo\b/);
+});
+test('Given the setup script, when read, then it fetches only the crates of each tracked Cargo.lock', () => {
+  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
+  assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
 });
 
 function checkWheelWorkflow(workflow) {
