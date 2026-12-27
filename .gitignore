@@ -15,5 +15,10 @@ __pycache__/
 /wasm/js/NOTICE
 /wasm/js/*.tgz
 
+# Copied into python/ by tools/gate.sh and wheels.yml for the wheel and source package; never commit them.
+/python/LICENSE-MIT
+/python/LICENSE-APACHE
+/python/NOTICE
+
 # cargo-mutants run output
 mutants.out/

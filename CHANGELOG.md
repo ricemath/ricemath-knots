@@ -13,6 +13,8 @@
 
 ## Unreleased
 
+- Licence: NOTICE now holds the licence texts of the crates that compiled packages contain (the gate checks it with tools/third_party_notices.py); the wheel carries LICENSE-MIT, LICENSE-APACHE and NOTICE, and the gate checks them against the root files. No library result changed.
+
 - CI: the GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests only; task branches are gated on the local machine before the merge.
 
 - Python: the workflow `wheels.yml` builds a source package (no C library in it) and wheels for free-threaded Python 3.14t; both are named `extra-` and are not on PyPI.
