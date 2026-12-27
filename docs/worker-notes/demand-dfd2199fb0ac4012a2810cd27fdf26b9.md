@@ -1,0 +1,2 @@
+- Plan: add tools/third_party_notices.py (given text), run --write, fix libm licence in NOTICE, add gate step --check, copy NOTICE/LICENSE into python/ and wheel workflows, add test for npm/C NOTICE.
+- Only run focused tests, not whole gate.
