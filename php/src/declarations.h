@@ -1,0 +1,63 @@
+typedef struct {
+    int32_t low;
+    uint32_t len;
+    int64_t coeffs[128];
+} rm_knots_laurent;
+typedef struct {
+    int64_t coeffs[64][32];
+} rm_knots_poly2;
+typedef struct {
+    int32_t code;
+    uint32_t set;
+    uint64_t expected;
+    uint64_t found;
+    uint64_t index;
+    double expected_value;
+    double found_value;
+    char field[32];
+    char reason[128];
+} rm_knots_error_detail;
+typedef struct {
+    uint32_t count;
+    uint8_t crossings[64][4];
+    int8_t signs[64];
+} rm_knots_pd;
+typedef struct {
+    uint32_t strands;
+    uint32_t len;
+    int8_t letters[64];
+} rm_knots_braid;
+int32_t rm_knots_error_kind(int32_t code);
+const char *rm_knots_error_kind_name(int32_t code);
+const char *rm_knots_version(void);
+int32_t rm_knots_alexander_polynomial(const rm_knots_pd *pd, rm_knots_laurent *out, rm_knots_error_detail *detail);
+int32_t rm_knots_conway_polynomial(const rm_knots_pd *pd, rm_knots_laurent *out, rm_knots_error_detail *detail);
+int32_t rm_knots_knot_determinant(const rm_knots_pd *pd, uint64_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_kauffman_bracket(const rm_knots_pd *pd, rm_knots_laurent *out, rm_knots_error_detail *detail);
+int32_t rm_knots_jones_polynomial(const rm_knots_pd *pd, rm_knots_laurent *out, rm_knots_error_detail *detail);
+int32_t rm_knots_is_tricolorable(const rm_knots_pd *pd, int32_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_handle_reduce(const rm_knots_braid *b, rm_knots_braid *out, rm_knots_error_detail *detail);
+int32_t rm_knots_is_trivial_braid(const rm_knots_braid *b, int32_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_braids_equal(const rm_knots_braid *a, const rm_knots_braid *b, int32_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_sigma_compare(const rm_knots_braid *a, const rm_knots_braid *b, int32_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_fox_coloring_count(const rm_knots_pd *pd, uint32_t p, uint64_t *out_lo, uint64_t *out_hi, rm_knots_error_detail *detail);
+int32_t rm_knots_homfly_polynomial(const rm_knots_pd *pd, rm_knots_poly2 *out, rm_knots_error_detail *detail);
+int32_t rm_knots_component_count(const rm_knots_pd *pd, size_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_writhe(const rm_knots_pd *pd, int32_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_linking_number(const rm_knots_pd *pd, size_t i, size_t j, int32_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_mirror(const rm_knots_pd *pd, rm_knots_pd *out, rm_knots_error_detail *detail);
+int32_t rm_knots_seifert_circle_count(const rm_knots_pd *pd, size_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_is_alternating(const rm_knots_pd *pd, int32_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_braid_closure(const rm_knots_braid *b, rm_knots_pd *out, rm_knots_error_detail *detail);
+int32_t rm_knots_exponent_sum(const rm_knots_braid *b, int32_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_arf_invariant(const rm_knots_pd *pd, int32_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_fox_coloring_count_mod(const rm_knots_pd *pd, uint32_t n, uint64_t *out_lo, uint64_t *out_hi, rm_knots_error_detail *detail);
+int32_t rm_knots_is_fox_colorable(const rm_knots_pd *pd, uint32_t n, int32_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_burau_matrix(const rm_knots_braid *b, uint64_t *workspace, size_t capacity, rm_knots_laurent *out, size_t *written, rm_knots_error_detail *detail);
+int32_t rm_knots_all_a_state_circles(const rm_knots_pd *pd, size_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_all_b_state_circles(const rm_knots_pd *pd, size_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_is_plus_adequate(const rm_knots_pd *pd, int32_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_is_minus_adequate(const rm_knots_pd *pd, int32_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_braid_index_lower_bound(const rm_knots_pd *pd, size_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_kink_count(const rm_knots_pd *pd, size_t *out, rm_knots_error_detail *detail);
+int32_t rm_knots_remove_kinks(const rm_knots_pd *pd, rm_knots_pd *out, size_t *out_circles, rm_knots_error_detail *detail);
