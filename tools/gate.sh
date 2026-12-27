@@ -958,7 +958,7 @@ step "Python: source package (no C library), keep.rs list, free-threaded feature
 python3 -I tools/gen_keep.py --check
 (cd python/pyo3 && cargo check --offline --locked $J --no-default-features --features free-threaded)
 rm -rf target/sdist-out
-(cd python && maturin sdist --out ../target/sdist-out)
+bash tools/python/build_sdist.sh target/sdist-out
 python3 -I - target/sdist-out <<'PYSDIST'
 import sys
 import tarfile
