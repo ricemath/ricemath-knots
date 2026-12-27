@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check that each wheel contains the root licence texts in dist-info/licenses."""
-from pathlib import Path
 import sys
 import zipfile
+from pathlib import Path
 
 LICENCES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
@@ -11,7 +11,9 @@ def normalized(data: bytes) -> bytes:
     return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 
-def check(folder: Path, root: Path = Path.cwd()) -> None:
+def check(folder: Path, root: Path | None = None) -> None:
+    if root is None:
+        root = Path.cwd()
     wheels = sorted(folder.glob("*.whl"))
     if not wheels:
         raise SystemExit(f"wheel licence check: no .whl files in {folder}")
