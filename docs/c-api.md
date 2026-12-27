@@ -216,6 +216,85 @@ All 31 functions return an `int32_t` status and end with the argument `rm_knots_
 
 Three helper functions take no detail argument: `rm_knots_error_kind`, `rm_knots_error_kind_name` and `rm_knots_version`. See Errors.
 
+### Set-up for the examples
+
+Each example below is the body of `main` after this block, followed by `return 0;` and `}`. The block holds the includes, the function `check`, the printing helpers and the diagrams that `in` holds. It is taken from `capi/examples/functions.c`.
+
+<!-- set-up of the examples of this page -->
+```c
+#include "ricemath_knots.h"
+#include <stdio.h>
+#include <stdlib.h>
+
+struct inputs {
+    rm_knots_braid b3;
+    rm_knots_braid b1;
+    rm_knots_braid b2;
+    rm_knots_braid empty3;
+    rm_knots_braid longword;
+    rm_knots_pd trefoil;
+    rm_knots_pd hopf;
+    rm_knots_pd kink;
+};
+
+/* Stop the program when a call does not return status 0. */
+static void check(int32_t code)
+{
+    if (code != RM_KNOTS_OK) {
+        (void)puts("call failed");
+        exit(EXIT_FAILURE);
+    }
+}
+static void show_laurent(const rm_knots_laurent *p)
+{
+    (void)printf("low=%d coeffs=", p->low);
+    for (uint32_t k = 0; k < p->len; ++k) {
+        (void)printf("%s%lld", k == 0 ? "" : ",", (long long)p->coeffs[k]);
+    }
+    (void)putchar('\n');
+}
+static void show_pd(const rm_knots_pd *d)
+{
+    if (d->count == 0) {
+        (void)puts("(no crossings)");
+        return;
+    }
+    for (uint32_t k = 0; k < d->count; ++k) {
+        (void)printf("%s[%u,%u,%u,%u;%d]", k == 0 ? "" : " ", (unsigned)d->crossings[k][0],
+            (unsigned)d->crossings[k][1], (unsigned)d->crossings[k][2], (unsigned)d->crossings[k][3],
+            (int)d->signs[k]);
+    }
+    (void)putchar('\n');
+}
+static void show_braid(const rm_knots_braid *b)
+{
+    (void)printf("strands=%u letters=", (unsigned)b->strands);
+    for (uint32_t k = 0; k < b->len; ++k) {
+        (void)printf("%s%d", k == 0 ? "" : ",", (int)b->letters[k]);
+    }
+    (void)putchar('\n');
+}
+static void show_poly2(const rm_knots_poly2 *p)
+{
+    for (int a = 0; a < 64; ++a) {
+        for (int b = 0; b < 32; ++b) {
+            if (p->coeffs[a][b] != 0) {
+                (void)printf("v^%d z^%d: %lld\n", a - 32, b - 12, (long long)p->coeffs[a][b]);
+            }
+        }
+    }
+}
+
+int main(void)
+{
+    struct inputs value = {{2, 3, {1, 1, 1}}, {2, 1, {1}}, {2, 2, {1, 1}}, {3, 0, {0}}, {3, 6, {1, 2, 1, -2, -1, -2}},
+        {0, {{0}}, {0}}, {0, {{0}}, {0}}, {0, {{0}}, {0}}};
+    struct inputs *in = &value;
+    check(rm_knots_braid_closure(&in->b3, &in->trefoil, NULL));
+    check(rm_knots_braid_closure(&in->b2, &in->hopf, NULL));
+    check(rm_knots_braid_closure(&in->b1, &in->kink, NULL));
+```
+
 ### `component_count`
 
 **In plain words:** Tells you how many separate loops the diagram has. You need it to know if you have a knot (one loop) or a link (more loops).

@@ -23,7 +23,7 @@ include = [
     "/docs/guide/**", "/spec/**",
     "!/tests/fn_docs_lint.rs", "!/tests/lint_standard.rs", "!/tests/readme_for_users.rs",
     "!/tests/validation_report_coverage.rs", "!/tests/repo_doc_links.rs", "!/tests/third_party_notice.rs",
-    "!/tests/sdist_licence_copies.rs",
+    "!/tests/sdist_licence_copies.rs", "!/tests/c_api_examples_setup.rs",
     "!/tests/bibliography/**",
     "!/tests/test_bdd_*.py", "!/tests/features/**",
 ]
