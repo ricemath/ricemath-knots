@@ -15,7 +15,6 @@ import sys
 import tempfile
 
 B = "https://github.com/ricemath/ricemath-knots/blob/main/"
-U = B + "docs/pages/under-construction.md#"
 LANGS = [
     ("Rust", B + "README.md"),
     ("Go", B + "go/README.md"),
@@ -26,15 +25,15 @@ LANGS = [
     ("Perl", B + "docs/perl.md"),
     ("Java", B + "java/README.md"),
     ("Ada", B + "docs/ada.md"),
-    ("Kotlin (under construction)", U + "kotlin"),
+    ("Kotlin", B + "kotlin/README.md"),
     ("Fortran", B + "fortran/README.md"),
     ("COBOL", B + "cobol/README.md"),
     ("MATLAB and Octave", B + "docs/matlab.md"),
     ("C# and .NET", B + "csharp/README.md"),
     ("Excel", B + "docs/excel.md"),
-    ("PHP (under construction)", U + "php"),
-    ("Swift (under construction)", U + "swift"),
-    ("Visual Basic (under construction)", U + "vb"),
+    ("PHP", B + "php/README.md"),
+    ("Swift", B + "swift/README.md"),
+    ("Visual Basic", B + "vb/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in LANGS)
 FOOTER = (
@@ -51,7 +50,9 @@ BANNED = [
 PAGES = [
     "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "java/README.md",
     "csharp/README.md", "fortran/README.md", "cobol/README.md", "docs/*.md", "docs/pages/*.md",
+    "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
 ]
+PREP = "<!-- package: in preparation -->"
 SPECIAL = ("docs/pages/functions.md", "docs/pages/under-construction.md")
 PLAIN = re.compile(r"^\*\*In plain words:\*\*[ \t]*(.*?)(?:\n\s*\n|\Z)", re.MULTILINE | re.DOTALL)
 
@@ -112,7 +113,7 @@ def check_page(rel: str, text: str, ref: dict[str, str]) -> list[str]:
     cut = text.rfind("\n## Technical notes")
     body = (text[:cut] if cut >= 0 else text).lower()
     errs += [f"{rel}: banned text '{b}'" for b in BANNED if b.lower() in body]
-    if rel in SPECIAL:
+    if rel in SPECIAL or PREP in text:
         return errs
     secs = sections(text)
     left: set[str] = set()
@@ -151,6 +152,7 @@ def self_test() -> int:
     def page(body: str, lang: str = LANGUAGES, foot: str = FOOTER, rel: str = release) -> str:
         return f"# R\n\n{lang}\n\n{body}\n{rel}\n{foot}\n\n{MARK}\n"
 
+    prep = page(PREP + "\nThe X package is in preparation.\n")
     only_beta = "### beta\n\n**In plain words:** Say two.\n"
     cases = [
         ("good", fpage, page(good), True),
@@ -162,6 +164,8 @@ def self_test() -> int:
         ("no languages", fpage, page(good, lang="**Languages:** x"), False),
         ("banned", fpage, page(good + "\nSee PLAN.md\n"), False),
         ("no release notes", fpage, page(good, rel=""), False),
+        ("in preparation", fpage, prep, True),
+        ("no in-preparation line, no functions", fpage, prep.replace(PREP, ""), False),
         ("functions.md lacks function", fpage.replace("### beta", "### other"), page(good), False),
         ("functions.md lacks words", fpage.replace("**In plain words:** Say two.", "x"),
          page(good), False),
