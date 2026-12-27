@@ -17,13 +17,20 @@ fn shared_library() -> PathBuf {
             return lib;
         }
     }
-    panic!("no libricemath_knots_capi.so under {}; run cargo build -p ricemath-knots-capi first", target.display());
+    panic!(
+        "no libricemath_knots_capi.so under {}; run cargo build -p ricemath-knots-capi first",
+        target.display()
+    );
 }
 
 #[test]
 fn shared_library_has_soname() {
     let lib = shared_library();
-    let out = Command::new("readelf").arg("-d").arg(&lib).output().expect("run readelf");
+    let out = Command::new("readelf")
+        .arg("-d")
+        .arg(&lib)
+        .output()
+        .expect("run readelf");
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(
         text.contains("Library soname: [libricemath_knots_capi.so]"),
@@ -49,11 +56,17 @@ fn program_needs_only_short_name() {
         .status()
         .expect("run cc");
     assert!(status.success(), "link failed");
-    let out = Command::new("readelf").arg("-d").arg(&bin).output().expect("run readelf");
+    let out = Command::new("readelf")
+        .arg("-d")
+        .arg(&bin)
+        .output()
+        .expect("run readelf");
     let text = String::from_utf8_lossy(&out.stdout);
     let needed: Vec<&str> = text.lines().filter(|l| l.contains("(NEEDED)")).collect();
     assert!(
-        needed.iter().any(|l| l.contains("[libricemath_knots_capi.so]")),
+        needed
+            .iter()
+            .any(|l| l.contains("[libricemath_knots_capi.so]")),
         "NEEDED has no short name:\n{text}"
     );
     assert!(
