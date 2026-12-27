@@ -1,4 +1,4 @@
-//! Checks that the source package is built by tools/python/build_sdist.sh with the licence copies in
+//! Checks that the source package is built by `tools/python/build_sdist.sh` with the licence copies in
 //! python/ moved out for the build and put back afterwards, and that no workflow job runs
 //! `maturin sdist` directly.
 
