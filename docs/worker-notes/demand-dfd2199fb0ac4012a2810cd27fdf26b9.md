@@ -2,3 +2,4 @@
 - Only run focused tests, not whole gate.
 - notice tool written, --write done (4 crates), --check passes. Next: gate step, wheel copies, test, changelog
 - tests + gate edits done; next: run wheel heredoc sanity, commit
+- last: NOTICE and tool were already in interim snapshot 2dadb0c3 (identical). Stopping; gate not run; wheel gate step untested (no maturin run).
