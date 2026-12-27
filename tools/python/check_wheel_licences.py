@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check that each wheel contains the root licence texts in dist-info/licenses."""
+
 import sys
 import zipfile
 from pathlib import Path
@@ -21,7 +22,9 @@ def check(folder: Path, root: Path | None = None) -> None:
     for filename in LICENCES:
         path = root / filename
         if not path.is_file():
-            raise SystemExit(f"wheel licence check: missing repository-root file {filename}")
+            raise SystemExit(
+                f"wheel licence check: missing repository-root file {filename}"
+            )
         expected[filename] = normalized(path.read_bytes())
     for wheel_path in wheels:
         try:
@@ -29,7 +32,8 @@ def check(folder: Path, root: Path | None = None) -> None:
                 names = wheel.namelist()
                 for filename, contents in expected.items():
                     found = [
-                        name for name in names
+                        name
+                        for name in names
                         if name.endswith(f".dist-info/licenses/{filename}")
                         and len(name.split("/")) >= 3
                         and name.split("/")[-3].endswith(".dist-info")
@@ -45,7 +49,9 @@ def check(folder: Path, root: Path | None = None) -> None:
                             f"wheel licence check: {wheel_path.name} has different {filename} text"
                         )
         except zipfile.BadZipFile as error:
-            raise SystemExit(f"wheel licence check: invalid wheel {wheel_path}: {error}") from error
+            raise SystemExit(
+                f"wheel licence check: invalid wheel {wheel_path}: {error}"
+            ) from error
     print(f"wheel licence check: {len(wheels)} wheel(s) contain matching licence files")
 
 
