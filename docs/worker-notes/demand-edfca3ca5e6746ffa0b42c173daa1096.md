@@ -1,1 +1,2 @@
 - Plan: define trefoil in r/README.md homfly example; add testthat test that runs README examples in order.
+- Fixed Setup label regex; extraction verified. Next: try building capi + installing package to run test.

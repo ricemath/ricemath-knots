@@ -64,7 +64,11 @@ A braid is a list made with `braid_word(strands, letters)`. A letter `i` or `-i`
 
 A polynomial is a list with `low` (the lowest power) and `coeffs` (the coefficients from `low` upward). `knots_version()` gives the version of the C library as a string.
 
-Every function of the library is in this package. The package has no `_f32` forms: it uses exact integers only. **Setup:** the examples use two diagrams, `trefoil` and `hopf`. Run this block first, before the first example, to define them:
+Every function of the library is in this package. The package has no `_f32` forms: it uses exact integers only.
+
+**Setup:**
+
+The examples use two diagrams, `trefoil` and `hopf`. Run this block first, before the first example, to define them:
 
 ```r
 trefoil <- pd_code(c(4,2,5,1), c(2,6,3,5), c(6,4,1,3))
