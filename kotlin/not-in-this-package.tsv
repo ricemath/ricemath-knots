@@ -1,0 +1,2 @@
+error_kind	The Java package turns a status number into KnotsException.kind(), so no number reaches the caller.
+error_kind_name	The Java package turns a status number into KnotsException.kind(), so no number reaches the caller.
