@@ -2,9 +2,12 @@
 # The PHP steps of the gate: the package php/ over the C library, with FFI.
 # A missing php is the only reason to skip; every other fault is an error.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+
+HERE="${BASH_SOURCE[0]}"
+case "$HERE" in */*) HERE="${HERE%/*}" ;; *) HERE="." ;; esac
+cd "$HERE/.."
 
 echo "== PHP: version and FFI"
 php -r 'if (PHP_VERSION_ID < 80200) { fwrite(STDERR, "PHP is older than 8.2: " . PHP_VERSION . "\n"); exit(1); }'

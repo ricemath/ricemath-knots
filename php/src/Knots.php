@@ -231,7 +231,10 @@ final class Knots
     /** Return the version text of the core library. */
     public static function version(): string
     {
-        return \FFI::string(self::ffi()->rm_knots_version());
+        // PHP FFI turns a returned `const char *` into a PHP string by itself.
+        $text = self::ffi()->rm_knots_version();
+
+        return is_string($text) ? $text : \FFI::string($text);
     }
 
     /** Count the components (the separate loops) of a diagram. */
