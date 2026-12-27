@@ -8,8 +8,8 @@ use std::process::Command;
 fn shared_library() -> Option<PathBuf> {
     // cargo test does not build the cdylib, so use the one that `cargo build -p ricemath-knots-capi` made.
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-    let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map_or_else(|| root.join("target"), PathBuf::from);
+    let target =
+        std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| root.join("target"), PathBuf::from);
     ["release", "debug"]
         .iter()
         .map(|profile| target.join(profile).join("libricemath_knots_capi.so"))
