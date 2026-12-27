@@ -94,7 +94,10 @@ fn no_workflow_job_runs_maturin_sdist_directly() {
             }
         }
     }
-    assert!(offenders.is_empty(), "maturin sdist run directly: {offenders:?}");
+    assert!(
+        offenders.is_empty(),
+        "maturin sdist run directly: {offenders:?}"
+    );
 }
 
 fn display(path: &Path) -> String {
