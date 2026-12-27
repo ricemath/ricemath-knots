@@ -50,7 +50,7 @@ await test("a changed document output line fails with its line number", (): void
     compareOutput(expected, `${expected}\n`);
   }, /line count/);
 });
-await test("document covers all generated ids, required sections and owner steps", (): void => {
+await test("document covers all generated ids, required sections and manual steps", (): void => {
   const document = readFileSync(documentUrl, "utf8");
   const metadata = JSON.parse(
     readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
@@ -71,7 +71,7 @@ await test("document covers all generated ids, required sections and owner steps
   ]) {
     assert.ok(document.includes(`## ${section}\n`), `missing section ${section}`);
   }
-  assert.match(document, /owner steps/i);
+  assert.match(document, /by hand on your computer/i);
   assert.match(document, /office-addin-manifest validate/);
   assert.doesNotMatch(document, /TODO/);
   const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");

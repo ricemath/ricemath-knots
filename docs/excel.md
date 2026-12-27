@@ -57,7 +57,7 @@ The Office build needs Rust, the WebAssembly target, Node 22 or newer and TypeSc
 No import line is needed in Excel. After installation, type `=KNOTS.` in a cell.
 No exact minimum Excel release is claimed; the Office route requires the host features above.
 
-These are **owner steps**, not actions performed by the gate. They need a host
+Do these steps by hand on your computer. They need a host
 with custom functions and shared runtime support. The URLs in `excel/manifest.xml`
 are local sideload placeholders, not a deployed service.
 
@@ -86,10 +86,8 @@ are local sideload placeholders, not a deployed service.
 5. In Excel, use **Insert > Add-ins > Upload My Add-in** and select
    `target/excel/dist/excel/manifest.xml`. Allow the runtime to load before using
    the formulas. Host versions can present the upload entry differently.
-6. As an owner check with network access and the validator installed, run
+6. As a check that you can run, with network access and the validator installed, run
    `office-addin-manifest validate target/excel/dist/excel/manifest.xml`.
-   The gate checks local XML structure and resources only; it does not run this
-   online check, serve HTTPS, trust certificates, sideload or publish anything.
 
 ## Quick start
 
