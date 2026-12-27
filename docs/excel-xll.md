@@ -2,9 +2,24 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-knots/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-knots/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-knots/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-knots/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-knots/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-knots/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-knots/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-knots/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-knots/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-knots/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-knots/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-knots/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-knots/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-knots/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/under-construction.md#vb)
 
-## Status
+## Install
 
-For **64-bit Excel for Windows desktop only**; not signed and not published. The XLL is never code-signed (owner decision D55). The build has no signing step or certificate placeholder.
+This package is for **64-bit Excel for Windows desktop only**. It is not signed and not published. The add-in is never code-signed. The build has no signing step or certificate placeholder.
+
+### Build
+
+XLL steps require mingw-w64 (`x86_64-w64-mingw32-gcc`), Rust target `x86_64-pc-windows-gnu`, and Wine for the harness. Build the XLL with:
+
+`cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-knots-capi`, then `mkdir -p target/xll`.
+It links `excel-xll/src/xll.c` as a shared library against `target/x86_64-pc-windows-gnu/release/libricemath_knots_capi.a` and native libraries from `cargo rustc --print native-static-libs` (after `--`). Output: **`target/xll/ricemath_knots.xll`**. `-static-libgcc` embeds GCC runtime support. The C library also links into `target/xll/harness.exe`.
+
+### Unblock and load
+
+1. Copy `ricemath_knots.xll` to a trusted local folder and keep it there.
+2. For a download, right-click the XLL, select **Properties**, tick **Unblock**, then **Apply** or **OK** before adding it. If Unblock is absent, Windows has no download block to clear there.
+3. In 64-bit Windows desktop Excel, open **File > Options > Add-ins**, select **Excel Add-ins** under Manage, then **Go > Browse**. Select the XLL, enable its checkbox and select **OK**.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. The add-in is never code-signed. Follow your organization's trust policy: Unblock does not sign the binary or override organization policy.
+5. Load only this XLL or the Office.js route. For a valid PD range, try `=KNOTS.WRITHE(A1:D3)`.
 
 ## Which route
 
@@ -71,29 +86,30 @@ Alexander, Conway, determinant and Arf require knots. Alexander, Conway, determi
 
 C status kind enum: 0 success, 1 invalid input, 2 no value, 3 null pointer, 4 panic, 5 unknown error. Excel error enum: 36 (`#NUM!`), 15 (`#VALUE!`).
 
-## Build
+## Example
 
-Run the project gate from the repository root:
+The harness closes the two-strand braid with three positive generators and passes its PD labels to exported UDFs from diagram (writhe), Alexander (determinant) and moves (Seifert circles). A three-column range demonstrates `#NUM!`. Numeric results use `%.12g` (12 significant digits). These lines are checked exactly:
 
-`nice -n 10 tools/gate.sh`.
-XLL steps require mingw-w64 (`x86_64-w64-mingw32-gcc`), Rust target `x86_64-pc-windows-gnu`, and Wine for the harness. Missing tools or targets produce skips; a green gate with skips does not validate the XLL. The gate builds with:
-
-`cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-knots-capi`, then `mkdir -p target/xll`.
-It links `excel-xll/src/xll.c` as a shared library against `target/x86_64-pc-windows-gnu/release/libricemath_knots_capi.a` and native libraries from `cargo rustc --print native-static-libs` (after `--` as in the gate). Output: **`target/xll/ricemath_knots.xll`**. `-static-libgcc` embeds GCC runtime support. The C library also links into `target/xll/harness.exe`.
-
-## Install and unblock (owner steps)
-
-1. Copy `ricemath_knots.xll` to a trusted local folder and keep it there.
-2. For a download, right-click the XLL, select **Properties**, tick **Unblock**, then **Apply** or **OK** before adding it. If Unblock is absent, Windows has no download block to clear there.
-3. In 64-bit Windows desktop Excel, open **File > Options > Add-ins**, select **Excel Add-ins** under Manage, then **Go > Browse**. Select the XLL, enable its checkbox and select **OK**.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in. The XLL is never signed (D55). Follow the owner's trust policy: Unblock does not sign the binary or override organization policy.
-5. Load only this XLL or the Office.js route. For a valid PD range, try `=KNOTS.WRITHE(A1:D3)`.
+<!-- expected output of the XLL harness example -->
+```text
+KNOTS.WRITHE: 3
+KNOTS.KNOT_DETERMINANT: 3
+KNOTS.SEIFERT_CIRCLE_COUNT: 2
+KNOTS.WRITHE (three columns): #NUM!
+```
 
 ## Technical notes
 
 ### The declarations
 
 `excel-xll/src/xll_abi.h` contains this project's own declarations, written from the public reference under MIT OR Apache-2.0. No Microsoft SDK file is in the tree or fetched by the build; mingw Windows headers supply platform types only. No Microsoft SDK code is copied. Compile-time size checks pin 64-bit pointers, the 32-byte `XLOPER12` layout and its tag offset at byte 24. The Wine callback mock does not replace an installation check in actual Excel.
+
+### Build and the gate
+
+Run the project gate from the repository root:
+
+`nice -n 10 tools/gate.sh`.
+Missing tools or targets produce skips; a green gate with skips does not validate the XLL. The gate builds with the command in the Build section above.
 
 ### Lint and tests
 
@@ -113,18 +129,6 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 ```
 
 The isolated Wine prefix is `target/xll/wine`. DLL overrides disable `mscoree` and `mshtml`; neither .NET nor a browser engine is needed.
-
-## Example
-
-The harness closes the two-strand braid with three positive generators and passes its PD labels to exported UDFs from diagram (writhe), Alexander (determinant) and moves (Seifert circles). A three-column range demonstrates `#NUM!`. Numeric results use `%.12g` (12 significant digits). These lines are checked exactly:
-
-<!-- expected output of the XLL harness example -->
-```text
-KNOTS.WRITHE: 3
-KNOTS.KNOT_DETERMINANT: 3
-KNOTS.SEIFERT_CIRCLE_COUNT: 2
-KNOTS.WRITHE (three columns): #NUM!
-```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
