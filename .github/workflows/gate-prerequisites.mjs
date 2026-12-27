@@ -399,3 +399,24 @@ test('Given the setup script, when read, then it fixes the Perl::Tidy version us
   assert.match(setup, /Perl-Tidy-20250105/);
   assert.match(ci, /perltidy, v20250105/);
 });
+
+function checkWheelWorkflow(workflow) {
+  const runBlocks = workflow.split(/^      - /m).filter((step) => /\bmaturin build\b/.test(step));
+  assert.ok(runBlocks.length > 0, 'wheel workflow must have maturin build steps');
+  for (const step of runBlocks) {
+    const stage = step.indexOf('tools/python/stage_licences.sh');
+    const build = step.indexOf('maturin build');
+    const check = step.indexOf('tools/python/check_wheel_licences.py');
+    assert.ok(stage >= 0 && stage < build, 'each maturin build step stages licence files first');
+    assert.ok(check > build, 'each maturin build step checks its wheel before the step ends');
+  }
+}
+
+test('Given wheels.yml, when checked, then every wheel build stages and checks licence files', () => {
+  const workflow = readFileSync(new URL('./wheels.yml', import.meta.url), 'utf8');
+  checkWheelWorkflow(workflow);
+  const withoutStage = workflow.replace('bash tools/python/stage_licences.sh\n', '');
+  assert.throws(() => checkWheelWorkflow(withoutStage), assert.AssertionError);
+  const withoutCheck = workflow.replace('python tools/python/check_wheel_licences.py wheelhouse\n', '');
+  assert.throws(() => checkWheelWorkflow(withoutCheck), assert.AssertionError);
+});
