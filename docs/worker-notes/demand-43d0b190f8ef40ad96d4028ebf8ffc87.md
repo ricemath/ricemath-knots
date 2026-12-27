@@ -1,4 +1,0 @@
-- start: read AGENTS.md, failing tests/third_party_notice.rs, wheels.yml; plan: stage_licences.sh, check_wheel_licences.py, workflow edits, test
-- HEAD already has script, workflow, gate edits; failing test asserts old gate text. Plan: update 3rd_party_notice test + add workflow step test in same file
-- fixed two assertions, reran test file
-- last: committed ca32794e; notice tests 7/7 pass; whole gate not run (budget). Done.
