@@ -294,7 +294,7 @@ test('Given a stored crates.io secret in release.yml, when checked, then the wor
   assert.throws(() => checkReleaseWorkflow(misplaced), assert.AssertionError);
 });
 
-test('Given CI, when push or pull_request occurs, then pinned actions provision tools and run the gate in order', () => {
+test('Given CI, when push or pull_request occurs, then pinned actions check out the repository and run the gate in order', () => {
   const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
   assert.match(workflow, /^name: gate$/m);
   assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
@@ -306,9 +306,6 @@ test('Given CI, when push or pull_request occurs, then pinned actions provision 
   let previous = -1;
   for (const step of [
     'uses: actions/checkout@',
-    'rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt',
-    'rustup default 1.100.1', 'uses: actions/setup-node@', 'node-version: 22',
-    'uses: actions/setup-go@', "go-version: '1.26.11'", 'cache: false',
     'bash .github/workflows/gate-setup.sh',
     'node --test .github/workflows/gate-prerequisites.mjs', 'nice -n 10 tools/gate.sh',
   ]) {
@@ -316,6 +313,30 @@ test('Given CI, when push or pull_request occurs, then pinned actions provision 
     assert.ok(current > previous, `workflow must include ${step} in order`);
     previous = current;
   }
+});
+
+test('Given the gate job, when it starts, then it runs in the shared gate image by sha256 digest', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /^ {4}container:\n {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}\n/m);
+  assert.match(workflow, /^ {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m);
+  assert.doesNotMatch(workflow, /ricemath-gate:[^@\s]*@?/);
+});
+
+test('Given the gate job checkout, when it runs, then fetch-depth is 0', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /uses: actions\/checkout@[a-f0-9]{40} # v[\d.]+\n {8}with:\n {10}fetch-depth: 0\n/);
+});
+
+test('Given the gate job, when it runs, then git trusts the workspace with safe.directory', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"\n/);
+});
+
+test('Given the gate job, when it runs, then no step installs a tool or language', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.doesNotMatch(workflow, /uses: actions\/setup-(node|go|python)@/);
+  assert.doesNotMatch(workflow, /rustup (toolchain install|default|target add|component add)/);
+  assert.doesNotMatch(workflow, /\b(apt-get|apt|npm install|pip|cpanm|go install|cargo install)\b/);
 });
 
 test('gate fails when a workflow names a retired macOS runner', () => {
