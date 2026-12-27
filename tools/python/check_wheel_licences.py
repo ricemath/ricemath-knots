@@ -9,10 +9,12 @@ LICENCES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
 
 def normalized(data: bytes) -> bytes:
+    """Normalize line endings for cross-platform licence comparison."""
     return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 
 def check(folder: Path, root: Path | None = None) -> None:
+    """Check all wheels in folder for matching root licence files."""
     if root is None:
         root = Path.cwd()
     wheels = sorted(folder.glob("*.whl"))
@@ -22,9 +24,8 @@ def check(folder: Path, root: Path | None = None) -> None:
     for filename in LICENCES:
         path = root / filename
         if not path.is_file():
-            raise SystemExit(
-                f"wheel licence check: missing repository-root file {filename}"
-            )
+            message = f"wheel licence check: missing repository-root file {filename}"
+            raise SystemExit(message)
         expected[filename] = normalized(path.read_bytes())
     for wheel_path in wheels:
         try:
@@ -40,22 +41,24 @@ def check(folder: Path, root: Path | None = None) -> None:
                         and name.split("/")[-2] == "licenses"
                     ]
                     if len(found) != 1:
-                        raise SystemExit(
+                        message = (
                             f"wheel licence check: {wheel_path.name} must contain one "
                             f"*.dist-info/licenses/{filename}; found {found}"
                         )
+                        raise SystemExit(message)
                     if normalized(wheel.read(found[0])) != contents:
-                        raise SystemExit(
+                        message = (
                             f"wheel licence check: {wheel_path.name} has different {filename} text"
                         )
+                        raise SystemExit(message)
         except zipfile.BadZipFile as error:
-            raise SystemExit(
-                f"wheel licence check: invalid wheel {wheel_path}: {error}"
-            ) from error
+            message = f"wheel licence check: invalid wheel {wheel_path}: {error}"
+            raise SystemExit(message) from error
     print(f"wheel licence check: {len(wheels)} wheel(s) contain matching licence files")
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        raise SystemExit(f"usage: {Path(sys.argv[0]).name} FOLDER")
+        usage = f"usage: {Path(sys.argv[0]).name} FOLDER"
+        raise SystemExit(usage)
     check(Path(sys.argv[1]))
