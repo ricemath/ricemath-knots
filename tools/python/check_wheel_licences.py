@@ -19,7 +19,8 @@ def check(folder: Path, root: Path | None = None) -> None:
         root = Path.cwd()
     wheels = sorted(folder.glob("*.whl"))
     if not wheels:
-        raise SystemExit(f"wheel licence check: no .whl files in {folder}")
+        message = f"wheel licence check: no .whl files in {folder}"
+        raise SystemExit(message)
     expected = {}
     for filename in LICENCES:
         path = root / filename

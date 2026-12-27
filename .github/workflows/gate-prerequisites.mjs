@@ -415,6 +415,8 @@ function checkWheelWorkflow(workflow) {
 test('Given wheels.yml, when checked, then every wheel build stages and checks licence files', () => {
   const workflow = readFileSync(new URL('./wheels.yml', import.meta.url), 'utf8');
   checkWheelWorkflow(workflow);
-  const changed = workflow.replace('bash tools/python/stage_licences.sh\n', '');
-  assert.throws(() => checkWheelWorkflow(changed), assert.AssertionError);
+  const withoutStage = workflow.replace('bash tools/python/stage_licences.sh\n', '');
+  assert.throws(() => checkWheelWorkflow(withoutStage), assert.AssertionError);
+  const withoutCheck = workflow.replace('python tools/python/check_wheel_licences.py wheelhouse\n', '');
+  assert.throws(() => checkWheelWorkflow(withoutCheck), assert.AssertionError);
 });
