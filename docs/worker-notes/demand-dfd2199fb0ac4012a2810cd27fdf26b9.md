@@ -1,2 +1,0 @@
-- Plan: check existing state of NOTICE/tools/gate; add tools/third_party_notices.py, gate step, NOTICE fix, wheel/npm copies; fix cargo fmt failure in tests/third_party_notice.rs; run focused tests only.
-- Found most work already present; only cargo fmt failure in tests/third_party_notice.rs. Fixed with rustfmt; 5 notice tests pass; --check passes. Committing.
