@@ -6,16 +6,23 @@ use std::path::PathBuf;
 use std::process::Command;
 
 fn shared_library() -> PathBuf {
-    // target/<profile>/deps/<test-binary> -> target/<profile>/
-    let exe = std::env::current_exe().expect("test binary path");
-    let profile_dir = exe.parent().and_then(|p| p.parent()).expect("profile dir");
-    profile_dir.join("libricemath_knots_capi.so")
+    // cargo test does not build the cdylib, so use the one that `cargo build -p ricemath-knots-capi` made.
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+    let target = std::env::var_os("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("target"));
+    for profile in ["release", "debug"] {
+        let lib = target.join(profile).join("libricemath_knots_capi.so");
+        if lib.exists() {
+            return lib;
+        }
+    }
+    panic!("no libricemath_knots_capi.so under {}; run cargo build -p ricemath-knots-capi first", target.display());
 }
 
 #[test]
 fn shared_library_has_soname() {
     let lib = shared_library();
-    assert!(lib.exists(), "missing {}", lib.display());
     let out = Command::new("readelf").arg("-d").arg(&lib).output().expect("run readelf");
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(
@@ -34,8 +41,8 @@ fn program_needs_only_short_name() {
     let bin = dir.join("prog");
     let status = Command::new("cc")
         .arg(&src)
-        .arg(&lib)
         .arg("-Wl,--no-as-needed")
+        .arg(&lib)
         .arg(format!("-Wl,-rpath,{}", lib.parent().unwrap().display()))
         .arg("-o")
         .arg(&bin)

@@ -70,6 +70,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_knots_capi -lm -
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library names itself by its install name (macOS) or its SONAME (Linux), not by the build folder. A program finds it through the folder that you give to the linker (an rpath), or through a standard folder of the system.
+
 ## Quick start
 
 This complete program closes a braid and prints its crossings and invariants. The file is `capi/examples/example.c`.
