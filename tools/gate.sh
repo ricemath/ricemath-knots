@@ -503,15 +503,15 @@ done < target/csharp/example.out
 step "C#: csharp/pack.sh: pack for this platform, check the package, replay from the package folder only"
 bash csharp/pack.sh || fail "csharp/pack.sh failed"
 
-step "C#: nuget.yml publishes only on v* tags from the environment nuget, with pinned actions"
+step "C#: nuget.yml uploads the artifact nuget-package, has no publish step and no key, pinned actions"
 python3 -I - <<'NUGETCHECK'
 import re
 import sys
 
 workflow = open(".github/workflows/nuget.yml").read()
 errors = []
-if "tags: ['v*']" not in workflow or "environment: nuget" not in workflow:
-    errors.append("nuget.yml must publish on v* tags from the environment nuget")
+if "name: nuget-package" not in workflow or re.search(r"environment:|secrets\.|nuget push|api-key", workflow):
+    errors.append("nuget.yml must upload nuget-package and have no publish step or key")
 if re.search(r"^\s*(?:-\s+)?uses:\s*ricemath/", workflow, re.M):
     errors.append("nuget.yml must not use a workflow of another repository")
 for number, line in enumerate(workflow.splitlines(), 1):
