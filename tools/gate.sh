@@ -511,7 +511,7 @@ import sys
 workflow = open(".github/workflows/nuget.yml").read()
 errors = []
 if "name: nuget-package" not in workflow or re.search(r"environment:|secrets\.|nuget push|api-key", workflow):
-    errors.append("nuget.yml must upload nuget-package and have no publish step or key")
+    errors.append("nuget.yml must upload nuget-package and contain no publish step and no key")
 if re.search(r"^\s*(?:-\s+)?uses:\s*ricemath/", workflow, re.M):
     errors.append("nuget.yml must not use a workflow of another repository")
 for number, line in enumerate(workflow.splitlines(), 1):
