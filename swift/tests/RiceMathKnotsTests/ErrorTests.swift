@@ -42,4 +42,12 @@ final class ErrorTests: XCTestCase {
         XCTAssertTrue(try isTricolorable(trefoil))
         XCTAssertEqual(try componentCount(trefoil), 1)
     }
+
+    func testBurauAndFoxColourable() throws {
+        let matrix = try burauMatrix(Braid(strands: 2, letters: [1]))
+        XCTAssertEqual(matrix.count, 4)
+        let trefoil = PdCode(crossings: [[1, 5, 2, 4], [3, 1, 4, 6], [5, 3, 6, 2]])
+        XCTAssertTrue(try isFoxColorable(trefoil, n: 3))
+        XCTAssertFalse(try isFoxColorable(trefoil, n: 5))
+    }
 }

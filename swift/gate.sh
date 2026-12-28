@@ -27,12 +27,12 @@ if grep -q "skipped" target/swift/test.out; then echo "error: Swift gate: a test
 swift build "${SWIFT_ARGS[@]}" --show-bin-path > target/swift/bin-path
 BIN="$(cat target/swift/bin-path)"
 "$BIN/RiceMathKnotsExample" > target/swift/example.out
-awk '/^```text$/ { grab = 1; next } /^```$/ { if (grab) exit } grab' swift/README.md > target/swift/example.expected
+awk '/^## An example$/ { seen = 1 } seen && /^```text$/ { grab = 1; next } /^```$/ { if (grab) exit } grab' swift/README.md > target/swift/example.expected
 [ -s target/swift/example.expected ] || { echo "error: Swift gate: the page has no output block" >&2; exit 1; }
 diff -u target/swift/example.expected target/swift/example.out \
   || { echo "error: Swift gate: the example output differs from the page" >&2; exit 1; }
 # The example source on the page must be the file.
-awk '/^```swift$/ { grab = 1; next } /^```$/ { if (grab) exit } grab' swift/README.md > target/swift/example.page.swift
+awk '/^## An example$/ { seen = 1 } seen && /^```swift$/ { grab = 1; next } /^```$/ { if (grab) exit } grab' swift/README.md > target/swift/example.page.swift
 diff -u target/swift/example.page.swift swift/Sources/RiceMathKnotsExample/main.swift \
   || { echo "error: Swift gate: the example on the page differs from the file" >&2; exit 1; }
 echo "Swift gate ok: $EXECUTED (tests, failures)"

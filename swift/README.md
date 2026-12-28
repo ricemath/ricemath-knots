@@ -50,7 +50,7 @@ This package is for Swift 6 on Linux. The parts for iPhone and Mac are not in th
 1. Build the C library: `cargo build --release -p ricemath-knots-capi`. It makes the file `libricemath_knots_capi.so` in the folder `target/release`.
 2. Add the `swift/` folder of this repository as a path dependency in your `Package.swift`:
 
-```swift
+```text
 dependencies: [
     .package(path: "../ricemath-knots/swift"),
 ],
@@ -64,7 +64,7 @@ targets: [
 
 3. Build and run with the folder of the C library on the link path and on the run path:
 
-```text
+```sh
 swift build -Xlinker -L -Xlinker /path/to/ricemath-knots/target/release -Xlinker -rpath -Xlinker /path/to/ricemath-knots/target/release
 ```
 

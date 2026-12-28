@@ -39,8 +39,7 @@ final class CoverageTests: XCTestCase {
         let page = try readText("swift/README.md")
         let table = try readText("swift/not-in-this-package.tsv")
         var missing: [String] = []
-        for name in names where !page.contains("### \(name)") && !page.contains("### error_kind and error_kind_name")
-            || (!page.contains("### \(name)") && !table.contains(name)) {
+        for name in names where !page.contains("### \(name)") && !table.contains("\(name)\t") {
             missing.append(name)
         }
         XCTAssertTrue(missing.isEmpty, "functions with no section on the page: \(missing)")
