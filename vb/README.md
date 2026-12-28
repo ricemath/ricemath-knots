@@ -93,10 +93,10 @@ End Module
 Run it with the environment variable `RICEMATH_KNOTS_LIB` set to the library file. It prints:
 
 ```text
-1591.5494309189535
-yellow violet red gold
-200.0 4.47213595499958 clear
-invalid r must be above 0
+lowest power -1, coefficients [1, -1, 1]
+determinant 3
+tricolorable True
+error InvalidInput in crossings: a label is outside 1..=2n
 ```
 
 ## Types
