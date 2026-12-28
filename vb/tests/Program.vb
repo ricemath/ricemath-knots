@@ -57,7 +57,7 @@ Module Program
             Return PdCode.Of(New Integer()() {})
         End If
         Dim rows As String() = text.Split(";"c)
-        Dim crossings(rows.Length - 1) As Integer()
+        Dim crossings As Integer()() = New Integer(rows.Length - 1)() {}
         For i As Integer = 0 To rows.Length - 1
             crossings(i) = Array.ConvertAll(rows(i).Split(","c), Function(s) Integer.Parse(s, CultureInfo.InvariantCulture))
         Next
@@ -102,9 +102,9 @@ Module Program
         End Select
     End Function
 
-    Private Function ReplayFile(file As String, failures As List(Of String), ByRef errorRows As Integer) As Integer
+    Private Function ReplayFile(path As String, failures As List(Of String), ByRef errorRows As Integer) As Integer
         Dim rows As Integer = 0
-        For Each line As String In File.ReadLines(file)
+        For Each line As String In File.ReadLines(path)
             If line.StartsWith("#", StringComparison.Ordinal) OrElse line.StartsWith("function" & vbTab, StringComparison.Ordinal) OrElse line.Trim().Length = 0 Then
                 Continue For
             End If
