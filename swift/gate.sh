@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Swift package gate: builds the C library and the package, runs the tests and the example of the page.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+HERE="${BASH_SOURCE[0]%/*}"
+[ "$HERE" != "${BASH_SOURCE[0]}" ] || HERE=.
+cd "$HERE/.."
 
 command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
 
