@@ -1,0 +1,5 @@
+module CRiceMathKnots [system] {
+    header "../../../capi/include/ricemath_knots.h"
+    link "ricemath_knots_capi"
+    export *
+}
