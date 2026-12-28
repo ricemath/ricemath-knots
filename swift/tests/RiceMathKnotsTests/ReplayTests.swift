@@ -48,35 +48,35 @@ final class ReplayTests: XCTestCase {
     static func bool(_ v: Bool) -> String { v ? "1" : "0" }
 
     static func run(_ fn: String, _ row: [String]) throws -> String? {
-        let pdText = row[2], braidText = row[3]
+        let pdArg = row[2], braidText = row[3]
         let ints = row[4] == "-" ? [] : row[4].components(separatedBy: ";")
         switch fn {
-        case "alexander_polynomial": return laurent(try alexanderPolynomial(pd(pdText)))
-        case "conway_polynomial": return laurent(try conwayPolynomial(pd(pdText)))
-        case "kauffman_bracket": return laurent(try kauffmanBracket(pd(pdText)))
-        case "jones_polynomial": return laurent(try jonesPolynomial(pd(pdText)))
-        case "knot_determinant": return "\(try knotDeterminant(pd(pdText)))"
-        case "is_tricolorable": return bool(try isTricolorable(pd(pdText)))
-        case "is_alternating": return bool(try isAlternating(pd(pdText)))
-        case "is_plus_adequate": return bool(try isPlusAdequate(pd(pdText)))
-        case "is_minus_adequate": return bool(try isMinusAdequate(pd(pdText)))
-        case "component_count": return "\(try componentCount(pd(pdText)))"
-        case "seifert_circle_count": return "\(try seifertCircleCount(pd(pdText)))"
-        case "all_a_state_circles": return "\(try allAStateCircles(pd(pdText)))"
-        case "all_b_state_circles": return "\(try allBStateCircles(pd(pdText)))"
-        case "braid_index_lower_bound": return "\(try braidIndexLowerBound(pd(pdText)))"
-        case "kink_count": return "\(try kinkCount(pd(pdText)))"
-        case "writhe": return "\(try writhe(pd(pdText)))"
-        case "arf_invariant": return "\(try arfInvariant(pd(pdText)))"
-        case "linking_number": return "\(try linkingNumber(pd(pdText), Int(ints[0])!, Int(ints[1])!))"
-        case "mirror": return pdText(try mirror(pd(pdText)))
-        case "homfly_polynomial": return homfly(try homflyPolynomial(pd(pdText)))
+        case "alexander_polynomial": return laurent(try alexanderPolynomial(pd(pdArg)))
+        case "conway_polynomial": return laurent(try conwayPolynomial(pd(pdArg)))
+        case "kauffman_bracket": return laurent(try kauffmanBracket(pd(pdArg)))
+        case "jones_polynomial": return laurent(try jonesPolynomial(pd(pdArg)))
+        case "knot_determinant": return "\(try knotDeterminant(pd(pdArg)))"
+        case "is_tricolorable": return bool(try isTricolorable(pd(pdArg)))
+        case "is_alternating": return bool(try isAlternating(pd(pdArg)))
+        case "is_plus_adequate": return bool(try isPlusAdequate(pd(pdArg)))
+        case "is_minus_adequate": return bool(try isMinusAdequate(pd(pdArg)))
+        case "component_count": return "\(try componentCount(pd(pdArg)))"
+        case "seifert_circle_count": return "\(try seifertCircleCount(pd(pdArg)))"
+        case "all_a_state_circles": return "\(try allAStateCircles(pd(pdArg)))"
+        case "all_b_state_circles": return "\(try allBStateCircles(pd(pdArg)))"
+        case "braid_index_lower_bound": return "\(try braidIndexLowerBound(pd(pdArg)))"
+        case "kink_count": return "\(try kinkCount(pd(pdArg)))"
+        case "writhe": return "\(try writhe(pd(pdArg)))"
+        case "arf_invariant": return "\(try arfInvariant(pd(pdArg)))"
+        case "linking_number": return "\(try linkingNumber(pd(pdArg), Int(ints[0])!, Int(ints[1])!))"
+        case "mirror": return pdText(try mirror(pd(pdArg)))
+        case "homfly_polynomial": return homfly(try homflyPolynomial(pd(pdArg)))
         case "fox_coloring_count":
-            return "\(try foxColoringCount(pd(pdText), p: UInt32(ints[0])!))"
+            return "\(try foxColoringCount(pd(pdArg), p: UInt32(ints[0])!))"
         case "fox_coloring_count_mod":
-            return "\(try foxColoringCountMod(pd(pdText), n: UInt32(ints[0])!))"
+            return "\(try foxColoringCountMod(pd(pdArg), n: UInt32(ints[0])!))"
         case "remove_kinks":
-            let r = try removeKinks(pd(pdText))
+            let r = try removeKinks(pd(pdArg))
             return pdText(r.diagram) + ";\(r.circles)"
         case "braid_closure": return pdText(try braidClosure(braid(braidText)))
         case "exponent_sum": return "\(try exponentSum(braid(braidText)))"

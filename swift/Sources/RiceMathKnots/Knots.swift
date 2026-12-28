@@ -93,6 +93,12 @@ public struct Laurent: Sendable, Equatable {
     public let low: Int
     /// The coefficients from the lowest power up.
     public let coeffs: [Int64]
+
+    /// Make a polynomial.
+    public init(low: Int, coeffs: [Int64]) {
+        self.low = low
+        self.coeffs = coeffs
+    }
 }
 
 /// A polynomial in v and z.
