@@ -12,7 +12,7 @@
     <PackageId>RiceMath.Knots</PackageId>
     <Version>0.1.2</Version>
     <Description>Exact knot and braid invariants for .NET: Alexander, Jones and HOMFLY-PT polynomials, determinants, colourings and braid tools. The package holds the C library for each platform.</Description>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-knots</RepositoryUrl>
@@ -23,7 +23,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <!-- NativeStage: a folder that holds runtimes/RID/native/library-file -->
-    <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(NativeStage)' != ''" />
+    <!-- NativeDir: a folder that holds <rid>/native/<library file> for each platform -->
+    <None Include="$(NativeDir)/*/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(NativeDir)' != ''" />
   </ItemGroup>
 </Project>
