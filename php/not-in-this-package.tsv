@@ -1,0 +1,2 @@
+error_kind	the package reads the kind from the status number itself and gives KnotsException::$kind
+error_kind_name	the package gives the kind as the enum ErrorKind, so no kind name text is needed
