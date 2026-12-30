@@ -10,6 +10,15 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
 }
 
+/// The unpacked crate file has no `.github/`: then the tests print a message and pass.
+fn present() -> bool {
+    let ok = root().join(".github/workflows").is_dir();
+    if !ok {
+        eprintln!("no .github/workflows folder here: workflow checks skipped");
+    }
+    ok
+}
+
 fn workflow(name: &str) -> String {
     let p = root().join(".github/workflows").join(name);
     fs::read_to_string(&p).unwrap_or_else(|e| panic!("cannot read {}: {e}", p.display()))
@@ -85,6 +94,9 @@ fn is_defined(text: &str, name: &str) -> bool {
 
 #[test]
 fn each_lib_name_that_is_used_is_defined() {
+    if !present() {
+        return;
+    }
     for f in workflow_names() {
         let text = workflow(&f);
         for n in lib_names(&text) {
@@ -116,6 +128,9 @@ fn installed_before(job: &str, call: &str, install: &str) -> bool {
 
 #[test]
 fn each_job_installs_cpanm_and_pytest_before_use() {
+    if !present() {
+        return;
+    }
     for f in workflow_names() {
         for (name, job) in jobs(&workflow(&f)) {
             if job.contains("cpanm ") {
@@ -146,6 +161,9 @@ fn each_job_installs_cpanm_and_pytest_before_use() {
 
 #[test]
 fn each_job_with_java_has_the_setup_java_step() {
+    if !present() {
+        return;
+    }
     for f in workflow_names() {
         for (name, job) in jobs(&workflow(&f)) {
             let uses_java = job.lines().any(|l| {
@@ -225,6 +243,9 @@ fn run_tag(tag: &str) -> bool {
 
 #[test]
 fn tag_step_accepts_matching_tags_and_rejects_others() {
+    if !present() {
+        return;
+    }
     assert!(run_tag("v0.2.0"));
     assert!(run_tag("perl-v0.2.0"));
     assert!(!run_tag("v0.2.1"));
