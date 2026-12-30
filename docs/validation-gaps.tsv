@@ -7,14 +7,14 @@ checked_scale	a method with no fixture rows: exact integer arithmetic, laws in t
 shifted	a method with no fixture rows: exact integer arithmetic, laws in tests/properties.rs
 evaluate	a method with no fixture rows: exact integer arithmetic, laws in tests/properties.rs
 from_coefficients	a constructor with no fixture rows: exact integers, checked in tests/plain_api.rs
-from_oriented	a constructor: its results are compared with PdCode::new in tests/pd.rs
-new	a constructor: checked in tests/pd.rs and tests/braids.rs, not a reference function
+from_oriented	a constructor: its results are compared with PdCode::new in tests/diagram.rs
+new	a constructor: checked in tests/diagram.rs and tests/braids.rs, not a reference function
 unknot	a constant diagram with no input
 inverse	exact whole numbers: the inverse word is compared in tests/dehornoy.rs and tests/properties.rs
 tuple	exact whole numbers: a field copy of Roles
-component_of	a method of PdCode: exact whole numbers, compared bit for bit in tests/replay.rs
-next_edge	a method of PdCode: exact whole numbers, walked in the route P tests of tests/pd.rs
-roles	a method of PdCode: exact whole numbers, checked by the sign rows in tests/pd.rs
+component_of	a method of PdCode: exact whole numbers, compared by the replay of tests/diagram.rs
+next_edge	a method of PdCode: exact whole numbers, walked in the route P tests of tests/diagram.rs
+roles	a method of PdCode: exact whole numbers, checked by the sign rows in tests/diagram.rs
 sign	a method of PdCode: exact whole numbers, its sum is the writhe row in the report
 smoothed	a method of PdCode: its result feeds the route P tests of tests/diagram.rs
 switched	a method of PdCode: its result feeds the route P tests of tests/diagram.rs
