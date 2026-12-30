@@ -67,5 +67,3 @@ Other entries:
   by a gate step.
 
 - C library: the shared library names itself (SONAME on Linux, install name on macOS) instead of the build folder, so a program linked with it starts on another machine; the release checks the name and runs the library from a folder with no build folder; no library result changed.
-
-- Review gate scope: tools/gate_scope.py added; tools/gate.sh runs the shorter gate when SKYBUILD_REVIEW_BASE is set (a review only). The merge gate is unchanged.
