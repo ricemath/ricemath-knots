@@ -9,6 +9,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Alexander (1928); Jones (1985, 1987); Kauffman (1987); Conway (1970); Freyd et al. (1985); Przytycki and Traczyk (1987); Burau (1936); Artin (1925, 1947); Fox (1962); Seifert (1935); Dehornoy (1997); Przytycki (1998) | as published | papers (cite) | text | the definitions; not read for the seed (`read: none`) |
 | KnotInfo, Knot Atlas | not read | own terms, not checked | nothing until the owner records the licence | named by the plan as table data; no table value is used or shipped |
 | SnapPy, KnotTheory, Regina, pyknotid | not installed, not read | SnapPy GPL; others not checked | nothing (SnapPy: do not read) | other knot programs; their code was not read |
+<!-- parts -->
 
 The Rust code is written new from the mathematical definitions. The method details (the orientation
 rule of the PD labels, the planarity check by faces, the relabelling rule, the closure labels, the

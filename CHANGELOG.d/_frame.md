@@ -18,6 +18,7 @@
 
 ## Unreleased
 
+<!-- parts -->
 - CI: the GitHub check runs with corrected tool versions.
 
 - Licence: NOTICE now holds the licence texts of the crates that compiled packages contain (the gate checks it with tools/third_party_notices.py); the wheel carries LICENSE-MIT, LICENSE-APACHE and NOTICE, and the gate checks them against the root files. No library result changed.

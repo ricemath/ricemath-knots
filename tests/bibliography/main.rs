@@ -209,12 +209,33 @@ fn via_and_heading_and_locator_are_required() {
 
 #[test]
 fn written_file_that_differs_fails() {
-    // Given a generated file that was edited by hand, when the check runs, then it fails.
+    // Given a source file with a hand-edited References block, when the check runs, then it fails.
     fails_with(
         "differs",
-        |r| put(r, "docs/bibliography/works.bib", "hand edit\n"),
-        "works.bib: differs from the generated text",
+        |r| {
+            put(
+                r,
+                "src/a.rs",
+                "/// Docs of foo.\n///\n/// # References\n///\n/// - hand edit\npub fn foo() {}\n\n/// Docs of bar.\n#[must_use]\npub fn bar() -> u8 {\n    1\n}\n",
+            );
+        },
+        "src/a.rs: differs from the generated text",
     );
+}
+
+#[test]
+fn check_writes_the_files_that_are_not_in_git() {
+    // Given a works.bib edited by hand, when the check runs, then it passes and writes the file again.
+    if !tool_present("python3", "--version") {
+        return;
+    }
+    let root = sample("made");
+    put(&root, "docs/bibliography/works.bib", "hand edit\n");
+    let (ok, text) = run(&root, "--check");
+    let bib = fs::read_to_string(root.join("docs/bibliography/works.bib")).expect("read");
+    let _ = fs::remove_dir_all(&root);
+    assert!(ok, "{text}");
+    assert!(bib.contains("smith2000"), "{bib}");
 }
 
 #[test]
