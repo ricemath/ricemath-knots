@@ -227,3 +227,8 @@ fn empty_lists_and_lists_of_a_wrong_length_give_an_error_or_a_value() {
     assert!(BraidWord::new(3, &[i8::MAX]).is_err());
     assert!(BraidWord::new(3, &[0]).is_err());
 }
+
+// not here: error_kind: a function of the C interface only; it reads an error code and has no Rust form
+// not here: error_kind_name: a function of the C interface only; it gives a text
+// not here: error_detail: a function of the C interface only; it gives a text
+// not here: version: a function of the C interface only; it gives a text, and `VERSION` is a constant

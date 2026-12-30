@@ -326,3 +326,8 @@ fn a_changed_or_absent_call_is_named() {
         assert!(changes("f(1)\t2\n", new)[0].starts_with("f(1): was 2"));
     }
 }
+
+// not here: error_kind: a function of the C interface only; it reads an error code and has no Rust form
+// not here: error_kind_name: a function of the C interface only; it gives a text
+// not here: error_detail: a function of the C interface only; it gives a text
+// not here: version: a function of the C interface only; it gives a text, and `VERSION` is a constant

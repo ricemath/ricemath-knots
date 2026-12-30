@@ -1,0 +1,24 @@
+# function	reason
+add_term	a method with no fixture rows: exact integers, compared in tests/plain_api.rs and tests/edge_inputs.rs
+checked_add	a method with no fixture rows: exact integer arithmetic, laws in tests/properties.rs
+checked_sub	a method with no fixture rows: exact integer arithmetic, laws in tests/properties.rs
+checked_mul	a method with no fixture rows: exact integer arithmetic, laws in tests/properties.rs
+checked_scale	a method with no fixture rows: exact integer arithmetic, laws in tests/properties.rs
+shifted	a method with no fixture rows: exact integer arithmetic, laws in tests/properties.rs
+evaluate	a method with no fixture rows: exact integer arithmetic, laws in tests/properties.rs
+from_coefficients	a constructor with no fixture rows: exact integers, checked in tests/plain_api.rs
+from_oriented	a constructor: its results are compared with PdCode::new in tests/pd.rs
+new	a constructor: checked in tests/pd.rs and tests/braids.rs, not a reference function
+unknot	a constant diagram with no input
+inverse	exact whole numbers: the inverse word is compared in tests/dehornoy.rs and tests/properties.rs
+tuple	exact whole numbers: a field copy of Roles
+component_of	a method of PdCode: exact whole numbers, compared bit for bit in tests/replay.rs
+next_edge	a method of PdCode: exact whole numbers, walked in the route P tests of tests/pd.rs
+roles	a method of PdCode: exact whole numbers, checked by the sign rows in tests/pd.rs
+sign	a method of PdCode: exact whole numbers, its sum is the writhe row in the report
+smoothed	a method of PdCode: its result feeds the route P tests of tests/diagram.rs
+switched	a method of PdCode: its result feeds the route P tests of tests/diagram.rs
+error_kind	a function of the C interface only: it reads an error code
+error_kind_name	a function of the C interface only: it gives a text
+error_detail	a function of the C interface only: it gives a text
+version	a function of the C interface only: it gives a text
