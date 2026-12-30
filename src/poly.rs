@@ -267,7 +267,7 @@ impl LaurentPoly {
     #[must_use]
     pub fn high_exponent(&self) -> Option<i32> {
         let span = i32::try_from(self.len).ok()?;
-        (self.len > 0).then(|| self.low + span - 1)
+        (self.len > 0).then(|| self.low + (span - 1))
     }
 
     /// The coefficients from the lowest to the highest exponent (empty for zero).

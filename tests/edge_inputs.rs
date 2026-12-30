@@ -99,13 +99,13 @@ fn pd_and_braid_constructors() {
             let t = |x, y, z, w| [u8c(x), u8c(y), u8c(z), u8c(w)];
             PdCode::new(&[t(a, b, c, d), t(e, f, g, h), t(i, j, k, l)])
         };
-        from_oriented(a = 1, b = 2, c = 3, d = 4, e = 5, f = 6, g = 7, h = 8) => {
+        from_oriented(a = 4, b = 5, c = 1, d = 2, e = 6, f = 1, g = 3, h = 4) => {
             let r = |p, q, s, t, pos| Roles { under_in: u8c(p), under_out: u8c(q), over_in: u8c(s), over_out: u8c(t), positive: pos };
-            PdCode::from_oriented(&[r(a, b, c, d, true), r(e, f, g, h, false)])
+            PdCode::from_oriented(&[r(a, b, c, d, true), r(e, f, g, h, true), r(2, 3, 5, 6, true)])
         };
-        BraidWord_new(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c);
-        inverse(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).map(|w| w.inverse());
-        strands(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).map(|w| (w.strands(), w.letters().to_vec(), w.len(), w.is_empty()));
+        BraidWord_new(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c);
+        inverse(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).map(|w| w.inverse());
+        strands(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).map(|w| (w.strands(), w.letters().to_vec(), w.len(), w.is_empty()));
         Roles_tuple(a = 1, b = 2, c = 3, d = 4) => {
             let r = Roles { under_in: u8c(a), under_out: u8c(b), over_in: u8c(c), over_out: u8c(d), positive: true };
             Ok::<_, Error>((r.tuple(), r.switched().tuple()))
@@ -132,17 +132,17 @@ fn pd_methods_take_edges_and_crossings() {
 #[test]
 fn the_functions_of_a_diagram_take_the_braid_closure_of_each_edge_word() {
     sweeps! {
-        braid_closure(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).and_then(|w| braid_closure(&w));
-        exponent_sum(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).map(|w| exponent_sum(&w));
-        handle_reduce(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).and_then(|w| handle_reduce(&w));
-        is_trivial_braid(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).and_then(|w| is_trivial_braid(&w));
-        braids_equal(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).and_then(|w| braids_equal(&w, &w.inverse()));
-        sigma_compare(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).and_then(|w| sigma_compare(&w, &w.inverse()));
-        burau_matrix(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).and_then(|w| {
+        braid_closure(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).and_then(|w| braid_closure(&w));
+        exponent_sum(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).map(|w| exponent_sum(&w));
+        handle_reduce(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).and_then(|w| handle_reduce(&w));
+        is_trivial_braid(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).and_then(|w| is_trivial_braid(&w));
+        braids_equal(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).and_then(|w| braids_equal(&w, &w.inverse()));
+        sigma_compare(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).and_then(|w| sigma_compare(&w, &w.inverse()));
+        burau_matrix(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).and_then(|w| {
             let mut out = vec![LaurentPoly::zero(); 9];
             burau_matrix(&w, &mut out).map(|k| (k, out))
         });
-        closure_functions(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).and_then(|w| {
+        closure_functions(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).and_then(|w| {
             let pd = braid_closure(&w)?;
             Ok::<_, Error>((
                 component_count(&pd), writhe(&pd), mirror(&pd), seifert_circle_count(&pd),
@@ -151,15 +151,15 @@ fn the_functions_of_a_diagram_take_the_braid_closure_of_each_edge_word() {
                 is_plus_adequate(&pd), is_minus_adequate(&pd),
             ))
         });
-        remove_kinks(n = 3, a = 1, b = 1, c = 2) => words(n, a, b, c).and_then(|w| remove_kinks(&braid_closure(&w)?));
-        kauffman_bracket(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).and_then(|w| kauffman_bracket(&braid_closure(&w)?));
-        jones_polynomial(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).and_then(|w| jones_polynomial(&braid_closure(&w)?));
-        alexander_polynomial(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).and_then(|w| alexander_polynomial(&braid_closure(&w)?));
-        conway_polynomial(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).and_then(|w| conway_polynomial(&braid_closure(&w)?));
-        knot_determinant(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).and_then(|w| knot_determinant(&braid_closure(&w)?));
-        arf_invariant(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).and_then(|w| arf_invariant(&braid_closure(&w)?));
-        homfly_polynomial(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).and_then(|w| homfly_polynomial(&braid_closure(&w)?));
-        braid_index_lower_bound(n = 3, a = 1, b = -2, c = 1) => words(n, a, b, c).and_then(|w| braid_index_lower_bound(&braid_closure(&w)?));
+        remove_kinks(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).and_then(|w| remove_kinks(&braid_closure(&w)?));
+        kauffman_bracket(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).and_then(|w| kauffman_bracket(&braid_closure(&w)?));
+        jones_polynomial(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).and_then(|w| jones_polynomial(&braid_closure(&w)?));
+        alexander_polynomial(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).and_then(|w| alexander_polynomial(&braid_closure(&w)?));
+        conway_polynomial(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).and_then(|w| conway_polynomial(&braid_closure(&w)?));
+        knot_determinant(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).and_then(|w| knot_determinant(&braid_closure(&w)?));
+        arf_invariant(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).and_then(|w| arf_invariant(&braid_closure(&w)?));
+        homfly_polynomial(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).and_then(|w| homfly_polynomial(&braid_closure(&w)?));
+        braid_index_lower_bound(n = 2, a = 1, b = 1, c = 1) => words(n, a, b, c).and_then(|w| braid_index_lower_bound(&braid_closure(&w)?));
     }
 }
 
