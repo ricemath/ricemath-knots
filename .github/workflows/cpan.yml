@@ -10,6 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install test dependency
         run: cpanm --notest Test2::V0
       - name: Build and test standalone distribution
@@ -62,7 +67,7 @@ jobs:
           test -n "$archive"
           archive_version="$(basename "$archive" .tar.gz)"
           archive_version="${archive_version#Math-RiceMath-Knots-}"
-          test "$tag_version" = "$archive_version"
+          test "${tag_version#v}" = "${archive_version#v}"
           release_url="https://fastapi.metacpan.org/v1/release/Math-RiceMath-Knots-${archive_version}"
           status="$(curl --silent --output /dev/null --write-out '%{http_code}' "$release_url")"
           if [ "$status" = 200 ]; then
@@ -74,6 +79,12 @@ jobs:
             echo "Unexpected MetaCPAN status: $status" >&2
             exit 1
           fi
+      - name: Install cpanm
+        if: steps.release.outputs.exists == 'false'
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install CPAN uploader
         if: steps.release.outputs.exists == 'false'
         run: cpanm --notest CPAN::Uploader
