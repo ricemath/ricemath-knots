@@ -223,12 +223,12 @@ fn a_diagram_function_of_a_pd_code_only_does_not_panic() {
 }
 
 #[test]
+fn empty_lists_and_lists_of_a_wrong_length_give_an_error_or_a_value() {
     let word = BraidWord::new(3, &[1, -2, 1]).unwrap();
     for len in [0_usize, 1, 2, 8, 9, 10, 100] {
         run("burau_matrix", &[len as i128], || {
             let mut out = vec![LaurentPoly::zero(); len];
             burau_matrix(&word, &mut out)
-        });
         });
     }
     for len in [0usize, 1, 2, 3, 4, 5, 64, 65, 200] {
