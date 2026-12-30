@@ -106,6 +106,10 @@ step "repository basics: files, one version, workflows, links, words, package (s
 python3 -I tools/check_basics.py --self-test
 python3 -I tools/check_basics.py
 
+step "user pages: functions and plain words (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "workflow lines: no unquoted colon-space in run/name and no uses+run/shell (standard-library check)"
 python3 -I tools/check_workflow_lines.py --self-test
 python3 -I tools/check_workflow_lines.py .github/workflows
