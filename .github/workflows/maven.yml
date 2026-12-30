@@ -97,10 +97,12 @@ jobs:
           pom=$(sed -n 's|^  <version>\(.*\)</version>$|\1|p' java/pom.xml | head -n 1)
           test "$version" = "$pom"
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then test "${GITHUB_REF_NAME#v}" = "$version"; fi
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build the jar, the source jar and the javadoc jar
         run: |
-          export JAVA_HOME="$JAVA_HOME_25_X64"
-          export PATH="$JAVA_HOME/bin:$PATH"
           mvn -B -f java/pom.xml package
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -116,15 +118,10 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
-            java_home: JAVA_HOME_25_X64
           - os: ubuntu-24.04-arm
-            java_home: JAVA_HOME_25_arm64
           - os: macos-15-intel
-            java_home: JAVA_HOME_25_X64
           - os: macos-15
-            java_home: JAVA_HOME_25_arm64
           - os: windows-2025
-            java_home: JAVA_HOME_25_X64
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -135,11 +132,13 @@ jobs:
         with:
           name: maven-jar
           path: jar
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Run the Java replay from the jar, with no library property and no library path
         run: |
-          home="${{ matrix.java_home }}"
-          export JAVA_HOME="${!home}"
-          test -n "$JAVA_HOME" || { echo "ERROR: $home is not set on this runner" >&2; exit 1; }
+          test -n "$JAVA_HOME"
           export PATH="$JAVA_HOME/bin:$PATH"
           unset RICEMATH_KNOTS_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
           sep=:
@@ -196,11 +195,14 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/src/main/resources
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        if: steps.central.outputs.skip == 'false'
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Sign and publish
         if: steps.central.outputs.skip == 'false'
         run: |
-          export JAVA_HOME="$JAVA_HOME_25_X64"
-          export PATH="$JAVA_HOME/bin:$PATH"
           printf '%s' "$MAVEN_GPG_PRIVATE_KEY" | gpg --batch --import
           mkdir -p "$HOME/.m2"
           cat > "$HOME/.m2/settings.xml" <<'XML'
