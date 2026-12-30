@@ -1,0 +1,1 @@
+- User pages: tools/check_pages.py is now a gate step; left-over build files (r/src/*.o, r/gate.log) stay ignored and untracked.
