@@ -583,10 +583,8 @@ impl LaurentPoly {
                 .and_then(|v| v.checked_add(i128::from(*c)))
                 .ok_or_else(overflow)?;
         }
-        let mut factor = 1_i128;
-        for _ in 0..self.low.unsigned_abs() {
-            factor = factor.checked_mul(t).ok_or_else(overflow)?;
-        }
+        // Power by squaring: a large exponent with t = 0, 1 or -1 must not loop for billions of steps.
+        let factor = t.checked_pow(self.low.unsigned_abs()).ok_or_else(overflow)?;
         // t = 1 or -1 when low < 0: t^low = t^|low|.
         acc.checked_mul(factor).ok_or_else(overflow)
     }
