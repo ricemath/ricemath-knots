@@ -102,6 +102,10 @@ step "action pins: no known-bad publish pin, every uses: line has a full commit 
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "repository basics: files, one version, workflows, links, words, package (standard-library check)"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+
 step "workflow lines: no unquoted colon-space in run/name and no uses+run/shell (standard-library check)"
 python3 -I tools/check_workflow_lines.py --self-test
 python3 -I tools/check_workflow_lines.py .github/workflows
@@ -414,6 +418,19 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_knots_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "C library: parts list and pkg-config file of the C archive"
+SBOM_DIR=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-knots-capi "$SBOM_DIR/capi.cdx.json"
+test -s "$SBOM_DIR/capi.cdx.json"
+PKG_DIR="$SBOM_DIR/pkg"
+mkdir -p "$PKG_DIR/include" "$PKG_DIR/lib"
+cp capi/include/ricemath_knots.h "$PKG_DIR/include/"
+cp target/release/libricemath_knots_capi.so "$PKG_DIR/lib/"
+python3 -I tools/c_pkg_config.py "$PKG_DIR" ricemath_knots_capi
+PKG_FLAGS=$(PKG_CONFIG_PATH="$PKG_DIR/lib/pkgconfig" pkg-config --cflags --libs ricemath_knots_capi)
+# shellcheck disable=SC2086
+cc -std=c99 capi/examples/example.c $PKG_FLAGS -lm -o "$PKG_DIR/example"
+LD_LIBRARY_PATH="$PKG_DIR/lib" "$PKG_DIR/example" >/dev/null
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-knots-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_knots_capi.a
