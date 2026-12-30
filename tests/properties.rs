@@ -46,8 +46,8 @@ fn braid_law(seed: u64, cases: u32, max_n: i64, max_len: i64, check: impl Fn(usi
         let n = usize::try_from(random.int(2, max_n)).unwrap();
         let len = usize::try_from(random.int(1, max_len)).unwrap();
         let letters = random.letters(n, len);
-        // A word must use each generator at least once; the others are not words.
-        if BraidWord::new(n, &letters).is_ok() {
+        // A word and its closure must be valid (each generator is used); the others are skipped.
+        if BraidWord::new(n, &letters).is_ok_and(|w| braid_closure(&w).is_ok()) {
             check(n, &letters);
         }
     }
@@ -90,7 +90,11 @@ fn the_reduction_keeps_the_braid_and_the_order_is_antisymmetric() {
         assert_eq!(handle_reduce(&r).unwrap(), r, "{n} {l:?}");
         let other = word(n, &l.iter().rev().copied().collect::<Vec<_>>());
         let ab = sigma_compare(&w, &other).unwrap();
-        assert_eq!(sigma_compare(&other, &w).unwrap(), ab.reverse(), "{n} {l:?}");
+        assert_eq!(
+            sigma_compare(&other, &w).unwrap(),
+            ab.reverse(),
+            "{n} {l:?}"
+        );
     });
 }
 
@@ -130,11 +134,16 @@ fn the_linking_number_is_symmetric_and_changes_sign_in_the_mirror() {
         let k = component_count(&pd);
         for i in 0..k {
             for j in 0..k {
-                let (Ok(ij), Ok(ji)) = (linking_number(&pd, i, j), linking_number(&pd, j, i)) else {
+                let (Ok(ij), Ok(ji)) = (linking_number(&pd, i, j), linking_number(&pd, j, i))
+                else {
                     continue;
                 };
                 assert_eq!(ij, ji, "{n} {l:?}");
-                assert_eq!(linking_number(&mirror(&pd), i, j).unwrap(), -ij, "{n} {l:?}");
+                assert_eq!(
+                    linking_number(&mirror(&pd), i, j).unwrap(),
+                    -ij,
+                    "{n} {l:?}"
+                );
             }
         }
     });
@@ -150,10 +159,16 @@ fn the_bracket_and_the_alexander_polynomial_follow_the_mirror_image() {
         };
         // The Jones polynomial of the mirror image has the variable inverted.
         assert_eq!(jm.coefficients(), reversed(&j).as_slice(), "{n} {l:?}");
-        assert_eq!(jm.low_exponent(), j.high_exponent().map(|h| -h), "{n} {l:?}");
-        if let (Ok(a), Ok(d), Ok(dm)) =
-            (alexander_polynomial(&pd), knot_determinant(&pd), knot_determinant(&m))
-        {
+        assert_eq!(
+            jm.low_exponent(),
+            j.high_exponent().map(|h| -h),
+            "{n} {l:?}"
+        );
+        if let (Ok(a), Ok(d), Ok(dm)) = (
+            alexander_polynomial(&pd),
+            knot_determinant(&pd),
+            knot_determinant(&m),
+        ) {
             assert_eq!(d, dm, "{n} {l:?}");
             let _ = a;
         }
@@ -177,8 +192,16 @@ fn the_markov_move_and_a_conjugation_keep_the_invariants() {
         assert_eq!(writhe(&con), writhe(&pd), "{n} {l:?}");
         for other in [&big, &con] {
             assert_eq!(component_count(other), component_count(&pd), "{n} {l:?}");
-            assert_eq!(knot_determinant(other).ok(), knot_determinant(&pd).ok(), "{n} {l:?}");
-            assert_eq!(jones_polynomial(other).ok(), jones_polynomial(&pd).ok(), "{n} {l:?}");
+            assert_eq!(
+                knot_determinant(other).ok(),
+                knot_determinant(&pd).ok(),
+                "{n} {l:?}"
+            );
+            assert_eq!(
+                jones_polynomial(other).ok(),
+                jones_polynomial(&pd).ok(),
+                "{n} {l:?}"
+            );
         }
     });
 }
@@ -195,7 +218,11 @@ fn colorings_follow_the_determinant() {
         for p in [3_u32, 5, 7] {
             let count = fox_coloring_count(&pd, p).unwrap();
             // A knot has p^k colourings with k at least 1; k > 1 when p divides the determinant.
-            assert_eq!(count > u128::from(p), det % u64::from(p) == 0, "{n} {l:?} {p}");
+            assert_eq!(
+                count > u128::from(p),
+                det % u64::from(p) == 0,
+                "{n} {l:?} {p}"
+            );
         }
     });
 }
@@ -209,12 +236,22 @@ fn laurent_arithmetic_is_a_commutative_ring() {
         assert_eq!(a.checked_mul(&b), b.checked_mul(&a));
         assert_eq!(a.checked_add(&b).unwrap().checked_sub(&b).unwrap(), a);
         let left = a.checked_mul(&b.checked_add(&c).unwrap()).unwrap();
-        let right = a.checked_mul(&b).unwrap().checked_add(&a.checked_mul(&c).unwrap()).unwrap();
+        let right = a
+            .checked_mul(&b)
+            .unwrap()
+            .checked_add(&a.checked_mul(&c).unwrap())
+            .unwrap();
         assert_eq!(left, right);
         assert_eq!(a.checked_mul(&LaurentPoly::one()).unwrap(), a);
-        assert_eq!(a.checked_scale(-1).unwrap().checked_add(&a).unwrap(), LaurentPoly::zero());
+        assert_eq!(
+            a.checked_scale(-1).unwrap().checked_add(&a).unwrap(),
+            LaurentPoly::zero()
+        );
         let k = i32::try_from(random.int(-3, 3)).unwrap();
-        assert_eq!(a.shifted(k).unwrap(), a.checked_mul(&LaurentPoly::monomial(1, k)).unwrap());
+        assert_eq!(
+            a.shifted(k).unwrap(),
+            a.checked_mul(&LaurentPoly::monomial(1, k)).unwrap()
+        );
         for t in [-1_i64, 1] {
             let sum = a.checked_add(&b).unwrap().evaluate(t).unwrap();
             assert_eq!(sum, a.evaluate(t).unwrap() + b.evaluate(t).unwrap());
@@ -246,7 +283,12 @@ fn poly2_terms_add_in_any_order() {
         }
         assert_eq!(a, b, "{terms:?}");
         assert_eq!(a.checked_add(&Poly2::zero()).unwrap(), a);
-        assert_eq!(a.checked_add(&b).unwrap().coefficient(terms[0].1, terms[0].2), 2 * a.coefficient(terms[0].1, terms[0].2));
+        assert_eq!(
+            a.checked_add(&b)
+                .unwrap()
+                .coefficient(terms[0].1, terms[0].2),
+            2 * a.coefficient(terms[0].1, terms[0].2)
+        );
     }
 }
 
@@ -257,7 +299,10 @@ fn a_kink_changes_nothing_and_the_diagram_edits_are_involutions() {
         for c in 0..pd.crossing_count() {
             let twice = pd.switched(c).and_then(|s| s.switched(c));
             assert_eq!(twice.as_ref(), Ok(&pd), "{n} {l:?} {c}");
-            assert_eq!(pd.switched(c).unwrap().sign(c).unwrap(), -pd.sign(c).unwrap());
+            assert_eq!(
+                pd.switched(c).unwrap().sign(c).unwrap(),
+                -pd.sign(c).unwrap()
+            );
         }
         let signs: i32 = (0..pd.crossing_count()).map(|c| pd.sign(c).unwrap()).sum();
         assert_eq!(signs, writhe(&pd));

@@ -46,7 +46,9 @@ fn modulus(x: i128) -> u32 {
 /// Runs the call; a panic gives the name of the function.
 fn run<R, E>(name: &str, a: &[i128], call: impl FnOnce() -> Result<R, E>) {
     let result = catch_unwind(AssertUnwindSafe(call));
-    result.unwrap_or_else(|_| panic!("panic in {name}{a:?}")).ok();
+    result
+        .unwrap_or_else(|_| panic!("panic in {name}{a:?}"))
+        .ok();
 }
 
 /// Puts each special value in each argument, alone and in two arguments at the same time.
@@ -189,35 +191,62 @@ fn a_diagram_function_of_a_pd_code_only_does_not_panic() {
     for pd in [PdCode::unknot(), PdCode::default(), trefoil(), hopf()] {
         run("pd functions", &[], || {
             Ok::<_, Error>((
-                component_count(&pd), writhe(&pd), mirror(&pd), seifert_circle_count(&pd),
-                is_alternating(&pd), kink_count(&pd), is_tricolorable(&pd),
-                all_a_state_circles(&pd), all_b_state_circles(&pd),
-                is_plus_adequate(&pd), is_minus_adequate(&pd),
-                pd.crossings().to_vec(), pd.crossing_count(), pd.edge_count(), pd.component_count(),
-                kauffman_bracket(&pd), jones_polynomial(&pd), alexander_polynomial(&pd),
-                conway_polynomial(&pd), knot_determinant(&pd), arf_invariant(&pd),
-                homfly_polynomial(&pd), braid_index_lower_bound(&pd), remove_kinks(&pd),
-                LaurentPoly::one(), Poly2::one(),
+                component_count(&pd),
+                writhe(&pd),
+                mirror(&pd),
+                seifert_circle_count(&pd),
+                is_alternating(&pd),
+                kink_count(&pd),
+                is_tricolorable(&pd),
+                all_a_state_circles(&pd),
+                all_b_state_circles(&pd),
+                is_plus_adequate(&pd),
+                is_minus_adequate(&pd),
+                pd.crossings().to_vec(),
+                pd.crossing_count(),
+                pd.edge_count(),
+                pd.component_count(),
+                kauffman_bracket(&pd),
+                jones_polynomial(&pd),
+                alexander_polynomial(&pd),
+                conway_polynomial(&pd),
+                knot_determinant(&pd),
+                arf_invariant(&pd),
+                homfly_polynomial(&pd),
+                braid_index_lower_bound(&pd),
+                remove_kinks(&pd),
+                LaurentPoly::one(),
+                Poly2::one(),
             ))
         });
     }
 }
 
 #[test]
-fn empty_lists_and_lists_of_a_wrong_length_give_an_error_or_a_value() {
     let word = BraidWord::new(3, &[1, -2, 1]).unwrap();
-    for len in [0, 1, 2, 8, 9, 10, 100] {
-        run("burau_matrix", &[len], || {
-            let mut out = vec![LaurentPoly::zero(); len as usize];
+    for len in [0_usize, 1, 2, 8, 9, 10, 100] {
+        run("burau_matrix", &[len as i128], || {
+            let mut out = vec![LaurentPoly::zero(); len];
             burau_matrix(&word, &mut out)
+        });
         });
     }
     for len in [0usize, 1, 2, 3, 4, 5, 64, 65, 200] {
-        run("BraidWord::new", &[len as i128], || BraidWord::new(3, &vec![1i8; len]));
-        run("BraidWord::new", &[len as i128], || BraidWord::new(len, &[1]));
-        run("PdCode::new", &[len as i128], || PdCode::new(&vec![[1u8, 1, 2, 2]; len]));
-        run("PdCode::new", &[len as i128], || PdCode::new(&vec![[4u8, 2, 5, 1]; len]));
-        run("from_oriented", &[len as i128], || PdCode::from_oriented(&vec![Roles::default(); len]));
+        run("BraidWord::new", &[len as i128], || {
+            BraidWord::new(3, &vec![1i8; len])
+        });
+        run("BraidWord::new", &[len as i128], || {
+            BraidWord::new(len, &[1])
+        });
+        run("PdCode::new", &[len as i128], || {
+            PdCode::new(&vec![[1u8, 1, 2, 2]; len])
+        });
+        run("PdCode::new", &[len as i128], || {
+            PdCode::new(&vec![[4u8, 2, 5, 1]; len])
+        });
+        run("from_oriented", &[len as i128], || {
+            PdCode::from_oriented(&vec![Roles::default(); len])
+        });
         run("from_coefficients", &[len as i128], || {
             LaurentPoly::from_coefficients(0, &vec![1i64; len * 2])
         });

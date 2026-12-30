@@ -584,7 +584,9 @@ impl LaurentPoly {
                 .ok_or_else(overflow)?;
         }
         // Power by squaring: a large exponent with t = 0, 1 or -1 must not loop for billions of steps.
-        let factor = t.checked_pow(self.low.unsigned_abs()).ok_or_else(overflow)?;
+        let factor = t
+            .checked_pow(self.low.unsigned_abs())
+            .ok_or_else(overflow)?;
         // t = 1 or -1 when low < 0: t^low = t^|low|.
         acc.checked_mul(factor).ok_or_else(overflow)
     }

@@ -59,7 +59,13 @@ fn poly(low: i32, c: &[i64]) -> LaurentPoly {
 }
 
 fn role(a: u8, b: u8, c: u8, d: u8, positive: bool) -> Roles {
-    Roles { under_in: a, under_out: b, over_in: c, over_out: d, positive }
+    Roles {
+        under_in: a,
+        under_out: b,
+        over_in: c,
+        over_out: d,
+        positive,
+    }
 }
 
 fn diagram_calls() -> Vec<(&'static str, String)> {
@@ -318,10 +324,7 @@ fn the_plain_calls_and_their_bits_are_unchanged() {
 
 #[test]
 fn a_changed_or_absent_call_is_named() {
-    assert_eq!(
-        changes("f(1)\t2\n", "f(1)\t2\ng(1)\t3\n"),
-        [""; 0]
-    );
+    assert_eq!(changes("f(1)\t2\n", "f(1)\t2\ng(1)\t3\n"), [""; 0]);
     for new in ["f(1)\t3\n", ""] {
         assert!(changes("f(1)\t2\n", new)[0].starts_with("f(1): was 2"));
     }
