@@ -16,8 +16,8 @@ def judge(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
 
 def run_probe() -> tuple[bool, bool]:
     """Run the probe in a fresh process and return its two values."""
-    done = subprocess.run(  # noqa: S603
-        [sys.executable, str(PROBE)], capture_output=True, text=True, check=True, timeout=60
+    done = subprocess.run(
+        ["/usr/bin/env", sys.executable, str(PROBE)], capture_output=True, text=True, check=True, timeout=60
     )
     before, after = (word == "True" for word in done.stdout.split())
     return before, after

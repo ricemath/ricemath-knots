@@ -1,5 +1,6 @@
 """Print the state of the GIL before and after the import of the package, one fresh process."""
 
+import importlib
 import sys
 
 
@@ -12,7 +13,7 @@ def state() -> bool:
 def main() -> None:
     """Print the two states as `before after`."""
     before = state()
-    import pyrmathknots  # noqa: F401, PLC0415
+    importlib.import_module("pyrmathknots")
 
     print(before, state())
 
