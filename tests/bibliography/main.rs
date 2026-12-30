@@ -217,7 +217,7 @@ fn written_file_that_differs_fails() {
                 r,
                 "src/a.rs",
                 "/// Docs of foo.\n///\n/// # References\n///\n/// - hand edit\npub fn foo() {}\n\n/// Docs of bar.\n#[must_use]\npub fn bar() -> u8 {\n    1\n}\n",
-            )
+            );
         },
         "src/a.rs: differs from the generated text",
     );
