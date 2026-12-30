@@ -1,0 +1,1 @@
+- Release workflows run to their end: `cpan.yml` installs `cpanm` and sets PERL5LIB, compares the tag and the tarball with the v taken from both, `maven.yml` uses setup-java, `c-release.yml` installs pytest, `release.yml` fetches the crates of each Cargo.lock. Other workflows (npm, wheels, nuget) were read: no further fault found. New test: tests/workflows_run_to_end.rs.
