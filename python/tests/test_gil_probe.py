@@ -1,11 +1,14 @@
 """The import of the package does not turn the GIL on again."""
 
-import subprocess
 import sys
 import sysconfig
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from pathlib import Path
 
-PROBE = Path(__file__).with_name("gil_probe.py")
+sys.path.insert(0, str(Path(__file__).parent))
+
+from gil_probe import probe
 
 
 def judge(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
@@ -15,12 +18,9 @@ def judge(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
 
 
 def run_probe() -> tuple[bool, bool]:
-    """Run the probe in a fresh process and return its two values."""
-    done = subprocess.run(
-        ["/usr/bin/env", sys.executable, str(PROBE)], capture_output=True, text=True, check=True, timeout=60
-    )
-    before, after = (word == "True" for word in done.stdout.split())
-    return before, after
+    """Run the probe in a fresh spawned process and return its two values."""
+    with ProcessPoolExecutor(max_workers=1, mp_context=get_context("spawn")) as pool:
+        return pool.submit(probe).result(timeout=60)
 
 
 def test_gil_state_is_kept_by_the_import() -> None:

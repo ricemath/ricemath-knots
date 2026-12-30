@@ -10,12 +10,16 @@ def state() -> bool:
     return True if check is None else bool(check())
 
 
-def main() -> None:
-    """Print the two states as `before after`."""
+def probe() -> tuple[bool, bool]:
+    """Return the two states, before and after the import of the package."""
     before = state()
     importlib.import_module("pyrmathknots")
+    return before, state()
 
-    print(before, state())
+
+def main() -> None:
+    """Print the two states as `before after`."""
+    print(*probe())
 
 
 if __name__ == "__main__":
