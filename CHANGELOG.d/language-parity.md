@@ -1,0 +1,1 @@
+- Language parity: tools/check_language_functions.py compares each language folder with the C header, and the header with the exports of the C library; docs/language-coverage.md has the exceptions, tools/language_gaps.txt the functions not written yet.
