@@ -16,7 +16,7 @@ _TOKEN = re.compile(
     r"0[xob][0-9a-fA-F_]+(?:[a-zA-Z][a-zA-Z0-9_]*)?"
     r"|[0-9][0-9_]*(?:\.(?![.a-zA-Z_])[0-9_]*)?"
     r"(?:[eE][+-]?[0-9][0-9_]*)?(?:[a-zA-Z][a-zA-Z0-9_]*)?"
-    r"|[^\W\d]\w*|[^\s]"
+    r"|\.\.=?|[^\W\d]\w*|[^\s]"
 )
 _MARK = re.compile(r"(cited|exact-ok)(-begin|-end)?\s*:(.*)\Z")
 _END = re.compile(r"(cited|exact-ok)-end\s*\Z")
@@ -189,6 +189,9 @@ def failing_cases() -> tuple[str, ...]:
         "0.1; /* cited: fake */",
         "0.1; // cited-begin:",
         "0.1; // exact-ok-begin:",
+        "1..0.1",
+        "..1e-7",
+        "1..=0.1",
     )
 
 
