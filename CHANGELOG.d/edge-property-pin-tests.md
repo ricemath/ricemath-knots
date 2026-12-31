@@ -1,0 +1,3 @@
+- Tests: tests/plain_api.rs pins the plain calls (tests/pins/plain_api.tsv), tests/edge_inputs.rs sweeps whole-number edge inputs, tests/properties.rs checks exact laws with a fixed seed, tests/api_names.rs checks that each plain function is listed (docs/validation-gaps.tsv holds the reasons).
+- Fixed: `LaurentPoly::evaluate` looped up to 2^31 times for a large exponent with t = 0, 1 or -1; it now uses a checked power.
+- Fixed: `LaurentPoly::high_exponent` overflowed (a panic in debug builds) for a lowest exponent of `i32::MAX`; it now gives the value.

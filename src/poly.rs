@@ -267,7 +267,7 @@ impl LaurentPoly {
     #[must_use]
     pub fn high_exponent(&self) -> Option<i32> {
         let span = i32::try_from(self.len).ok()?;
-        (self.len > 0).then(|| self.low + span - 1)
+        (self.len > 0).then(|| self.low + (span - 1))
     }
 
     /// The coefficients from the lowest to the highest exponent (empty for zero).
@@ -583,10 +583,10 @@ impl LaurentPoly {
                 .and_then(|v| v.checked_add(i128::from(*c)))
                 .ok_or_else(overflow)?;
         }
-        let mut factor = 1_i128;
-        for _ in 0..self.low.unsigned_abs() {
-            factor = factor.checked_mul(t).ok_or_else(overflow)?;
-        }
+        // Power by squaring: a large exponent with t = 0, 1 or -1 must not loop for billions of steps.
+        let factor = t
+            .checked_pow(self.low.unsigned_abs())
+            .ok_or_else(overflow)?;
         // t = 1 or -1 when low < 0: t^low = t^|low|.
         acc.checked_mul(factor).ok_or_else(overflow)
     }
