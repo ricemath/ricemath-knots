@@ -133,8 +133,11 @@ fn generated_forms_use_plain_function_documentation() {
     // Given generated forms, when docs are checked, then only the handwritten function needs sections.
     let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("generated-forms-docs");
     std::fs::create_dir_all(root.join("src/generated")).unwrap();
-    std::fs::write(root.join("src/plain.rs"), format!("{FULL}pub fn plain() {{}}\n"))
-        .unwrap();
+    std::fs::write(
+        root.join("src/plain.rs"),
+        format!("{FULL}pub fn plain() {{}}\n"),
+    )
+    .unwrap();
     std::fs::write(
         root.join("src/generated/plain.rs"),
         "pub fn plain_f32() {}\npub fn plain_ratio() {}\n",
@@ -143,7 +146,11 @@ fn generated_forms_use_plain_function_documentation() {
     let Some(out) = check(&root) else {
         return;
     };
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]

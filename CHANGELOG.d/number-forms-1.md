@@ -1,0 +1,2 @@
+- Record number-form coverage for all 31 functions in the eight knot and braid modules; these exact discrete APIs have no real-number forms.
+- Exclude generated number forms from the rustdoc section checker while retaining full checks for handwritten forms.
