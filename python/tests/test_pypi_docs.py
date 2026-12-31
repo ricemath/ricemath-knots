@@ -96,7 +96,9 @@ def test_python_blocks_run(name: str, tmp_path: Path) -> None:
 def test_worked_examples_match_printed_results(tmp_path: Path) -> None:
     """Given worked Python blocks, when run, then each printed result matches its page."""
     page = text_of("docs/pages/examples.md")
-    pairs = re.findall(r"^```python\n(.*?)^```\n\s*```text\n(.*?)^```", page, re.DOTALL | re.MULTILINE)
+    pairs = re.findall(
+        r"^```python\n(.*?)^```\n\s*```text\n(.*?)^```", page, re.DOTALL | re.MULTILINE
+    )
     verify(len(pairs) >= 3, "worked examples need at least three Python blocks and outputs")
     for index, (block, expected) in enumerate(pairs):
         script = tmp_path / f"worked{index}.py"
