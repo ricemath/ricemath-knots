@@ -24,7 +24,12 @@ const resource = 'from importlib.resources import files; import sys; ' +
 const expected = readFileSync(resolve(root, 'docs/assistant/functions.json'), 'utf8');
 assert.equal(python('python3', ['-c', resource]), expected);
 const installed = { ...process.env };
+const wheelPython = resolve(root, 'target/wheel-venv/bin/python');
 delete installed.PYTHONPATH;
 delete installed.RICEMATH_KNOTS_LIB;
-assert.equal(python(resolve(root, 'target/wheel-venv/bin/python'), ['-I', '-c', resource], installed), expected);
+assert.equal(python(wheelPython, ['-I', '-c', resource], installed), expected);
+for (const mode of ['--self-test', '']) {
+  assert.match(python(wheelPython, ['-I', 'tools/check_assistant.py', 'pyrmathknots', ...mode ? [mode] : []], installed),
+    /assistant: good, 31 functions, \d+ questions/);
+}
 console.log('assistant: source and installed wheel resources match; examples, search and rejection checks pass');
