@@ -1,0 +1,1 @@
+- Excel XLL add-in: new `KNOTS.VERSION` function returns the core version text (rm_knots_version); the version row leaves the language gap list.
