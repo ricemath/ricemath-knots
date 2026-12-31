@@ -738,9 +738,14 @@ test('Given Ada lint moved to the lint script, when the gate is inspected, then 
   const lint = readFileSync('tools/lint.sh', 'utf8');
   assert.ok(lint.includes('gnatformat --check --no-project ada/src/*.ad? ada/tests/*.adb'));
   assert.ok(lint.includes('gnatcheck -P ada/ricemath_knots.gpr -U'));
-  assert.ok(!lint.includes('SKIPPED: gnatcheck'));
+  assert.doesNotMatch(lint, /echo.*SKIP/);
   assert.ok(block.includes('missing_tool gnatprove\n  exit 1'));
   for (const tool of ['AUnit', 'gprbuild']) assert.ok(!block.includes(['SKIP' + 'PED', tool].join(': ')));
+});
+test('Given no gnatprove, when the Ada proof step runs, then it fails and names gnatprove', () => {
+  const run = runAda('command() { [ "$2" != gnatprove ]; }; gprbuild() { return 0; }');
+  assert.equal(run.status, 1, run.stderr);
+  assert.match(run.stderr, /MISSING TOOL: gnatprove/);
 });
 test('Given a failed Ada build, when the gate runs, then it fails', () => {
   const run = runAda('command() { return 0; }; gprbuild() { return 42; }');
