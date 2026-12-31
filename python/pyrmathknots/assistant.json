@@ -1,0 +1,3926 @@
+{
+ "library": "pyrmathknots",
+ "groups": [
+  {
+   "id": "braids",
+   "title": "Braid words and comparisons"
+  },
+  {
+   "id": "colorings",
+   "title": "Arc colourings"
+  },
+  {
+   "id": "diagrams",
+   "title": "Diagram facts and changes"
+  },
+  {
+   "id": "polynomials",
+   "title": "Polynomial invariants and knot numbers"
+  }
+ ],
+ "functions": [
+  {
+   "function": "alexander_polynomial",
+   "summary": "Knot formula in t that stays the same when the string moves without a cut",
+   "other_names": [
+    "Alexander invariant",
+    "symmetric knot polynomial",
+    "KNOTS.ALEXANDER_POLYNOMIAL"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code of a knot (one loop), with 0 to 20 crossings."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Symmetric Laurent polynomial in t, value 1 at t=1; low and coeffs in ascending powers."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": {
+     "low": -1,
+     "coeffs": [
+      1,
+      -1,
+      1
+     ]
+    }
+   },
+   "source": "alexander1928"
+  },
+  {
+   "function": "all_a_state_circles",
+   "summary": "Number of circles after every crossing is smoothed the A way",
+   "other_names": [
+    "all A smoothing loops",
+    "A state circle count",
+    "KNOTS.ALL_A_STATE_CIRCLES"
+   ],
+   "group": "diagrams",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code (0 to 64 crossings)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Circle count of the all-A state; the empty diagram gives 1."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": 2
+   },
+   "source": "definition"
+  },
+  {
+   "function": "all_b_state_circles",
+   "summary": "Number of circles after every crossing is smoothed the B way",
+   "other_names": [
+    "all B smoothing loops",
+    "B state circle count",
+    "KNOTS.ALL_B_STATE_CIRCLES"
+   ],
+   "group": "diagrams",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code (0 to 64 crossings)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Circle count of the all-B state; the empty diagram gives 1."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": 3
+   },
+   "source": "definition"
+  },
+  {
+   "function": "arf_invariant",
+   "summary": "Zero or one from the squared-term coefficient of the knot formula in z",
+   "other_names": [
+    "Arf knot invariant",
+    "Conway quadratic coefficient parity",
+    "KNOTS.ARF_INVARIANT"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code of a knot (one loop), with 0 to 20 crossings."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Coefficient of z squared in the Conway polynomial, reduced modulo 2."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": 1
+   },
+   "source": "robertello1965"
+  },
+  {
+   "function": "braid_closure",
+   "summary": "Closed-loop diagram formed by joining the top and bottom ends of a braid",
+   "other_names": [
+    "close braid ends",
+    "braid to knot diagram",
+    "KNOTS.BRAID_CLOSURE"
+   ],
+   "group": "braids",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "BraidWord fields: strands (2..16), letters (at most 64 signed generator indices)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "PD code of the closure, with crossings and crossing signs."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "b": {
+      "strands": 2,
+      "letters": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    "result": {
+     "crossings": [
+      [
+       4,
+       2,
+       5,
+       1
+      ],
+      [
+       2,
+       6,
+       3,
+       5
+      ],
+      [
+       6,
+       4,
+       1,
+       3
+      ]
+     ],
+     "signs": [
+      1,
+      1,
+      1
+     ]
+    }
+   },
+   "source": "artin1925"
+  },
+  {
+   "function": "braid_index_lower_bound",
+   "summary": "Lower bound on the number of strands needed to close a braid into this knot or link",
+   "other_names": [
+    "minimum braid strands bound",
+    "Morton Franks Williams bound",
+    "KNOTS.BRAID_INDEX_LOWER_BOUND"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code with 0 to 20 crossings."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Lower bound, not necessarily the exact braid index; at least 1."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": 2
+   },
+   "source": "franks1987"
+  },
+  {
+   "function": "braids_equal",
+   "summary": "Whether two different words describe the same braid",
+   "other_names": [
+    "braid word equality",
+    "equivalent braids",
+    "KNOTS.BRAIDS_EQUAL"
+   ],
+   "group": "braids",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "BraidWord fields: strands (2..16), letters (at most 64 signed generator indices)."
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "BraidWord fields: strands (2..16), letters (at most 64 signed generator indices)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "True when both words represent the same braid."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "a": {
+      "strands": 3,
+      "letters": [
+       1,
+       2,
+       1
+      ]
+     },
+     "b": {
+      "strands": 3,
+      "letters": [
+       2,
+       1,
+       2
+      ]
+     }
+    },
+    "result": true
+   },
+   "source": "dehornoy1997"
+  },
+  {
+   "function": "burau_matrix",
+   "summary": "Table of Laurent polynomials describing a braid, written row by row into a buffer",
+   "other_names": [
+    "unreduced Burau representation",
+    "braid polynomial matrix",
+    "KNOTS.BURAU_MATRIX"
+   ],
+   "group": "braids",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "BraidWord fields: strands (2..16), letters (at most 64 signed generator indices)."
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "Mutable output list with at least strands squared LaurentPoly entries; filled row by row."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of matrix entries written to out; out holds strands squared Laurent polynomials."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "b": {
+      "strands": 2,
+      "letters": [
+       1
+      ]
+     },
+     "out": [
+      {
+       "low": 0,
+       "coeffs": []
+      },
+      {
+       "low": 0,
+       "coeffs": []
+      },
+      {
+       "low": 0,
+       "coeffs": []
+      },
+      {
+       "low": 0,
+       "coeffs": []
+      }
+     ]
+    },
+    "result": 4
+   },
+   "source": "burau1935"
+  },
+  {
+   "function": "component_count",
+   "summary": "Number of separate loops in a knot or link drawing",
+   "other_names": [
+    "link component count",
+    "separate closed loops",
+    "KNOTS.COMPONENT_COUNT"
+   ],
+   "group": "diagrams",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code (a checked list of crossings, 0 to 64 crossings)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of components; the empty diagram is the unknot and gives 1."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": 1
+   },
+   "source": "definition"
+  },
+  {
+   "function": "conway_polynomial",
+   "summary": "Knot formula in z with exact whole coefficients, equivalent to the formula in t",
+   "other_names": [
+    "Conway knot invariant",
+    "Alexander polynomial in z",
+    "KNOTS.CONWAY_POLYNOMIAL"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code of a knot (one loop), with 0 to 20 crossings."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Polynomial in z=t^(1/2)-t^(-1/2); low and coeffs in ascending powers."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": {
+     "low": 0,
+     "coeffs": [
+      1,
+      0,
+      1
+     ]
+    }
+   },
+   "source": "conway1970"
+  },
+  {
+   "function": "exponent_sum",
+   "summary": "Number of positive braid letters minus the number of negative braid letters",
+   "other_names": [
+    "braid writhe",
+    "signed braid letter count",
+    "KNOTS.EXPONENT_SUM"
+   ],
+   "group": "braids",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "BraidWord fields: strands (2..16), letters (at most 64 signed generator indices)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Signed letter count between -64 and 64, equal to closure writhe."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "b": {
+      "strands": 2,
+      "letters": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    "result": 3
+   },
+   "source": "definition"
+  },
+  {
+   "function": "fox_coloring_count",
+   "summary": "Number of valid arc colourings modulo a prime, including single-colour assignments",
+   "other_names": [
+    "prime Fox colouring count",
+    "prime modular arc colors",
+    "KNOTS.FOX_COLORING_COUNT"
+   ],
+   "group": "colorings",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code (0 to 64 crossings). `p`: a prime from 2 to 65535."
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "Prime modulus from 2 to 65535."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of Fox p-colourings including monochromatic colourings; unknot gives p."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     },
+     "p": 3
+    },
+    "result": 9
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "fox_coloring_count_mod",
+   "summary": "Number of valid arc colourings modulo any integer from 2 to 65535",
+   "other_names": [
+    "composite modulus Fox colourings",
+    "arbitrary modulus coloring count",
+    "KNOTS.FOX_COLORING_COUNT_MOD"
+   ],
+   "group": "colorings",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code (0 to 64 crossings). `n`: a whole number from 2 to 65535."
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Integer modulus from 2 to 65535."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of Fox n-colourings including monochromatic colourings; unknot gives n."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     },
+     "n": 6
+    },
+    "result": 18
+   },
+   "source": "przytycki1998"
+  },
+  {
+   "function": "handle_reduce",
+   "summary": "Simpler braid word representing the same braid, found by removing handles",
+   "other_names": [
+    "Dehornoy handle reduction",
+    "simplify braid word",
+    "KNOTS.HANDLE_REDUCE"
+   ],
+   "group": "braids",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "BraidWord fields: strands (2..16), letters (at most 64 signed generator indices)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Equivalent braid word with the same strand count; not a shortest-word guarantee."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "b": {
+      "strands": 2,
+      "letters": [
+       1,
+       -1
+      ]
+     }
+    },
+    "result": {
+     "strands": 2,
+     "letters": []
+    }
+   },
+   "source": "dehornoy1997"
+  },
+  {
+   "function": "homfly_polynomial",
+   "summary": "Knot or link formula in two letters v and z with exact whole coefficients",
+   "other_names": [
+    "HOMFLY PT invariant",
+    "two variable skein polynomial",
+    "KNOTS.HOMFLY_POLYNOMIAL"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code with 0 to 20 crossings. It can be a link."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Poly2 coefficient grid: rows v=-32..31, columns z=-12..19; unknot gives 1."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": {
+     "coeffs": [
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       2,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       -1,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   },
+   "source": "freyd1985"
+  },
+  {
+   "function": "is_alternating",
+   "summary": "Whether each loop goes over then under at successive crossings in this drawing",
+   "other_names": [
+    "alternating diagram test",
+    "over under alternation",
+    "KNOTS.IS_ALTERNATING"
+   ],
+   "group": "diagrams",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code (0 to 64 crossings)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "True when the diagram alternates; the empty diagram gives true."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": true
+   },
+   "source": "definition"
+  },
+  {
+   "function": "is_fox_colorable",
+   "summary": "Whether arcs have a valid colouring with at least two colours modulo a chosen integer",
+   "other_names": [
+    "nontrivial Fox colouring",
+    "modular colorability test",
+    "KNOTS.IS_FOX_COLORABLE"
+   ],
+   "group": "colorings",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code (0 to 64 crossings). `n`: a whole number from 2 to 65535."
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Integer modulus from 2 to 65535."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "True when a Fox n-colouring uses at least two distinct colours."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     },
+     "n": 6
+    },
+    "result": true
+   },
+   "source": "przytycki1998"
+  },
+  {
+   "function": "is_minus_adequate",
+   "summary": "Whether the two arcs at each crossing lie on different all-B smoothed circles",
+   "other_names": [
+    "minus adequacy test",
+    "B adequate diagram",
+    "KNOTS.IS_MINUS_ADEQUATE"
+   ],
+   "group": "diagrams",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code (0 to 64 crossings)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "True when the all-B state has different circles on the two arcs of each crossing."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": true
+   },
+   "source": "thistlethwaite1988"
+  },
+  {
+   "function": "is_plus_adequate",
+   "summary": "Whether the two arcs at each crossing lie on different all-A smoothed circles",
+   "other_names": [
+    "plus adequacy test",
+    "A adequate diagram",
+    "KNOTS.IS_PLUS_ADEQUATE"
+   ],
+   "group": "diagrams",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code (0 to 64 crossings)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "True when the all-A state has different circles on the two arcs of each crossing."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": true
+   },
+   "source": "thistlethwaite1988"
+  },
+  {
+   "function": "is_tricolorable",
+   "summary": "Whether arcs admit a three-colour assignment using at least two distinct colours",
+   "other_names": [
+    "three color knot test",
+    "nontrivial tricolouring",
+    "KNOTS.IS_TRICOLORABLE"
+   ],
+   "group": "colorings",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code (0 to 64 crossings)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "True when a non-monochromatic Fox 3-colouring exists."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": true
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "is_trivial_braid",
+   "summary": "Whether a braid can be pulled into straight strands with no crossings",
+   "other_names": [
+    "braid identity test",
+    "untangle braid completely",
+    "KNOTS.IS_TRIVIAL_BRAID"
+   ],
+   "group": "braids",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "BraidWord fields: strands (2..16), letters (at most 64 signed generator indices)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "True when the word represents the identity braid."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "b": {
+      "strands": 2,
+      "letters": [
+       1,
+       -1
+      ]
+     }
+    },
+    "result": true
+   },
+   "source": "dehornoy1997"
+  },
+  {
+   "function": "jones_polynomial",
+   "summary": "Knot or link formula in the square root of t, useful for comparing mirror images",
+   "other_names": [
+    "Jones invariant",
+    "normalized bracket polynomial",
+    "KNOTS.JONES_POLYNOMIAL"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code with 0 to 24 crossings. It can be a link."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Laurent polynomial in s=t^(1/2); low and coeffs in ascending powers; unknot gives 1."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": {
+     "low": 2,
+     "coeffs": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      -1
+     ]
+    }
+   },
+   "source": "jones1985"
+  },
+  {
+   "function": "kauffman_bracket",
+   "summary": "Raw diagram formula from the weighted sum of every choice of crossing smoothings",
+   "other_names": [
+    "Kauffman state sum",
+    "bracket polynomial in A",
+    "KNOTS.KAUFFMAN_BRACKET"
+   ],
+   "group": "polynomials",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code with 0 to 24 crossings. It can be a link."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Laurent polynomial in A; low and coeffs in ascending powers; unknot gives 1."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": {
+     "low": -7,
+     "coeffs": [
+      1,
+      0,
+      0,
+      0,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1
+     ]
+    }
+   },
+   "source": "kauffman1987"
+  },
+  {
+   "function": "kink_count",
+   "summary": "Number of small single-crossing twists that can be removed from this drawing",
+   "other_names": [
+    "Reidemeister one twist count",
+    "removable kink count",
+    "KNOTS.KINK_COUNT"
+   ],
+   "group": "diagrams",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code (0 to 64 crossings)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of crossings that are Reidemeister-I kinks in the current diagram."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        2,
+        2,
+        1,
+        1
+       ]
+      ]
+     }
+    },
+    "result": 1
+   },
+   "source": "definition"
+  },
+  {
+   "function": "knot_determinant",
+   "summary": "Absolute value of the knot formula in t at minus one, a quick whole-number knot test",
+   "other_names": [
+    "knot determinant invariant",
+    "absolute Alexander value at minus one",
+    "KNOTS.KNOT_DETERMINANT"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code of a knot (one loop), with 0 to 20 crossings."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Absolute value of the Alexander polynomial at t=-1; unknot gives 1."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": 3
+   },
+   "source": "definition"
+  },
+  {
+   "function": "linking_number",
+   "summary": "Signed winding count of two separate loops around each other",
+   "other_names": [
+    "pairwise linking number",
+    "two loop winding",
+    "KNOTS.LINKING_NUMBER"
+   ],
+   "group": "diagrams",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code (0 to 64 crossings). `i` and `j`: the numbers of two loops, counted from 0. Each must be below the loop count, and they must differ."
+    },
+    {
+     "name": "i",
+     "unit": "1",
+     "meaning": "Zero-based component index; the two indices must differ and be below component_count(pd)."
+    },
+    {
+     "name": "j",
+     "unit": "1",
+     "meaning": "Zero-based component index; the two indices must differ and be below component_count(pd)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Half the sum of signs of crossings between the two selected components."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        3,
+        2,
+        4,
+        1
+       ],
+       [
+        2,
+        3,
+        1,
+        4
+       ]
+      ]
+     },
+     "i": 0,
+     "j": 1
+    },
+    "result": 1
+   },
+   "source": "definition"
+  },
+  {
+   "function": "mirror",
+   "summary": "Mirror image of a drawing with every over and under crossing exchanged",
+   "other_names": [
+    "reflect knot drawing",
+    "switch every crossing",
+    "KNOTS.MIRROR"
+   ],
+   "group": "diagrams",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code (0 to 64 crossings)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "New PD code with all crossings switched and edge labels retained."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": {
+     "crossings": [
+      [
+       1,
+       4,
+       2,
+       5
+      ],
+      [
+       5,
+       2,
+       6,
+       3
+      ],
+      [
+       3,
+       6,
+       4,
+       1
+      ]
+     ],
+     "signs": [
+      -1,
+      -1,
+      -1
+     ]
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "remove_kinks",
+   "summary": "Drawing with all removable single-crossing twists smoothed away, plus extra loop count",
+   "other_names": [
+    "remove Reidemeister one twists",
+    "simplify diagram kinks",
+    "KNOTS.REMOVE_KINKS"
+   ],
+   "group": "diagrams",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code (0 to 64 crossings)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Pair: new PD code and count of extra crossing-free circles left by smoothing."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        2,
+        2,
+        1,
+        1
+       ]
+      ]
+     }
+    },
+    "result": [
+     {
+      "crossings": [],
+      "signs": []
+     },
+     0
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "seifert_circle_count",
+   "summary": "Number of circles after every crossing is smoothed along the direction of the string",
+   "other_names": [
+    "oriented smoothing circles",
+    "Seifert circle number",
+    "KNOTS.SEIFERT_CIRCLE_COUNT"
+   ],
+   "group": "diagrams",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code (0 to 64 crossings)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of oriented smoothing circles; the empty diagram gives 1."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": 2
+   },
+   "source": "seifert1935"
+  },
+  {
+   "function": "sigma_compare",
+   "summary": "Order of two braids from smaller to larger using the Dehornoy ordering",
+   "other_names": [
+    "Dehornoy braid comparison",
+    "sort braids",
+    "KNOTS.SIGMA_COMPARE"
+   ],
+   "group": "braids",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "BraidWord fields: strands (2..16), letters (at most 64 signed generator indices)."
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "BraidWord fields: strands (2..16), letters (at most 64 signed generator indices)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Ordering encoded as -1 (LESS), 0 (EQUAL), or 1 (GREATER)."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "a": {
+      "strands": 3,
+      "letters": [
+       1,
+       2,
+       1
+      ]
+     },
+     "b": {
+      "strands": 3,
+      "letters": [
+       2,
+       1,
+       2
+      ]
+     }
+    },
+    "result": 0
+   },
+   "source": "dehornoy1997"
+  },
+  {
+   "function": "writhe",
+   "summary": "Signed crossing count showing the twist of a knot or link drawing",
+   "other_names": [
+    "diagram writhe",
+    "positive minus negative crossings",
+    "KNOTS.WRITHE"
+   ],
+   "group": "diagrams",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "pd",
+     "unit": "1",
+     "meaning": "`pd`: a PD code (0 to 64 crossings)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Sum of crossing signs; may be positive, zero, or negative."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "pd": {
+      "crossings": [
+       [
+        4,
+        2,
+        5,
+        1
+       ],
+       [
+        2,
+        6,
+        3,
+        5
+       ],
+       [
+        6,
+        4,
+        1,
+        3
+       ]
+      ]
+     }
+    },
+    "result": 3
+   },
+   "source": "definition"
+  }
+ ]
+}
