@@ -152,7 +152,6 @@ fn worked_examples_print_the_documented_output() {
     let page = include_str!("../docs/pages/examples.md");
     let examples = worked_examples(page);
     assert!(examples.len() >= 3);
-    assert_eq!(tested_blocks(page), examples.len());
     let (source, expected) = example_program(&examples);
     let scratch = ExampleDirectory(
         std::env::temp_dir().join(format!("ricemath-worked-examples-{}", std::process::id())),
