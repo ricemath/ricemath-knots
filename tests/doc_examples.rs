@@ -160,18 +160,28 @@ fn worked_examples_print_the_documented_output() {
     let library = scratch.0.join("libricemath_knots.rlib");
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     let compile_library = Command::new(&rustc)
-        .args(["--edition=2024", "--crate-name=ricemath_knots", "--crate-type=rlib"])
+        .args([
+            "--edition=2024",
+            "--crate-name=ricemath_knots",
+            "--crate-type=rlib",
+        ])
         .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"))
         .arg("-o")
         .arg(&library)
         .output()
         .unwrap();
-    assert!(compile_library.status.success(), "{}", String::from_utf8_lossy(&compile_library.stderr));
+    assert!(
+        compile_library.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compile_library.stderr)
+    );
     if cfg!(unix) && !tool_present("cc", "--version") {
         return;
     }
     let program = scratch.0.join("examples.rs");
-    let executable = scratch.0.join(format!("examples{}", std::env::consts::EXE_SUFFIX));
+    let executable = scratch
+        .0
+        .join(format!("examples{}", std::env::consts::EXE_SUFFIX));
     fs::write(&program, source).unwrap();
     let compiled = Command::new(rustc)
         .args(["--edition=2024", "--extern"])
@@ -181,9 +191,17 @@ fn worked_examples_print_the_documented_output() {
         .arg(&executable)
         .output()
         .unwrap();
-    assert!(compiled.status.success(), "{}", String::from_utf8_lossy(&compiled.stderr));
+    assert!(
+        compiled.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
     let result = Command::new(executable).output().unwrap();
-    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
     assert_eq!(String::from_utf8(result.stdout).unwrap(), expected);
 }
 
