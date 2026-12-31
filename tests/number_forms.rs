@@ -10,6 +10,9 @@ fn exact_number_rejects_integers_that_f64_cannot_hold() {
     assert_eq!(u64::MAX.to_f64(), None);
     assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
     assert_eq!(7_u32.to_f64(), Some(7.0));
-    assert_eq!((1_i64, 3_i64).to_f64(), Fraction::new(1, 3).and_then(Fraction::to_float));
+    assert_eq!(
+        (1_i64, 3_i64).to_f64(),
+        Fraction::new(1, 3).and_then(Fraction::to_float)
+    );
     assert_eq!((1_i64, 0_i64).to_f64(), None);
 }
