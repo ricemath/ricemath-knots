@@ -5,3 +5,4 @@ All 31 index rows exclude real-number forms; add generator coverage and document
 Generator now checks every index row and rejects missing or excluded C forms; docs explain why all current forms are absent. Initial mw-test invocation selected zero tests; use explicit Cargo test targets next.
 Coverage and page checks launched; mw-test configuration cannot select this Rust target, so run named Cargo targets directly.
 Focused Cargo checks passed: number_forms 5, api_names 2, C replay 4. Page check, shared coverage (13 languages), PHP/MATLAB generator checks and Python lint passed.
+Workspace clippy passed with -D warnings. Number-form complete check, keep generator, language-coverage self-test and lint-policy self-test passed; final C lint result pending.
