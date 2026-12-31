@@ -84,11 +84,12 @@ fn readme_examples_print_the_documented_output() {
     );
     fs::create_dir(&scratch.0).unwrap();
     let library = scratch.0.join("libricemath_knots.rlib");
-    let dependencies = std::env::current_exe()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .to_path_buf();
+    let executable = std::env::current_exe().unwrap();
+    let target_debug = executable
+        .ancestors()
+        .find(|path| path.file_name().is_some_and(|name| name == "debug"))
+        .expect("test executable is in Cargo's debug target");
+    let dependencies = target_debug.join("deps");
     let number_core = fs::read_dir(&dependencies)
         .unwrap()
         .filter_map(Result::ok)
