@@ -76,7 +76,7 @@ Python:
 import pyrmathknots as k
 knot = k.PdCode(((4, 2, 5, 1), (2, 6, 3, 5), (6, 4, 1, 3)))
 polynomial = k.alexander_polynomial(knot)
-print(f"Alexander coefficients: {polynomial.coeffs}")
+print(f"Alexander coefficients: {list(polynomial.coeffs)}")
 print(f"determinant: {k.knot_determinant(knot)}")
 ```
 
