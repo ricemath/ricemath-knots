@@ -72,10 +72,10 @@ exit 73`);
   }
 }
 
-function failure(result, message) {
+function failure(result, message, prefix = 'MISSING TOOL: ') {
   assert.equal(result.error, undefined);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`MISSING TOOL: ${message}`) || result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(`${prefix}${message}`), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
@@ -104,7 +104,7 @@ for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
 }
 test('workflow rejects an action tag', () => {
   failure(runGate({ workflow: '    - uses: actions/checkout@v4\n' }),
-    'workflow action must use a full commit hash and tag comment');
+    'workflow action must use a full commit hash and tag comment', 'gate: ERROR: ');
 });
 for (const [name, workflow] of [
   ['no workflow folder', undefined],
@@ -139,7 +139,7 @@ for (const action of [
 ]) {
   test(`workflow rejects invalid pin ${action}`, () => {
     failure(runGate({ workflow: `    - uses: ${action}\n` }),
-      'workflow action must use a full commit hash and tag comment');
+      'workflow action must use a full commit hash and tag comment', 'gate: ERROR: ');
   });
 }
 test('workflow accepts a pinned reusable workflow path', () => {
