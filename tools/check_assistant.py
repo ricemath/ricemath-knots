@@ -87,7 +87,7 @@ def simple(value: object) -> object:
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {k: simple(v) for k, v in dataclasses.asdict(value).items()}
     asdict = getattr(value, "_asdict", None)
-    if callable(asdict):
+    if asdict is not None:
         return {k: simple(v) for k, v in asdict().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
