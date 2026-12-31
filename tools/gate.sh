@@ -563,7 +563,6 @@ for t in Coverage Replay Error Threads; do
   $JAVA_RUN -cp target/java/classes:target/java/test-classes "com.ricemath.knots.${t}Test"
 done
 $JAVA_RUN -cp target/java/classes:target/java/test-classes com.ricemath.knots.DocsTest target/java/example.out
-javadoc -Xdoclint:all -Werror -quiet --release 22 -d target/java/doc java/src/main/java/com/ricemath/knots/*.java
 $JAVA_RUN -cp target/java/classes:target/java/test-classes com.ricemath.knots.LoaderTest
 
 step "Java: the jar for this platform, the replay from the jar with no library property and no library path"
@@ -892,13 +891,6 @@ python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 BAD=$( { grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- [^ ]'; grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\([^,]+, *"[^"]+", *"[^"]+"\)'; } || true)
 if [ -n "$BAD" ]; then echo "lint exception without a reason:"; echo "$BAD"; exit 1; fi
-
-step "MATLAB: MEX gateway C lint"
-M_INC="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $(mkoctfile -p OCTINCLUDEDIR)"
-# shellcheck disable=SC2086
-gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -c matlab/src/mex_core.c -o /dev/null
-clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC
-cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I "$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c
 
 step "MATLAB: mkoctfile --mex build and Octave tests"
   M_START=$(date +%s)

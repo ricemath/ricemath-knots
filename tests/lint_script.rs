@@ -5,11 +5,11 @@ mod common;
 
 #[cfg(unix)]
 mod unix {
+    use core::sync::atomic::{AtomicUsize, Ordering};
     use std::fs;
     use std::os::unix::fs::{PermissionsExt, symlink};
     use std::path::PathBuf;
     use std::process::{Command, Output};
-    use core::sync::atomic::{AtomicUsize, Ordering};
 
     static NEXT: AtomicUsize = AtomicUsize::new(0);
 

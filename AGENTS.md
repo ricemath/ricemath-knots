@@ -103,7 +103,9 @@
    `none` and route S and P take its place).
 4. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo `--offline
    --locked` and needs only cargo and python3 (standard library); ruff, gcc and node run when installed.
-5. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other project's
+5. Before handing in, run `sh tools/lint.sh` for the changed languages and correct each finding.
+   The gate runs `sh tools/lint.sh --all`; a missing lint tool is an error.
+   Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other project's
    tests.
 6. Do not publish, push, or create remote repositories. The owner does the first publish.
 7. The Go module `go/` ports the public API with the Go standard library only (no `require`, no `go.sum`); Go rows edit only `go/` (the document row also `docs/go.md` and `README.md`), may add up to 6 new files, keep the Go steps of `tools/gate.sh` green, write a lint exception only as `//nolint:<linter> // reason`, and write `T(x*y) + z` where a product feeds a sum.

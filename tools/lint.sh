@@ -78,7 +78,8 @@ lint_r() {
 lint_java() {
     javac -Xlint:all -Werror --release 22 -d "$OUT/java" java/src/main/java/com/ricemath/knots/*.java || return 1
     javac -Xlint:all -Werror --release 22 -cp "$OUT/java" -d "$OUT/java-test" java/src/test/java/com/ricemath/knots/*.java || return 1
-    javac -Xlint:all -Werror --release 22 -cp "$OUT/java" -d "$OUT/java-example" java/examples/Example.java
+    javac -Xlint:all -Werror --release 22 -cp "$OUT/java" -d "$OUT/java-example" java/examples/Example.java || return 1
+    javadoc -Xdoclint:all -Werror -quiet --release 22 -d "$OUT/java-doc" java/src/main/java/com/ricemath/knots/*.java
 }
 
 lint_csharp() {
@@ -121,6 +122,11 @@ lint_perl() {
 
 lint_matlab() {
     for T in mh_style mh_lint "mh_metric --ci"; do $T matlab || return 1; done
+M_INC="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $(mkoctfile -p OCTINCLUDEDIR)"
+# shellcheck disable=SC2086
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I "$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c
 }
 
 lint_excel() {

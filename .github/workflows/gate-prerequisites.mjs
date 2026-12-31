@@ -117,7 +117,7 @@ for (const [name, workflow] of [
 
 test('only repository-file guards may skip checks', () => {
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED') && !/SKIPPED: (?:gnatformat|gnatcheck|gnatprove|\$\{tool\})/.test(line));
-  assert.equal(skips.length, 6);
+  assert.equal(skips.length, 5);
   for (const line of skips) {
     assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|no wasm\/js JavaScript files for TypeScript checking|excel\/(?:tools\/addin\.mjs|manifest\.xml) is not present)/);
   }
