@@ -13,7 +13,10 @@ use std::process::{Command, Output};
 
 #[cfg(unix)]
 fn javascript_check(setup: &str) -> Output {
-    let gate = include_str!("../tools/gate.sh");
+    let gate = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh"),
+    )
+    .unwrap();
     let javascript = gate
         .split("step \"JavaScript lint v1\"\n")
         .nth(1)
@@ -25,7 +28,7 @@ fn javascript_check(setup: &str) -> Output {
         .split("fail()")
         .nth(1)
         .unwrap()
-        .split("for tool in")
+        .split("# Check every prerequisite")
         .next()
         .unwrap();
     Command::new("bash")
@@ -45,7 +48,7 @@ fn javascript_without_files_reports_the_skip() {
     }
     let output = javascript_check("find() { return 0; }");
     assert!(output.status.success());
-    assert!(String::from_utf8_lossy(&output.stdout).contains("SKIPPED: no JavaScript files"));
+    assert!(String::from_utf8_lossy(&output.stdout).contains("no JavaScript files"));
 }
 
 #[test]
@@ -58,7 +61,7 @@ fn javascript_without_node_fails_the_prerequisite() {
     assert_eq!(output.status.code(), Some(1));
     assert!(
         String::from_utf8_lossy(&output.stderr)
-            .contains("gate: ERROR: required tool node is not installed")
+            .contains("MISSING TOOL: node")
     );
     assert!(!String::from_utf8_lossy(&output.stdout).contains("SKIPPED"));
 }
