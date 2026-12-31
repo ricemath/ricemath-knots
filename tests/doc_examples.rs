@@ -90,9 +90,7 @@ fn readme_examples_print_the_documented_output() {
     let source_dir = scratch.0.join("src");
     fs::create_dir(&source_dir).unwrap();
     let number_core = std::env::var_os("RICEMATH_NUM_CORE_PATH").map_or_else(
-        || {
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor/generated/num-core")
-        },
+        || std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor/generated/num-core"),
         std::path::PathBuf::from,
     );
     let manifest = format!(
@@ -107,7 +105,9 @@ fn readme_examples_print_the_documented_output() {
         .args(["run", "--offline", "--manifest-path"])
         .arg(scratch.0.join("Cargo.toml"))
         .args(["--config"])
-        .arg(format!("patch.crates-io.ricemath-core.path={number_core:?}"))
+        .arg(format!(
+            "patch.crates-io.ricemath-core.path={number_core:?}"
+        ))
         .env("CARGO_TARGET_DIR", scratch.0.join("target"))
         .output()
         .unwrap();
