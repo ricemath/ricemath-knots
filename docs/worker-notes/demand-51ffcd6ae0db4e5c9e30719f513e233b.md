@@ -6,3 +6,5 @@ The page and README link are written; the existing test harness has a page-outpu
 Next I am checking test target names and running the focused Rust docs test, then I will correct any API or output mismatch.
 The Python check first found a tuple-versus-list display difference; the page now formats coefficients as a list.
 Rust documentation tests pass (48), and focused Python page tests pass (4); I am doing final lint and diff checks.
+Final checks are clean: Rust doc examples, Python example-output checks, formatting, clippy, and whitespace checks passed.
+The whole gate was intentionally left to the factory as required by the session budget; no further changes are needed here.
