@@ -96,6 +96,9 @@ def main() -> int:
     total = 0
     errors: list[str] = []
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated number forms inherit documentation from their plain functions.
+        if path.is_relative_to(root / "src/generated"):
+            continue
         count, messages = check_file(path, path.relative_to(root).as_posix())
         total += count
         errors += messages

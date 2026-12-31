@@ -8,6 +8,8 @@ This library tells you facts about [knots](https://en.wikipedia.org/wiki/Knot_th
 
 **What you can do with it:**
 
+Each function `name` uses the input types shown in its signature. For functions with real inputs, `name` takes `f64`, `name_f32` takes `f32` and rounds the result one time, `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. The ratio result is exact when the function is a formula made from addition, subtraction, multiplication, division and whole powers. A 64-bit integer that `f64` cannot hold exactly is an error. The complete list is in `docs/number-forms.tsv`.
+
 - Count the separate loops of a drawing and its twist: [component_count](#component_count), [writhe](#writhe) and [linking_number](#linking_number).
 - Turn a braid into the drawing of its closed loop with [braid_closure](#braid_closure), then ask the questions below about it.
 - Tell two knots apart with a knot [invariant](https://en.wikipedia.org/wiki/Knot_invariant): [alexander_polynomial](#alexander_polynomial), [jones_polynomial](#jones_polynomial), [homfly_polynomial](#homfly_polynomial) or [knot_determinant](#knot_determinant).

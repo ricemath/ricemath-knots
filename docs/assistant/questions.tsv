@@ -1,0 +1,31 @@
+How many separate loops are in this drawing?	component_count
+What is the signed crossing count of my knot drawing?	writhe
+How many times do these two loops wind around each other?	linking_number
+How many circles remain after smoothing along the direction of the string?	seifert_circle_count
+How do I join the ends of a braid to get a loop diagram?	braid_closure
+How many positive letters minus negative letters are in this braid?	exponent_sum
+Can I simplify this braid word by removing handles?	handle_reduce
+Can this braid be untangled into straight strands?	is_trivial_braid
+Do these two different words represent the same braid?	braids_equal
+Which of these braids is smaller in the Dehornoy order?	sigma_compare
+How do I get the polynomial matrix representation of a braid?	burau_matrix
+What is the symmetric knot formula in t normalized to one?	alexander_polynomial
+What is the knot formula in z equivalent to the one in t?	conway_polynomial
+What is the absolute value of the knot polynomial at minus one?	knot_determinant
+What is the parity of the squared term in the knot formula in z?	arf_invariant
+What is the weighted sum over all smoothings of this drawing?	kauffman_bracket
+What knot polynomial uses the square root of t and distinguishes mirror images?	jones_polynomial
+What is the two variable knot invariant in v and z?	homfly_polynomial
+What lower bound can I get on the number of braid strands needed for this knot?	braid_index_lower_bound
+Does this drawing go over then under all the way around each loop?	is_alternating
+How many small single crossing twists can I remove?	kink_count
+How do I remove all the small twists from this diagram?	remove_kinks
+How do I reflect the knot drawing by switching every crossing?	mirror
+Do the two arcs at each crossing lie on different all A circles?	is_plus_adequate
+Do the two arcs at each crossing lie on different all B circles?	is_minus_adequate
+How many circles result from smoothing every crossing the A way?	all_a_state_circles
+How many circles result from smoothing every crossing the B way?	all_b_state_circles
+How many valid arc colourings are there modulo a prime?	fox_coloring_count
+How many valid arc colourings are there with a composite modulus?	fox_coloring_count_mod
+Can I colour the arcs modulo six using at least two colours?	is_fox_colorable
+Can I colour this knot with three colours without using just one colour everywhere?	is_tricolorable

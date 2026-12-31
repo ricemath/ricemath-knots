@@ -1,0 +1,1 @@
+- Add assistant descriptions and search words for all 31 Python functions, checked examples and questions, and discovery metadata in the Python wheel.

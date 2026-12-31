@@ -49,3 +49,5 @@ module-name = "pyrmathknots._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathknots"]
 # The default feature abi3 of pyo3/Cargo.toml selects the abi3 build.
+# Assistant discovery metadata is available through importlib.resources in installed wheels.
+include = [{ path = "pyrmathknots/assistant.json", format = ["wheel", "sdist"] }]

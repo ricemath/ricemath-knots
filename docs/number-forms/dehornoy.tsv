@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+handle_reduce	-	-	-	-	-			no real number
+is_trivial_braid	-	-	-	-	-			no real number
+braids_equal	-	-	-	-	-			no real number
+sigma_compare	-	-	-	-	-			no real number
+burau_matrix	-	-	-	-	-			no real number
