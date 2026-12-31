@@ -1,4 +1,4 @@
-# Exact numbers use fractions; cited marks measured values, exact-ok marks limits or constant tables.
+# Exact numbers use fractions; cited marks measurements; exact-ok marks limits or constant tables.
 """Check scoped Rust decimal tokens without rounding their values to binary floats."""
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ def non_code_end(text: str, match: re.Match[str]) -> int:
     opening = match.group()
     if opening == "/*":
         return block_end(text, match.start())
-    if opening.endswith('"') and not opening.startswith('"'):
+    if opening.startswith(("r", "br", "cr")):
         closing = '"' + "#" * opening.count("#")
         end = text.find(closing, match.end())
         return len(text) if end < 0 else end + len(closing)
@@ -115,6 +115,7 @@ def decimal_tokens(code: str) -> list[tuple[int, str]]:
             token[0].isdigit()
             and not token.startswith(("0x", "0o", "0b"))
             and previous != "."
+            and not re.fullmatch(r"[0-9][0-9_]*[iu](?:8|16|32|64|128|size)", token)
             and ("." in token or "e" in token.lower() or token.endswith(("f32", "f64")))
         ):
             found.append((code.count("\n", 0, match.start()) + 1, token))
@@ -156,6 +157,9 @@ def passing_cases() -> tuple[str, ...]:
         "/* #[cfg(test)] */\n0.5",
         "// cited-begin: first\n// exact-ok-begin: second\n// cited-end\n0.3",
         "3_i64 + 0xff_u8 + 0o7u64 + 0b1u32 + 1..=2 + 1.foo()",
+        "7usize + 3isize + 2u128 + 1i8",
+        '0.1; // cited: source "quoted"',
+        '0.5; // an ordinary comment ends in a quote "\n0.5',
     )
 
 
@@ -188,15 +192,14 @@ def failing_cases() -> tuple[str, ...]:
     )
 
 
-def assert_rejected(text: str) -> None:
-    """Require a diagnostic with the input path and a source line."""
+def rejection_message(text: str) -> str:
+    """Require rejection and return its diagnostic for checks outside exception handling."""
     try:
         check_text(text, "case.rs")
     except ValueError as error:
-        assert re.match(r"case\.rs:[0-9]+: (literal |mark )", str(error)), str(error)
-    else:
-        msg = f"invalid decimal or mark was accepted: {text!r}"
-        raise AssertionError(msg)
+        return str(error)
+    msg = f"invalid decimal or mark was accepted: {text!r}"
+    raise AssertionError(msg)
 
 
 def self_test() -> None:
@@ -204,16 +207,12 @@ def self_test() -> None:
     for text in passing_cases():
         check_text(text, "case.rs")
     for text in failing_cases():
-        assert_rejected(text)
-    try:
-        check_text("fn f() {\n    0.3333333333333333;\n}", "case.rs")
-    except ValueError as error:
-        assert str(error) == (
-            "case.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark"
-        )
-    else:
-        msg = "rounded fraction was accepted"
-        raise AssertionError(msg)
+        message = rejection_message(text)
+        assert re.match(r"case\.rs:[0-9]+: (literal |mark )", message), message
+    message = rejection_message("fn f() {\n    0.3333333333333333;\n}")
+    assert message == (
+        "case.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark"
+    )
     print("check_exact_numbers self-test: ok")
 
 
