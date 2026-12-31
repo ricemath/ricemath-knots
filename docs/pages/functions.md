@@ -4,6 +4,8 @@
 
 ## In plain words
 
+Each function `name` uses the input types shown in its signature. For functions with real inputs, `name` takes `f64`, `name_f32` takes `f32` and rounds the result one time, `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. A ratio result is exact when its formula uses only addition, subtraction, multiplication, division and whole powers, and every intermediate integer fits in 128 bits. A 64-bit integer that `f64` cannot hold is an error. See `docs/number-forms.tsv` for the complete list. For example, `area(2.0)` returns `4.0`, `area_f32(2.0_f32)` returns `4.0`, `area_u(2.0)` returns `4.0`, and `area_ratio(2_i32)` returns `Fraction(4, 1)`. Current knot functions take diagrams, braid words, or whole-number parameters, so they do not have these real-number forms.
+
 This library tells you facts about [knots](https://en.wikipedia.org/wiki/Knot_theory) and [braids](https://en.wikipedia.org/wiki/Braid_group). You give it a flat drawing of a knot as a list of crossings, and it gives back exact whole numbers and [polynomials](https://en.wikipedia.org/wiki/Polynomial) that tell one knot from another.
 
 **What you can do with it:**

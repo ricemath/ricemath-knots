@@ -1263,6 +1263,10 @@ The `Error` enum is non-exhaustive. It implements `Display` and `core::error::Er
 
 ## Number types
 
+Each function `name` uses the input types shown in its signature. For functions with real inputs, `name` takes `f64`, `name_f32` takes `f32` and rounds the result one time, `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. A ratio result is exact when its formula uses only addition, subtraction, multiplication, division and whole powers, and every intermediate integer fits in 128 bits. A 64-bit integer that `f64` cannot hold is an error. The complete list is in `docs/number-forms.tsv`.
+
+For example, `area(2.0)` returns `4.0`; `area_f32(2.0_f32)` returns `4.0`; `area_u(2.0)` returns measured output `4.0`; and `area_ratio(2_i32)` returns `Fraction(4, 1)`. Current knot functions take diagrams, braid words, or whole-number parameters, so they do not have these real-number forms.
+
 - Counts, indices and sizes are `usize`. Signed sums are `i32`. Determinants are `u64`. Colouring counts are `u128`. The Arf invariant is `u8`.
 - Polynomial coefficients are `i64`. A `LaurentPoly` stores a span of at most 128 coefficients. A `Poly2` holds exponents of `v` in `-32..=31` and of `z` in `-12..=19`.
 - Handle reduction has a work capacity of 4096 letters. `handle_reduce` must also fit its output in 64 letters.
