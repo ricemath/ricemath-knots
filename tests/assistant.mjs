@@ -1,0 +1,30 @@
+// Assistant metadata checks through the source package and the installed wheel.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
+
+const root = resolve(import.meta.dirname, '..');
+const environment = {
+  ...process.env,
+  PYTHONPATH: resolve(root, 'python'),
+  PYTHONDONTWRITEBYTECODE: '1',
+};
+function python(executable, args, env = environment) {
+  const result = spawnSync(executable, args, { cwd: root, env, encoding: 'utf8', timeout: 10000 });
+  assert.equal(result.status, 0, result.stderr || String(result.error));
+  return result.stdout;
+}
+for (const mode of ['--self-test', '']) {
+  assert.match(python('python3', ['tools/check_assistant.py', 'pyrmathknots', ...mode ? [mode] : []]),
+    /assistant: good, 31 functions, \d+ questions/);
+}
+const resource = 'from importlib.resources import files; import sys; ' +
+  'sys.stdout.buffer.write(files("pyrmathknots").joinpath("assistant.json").read_bytes())';
+const expected = readFileSync(resolve(root, 'docs/assistant/functions.json'), 'utf8');
+assert.equal(python('python3', ['-c', resource]), expected);
+const installed = { ...process.env };
+delete installed.PYTHONPATH;
+delete installed.RICEMATH_KNOTS_LIB;
+assert.equal(python(resolve(root, 'target/wheel-venv/bin/python'), ['-I', '-c', resource], installed), expected);
+console.log('assistant: source and installed wheel resources match; examples, search and rejection checks pass');
