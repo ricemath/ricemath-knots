@@ -74,7 +74,7 @@ mod unix {
                 );
             }
             for tool in [
-                "git", "dirname", "mktemp", "rm", "cut", "sort", "grep", "cat", "touch",
+                "git", "dirname", "mktemp", "rm", "cut", "sort", "grep", "cat", "touch", "sed",
             ] {
                 symlink(format!("/usr/bin/{tool}"), repo.0.join("bin").join(tool)).unwrap();
             }
