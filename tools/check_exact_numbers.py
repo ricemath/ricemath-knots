@@ -214,9 +214,7 @@ def self_test() -> None:
         message = rejection_message(text)
         assert re.match(r"case\.rs:[0-9]+: (literal |mark )", message), message
     message = rejection_message("fn f() {\n    0.3333333333333333;\n}")
-    assert message == (
-        "case.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark"
-    )
+    assert message == ("case.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark")
     print("check_exact_numbers self-test: ok")
 
 
