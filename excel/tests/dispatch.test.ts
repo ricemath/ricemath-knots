@@ -103,7 +103,7 @@ await test("four functions over the wasm module and invalid ranges", async (): P
 
 await test("gate requires tools and rejects unexplained lint exceptions", async (): Promise<void> => {
   const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
-  const helpers = gate.slice(gate.indexOf("fail()"), gate.indexOf("for tool in"));
+  const helpers = gate.slice(gate.indexOf("fail()"), gate.indexOf("\nrequire_tools c++"));
   const block = gate.slice(
     gate.indexOf('step "Excel: functions.json'),
     gate.indexOf('step "Excel: manifest check"'),
@@ -132,7 +132,7 @@ JS_TOOLS=unused
     for (const tool of ["tsc", "eslint"]) {
       const missing = run(tool);
       assert.equal(missing.status, 1, String(missing.stderr));
-      assert.match(String(missing.stderr), new RegExp(`required tool ${tool} is not installed`));
+      assert.match(String(missing.stderr), new RegExp(`MISSING TOOL: ${tool}`));
       assert.doesNotMatch(String(missing.stdout), /SKIPPED|GATE GREEN/);
     }
     const directive = ["eslint", "disable-next-line"].join("-");
