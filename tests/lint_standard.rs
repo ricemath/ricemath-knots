@@ -59,10 +59,7 @@ fn javascript_without_node_fails_the_prerequisite() {
     }
     let output = javascript_check("command() { return 1; }\nrequire_tool node");
     assert_eq!(output.status.code(), Some(1));
-    assert!(
-        String::from_utf8_lossy(&output.stderr)
-            .contains("MISSING TOOL: node")
-    );
+    assert!(String::from_utf8_lossy(&output.stderr).contains("MISSING TOOL: node"));
     assert!(!String::from_utf8_lossy(&output.stdout).contains("SKIPPED"));
 }
 

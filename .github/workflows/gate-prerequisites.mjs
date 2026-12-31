@@ -85,8 +85,7 @@ for (const name of tools) {
 }
 for (const name of targets) {
   test(`missing Rust target ${name}`, () => {
-    failure(runGate({ missingTarget: name }),
-      name);
+    failure(runGate({ missingTarget: name }), name);
   });
 }
 test('rustup failure is explicit', () => {
@@ -438,4 +437,28 @@ test('Given a PATH without two tools, when the gate starts, then it names both a
   assert.match(result.stderr, /^MISSING TOOL: c[+][+]$/m);
   assert.match(result.stderr, /^MISSING TOOL: ruff$/m);
   assert.doesNotMatch(result.stdout + result.stderr, /GATE GREEN|unexpected cargo invocation/);
+});
+
+for (const [language, program] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+  test(`Given no ${program}, when the ${language} gate starts, then it fails and names the tool`, () => {
+    const script = readFileSync(new URL(`../../${language}/gate.sh`, import.meta.url), 'utf8');
+    const result = spawnSync('/bin/bash', ['-c', `
+command() { return 1; }
+${script}
+`], { encoding: 'utf8', timeout: 1000 });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, new RegExp(`^MISSING TOOL: ${program}$`, 'm'));
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|nothing was tested/);
+  });
+}
+
+test('Given gate prerequisites, when inspected, then all language tools are checked before review scope', () => {
+  for (const name of ['maturin', 'dotnet', 'java', 'javac', 'javadoc', 'jar', 'gprbuild', 'gnatprove', 'gnatformat', 'gnatcheck', 'kotlinc', 'php', 'swift', 'swiftc', 'pkg-config']) {
+    assert.ok(tools.includes(name), name);
+  }
+  assert.ok(gate.indexOf('require_tools c++') < gate.indexOf('python3 -I tools/gate_scope.py'));
+  assert.ok(gate.indexOf('/.local/opt/gnatcheck/gate-bin') < gate.indexOf('require_tools c++'));
+  assert.doesNotMatch(gate.slice(0, gate.indexOf('# A review names')), /import (?:maturin|build)/);
+  assert.match(gate, /export RICEMATH_REPO_TESTS=1/);
+  assert.match(gate, /printf '\\nGATE GREEN\\n'\n$/);
 });

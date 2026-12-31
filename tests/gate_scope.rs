@@ -14,7 +14,11 @@ fn gate_scope_self_test_passes() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let tool = root.join("tools/gate_scope.py");
     if !tool.exists() {
-        assert_ne!(std::env::var("RICEMATH_REPO_TESTS").as_deref(), Ok("1"), "MISSING TOOL: tools/gate_scope.py");
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "MISSING TOOL: tools/gate_scope.py"
+        );
         eprintln!("skipped: tools/gate_scope.py is not in this package");
         return;
     }
