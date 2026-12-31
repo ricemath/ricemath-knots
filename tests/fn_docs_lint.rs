@@ -19,6 +19,10 @@ const FULL: &str = "/// # Usage\n/// # Examples\n/// # See also\n";
 
 #[cfg(unix)]
 fn check(root: &Path) -> Option<Output> {
+    if !Path::new(env!("CARGO_MANIFEST_DIR")).join("tools").is_dir() {
+        eprintln!("SKIP: tools/ is not included in this package");
+        return None;
+    }
     if !tool_present("python3", "--version") {
         return None;
     }
@@ -121,6 +125,47 @@ fn the_crate_passes() {
         "{}",
         String::from_utf8_lossy(&out.stderr)
     );
+}
+
+#[test]
+#[cfg(unix)]
+fn generated_forms_use_plain_function_documentation() {
+    // Given generated forms, when docs are checked, then only the handwritten function needs sections.
+    let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("generated-forms-docs");
+    std::fs::create_dir_all(root.join("src/generated")).unwrap();
+    std::fs::write(
+        root.join("src/plain.rs"),
+        format!("{FULL}pub fn plain() {{}}\n"),
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("src/generated/plain.rs"),
+        "pub fn plain_f32() {}\npub fn plain_ratio() {}\n",
+    )
+    .unwrap();
+    let Some(out) = check(&root) else {
+        return;
+    };
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
+#[test]
+#[cfg(unix)]
+fn handwritten_forms_still_need_documentation() {
+    // Given handwritten forms, when sections are absent, then the check rejects both suffixes.
+    let Some((ok, err)) = check_source(
+        "handwritten-forms-docs",
+        "pub fn plain_f32() {}\npub fn plain_ratio() {}\n",
+    ) else {
+        return;
+    };
+    assert!(!ok);
+    assert!(err.contains("pub fn plain_f32 lacks # Usage"), "{err}");
+    assert!(err.contains("pub fn plain_ratio lacks # Usage"), "{err}");
 }
 
 #[test]

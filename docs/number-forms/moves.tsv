@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+mirror	-	-	-	-	-			no real number
+seifert_circle_count	-	-	-	-	-			no real number
+is_alternating	-	-	-	-	-			no real number
+kink_count	-	-	-	-	-			no real number
+remove_kinks	-	-	-	-	-			no real number
