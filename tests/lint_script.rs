@@ -132,12 +132,69 @@ mod unix {
     #[test]
     fn finding_exits_one_and_names_language() {
         let Some(repo) = Repo::new() else { return };
-        repo.linter("node", 1);
+        repo.linter("node", 0);
+        fs::write(
+            repo.0.join("bin/node"),
+            "#!/bin/sh\ncase \"$2\" in *new.js) echo fake-node; exit 1 ;; esac\n",
+        )
+        .unwrap();
         fs::write(repo.0.join("wasm/new.js"), "").unwrap();
         let output = repo.run(&[]);
         assert_eq!(output.status.code(), Some(1));
         assert!(String::from_utf8_lossy(&output.stdout).contains("lint: wasm has findings"));
         assert!(String::from_utf8_lossy(&output.stdout).contains("fake-node"));
+    }
+
+    #[test]
+    fn modified_tracked_file_selects_only_its_language() {
+        let Some(repo) = Repo::new() else { return };
+        repo.linter("node", 0);
+        fs::write(repo.0.join("wasm/base.js"), "// changed\n").unwrap();
+        let output = repo.run(&[]);
+        assert!(output.status.success());
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout),
+            "lint: wasm is done\n"
+        );
+    }
+
+    #[test]
+    fn committed_change_selects_only_its_language() {
+        let Some(repo) = Repo::new() else { return };
+        repo.linter("node", 0);
+        fs::write(repo.0.join("wasm/base.js"), "// changed\n").unwrap();
+        let output = Command::new("/usr/bin/git")
+            .args([
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+                "commit",
+                "-qam",
+                "Change source",
+            ])
+            .current_dir(&repo.0)
+            .env("HOME", repo.0.join("home"))
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .output()
+            .unwrap();
+        assert!(output.status.success());
+        let output = repo.run(&[]);
+        assert!(output.status.success());
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout),
+            "lint: wasm is done\n"
+        );
+    }
+
+    #[test]
+    fn list_needs_no_linter() {
+        let Some(repo) = Repo::new() else { return };
+        let output = repo.run(&["--list"]);
+        assert!(output.status.success());
+        assert_eq!(String::from_utf8_lossy(&output.stdout), "wasm\ncobol\n");
     }
 
     #[test]
