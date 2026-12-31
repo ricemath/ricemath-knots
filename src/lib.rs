@@ -17,7 +17,8 @@
 //!
 //! The crate holds no knot table: every value is computed from the diagram that the caller
 //! gives. It is `no_std` without the default feature `std`, it allocates nothing, and it has
-//! no dependency.
+//! It uses the shared `ricemath-core` number type and allocates nothing.
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //!
 //! ```
 //! use ricemath_knots::{BraidWord, braid_closure, component_count, linking_number, writhe};
@@ -49,6 +50,7 @@
 
 mod braid;
 mod error;
+mod number;
 mod pd;
 mod poly;
 
@@ -63,6 +65,7 @@ pub mod moves;
 
 pub use braid::{BraidWord, MAX_LETTERS, MAX_STRANDS};
 pub use error::Error;
+pub use number::{ExactNumber, Fraction};
 pub use pd::{MAX_CROSSINGS, PdCode, Roles};
 pub use poly::{
     LAURENT_TERMS, LaurentPoly, POLY2_V_MAX, POLY2_V_MIN, POLY2_Z_MAX, POLY2_Z_MIN, Poly2,

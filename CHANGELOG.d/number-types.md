@@ -1,0 +1,1 @@
+- Add exact `Fraction` inputs and `ExactNumber` support for integer and ratio forms.
