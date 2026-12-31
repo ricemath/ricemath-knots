@@ -4,6 +4,8 @@
 
 This library tells you facts about [knots](https://en.wikipedia.org/wiki/Knot_theory) and [braids](https://en.wikipedia.org/wiki/Braid_group). You give it a flat drawing of a knot as a list of crossings, and it gives back exact whole numbers and [polynomials](https://en.wikipedia.org/wiki/Polynomial) that tell one knot from another.
 
+**Worked examples:** see [worked examples](docs/pages/examples.md) for braid, link and knot calculations.
+
 **What you can do with it:**
 
 - Count the separate loops of a drawing and its twist: [component_count](#component_count), [writhe](#writhe) and [linking_number](#linking_number).

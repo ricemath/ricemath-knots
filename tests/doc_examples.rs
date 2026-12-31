@@ -63,6 +63,19 @@ fn example_program(examples: &[(&str, &str)]) -> (String, String) {
     (source, expected)
 }
 
+/// Extracts the Rust body and the later printed result from each worked example.
+fn worked_examples(page: &str) -> Vec<(&str, &str)> {
+    page.split("```rust\n")
+        .skip(1)
+        .map(|after| {
+            let (body, after) = after.split_once("```").expect("Rust block end");
+            let (_, after) = after.split_once("```text\n").expect("example output");
+            let (output, _) = after.split_once("```").expect("output block end");
+            (body, output)
+        })
+        .collect()
+}
+
 /// Removes only the scratch directory created by this test.
 struct ExampleDirectory(std::path::PathBuf);
 
@@ -137,7 +150,7 @@ fn worked_examples_print_the_documented_output() {
     // Given worked examples and output blocks, when compiled and run, then stdout matches exactly.
     use std::{fs, process::Command};
     let page = include_str!("../docs/pages/examples.md");
-    let examples = readme_examples(page);
+    let examples = worked_examples(page);
     assert!(examples.len() >= 3);
     assert_eq!(tested_blocks(page), examples.len());
     let (source, expected) = example_program(&examples);
