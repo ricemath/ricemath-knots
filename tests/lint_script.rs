@@ -6,7 +6,7 @@ mod common;
 #[cfg(unix)]
 mod unix {
     use std::fs;
-    use std::os::unix::fs::{symlink, PermissionsExt};
+    use std::os::unix::fs::{PermissionsExt, symlink};
     use std::path::PathBuf;
     use std::process::{Command, Output};
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -25,12 +25,16 @@ mod unix {
         fn new() -> Option<Self> {
             let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
             if !root.join("tools").is_dir() {
-                eprintln!("tools/ is absent from the unpacked crate; skipping repository lint test");
+                eprintln!(
+                    "tools/ is absent from the unpacked crate; skipping repository lint test"
+                );
                 return None;
             }
             let script = fs::read(root.join("tools/lint.sh")).expect("tools/lint.sh is missing");
             let dir = std::env::temp_dir().join(format!(
-                "knots-lint-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)
+                "knots-lint-{}-{}",
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed)
             ));
             fs::create_dir_all(dir.join("tools")).unwrap();
             for folder in ["wasm", "cobol", "bin", "home"] {
@@ -43,14 +47,35 @@ mod unix {
             for args in [
                 vec!["init", "-q"],
                 vec!["add", "tools", "wasm", "cobol"],
-                vec!["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "Initial files"],
+                vec![
+                    "-c",
+                    "user.name=Test",
+                    "-c",
+                    "user.email=test@example.invalid",
+                    "-c",
+                    "commit.gpgsign=false",
+                    "commit",
+                    "-qm",
+                    "Initial files",
+                ],
                 vec!["update-ref", "refs/remotes/origin/main", "HEAD"],
             ] {
-                let output = Command::new("/usr/bin/git").args(args).current_dir(&repo.0)
-                    .env("HOME", repo.0.join("home")).env("GIT_CONFIG_NOSYSTEM", "1").output().unwrap();
-                assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+                let output = Command::new("/usr/bin/git")
+                    .args(args)
+                    .current_dir(&repo.0)
+                    .env("HOME", repo.0.join("home"))
+                    .env("GIT_CONFIG_NOSYSTEM", "1")
+                    .output()
+                    .unwrap();
+                assert!(
+                    output.status.success(),
+                    "{}",
+                    String::from_utf8_lossy(&output.stderr)
+                );
             }
-            for tool in ["git", "dirname", "mktemp", "rm", "cut", "sort", "grep", "cat", "touch"] {
+            for tool in [
+                "git", "dirname", "mktemp", "rm", "cut", "sort", "grep", "cat", "touch",
+            ] {
                 symlink(format!("/usr/bin/{tool}"), repo.0.join("bin").join(tool)).unwrap();
             }
             Some(repo)
@@ -58,14 +83,24 @@ mod unix {
 
         fn linter(&self, name: &str, status: u8) {
             let path = self.0.join("bin").join(name);
-            fs::write(&path, format!("#!/bin/sh\necho fake-{name}\nexit {status}\n")).unwrap();
+            fs::write(
+                &path,
+                format!("#!/bin/sh\necho fake-{name}\nexit {status}\n"),
+            )
+            .unwrap();
             fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
         }
 
         fn run(&self, args: &[&str]) -> Output {
-            Command::new("/bin/sh").arg("tools/lint.sh").args(args).current_dir(&self.0)
-                .env_clear().env("PATH", self.0.join("bin")).env("HOME", self.0.join("home"))
-                .output().unwrap()
+            Command::new("/bin/sh")
+                .arg("tools/lint.sh")
+                .args(args)
+                .current_dir(&self.0)
+                .env_clear()
+                .env("PATH", self.0.join("bin"))
+                .env("HOME", self.0.join("home"))
+                .output()
+                .unwrap()
         }
     }
 
@@ -83,8 +118,15 @@ mod unix {
         repo.linter("node", 0);
         fs::write(repo.0.join("wasm/new.js"), "").unwrap();
         let output = repo.run(&[]);
-        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stdout));
-        assert_eq!(String::from_utf8_lossy(&output.stdout), "lint: wasm is done\n");
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stdout)
+        );
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout),
+            "lint: wasm is done\n"
+        );
     }
 
     #[test]
