@@ -9,7 +9,7 @@ mod unix {
     use std::os::unix::fs::{PermissionsExt, symlink};
     use std::path::PathBuf;
     use std::process::{Command, Output};
-    use std::sync::atomic::{AtomicUsize, Ordering};
+    use core::sync::atomic::{AtomicUsize, Ordering};
 
     static NEXT: AtomicUsize = AtomicUsize::new(0);
 
@@ -109,7 +109,7 @@ mod unix {
         let Some(repo) = Repo::new() else { return };
         let output = repo.run(&[]);
         assert!(output.status.success());
-        assert!(output.stdout.is_empty());
+        assert_eq!(output.stdout, [] as [u8; 0]);
     }
 
     #[test]
