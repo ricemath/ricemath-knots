@@ -4,6 +4,8 @@
 import re
 import runpy
 import tomllib
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 from unittest import TestCase
 
@@ -14,7 +16,7 @@ README = ROOT / "python/README.md"
 PYPROJECT = ROOT / "python/pyproject.toml"
 BASE = "https://github.com/ricemath/ricemath-knots/blob/main/"
 DOCS = ("docs/python-install.md", "docs/python-wheels.md", "docs/python-notes.md")
-RUN_DOCS = ("docs/python-install.md", "docs/python-notes.md")
+RUN_DOCS = ("docs/python-install.md", "docs/python-notes.md", "docs/pages/examples.md")
 URL_KEYS = {
     "Install": BASE + "docs/python-install.md",
     "Wheels": BASE + "docs/python-wheels.md",
@@ -89,3 +91,19 @@ def test_python_blocks_run(name: str, tmp_path: Path) -> None:
         script = tmp_path / f"block{index}.py"
         script.write_text(block, encoding="utf-8")
         runpy.run_path(str(script), run_name="__main__")
+
+
+def test_worked_examples_match_printed_results(tmp_path: Path) -> None:
+    """Given worked Python blocks, when run, then each printed result matches its page."""
+    page = text_of("docs/pages/examples.md")
+    pairs = re.findall(
+        r"^```python\n(.*?)^```\n\s*```text\n(.*?)^```", page, re.DOTALL | re.MULTILINE
+    )
+    verify(len(pairs) >= 3, "worked examples need at least three Python blocks and outputs")
+    for index, (block, expected) in enumerate(pairs):
+        script = tmp_path / f"worked{index}.py"
+        script.write_text(block, encoding="utf-8")
+        captured = StringIO()
+        with redirect_stdout(captured):
+            runpy.run_path(str(script), run_name="__main__")
+        verify(captured.getvalue() == expected, f"worked example {index} output differs")
