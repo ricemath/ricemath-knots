@@ -54,8 +54,9 @@ def mask_non_code(text: str) -> tuple[str, list[tuple[int, str]]]:
     cursor = 0
     while (match := _NON_CODE.search(text, cursor)) is not None:
         end = non_code_end(text, match)
-        chunks.append(text[cursor : match.start()])
-        chunks.append(re.sub(r"[^\n]", " ", text[match.start() : end]))
+        chunks.extend(
+            (text[cursor : match.start()], re.sub(r"[^\n]", " ", text[match.start() : end]))
+        )
         if match.group().startswith("//"):
             line = text.count("\n", 0, match.start()) + 1
             comments.append((line, match.group()[2:].strip()))
