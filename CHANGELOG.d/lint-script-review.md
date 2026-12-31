@@ -1,0 +1,1 @@
+- Restore the strict Excel ESLint command in the gate alongside the standalone language lint check.

@@ -951,6 +951,7 @@ if [ -f excel/tools/addin.mjs ]; then
 else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 python3 -I - <<'PYEXCEL'
 from pathlib import Path
 import re
