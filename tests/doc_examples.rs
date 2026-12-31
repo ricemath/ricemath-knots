@@ -96,39 +96,32 @@ fn readme_examples_print_the_documented_output() {
         std::env::temp_dir().join(format!("ricemath-readme-examples-{}", std::process::id())),
     );
     fs::create_dir(&scratch.0).unwrap();
-    let library = scratch.0.join("libricemath_knots.rlib");
-    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
-    let compile_library = Command::new(&rustc)
-        .args([
-            "--edition=2024",
-            "--crate-name=ricemath_knots",
-            "--crate-type=rlib",
-        ])
-        .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"))
-        .arg("-o")
-        .arg(&library)
-        .output()
-        .unwrap();
-    assert!(
-        compile_library.status.success(),
-        "{}",
-        String::from_utf8_lossy(&compile_library.stderr)
-    );
     // Linking an executable needs the C compiler as the linker on Unix; without it, only the Rust part ran.
     if cfg!(unix) && !tool_present("cc", "--version") {
         return;
     }
-    let program = scratch.0.join("examples.rs");
-    let executable = scratch
-        .0
-        .join(format!("examples{}", std::env::consts::EXE_SUFFIX));
-    fs::write(&program, source).unwrap();
-    let compiled = Command::new(rustc)
-        .args(["--edition=2024", "--extern"])
-        .arg(format!("ricemath_knots={}", library.display()))
-        .arg(&program)
-        .arg("-o")
-        .arg(&executable)
+    let source_dir = scratch.0.join("src");
+    fs::create_dir(&source_dir).unwrap();
+    let number_core = std::env::var_os("RICEMATH_NUM_CORE_PATH").map_or_else(
+        || std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor/generated/num-core"),
+        std::path::PathBuf::from,
+    );
+    let manifest = format!(
+        "[package]\nname = \"readme-examples\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[dependencies]\nricemath-knots = {{ path = {:?} }}\n\n[patch.crates-io]\nricemath-core = {{ path = {:?} }}\n",
+        env!("CARGO_MANIFEST_DIR"),
+        number_core
+    );
+    fs::write(scratch.0.join("Cargo.toml"), manifest).unwrap();
+    fs::write(source_dir.join("main.rs"), source).unwrap();
+    let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+    let compiled = Command::new(cargo)
+        .args(["run", "--offline", "--manifest-path"])
+        .arg(scratch.0.join("Cargo.toml"))
+        .args(["--config"])
+        .arg(format!(
+            "patch.crates-io.ricemath-core.path={number_core:?}"
+        ))
+        .env("CARGO_TARGET_DIR", scratch.0.join("target"))
         .output()
         .unwrap();
     assert!(
@@ -136,13 +129,7 @@ fn readme_examples_print_the_documented_output() {
         "{}",
         String::from_utf8_lossy(&compiled.stderr)
     );
-    let result = Command::new(executable).output().unwrap();
-    assert!(
-        result.status.success(),
-        "{}",
-        String::from_utf8_lossy(&result.stderr)
-    );
-    assert_eq!(String::from_utf8(result.stdout).unwrap(), expected);
+    assert_eq!(String::from_utf8(compiled.stdout).unwrap(), expected);
 }
 
 #[test]

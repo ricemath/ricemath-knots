@@ -20,8 +20,9 @@
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    A row does not write SnapPy, KnotTheory, Regina, pyknotid or any other knot program from memory.
    sympy was called for route S and X values only.
-4. No dependency and no dev-dependency (every result is an exact integer, so not even `libm`), and no
-   other ricemath crate, without the owner's approval.
+4. No dependency and no dev-dependency (every result is an exact integer, so not even `libm`), except
+   the library may depend on the shared number crate (alias `num_core`), the checked copy in
+   `vendor/generated/num-core/`. No other ricemath crate without the owner's approval.
 5. Knot tables (KnotInfo, Knot Atlas and others) have their own licences, not checked: ship no table
    data and type no table value. Every value comes from a diagram given by the caller or made in the
    generator.
@@ -103,7 +104,9 @@
    `none` and route S and P take its place).
 4. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo `--offline
    --locked` and needs only cargo and python3 (standard library); ruff, gcc and node run when installed.
-5. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other project's
+5. Before handing in, run `sh tools/lint.sh` for the changed languages and correct each finding.
+   The gate runs `sh tools/lint.sh --all`; a missing lint tool is an error.
+   Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other project's
    tests.
 6. Do not publish, push, or create remote repositories. The owner does the first publish.
 7. The Go module `go/` ports the public API with the Go standard library only (no `require`, no `go.sum`); Go rows edit only `go/` (the document row also `docs/go.md` and `README.md`), may add up to 6 new files, keep the Go steps of `tools/gate.sh` green, write a lint exception only as `//nolint:<linter> // reason`, and write `T(x*y) + z` where a product feeds a sum.

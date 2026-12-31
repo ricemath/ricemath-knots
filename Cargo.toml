@@ -35,8 +35,12 @@ name = "ricemath_knots"
 default = ["std"]
 std = []
 
-# No dependency and no dev-dependency: every result is an exact integer (no float, so no libm).
+# No optional runtime dependencies; the shared exact number type is used by ratio forms.
 [dependencies]
+num_core = { package = "ricemath-core", version = "0.1.3" }
+
+[patch.crates-io]
+ricemath-core = { path = "vendor/generated/num-core" }
 
 [lints]
 workspace = true

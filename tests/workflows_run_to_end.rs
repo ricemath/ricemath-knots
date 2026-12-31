@@ -2,6 +2,7 @@
 //! is defined, and the tag check of the cpan workflow behaves.
 
 use std::fs;
+#[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -223,6 +224,8 @@ fn run_tag(tag: &str) -> bool {
     fs::create_dir_all(dir.join("bin")).unwrap();
     fs::write(dir.join("artifact/Math-RiceMath-Knots-v0.2.0.tar.gz"), "").unwrap();
     fs::write(dir.join("bin/curl"), "#!/bin/sh\nprintf 200\n").unwrap();
+    // File modes exist only on Unix; elsewhere the stub runs through the shell without an exec bit.
+    #[cfg(unix)]
     fs::set_permissions(dir.join("bin/curl"), fs::Permissions::from_mode(0o755)).unwrap();
     fs::write(dir.join("script.sh"), tag_step()).unwrap();
     let path = format!(
