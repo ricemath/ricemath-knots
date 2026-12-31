@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+fox_coloring_count	-	-	-	-	-			no real number
+is_tricolorable	-	-	-	-	-			no real number
+fox_coloring_count_mod	-	-	-	-	-			no real number
+is_fox_colorable	-	-	-	-	-			no real number
