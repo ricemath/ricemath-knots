@@ -71,9 +71,12 @@ def build(kind: object, value: object) -> object:
         # PdCode has a union annotation; compiled functions have no annotations.
         package = importlib.import_module("pyrmathknots")
         records = (package.PdCode, package.BraidWord, package.LaurentPoly, package.Poly2)
-        if not isinstance(kind, type):
-            kind = next(k for k in records if set(value) <= {f.name for f in dataclasses.fields(k)})
-        return kind(**value)
+        record_type = (
+            kind
+            if isinstance(kind, type)
+            else next(k for k in records if set(value) <= {f.name for f in dataclasses.fields(k)})
+        )
+        return record_type(**value)
     if isinstance(value, list) and typing.get_args(kind):
         return [build(typing.get_args(kind)[0], x) for x in value]
     return value
@@ -83,8 +86,9 @@ def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {k: simple(v) for k, v in dataclasses.asdict(value).items()}
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    asdict = getattr(value, "_asdict", None)
+    if callable(asdict):
+        return {k: simple(v) for k, v in asdict().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
