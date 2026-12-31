@@ -149,8 +149,13 @@ fn readme_examples_print_the_documented_output() {
 fn worked_examples_print_the_documented_output() {
     // Given worked examples and output blocks, when compiled and run, then stdout matches exactly.
     use std::{fs, process::Command};
-    let page = include_str!("../docs/pages/examples.md");
-    let examples = worked_examples(page);
+    let page_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/examples.md");
+    if !page_path.exists() {
+        eprintln!("worked examples page is not included in this package");
+        return;
+    }
+    let page = fs::read_to_string(page_path).unwrap();
+    let examples = worked_examples(&page);
     assert!(examples.len() >= 3);
     let (source, expected) = example_program(&examples);
     let scratch = ExampleDirectory(
