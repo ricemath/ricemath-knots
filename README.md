@@ -4,8 +4,6 @@
 
 This library tells you facts about [knots](https://en.wikipedia.org/wiki/Knot_theory) and [braids](https://en.wikipedia.org/wiki/Braid_group). You give it a flat drawing of a knot as a list of crossings, and it gives back exact whole numbers and [polynomials](https://en.wikipedia.org/wiki/Polynomial) that tell one knot from another.
 
-**Worked examples:** see [worked examples](docs/pages/examples.md) for braid, link and knot calculations.
-
 **What you can do with it:**
 
 - Count the separate loops of a drawing and its twist: [component_count](#component_count), [writhe](#writhe) and [linking_number](#linking_number).
@@ -74,6 +72,8 @@ ricemath-knots = "0.1"
 - Versions on crates.io: 0.1.0 and 0.1.1 (both 2026-12-08) and 0.1.2 (2026-12-14).
 - The crate works on every platform that Rust supports. It also works with `no_std`: set `default-features = false` on the dependency.
 - The default `std` feature is empty.
+
+**Worked examples:** see [worked examples](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/examples.md) for braid, link and knot calculations.
 
 Import what you need with a `use` line:
 

@@ -7,3 +7,5 @@ Next I will run the focused example test and Rust formatting check.
 The first focused test compile caught an unused qualification; I replaced it with the imported fs name.
 The packaged test passed with the page absent; I confirmed a temporary wrong expected result makes the focused test fail and restored the page.
 Page-specific script paths named by the task are absent, so the Rust executable example test is the available check.
+The Python page test change was already in the task head and directly checks all documented Python blocks, so I retained it.
+Moved the README link below the Install heading and matched the full GitHub link convention used for docs pages.
