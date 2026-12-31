@@ -28,7 +28,7 @@ function runGate(options = {}) {
     }
     stub('dirname', 'printf "%s\\n" "${1%/*}"');
     for (const name of tools) {
-      if (name === options.missingTool) continue;
+      if (name === options.missingTool || options.missingTools?.includes(name)) continue;
       stub(name, name === 'cobc' ? 'echo "cobc (GnuCOBOL) 3.2.0"' : 'exit 0');
     }
     if (options.missingTool !== 'cargo') {
@@ -425,4 +425,13 @@ test('Given wheels.yml, when checked, then every wheel build stages and checks l
   assert.throws(() => checkWheelWorkflow(withoutStage), assert.AssertionError);
   const withoutCheck = workflow.replace('python tools/python/check_wheel_licences.py wheelhouse\n', '');
   assert.throws(() => checkWheelWorkflow(withoutCheck), assert.AssertionError);
+});
+
+// Given/When/Then: the preflight must collect missing programs before running any check.
+test('Given a PATH without two tools, when the gate starts, then it names both and exits 1', () => {
+  const result = runGate({ missingTools: ['c++', 'ruff'] });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /^MISSING TOOL: c[+][+]$/m);
+  assert.match(result.stderr, /^MISSING TOOL: ruff$/m);
+  assert.doesNotMatch(result.stdout + result.stderr, /GATE GREEN|unexpected cargo invocation/);
 });
