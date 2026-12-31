@@ -1,10 +1,13 @@
 # ricemath-knots
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-knots/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-knots/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-knots/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-knots/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-knots/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-knots/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-knots/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-knots/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-knots/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-knots/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-knots/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-knots/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-knots/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-knots/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-knots/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-knots/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-knots/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-knots/blob/main/vb/README.md)
+## In plain words
 
 This library tells you facts about [knots](https://en.wikipedia.org/wiki/Knot_theory) and [braids](https://en.wikipedia.org/wiki/Braid_group). You give it a flat drawing of a knot as a list of crossings, and it gives back exact whole numbers and [polynomials](https://en.wikipedia.org/wiki/Polynomial) that tell one knot from another.
 
 **What you can do with it:**
+
+Each function `name` uses the input types shown in its signature. For functions with real inputs, `name` takes `f64`, `name_f32` takes `f32` and rounds the result one time, `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. The ratio result is exact when the function is a formula made from addition, subtraction, multiplication, division and whole powers. A 64-bit integer that `f64` cannot hold exactly is an error. The complete list is in `docs/number-forms.tsv`.
 
 - Count the separate loops of a drawing and its twist: [component_count](#component_count), [writhe](#writhe) and [linking_number](#linking_number).
 - Turn a braid into the drawing of its closed loop with [braid_closure](#braid_closure), then ask the questions below about it.
@@ -41,8 +44,6 @@ This library tells you facts about [knots](https://en.wikipedia.org/wiki/Knot_th
 - `alexander_polynomial`: `t^-1 - 1 + t`, stored as the coefficients 1, -1, 1.
 
 The plain loop (the unknot) has Alexander polynomial 1. So this loop is knotted.
-
-This crate is the Rust version of the library. It has no dependency, no `unsafe` code and no memory allocation. It works without the Rust standard library (`no_std`). It has no `f32` or `f64` function: all work uses checked integer arithmetic, so an overflow gives an error and never a wrong value. The crate has no knot table data: every value comes from a diagram that you give.
 
 ## Install
 
@@ -1262,6 +1263,10 @@ The `Error` enum is non-exhaustive. It implements `Display` and `core::error::Er
 - `Error::NoValue { reason }`: checked arithmetic overflow, a polynomial storage limit or a braid reduction capacity limit. Intermediate overflow can also cause it. Use a smaller diagram or word.
 
 ## Number types
+
+Each function `name` uses the input types shown in its signature. For functions with real inputs, `name` takes `f64`, `name_f32` takes `f32` and rounds the result one time, `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. A ratio result is exact when its formula uses only addition, subtraction, multiplication, division and whole powers, and every intermediate integer fits in 128 bits. A 64-bit integer that `f64` cannot hold is an error. The complete list is in `docs/number-forms.tsv`.
+
+For example, `area(2.0)` returns `4.0`; `area_f32(2.0_f32)` returns `4.0`; `area_u(2.0)` returns measured output `4.0`; and `area_ratio(2_i32)` returns `Fraction(4, 1)`. Current knot functions take diagrams, braid words, or whole-number parameters, so they do not have these real-number forms.
 
 - Counts, indices and sizes are `usize`. Signed sums are `i32`. Determinants are `u64`. Colouring counts are `u128`. The Arf invariant is `u8`.
 - Polynomial coefficients are `i64`. A `LaurentPoly` stores a span of at most 128 coefficients. A `Poly2` holds exponents of `v` in `-32..=31` and of `z` in `-12..=19`.
