@@ -31,6 +31,7 @@ static const char *const shapes[] = {
 #undef UDF
 };
 static const char *expected_type(const char *shape) {
+    if (strcmp(shape, "VERSION") == 0) { return "Q$"; }
     if (strcmp(shape, "PAIR") == 0) { return "QQQ$"; }
     if (strcmp(shape, "COUNT") == 0 || strcmp(shape, "MODBOOL") == 0) { return "QQB$"; }
     return strcmp(shape, "LINK") == 0 ? "QQBB$" : "QQ$";
@@ -80,6 +81,11 @@ static void test_##name(HMODULE module, XLOPER12 *input, const rm_knots_pd *pd) 
         XLOPER12 *cells = input->val.array.lparray; double saved = cells[0].val.num; cells[0].val.num = 0; result = call(input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); \
         cells[0].val.num = cells[1].val.num; result = call(input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); cells[0].val.num = saved; \
         unsigned before = frees; input->val.array.columns = 3; result = call(input); check(result->xltype == xltypeErr && result->val.err == xlerrNum); check(frees == before + 1); input->val.array.columns = 4; } }
+typedef XLOPER12 * (WINAPI *version_fn)(void);
+#define TEST_VERSION(name) \
+static void test_##name(HMODULE module, XLOPER12 *input, const rm_knots_pd *pd) { (void)input; (void)pd; \
+    FARPROC proc = symbol(module, "xll_" #name); version_fn call = NULL; memcpy((void *)&call, (const void *)&proc, sizeof(call)); \
+    if (call != NULL) { const XLOPER12 *result = call(); const char *expected = rm_knots_##name(); check(expected != NULL && expected[0] != '\0' && text_equal(result, expected)); } }
 #define TEST_POLY(n) TEST(n, POLY)
 #define TEST_U64(n) TEST(n, U64)
 #define TEST_I32(n) TEST(n, I32)
@@ -183,6 +189,7 @@ static size_t native_word(double *values, const rm_knots_braid *b) { values[0] =
 static size_t native_poly2(double *values, const rm_knots_poly2 *p) { size_t count = 0; for (int v = 0; v < 64; ++v) { for (int z = 0; z < 32; ++z) { if (p->coeffs[v][z] != 0) { values[1 + count * 3] = v - 32; values[2 + count * 3] = z - 12; values[3 + count * 3] = (double)p->coeffs[v][z]; ++count; } } } values[0] = (double)count; return 1 + count * 3; }
 #define NATIVE(name, type, invoke, encode) \
 static size_t native_##name(const native_input *input, double *values) { static type out; int32_t code = (invoke); if (code != 0) { return 0; } return (encode); }
+#define NATIVE_VERSION(n) static size_t native_##n(const native_input *input, double *values) { (void)input; (void)values; return 0; }
 #define NATIVE_POLY(n) NATIVE(n, rm_knots_laurent, rm_knots_##n(&input->pd, &out, NULL), native_poly(values, &out))
 #define NATIVE_I32(n) NATIVE(n, int32_t, rm_knots_##n(&input->pd, &out, NULL), (values[0] = out, 1))
 #define NATIVE_U64(n) NATIVE(n, uint64_t, rm_knots_##n(&input->pd, &out, NULL), (values[0] = (double)out, 1))
@@ -291,6 +298,7 @@ int main(int argc, char **argv) {
     XLOPER12 input = {0}; input.xltype = xltypeMulti; input.val.array.lparray = cells; input.val.array.rows = (int32_t)pd.count; input.val.array.columns = 4;
     failures += docs_check(module, &input);
 #define RUN_POLY(n) test_##n(module, &input, &pd);
+#define RUN_VERSION(n) RUN_POLY(n)
 #define RUN_U64(n) RUN_POLY(n)
 #define RUN_I32(n) RUN_POLY(n)
 #define RUN_SIZE(n)

@@ -35,6 +35,7 @@ All arguments and results are dimensionless. `pd` is an n-by-4 numeric range of 
 
 | Excel name | Arguments (all dimensionless) | C function | Result |
 |---|---|---|---|
+| `KNOTS.VERSION` | none | `rm_knots_version` | Text |
 | `KNOTS.ALEXANDER_POLYNOMIAL` | `pd` | `rm_knots_alexander_polynomial` | Laurent row |
 | `KNOTS.CONWAY_POLYNOMIAL` | `pd` | `rm_knots_conway_polynomial` | Laurent row |
 | `KNOTS.KNOT_DETERMINANT` | `pd` | `rm_knots_knot_determinant` | Integer |
