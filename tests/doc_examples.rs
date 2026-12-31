@@ -63,6 +63,19 @@ fn example_program(examples: &[(&str, &str)]) -> (String, String) {
     (source, expected)
 }
 
+/// Extracts the Rust body and the later printed result from each worked example.
+fn worked_examples(page: &str) -> Vec<(&str, &str)> {
+    page.split("```rust\n")
+        .skip(1)
+        .map(|after| {
+            let (body, after) = after.split_once("```").expect("Rust block end");
+            let (_, after) = after.split_once("```text\n").expect("example output");
+            let (output, _) = after.split_once("```").expect("output block end");
+            (body, output)
+        })
+        .collect()
+}
+
 /// Removes only the scratch directory created by this test.
 struct ExampleDirectory(std::path::PathBuf);
 
@@ -72,17 +85,9 @@ impl Drop for ExampleDirectory {
     }
 }
 
-#[test]
-fn readme_examples_print_the_documented_output() {
-    // Given README code and output blocks, when compiled and run, then stdout matches exactly.
+/// Compiles and runs documentation examples with the crate's offline dependencies.
+fn check_example_output(source: &str, expected: &str, scratch: &ExampleDirectory) {
     use std::{fs, process::Command};
-    let examples = readme_examples(include_str!("../README.md"));
-    assert_eq!(examples.len(), 33);
-    let (source, expected) = example_program(&examples);
-    let scratch = ExampleDirectory(
-        std::env::temp_dir().join(format!("ricemath-readme-examples-{}", std::process::id())),
-    );
-    fs::create_dir(&scratch.0).unwrap();
     // Linking an executable needs the C compiler as the linker on Unix; without it, only the Rust part ran.
     if cfg!(unix) && !tool_present("cc", "--version") {
         return;
@@ -102,7 +107,7 @@ fn readme_examples_print_the_documented_output() {
     fs::write(source_dir.join("main.rs"), source).unwrap();
     let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let compiled = Command::new(cargo)
-        .args(["run", "--offline", "--manifest-path"])
+        .args(["run", "--offline", "-j", "2", "--manifest-path"])
         .arg(scratch.0.join("Cargo.toml"))
         .args(["--config"])
         .arg(format!(
@@ -117,6 +122,39 @@ fn readme_examples_print_the_documented_output() {
         String::from_utf8_lossy(&compiled.stderr)
     );
     assert_eq!(String::from_utf8(compiled.stdout).unwrap(), expected);
+}
+
+#[test]
+fn readme_examples_print_the_documented_output() {
+    // Given README code and output blocks, when compiled and run, then stdout matches exactly.
+    let examples = readme_examples(include_str!("../README.md"));
+    assert_eq!(examples.len(), 33);
+    let (source, expected) = example_program(&examples);
+    let scratch = ExampleDirectory(
+        std::env::temp_dir().join(format!("ricemath-readme-examples-{}", std::process::id())),
+    );
+    std::fs::create_dir(&scratch.0).unwrap();
+    check_example_output(&source, &expected, &scratch);
+}
+
+#[test]
+fn worked_examples_print_the_documented_output() {
+    // Given worked examples and output blocks, when compiled and run, then stdout matches exactly.
+    use std::fs;
+    let page_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/examples.md");
+    if !page_path.exists() {
+        eprintln!("worked examples page is not included in this package");
+        return;
+    }
+    let page = fs::read_to_string(page_path).unwrap();
+    let examples = worked_examples(&page);
+    assert!(examples.len() >= 3);
+    let (source, expected) = example_program(&examples);
+    let scratch = ExampleDirectory(
+        std::env::temp_dir().join(format!("ricemath-worked-examples-{}", std::process::id())),
+    );
+    fs::create_dir(&scratch.0).unwrap();
+    check_example_output(&source, &expected, &scratch);
 }
 
 #[test]
