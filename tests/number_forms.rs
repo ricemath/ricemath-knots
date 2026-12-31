@@ -83,3 +83,18 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
     );
     fs::remove_dir_all(&root).unwrap();
 }
+
+#[test]
+fn c_generator_checks_the_number_form_index() {
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !here.join("tools").is_dir() {
+        return;
+    }
+    let output = Command::new("python3")
+        .args(["-I", "tools/gen_capi.py", "--check"])
+        .current_dir(here)
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(String::from_utf8_lossy(&output.stdout).contains("C number forms: 31 functions checked"));
+}
