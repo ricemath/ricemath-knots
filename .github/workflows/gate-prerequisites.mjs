@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
@@ -441,11 +442,10 @@ test('Given a PATH without two tools, when the gate starts, then it names both a
 
 for (const [language, program] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
   test(`Given no ${program}, when the ${language} gate starts, then it fails and names the tool`, () => {
-    const script = readFileSync(new URL(`../../${language}/gate.sh`, import.meta.url), 'utf8');
-    const result = spawnSync('/bin/bash', ['-c', `
-command() { return 1; }
-${script}
-`], { encoding: 'utf8', timeout: 1000 });
+    const script = fileURLToPath(new URL(`../../${language}/gate.sh`, import.meta.url));
+    const result = spawnSync('/bin/bash', ['-c', 'command() { return 1; }; source "$1"', 'test', script], {
+      encoding: 'utf8', timeout: 1000,
+    });
     assert.equal(result.status, 1, result.stdout + result.stderr);
     assert.match(result.stderr, new RegExp(`^MISSING TOOL: ${program}$`, 'm'));
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|nothing was tested/);

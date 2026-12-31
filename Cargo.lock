@@ -20,3 +20,7 @@ dependencies = [
  "ricemath-knots",
  "ricemath-knots-capi",
 ]
+
+[[patch.unused]]
+name = "ricemath-core"
+version = "0.1.3"
