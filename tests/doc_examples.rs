@@ -96,7 +96,9 @@ fn readme_examples_print_the_documented_output() {
         .find(|path| {
             path.file_name()
                 .and_then(std::ffi::OsStr::to_str)
-                .is_some_and(|name| name.starts_with("libnum_core-") && name.ends_with(".rlib"))
+                .is_some_and(|name| {
+                    name.starts_with("libricemath_core-") && name.ends_with(".rlib")
+                })
         })
         .expect("Cargo builds the shared number crate for this test");
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
