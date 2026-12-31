@@ -73,6 +73,8 @@ ricemath-knots = "0.1"
 - The crate works on every platform that Rust supports. It also works with `no_std`: set `default-features = false` on the dependency.
 - The default `std` feature is empty.
 
+**Worked examples:** see [worked examples](https://github.com/ricemath/ricemath-knots/blob/main/docs/pages/examples.md) for braid, link and knot calculations.
+
 Import what you need with a `use` line:
 
 ```rust,ignore
