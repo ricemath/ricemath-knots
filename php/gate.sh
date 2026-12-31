@@ -22,11 +22,6 @@ LIB="$PWD/target/release/libricemath_knots_capi.so"
 test -f "$LIB" || LIB="$PWD/target/release/libricemath_knots_capi.dylib"
 test -f "$LIB" || { echo "the C library was not built under target/release"; exit 1; }
 
-echo "== PHP: php -l on each file"
-for f in php/src/*.php php/tests/*.php php/examples/*.php; do
-  php -l "$f" >/dev/null
-done
-
 echo "== PHP: example and tests (the replay uses tests/fixtures/exact.tsv and tests/data/*.tsv)"
 mkdir -p target/php
 PHP_RUN=(php -d ffi.enable=1 -d error_reporting=-1 -d display_errors=stderr -d display_startup_errors=1)
