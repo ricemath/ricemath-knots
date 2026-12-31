@@ -49,6 +49,10 @@ lint_wasm() {
 }
 
 lint_go() {
+    # Lint caches stay writable when the caller's home is mounted read-only.
+    export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/lint-cache}"
+    export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$XDG_CACHE_HOME/golangci-lint}"
+    mkdir -p "$GOLANGCI_LINT_CACHE"
     for tool in gofumpt goimports; do
         out=$("$tool" -l go) || return 1
         if [ -n "$out" ]; then printf '%s\n' "$out"; return 1; fi
