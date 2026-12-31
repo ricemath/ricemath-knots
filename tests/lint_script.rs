@@ -109,7 +109,7 @@ mod unix {
         let Some(repo) = Repo::new() else { return };
         let output = repo.run(&[]);
         assert!(output.status.success());
-        assert_eq!(output.stdout, [] as [u8; 0]);
+        assert_eq!(output.stdout, b"");
     }
 
     #[test]
