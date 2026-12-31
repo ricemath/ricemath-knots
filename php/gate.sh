@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # The PHP steps of the gate: the package php/ over the C library, with FFI.
-# A missing php is the only reason to skip; every other fault is an error.
+# A missing program or a failed check is an error.
 set -euo pipefail
 
-command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
 
 HERE="${BASH_SOURCE[0]}"
 case "$HERE" in */*) HERE="${HERE%/*}" ;; *) HERE="." ;; esac
