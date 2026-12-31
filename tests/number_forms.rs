@@ -95,6 +95,46 @@ fn c_generator_checks_the_number_form_index() {
         .current_dir(here)
         .output()
         .unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
-    assert!(String::from_utf8_lossy(&output.stdout).contains("C number forms: 31 functions checked"));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(
+        String::from_utf8_lossy(&output.stdout).contains("C number forms: 31 functions checked")
+    );
+}
+
+#[test]
+fn c_coverage_rejects_a_missing_form_and_an_undocumented_exclusion() {
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !here.join("tools").is_dir() {
+        return;
+    }
+    let script = r#"
+import importlib.util
+spec = importlib.util.spec_from_file_location("capi", "tools/gen_capi.py")
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+row = dict(function="example", f32="-", ratio="-", integer="-", reason="no real number")
+names = {"rm_knots_example"}
+assert not module.form_problems(row, names)
+for column, ending in (("f32", "_f32"), ("ratio", "_ratio"), ("integer", "_i64")):
+    changed = dict(row, **{column: "rounded"})
+    assert module.form_problems(changed, names) == ["rm_knots_example" + ending + ": missing C number form"]
+    assert not module.form_problems(changed, names | {"rm_knots_example" + ending})
+    assert module.form_problems(row, names | {"rm_knots_example" + ending}) == ["rm_knots_example" + ending + ": excluded by the number-form index"]
+assert len(module.form_problems(dict(row, reason=""), names)) == 3
+assert module.form_problems(row, set()) == ["rm_knots_example: no C binding for the indexed function"]
+"#;
+    let output = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(here)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }

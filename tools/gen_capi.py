@@ -141,6 +141,26 @@ def generate(source: str) -> str:
     return "\n".join([*lines, "#ifdef __cplusplus\n}\n#endif\n#endif\n"])
 
 
+def form_problems(row: dict[str, str], names: set[str]) -> list[str]:
+    """Return missing forms and exclusions that conflict with the index."""
+    problems = []
+    name = "rm_knots_" + row["function"]
+    if name not in names:
+        problems.append(f"{name}: no C binding for the indexed function")
+    for column, suffix in (("f32", "_f32"), ("ratio", "_ratio"), ("integer", "_i64")):
+        form = name + suffix
+        if row[column] == "-":
+            if form in names:
+                problems.append(f"{form}: excluded by the number-form index")
+            if not row["reason"].strip():
+                problems.append(f"{form}: exclusion needs a reason")
+        elif row[column] in {"", "?"}:
+            problems.append(f"{form}: unresolved number-form cell")
+        elif form not in names:
+            problems.append(f"{form}: missing C number form")
+    return problems
+
+
 def check_number_forms(root: Path, header: str) -> int:
     """Require each indexed form or a documented exclusion, before writing the header."""
     path = root / "docs/number-forms.tsv"
@@ -156,24 +176,13 @@ def check_number_forms(root: Path, header: str) -> int:
         if name in seen:
             problems.append(f"{name}: duplicate number-form row")
         seen.add(name)
-        if name not in names:
-            problems.append(f"{name}: no C binding for the indexed function")
-        for column, suffix in (("f32", "_f32"), ("ratio", "_ratio"), ("integer", "_i64")):
-            form = name + suffix
-            if row[column] == "-":
-                if form in names:
-                    problems.append(f"{form}: excluded by the number-form index")
-                if not row["reason"].strip():
-                    problems.append(f"{form}: exclusion needs a reason")
-            elif row[column] in {"", "?"}:
-                problems.append(f"{form}: unresolved number-form cell")
-            elif form not in names:
-                problems.append(f"{form}: missing C number form")
+        problems.extend(form_problems(row, names))
     helpers = {"rm_knots_error_kind", "rm_knots_error_kind_name", "rm_knots_version"}
-    for name in names - seen - helpers:
+    problems.extend(
+        f"{name}: missing number-form index row" for name in sorted(names - seen - helpers)
         if not any(name.endswith(s) and name.removesuffix(s) in seen
-                   for s in ("_f32", "_ratio", "_i64")):
-            problems.append(f"{name}: missing number-form index row")
+                   for s in ("_f32", "_ratio", "_i64"))
+    )
     for page in ("docs/c-api.md", "capi/README.md"):
         text = (root / page).read_text(encoding="utf-8")
         if "## Number types" not in text or "no real number" not in text:
