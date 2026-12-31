@@ -85,17 +85,9 @@ impl Drop for ExampleDirectory {
     }
 }
 
-#[test]
-fn readme_examples_print_the_documented_output() {
-    // Given README code and output blocks, when compiled and run, then stdout matches exactly.
+/// Compiles and runs documentation examples with the crate's offline dependencies.
+fn check_example_output(source: &str, expected: &str, scratch: &ExampleDirectory) {
     use std::{fs, process::Command};
-    let examples = readme_examples(include_str!("../README.md"));
-    assert_eq!(examples.len(), 33);
-    let (source, expected) = example_program(&examples);
-    let scratch = ExampleDirectory(
-        std::env::temp_dir().join(format!("ricemath-readme-examples-{}", std::process::id())),
-    );
-    fs::create_dir(&scratch.0).unwrap();
     // Linking an executable needs the C compiler as the linker on Unix; without it, only the Rust part ran.
     if cfg!(unix) && !tool_present("cc", "--version") {
         return;
@@ -115,7 +107,7 @@ fn readme_examples_print_the_documented_output() {
     fs::write(source_dir.join("main.rs"), source).unwrap();
     let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let compiled = Command::new(cargo)
-        .args(["run", "--offline", "--manifest-path"])
+        .args(["run", "--offline", "-j", "2", "--manifest-path"])
         .arg(scratch.0.join("Cargo.toml"))
         .args(["--config"])
         .arg(format!(
@@ -133,9 +125,22 @@ fn readme_examples_print_the_documented_output() {
 }
 
 #[test]
+fn readme_examples_print_the_documented_output() {
+    // Given README code and output blocks, when compiled and run, then stdout matches exactly.
+    let examples = readme_examples(include_str!("../README.md"));
+    assert_eq!(examples.len(), 33);
+    let (source, expected) = example_program(&examples);
+    let scratch = ExampleDirectory(
+        std::env::temp_dir().join(format!("ricemath-readme-examples-{}", std::process::id())),
+    );
+    std::fs::create_dir(&scratch.0).unwrap();
+    check_example_output(&source, &expected, &scratch);
+}
+
+#[test]
 fn worked_examples_print_the_documented_output() {
     // Given worked examples and output blocks, when compiled and run, then stdout matches exactly.
-    use std::{fs, process::Command};
+    use std::fs;
     let page_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/examples.md");
     if !page_path.exists() {
         eprintln!("worked examples page is not included in this package");
@@ -149,52 +154,7 @@ fn worked_examples_print_the_documented_output() {
         std::env::temp_dir().join(format!("ricemath-worked-examples-{}", std::process::id())),
     );
     fs::create_dir(&scratch.0).unwrap();
-    let library = scratch.0.join("libricemath_knots.rlib");
-    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
-    let compile_library = Command::new(&rustc)
-        .args([
-            "--edition=2024",
-            "--crate-name=ricemath_knots",
-            "--crate-type=rlib",
-        ])
-        .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"))
-        .arg("-o")
-        .arg(&library)
-        .output()
-        .unwrap();
-    assert!(
-        compile_library.status.success(),
-        "{}",
-        String::from_utf8_lossy(&compile_library.stderr)
-    );
-    if cfg!(unix) && !tool_present("cc", "--version") {
-        return;
-    }
-    let program = scratch.0.join("examples.rs");
-    let executable = scratch
-        .0
-        .join(format!("examples{}", std::env::consts::EXE_SUFFIX));
-    fs::write(&program, source).unwrap();
-    let compiled = Command::new(rustc)
-        .args(["--edition=2024", "--extern"])
-        .arg(format!("ricemath_knots={}", library.display()))
-        .arg(&program)
-        .arg("-o")
-        .arg(&executable)
-        .output()
-        .unwrap();
-    assert!(
-        compiled.status.success(),
-        "{}",
-        String::from_utf8_lossy(&compiled.stderr)
-    );
-    let result = Command::new(executable).output().unwrap();
-    assert!(
-        result.status.success(),
-        "{}",
-        String::from_utf8_lossy(&result.stderr)
-    );
-    assert_eq!(String::from_utf8(result.stdout).unwrap(), expected);
+    check_example_output(&source, &expected, &scratch);
 }
 
 #[test]
