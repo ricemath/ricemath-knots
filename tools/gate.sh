@@ -335,7 +335,8 @@ try:
     # The unpacked files carry the same old time stamps, so a build of an earlier folder in
     # this target folder is reused with the path of the earlier folder in it. Start clean.
     shutil.rmtree(TARGET, ignore_errors=True)
-    env = dict(os.environ, PATH=bin_dir, CARGO_TARGET_DIR=TARGET)
+    env = dict(os.environ, PATH=bin_dir, CARGO_TARGET_DIR=TARGET,
+               RICEMATH_NUM_CORE_PATH=os.path.join(ROOT, "vendor/generated/num-core"))
     run = subprocess.run(["cargo", "test", "--offline", "--config", number_patch],
                          cwd=folders[0], env=env,
                          capture_output=True, text=True, check=False)
