@@ -20,8 +20,9 @@
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    A row does not write SnapPy, KnotTheory, Regina, pyknotid or any other knot program from memory.
    sympy was called for route S and X values only.
-4. No dependency and no dev-dependency (every result is an exact integer, so not even `libm`), and no
-   other ricemath crate, without the owner's approval.
+4. No dependency and no dev-dependency (every result is an exact integer, so not even `libm`), except
+   the library may depend on the shared number crate (alias `num_core`), the checked copy in
+   `vendor/generated/num-core/`. No other ricemath crate without the owner's approval.
 5. Knot tables (KnotInfo, Knot Atlas and others) have their own licences, not checked: ship no table
    data and type no table value. Every value comes from a diagram given by the caller or made in the
    generator.
