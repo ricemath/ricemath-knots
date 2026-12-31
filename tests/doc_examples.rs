@@ -84,6 +84,21 @@ fn readme_examples_print_the_documented_output() {
     );
     fs::create_dir(&scratch.0).unwrap();
     let library = scratch.0.join("libricemath_knots.rlib");
+    let dependencies = std::env::current_exe()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .to_path_buf();
+    let number_core = fs::read_dir(&dependencies)
+        .unwrap()
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .find(|path| {
+            path.file_name()
+                .and_then(std::ffi::OsStr::to_str)
+                .is_some_and(|name| name.starts_with("libnum_core-") && name.ends_with(".rlib"))
+        })
+        .expect("Cargo builds the shared number crate for this test");
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     let compile_library = Command::new(&rustc)
         .args([
@@ -91,6 +106,10 @@ fn readme_examples_print_the_documented_output() {
             "--crate-name=ricemath_knots",
             "--crate-type=rlib",
         ])
+        .arg("-L")
+        .arg(format!("dependency={}", dependencies.display()))
+        .arg("--extern")
+        .arg(format!("num_core={}", number_core.display()))
         .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"))
         .arg("-o")
         .arg(&library)
