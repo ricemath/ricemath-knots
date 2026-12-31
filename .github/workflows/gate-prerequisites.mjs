@@ -28,7 +28,6 @@ function runGate(options = {}) {
     function stub(name, body) {
       writeFileSync(join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
-    stub('dirname', 'printf "%s\\n" "${1%/*}"');
     for (const name of tools) {
       if (name === options.missingTool || options.missingTools?.includes(name)) continue;
       stub(name, name === 'cobc' ? 'echo "cobc (GnuCOBOL) 3.2.0"' : 'exit 0');
