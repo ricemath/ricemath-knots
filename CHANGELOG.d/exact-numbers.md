@@ -1,0 +1,2 @@
+- Add an exact-number gate check and in-memory self-tests covering Rust literals and citation marks.
+- Scope all 14 hand-written Rust source files; no hand-written source file is out of the scope.
