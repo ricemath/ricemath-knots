@@ -1,0 +1,42 @@
+namespace ricemath_knots
+
+// Direct port of src/diagram.rs. A Rust usize is u64 in this package.
+
+/// The number of components, including one for the empty unknot code.
+pub fn component_count(pd: PdCode) -> u64 {
+    pd.component_count()
+}
+
+/// The signed sum of all crossings (at most 64, so an i32 sum cannot overflow).
+pub fn writhe(pd: PdCode) -> i32 {
+    let sum = 0i32
+    for x in 0..pd.crossing_count() {
+        match pd.sign(x) {
+            .Some(sign) => { sum = sum + sign },
+            .None => {}
+        }
+    }
+    sum
+}
+
+/// Half the signed crossing sum between distinct components i and j.
+pub fn linking_number(pd: PdCode, i: u64, j: u64) -> i32 fails { Error } {
+    let c = pd.component_count()
+    if i >= c { fail invalid("i", "must be below the component count") }
+    if j >= c || j == i {
+        fail invalid("j", "must be below the component count and differ from i")
+    }
+    let sum = 0i32
+    for x in 0..pd.crossing_count() {
+        let r = match pd.roles(x) {
+            .Some(roles) => roles,
+            .None => continue
+        }
+        let u = pd.component_of(r.under_in)
+        let o = pd.component_of(r.over_in)
+        if (u == Option.Some(i) && o == Option.Some(j)) || (u == Option.Some(j) && o == Option.Some(i)) {
+            sum = sum + if r.positive { 1 } else { -1 }
+        }
+    }
+    sum / 2
+}
