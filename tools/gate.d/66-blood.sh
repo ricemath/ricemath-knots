@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Blood: the native port in blood/ is checked, tested, linted and replayed against the Rust table.
+set -euo pipefail
+
+step "Blood: native checks, tests, lint and replay of the Rust table (blood/)"
+# require_tool only tests that the tool is on PATH; a missing tool prints its name and stops the gate.
+require_tool blood
+
+bash tools/check_blood.sh blood Cargo.toml
+git check-ignore -q blood/.blood/x blood/knots/.blood/x blood/check/.blood/x
+
+rm -rf target/blood
+mkdir -p target/blood/work
+cargo run --offline --locked --quiet --example blood_table > target/blood/table.tsv
+tar -C blood --exclude=.blood -cf - . | tar -C target/blood/work -xf -
+blood_run() { (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood "$@"); }
+
+blood_run check
+blood_run lint
+
+wanted=$(grep -rhE '^[[:space:]]*test "' blood --include='*.blood' | wc -l)
+wanted=$((wanted + 0))
+if [ "$wanted" -eq 0 ]; then echo "Blood: the sources have no test" >&2; exit 1; fi
+result=$(blood_run test)
+printf '%s\n' "$result"
+if printf '%s\n' "$result" | grep -Eq 'cached'; then echo "Blood: cached test results" >&2; exit 1; fi
+printf '%s\n' "$result" | grep -Eq \
+  "picked=$wanted executed=$wanted passed=$wanted failed=0 skipped=0 refused=0( |$)" \
+  || { echo "Blood: the test counts are not picked=executed=passed=$wanted with no failure, skip or refusal" >&2; exit 1; }
+
+blood_run build check.main -o "$PWD/target/blood/check"
+lines=$(wc -l < target/blood/table.tsv)
+lines=$((lines + 0))
+replay=$(target/blood/check target/blood/table.tsv)
+printf '%s\n' "$replay"
+[ "$replay" = "compared $lines lines" ] || { echo "Blood: the replay did not compare every table line" >&2; exit 1; }
+
+# Three variants of the table must fail: a removed line, a repeated line, a changed bit.
+sed 5d target/blood/table.tsv > target/blood/removed.tsv
+{ cat target/blood/table.tsv; sed -n 5p target/blood/table.tsv; } > target/blood/repeated.tsv
+sed '5s/0$/1/' target/blood/table.tsv > target/blood/changed.tsv
+cmp -s target/blood/table.tsv target/blood/changed.tsv && { echo "Blood: the changed table is the original" >&2; exit 1; }
+for variant in removed repeated changed; do
+  if out=$(target/blood/check "target/blood/$variant.tsv" 2>&1 >/dev/null); then
+    echo "Blood: the $variant table was accepted" >&2
+    exit 1
+  fi
+  printf '%s\n' "$out" | grep -q '^ERROR: the Blood functions and the table' \
+    || { echo "Blood: the $variant table failed without the ERROR line" >&2; exit 1; }
+done
+echo "Blood: $lines table lines compared, 3 bad tables refused"
