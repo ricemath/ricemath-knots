@@ -1,7 +1,22 @@
 namespace check
 
-// Fixture replay will extend this entry point in the next port task.
-pub fn main() {
-    let error = ricemath_knots.Error.InvalidInput { name: "crossings", reason: "at most 64 crossings" }
-    let _ = error.message()
+// The test program of the gate: `check TABLE` replays the table of the Rust example.
+pub fn main() fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() == 0 {
+            std.sys.Stdio.eprintln("ERROR: the Blood functions and the table: no table file was named")
+            fail std.Malformed { at: 0 }
+        }
+        let text = std.sys.Fs.read_text(args[0])?
+        let problems = compare_table(text)
+        if problems.len() == 1 && problems[0].starts_with("OK ") {
+            std.sys.Stdio.write_out(std.bytes.of_str("compared ${problems[0].slice(3, problems[0].len())} lines\n"))?
+        } else {
+            for i in 0..problems.len() {
+                std.sys.Stdio.eprintln("ERROR: the Blood functions and the table differ: ${problems[i]}")
+            }
+            fail std.Malformed { at: 0 }
+        }
+    }
 }

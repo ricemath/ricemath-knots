@@ -11,11 +11,8 @@ priv const PORTED: str = "Roles.tuple;Roles.switched;PdCode.unknot;PdCode.new;Pd
 priv const BAD: u64 = 999999
 
 priv fn num(s: str) -> u64 {
-    let r = try std.num.parse_u64(s)
-    match r {
-        .Ok(v) => v,
-        _ => BAD
-    }
+    let r: Option<u64> = try std.num.parse_u64(s)
+    r ?? BAD
 }
 
 priv fn list_text(items: Vec<u64>) -> str {
@@ -36,7 +33,7 @@ priv fn items_of(s: str) -> Vec<u64> {
     out
 }
 
-priv fn roles_of(s: str) -> Roles {
+priv fn roles_of(s: str) -> ricemath_knots.Roles {
     let v = items_of(s)
     if v.len() != 5 { return ricemath_knots.Roles {} }
     ricemath_knots.Roles {
@@ -107,20 +104,6 @@ priv fn diagram(s: str) -> Result<ricemath_knots.PdCode, ricemath_knots.Error> {
     try ricemath_knots.PdCode.new(code_of(s))
 }
 
-priv fn opt_text(o: Option<str>) -> str {
-    match o {
-        .Some(t) => "Some\t$t",
-        .None => "None"
-    }
-}
-
-priv fn with_diagram(s: str, f: (ricemath_knots.PdCode) -> str) -> str {
-    match diagram(s) {
-        .Ok(pd) => f(pd),
-        .Err(e) => error_fields(e)
-    }
-}
-
 /// The result text that the Blood functions give for one table line (function, inputs).
 pub fn calculate(function: str, inputs: Vec<str>) -> str {
     let a = if inputs.len() > 0 { inputs[0].clone() } else { "-" }
@@ -143,30 +126,45 @@ pub fn calculate(function: str, inputs: Vec<str>) -> str {
         }
         return pd_result(try ricemath_knots.PdCode.from_oriented(roles))
     }
-    if function == "PdCode.crossings" { return with_diagram(a, (pd) => code_text(pd.crossings())) }
-    if function == "PdCode.crossing_count" { return with_diagram(a, (pd) => "${pd.crossing_count()}") }
-    if function == "PdCode.edge_count" { return with_diagram(a, (pd) => "${pd.edge_count()}") }
-    if function == "PdCode.component_count" { return with_diagram(a, (pd) => "${pd.component_count()}") }
+    let parsed = diagram(a)
+    let pd = match parsed {
+        .Ok(d) => d,
+        .Err(e) => return error_fields(e)
+    }
+    if function == "PdCode.crossings" { return code_text(pd.crossings()) }
+    if function == "PdCode.crossing_count" { return "${pd.crossing_count()}" }
+    if function == "PdCode.edge_count" { return "${pd.edge_count()}" }
+    if function == "PdCode.component_count" { return "${pd.component_count()}" }
     if function == "PdCode.component_of" {
-        return with_diagram(a, (pd) => opt_text(pd.component_of(n.to_u8()).map((v) => "$v")))
+        return match pd.component_of(n.to_u8()) {
+            .Some(v) => "Some\t$v",
+            .None => "None"
+        }
     }
     if function == "PdCode.next_edge" {
-        return with_diagram(a, (pd) => opt_text(pd.next_edge(n.to_u8()).map((v) => "$v")))
+        return match pd.next_edge(n.to_u8()) {
+            .Some(v) => "Some\t$v",
+            .None => "None"
+        }
     }
     if function == "PdCode.roles" {
-        return with_diagram(a, (pd) => opt_text(pd.roles(n).map((r) => roles_fields(r))))
+        return match pd.roles(n) {
+            .Some(r) => "Some\t${roles_fields(r)}",
+            .None => "None"
+        }
     }
     if function == "PdCode.sign" {
-        return with_diagram(a, (pd) => opt_text(pd.sign(n).map((v) => "$v")))
+        return match pd.sign(n) {
+            .Some(v) => "Some\t$v",
+            .None => "None"
+        }
     }
-    if function == "PdCode.switched" {
-        return with_diagram(a, (pd) => pd_result(try pd.switched(n)))
-    }
+    if function == "PdCode.switched" { return pd_result(try pd.switched(n)) }
     if function == "PdCode.smoothed" {
-        return with_diagram(a, (pd) => match try pd.smoothed(n) {
+        return match try pd.smoothed(n) {
             .Ok((d, loops)) => "${pd_fields(d)}\t$loops",
             .Err(e) => error_fields(e)
-        })
+        }
     }
     "unknown function"
 }
