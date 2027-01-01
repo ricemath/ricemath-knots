@@ -12,3 +12,34 @@ test "a table line of a unit diagram is replayed" {
 test "a line of an unknown function is refused" {
     assert compare_line("Nothing.at_all\tx\t-\t1") == "unknown function Nothing.at_all"
 }
+
+test "diagram table results and complete error fields are compared" {
+    assert compare_line("component_count\tx\t-\t1") == ""
+    assert compare_line("writhe\tx\t4,2,5,1,2,6,3,5,6,4,1,3\t3") == ""
+    assert compare_line("linking_number\tx\t3,2,4,1,2,3,1,4\t0\t1\t1") == ""
+    assert compare_line("linking_number\tx\t3,2,4,1,2,3,1,4\t0\t1\t0") != ""
+    assert compare_line("linking_number\tx\t-\t1\t0\tErr\tInvalidInput\ti\tmust be below the component count") == ""
+    assert compare_line("linking_number\tx\t-\t0\t0\tErr\tInvalidInput\tj\tmust be below the component count and differ from i") == ""
+    assert compare_line("linking_number\tx\t-\t0\t0\tErr\tInvalidInput\ti\tmust be below the component count") != ""
+    assert compare_line("linking_number\tx\t-\t0") != ""
+}
+
+test "diagram replay refuses missing repeated and extra coverage" {
+    let line = "component_count\tfixture_0_unknot\t-\t1\n"
+    let problems = compare_table("$line$line")
+    let repeated = false
+    let missing = false
+    let uncovered = false
+    for i in 0..problems.len() {
+        if problems[i] == "repeated line component_count/fixture_0_unknot" { repeated = true }
+        if problems[i].starts_with("missing line writhe/") { missing = true }
+        if problems[i] == "ported function without a line: linking_number" { uncovered = true }
+    }
+    assert repeated && missing && uncovered
+    let extra = compare_table("writhe\tunregistered_case\t-\t0\n")
+    let refused = false
+    for i in 0..extra.len() {
+        if extra[i] == "line not expected: writhe/unregistered_case" { refused = true }
+    }
+    assert refused
+}
