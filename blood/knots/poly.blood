@@ -1,0 +1,122 @@
+namespace ricemath_knots
+
+// Native port of the first eleven public functions in src/poly.rs.
+pub const LAURENT_TERMS: u64 = 128
+
+/// Canonical fixed-capacity Laurent polynomial. The closed defaults match Rust Default.
+@derive(Copy, Eq, Show)
+pub struct LaurentPoly {
+    low: i32 = 0,
+    len: u64 = 0,
+    coeffs: [i64; 128] = [0i64; 128]
+}
+
+pub fn LaurentPoly.zero() -> LaurentPoly { LaurentPoly {} }
+
+pub fn LaurentPoly.one() -> LaurentPoly { LaurentPoly.monomial(1, 0) }
+
+pub fn LaurentPoly.monomial(coefficient: i64, exponent: i32) -> LaurentPoly {
+    let p = LaurentPoly.zero()
+    if coefficient != 0 {
+        p.coeffs[0] = coefficient
+        p.len = 1
+        p.low = exponent
+    }
+    p
+}
+
+pub fn LaurentPoly.from_coefficients(low: i32, coefficients: [i64]) -> LaurentPoly fails { Error } {
+    poly_build(low.to_i64(), coefficients) catch {
+        Error.NoValue { .. } => fail invalid("coefficients", "too many terms or an exponent above i32"),
+        _ => ?
+    }
+}
+
+pub fn LaurentPoly.is_zero(p: LaurentPoly) -> bool { p.len == 0 }
+
+pub fn LaurentPoly.low_exponent(p: LaurentPoly) -> Option<i32> {
+    if p.len > 0 { .Some(p.low) } else { .None }
+}
+
+pub fn LaurentPoly.high_exponent(p: LaurentPoly) -> Option<i32> {
+    if p.len > 0 { .Some((p.low.to_i64() + p.len.to_i64() - 1).to_i32()) } else { .None }
+}
+
+pub fn LaurentPoly.coefficients(p: LaurentPoly) -> [i64] { p.coeffs[0..p.len] }
+
+pub fn LaurentPoly.coefficient(p: LaurentPoly, exponent: i32) -> i64 {
+    let i = exponent.to_i64() - p.low.to_i64()
+    if i < 0 || i.to_u64() >= p.len { return 0 }
+    p.coeffs[i.to_u64()]
+}
+
+pub fn LaurentPoly.checked_add(p: LaurentPoly, other: LaurentPoly) -> LaurentPoly fails { Error } {
+    poly_combine(p, other, 1)?
+}
+
+pub fn LaurentPoly.checked_sub(p: LaurentPoly, other: LaurentPoly) -> LaurentPoly fails { Error } {
+    poly_combine(p, other, -1)?
+}
+
+priv fn poly_too_long() -> Error {
+    no_value("the polynomial has more terms than LAURENT_TERMS")
+}
+
+// Keep trimming, span, lower bound and upper bound checks in Rust order.
+priv fn poly_build(low: i64, raw: [i64]) -> LaurentPoly fails { Error } {
+    let first = 0u64
+    while first < raw.len() && raw[first] == 0 { first = first + 1 }
+    if first == raw.len() { return LaurentPoly.zero() }
+    let last = raw.len() - 1
+    while raw[last] == 0 { last = last - 1 }
+    let length = last - first + 1
+    if length > LAURENT_TERMS { fail poly_too_long() }
+    let start = low + first.to_i64()
+    if start < -2147483648 || start > 2147483647 { fail poly_too_long() }
+    let end = start + last.to_i64() - first.to_i64()
+    if end < -2147483648 || end > 2147483647 { fail poly_too_long() }
+    let p = LaurentPoly.zero()
+    p.low = start.to_i32()
+    p.len = length
+    for i in 0..length { p.coeffs[i] = raw[first + i] }
+    p
+}
+
+// Only multiplication by +/-1 is needed by these eleven functions. In particular,
+// Rust rejects MIN * -1 before any addition or cancellation at that coefficient.
+priv fn poly_signed(c: i64, sign: i64) -> i64 fails { Error } {
+    if sign == 1 { return c }
+    if c == -9223372036854775808 { fail overflow() }
+    -c
+}
+
+priv fn poly_add(a: i64, b: i64) -> i64 fails { Error } {
+    if b > 0 && a > 9223372036854775807 - b { fail overflow() }
+    if b < 0 && a < -9223372036854775808 - b { fail overflow() }
+    a + b
+}
+
+priv fn poly_combine(a: LaurentPoly, b: LaurentPoly, sign: i64) -> LaurentPoly fails { Error } {
+    if b.is_zero() { return a }
+    if a.is_zero() {
+        let scaled = [0i64; 128]
+        for i in 0..b.len { scaled[i] = poly_signed(b.coeffs[i], sign)? }
+        return poly_build(b.low.to_i64(), scaled[0..b.len])?
+    }
+    let low = if a.low < b.low { a.low.to_i64() } else { b.low.to_i64() }
+    let out = [0i64; 256]
+    let used = 0u64
+    for side in 0..2u64 {
+        let p = if side == 0 { a } else { b }
+        let s = if side == 0 { 1i64 } else { sign }
+        let offset = (p.low.to_i64() - low).to_u64()
+        for i in 0..p.len {
+            let at = offset + i
+            if at >= 256 { fail poly_too_long() }
+            let t = poly_signed(p.coeffs[i], s)?
+            out[at] = poly_add(out[at], t)?
+            if at + 1 > used { used = at + 1 }
+        }
+    }
+    poly_build(low, out[0..used])?
+}

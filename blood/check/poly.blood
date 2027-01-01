@@ -1,0 +1,58 @@
+namespace check
+
+priv fn poly_integer(text: str) -> i64 {
+    let parsed: Option<i64> = try std.num.parse_i64(text)
+    parsed ?? 0
+}
+
+priv fn poly_list(text: str) -> Vec<i64> {
+    let values: Vec<i64> = []
+    if text == "-" { return values }
+    let parts = text.split(",")
+    for i in 0..parts.len() { values.push(poly_integer(parts[i])) }
+    values
+}
+
+priv fn poly_text(values: [i64]) -> str {
+    if values.len() == 0 { return "-" }
+    let text = ""
+    for i in 0..values.len() {
+        if i > 0 { text.push(",") }
+        text.push("${values[i]}")
+    }
+    text
+}
+
+priv fn poly_option(value: Option<i32>) -> str {
+    match value { .Some(v) => "Some\t$v", .None => "None" }
+}
+
+priv fn poly_fields(p: ricemath_knots.LaurentPoly) -> str {
+    "Ok\t${poly_option(p.low_exponent())}\t${poly_text(p.coefficients())}"
+}
+
+priv fn poly_result(value: Result<ricemath_knots.LaurentPoly, ricemath_knots.Error>) -> str {
+    match value { .Ok(p) => poly_fields(p), .Err(e) => error_fields(e) }
+}
+
+priv fn calculate_poly(function: str, inputs: Vec<str>) -> str {
+    if function == "LaurentPoly.zero" { return poly_fields(ricemath_knots.LaurentPoly.zero()) }
+    if function == "LaurentPoly.one" { return poly_fields(ricemath_knots.LaurentPoly.one()) }
+    if function == "LaurentPoly.monomial" {
+        return poly_fields(ricemath_knots.LaurentPoly.monomial(poly_integer(inputs[0]), poly_integer(inputs[1]).to_i32()))
+    }
+    let parsed = try ricemath_knots.LaurentPoly.from_coefficients(poly_integer(inputs[0]).to_i32(), poly_list(inputs[1]))
+    if function == "LaurentPoly.from_coefficients" { return poly_result(parsed) }
+    let p = match parsed { .Ok(value) => value, .Err(e) => return error_fields(e) }
+    if function == "LaurentPoly.is_zero" { return if p.is_zero() { "1" } else { "0" } }
+    if function == "LaurentPoly.low_exponent" { return poly_option(p.low_exponent()) }
+    if function == "LaurentPoly.high_exponent" { return poly_option(p.high_exponent()) }
+    if function == "LaurentPoly.coefficients" { return poly_text(p.coefficients()) }
+    if function == "LaurentPoly.coefficient" { return "${p.coefficient(poly_integer(inputs[2]).to_i32())}" }
+    let q = match try ricemath_knots.LaurentPoly.from_coefficients(poly_integer(inputs[2]).to_i32(), poly_list(inputs[3])) {
+        .Ok(value) => value, .Err(e) => return error_fields(e)
+    }
+    if function == "LaurentPoly.checked_add" { return poly_result(try p.checked_add(q)) }
+    if function == "LaurentPoly.checked_sub" { return poly_result(try p.checked_sub(q)) }
+    "unknown polynomial function $function"
+}
