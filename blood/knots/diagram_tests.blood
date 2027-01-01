@@ -1,0 +1,71 @@
+namespace ricemath_knots
+
+priv fn diagram_hopf() -> PdCode fails { Error } {
+    PdCode.new([[3, 2, 4, 1], [2, 3, 1, 4]])?
+}
+
+test "diagram empty and single crossing edges" {
+    assert component_count(PdCode.unknot()) == 1
+    assert writhe(PdCode.unknot()) == 0
+    let kinks: [[u8; 4]; 4] = [[1, 1, 2, 2], [1, 2, 2, 1], [2, 1, 1, 2], [2, 2, 1, 1]]
+    for x in 0..4u64 {
+        let pd = PdCode.new([kinks[x]])?
+        assert component_count(pd) == 1
+        assert writhe(pd) == (pd.sign(0) ?? 0)
+        assert writhe(pd.switched(0)?) == -writhe(pd)
+    }
+}
+
+test "diagram normal knot and link" {
+    let knot = PdCode.new([[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]])?
+    assert component_count(knot) == 1
+    assert writhe(knot) == 3
+    let link = diagram_hopf()?
+    assert component_count(link) == 2
+    assert writhe(link) == 2
+    assert linking_number(link, 0, 1)? == 1
+    assert linking_number(link, 1, 0)? == 1
+    let mirror = link.switched(0)?.switched(1)?
+    assert writhe(mirror) == -2
+    assert linking_number(mirror, 0, 1)? == -1
+    assert linking_number(link.switched(0)?, 0, 1)? == 0
+}
+
+priv fn diagram_link_error(pd: PdCode, i: u64, j: u64, field: str, text: str) -> bool {
+    match try linking_number(pd, i, j) {
+        .Err(Error.InvalidInput { name, reason }) => name == field && reason == text,
+        _ => false
+    }
+}
+
+test "diagram linking errors preserve check order and reasons" {
+    let pd = diagram_hopf()?
+    let i_reason = "must be below the component count"
+    let j_reason = "must be below the component count and differ from i"
+    assert diagram_link_error(pd, 2, 0, "i", i_reason)
+    assert diagram_link_error(pd, 0, 2, "j", j_reason)
+    assert diagram_link_error(pd, 0, 0, "j", j_reason)
+    assert diagram_link_error(pd, 2, 2, "i", i_reason)
+    assert diagram_link_error(pd, 18446744073709551615u64, 18446744073709551615u64, "i", i_reason)
+    assert diagram_link_error(pd, 0, 18446744073709551615u64, "j", j_reason)
+    assert diagram_link_error(PdCode.unknot(), 0, 0, "j", j_reason)
+    assert diagram_link_error(PdCode.unknot(), 1, 0, "i", i_reason)
+}
+
+test "diagram maximum crossings components and labels" {
+    let codes: Vec<[u8; 4]> = []
+    for x in 0..64u64 {
+        let a = (2 * x + 1).to_u8()
+        let b = (2 * x + 2).to_u8()
+        codes.push([a, a, b, b])
+    }
+    let pd = PdCode.new(codes)?
+    assert component_count(pd) == 64
+    assert writhe(pd) == 64
+    assert linking_number(pd, 0, 63)? == 0
+    assert linking_number(pd, 63, 0)? == 0
+    let mirror = pd
+    for x in 0..64u64 { mirror = mirror.switched(x)? }
+    assert writhe(mirror) == -64
+    assert diagram_link_error(pd, 64, 0, "i", "must be below the component count")
+}
