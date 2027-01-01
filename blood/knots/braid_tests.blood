@@ -1,0 +1,48 @@
+namespace ricemath_knots
+
+priv fn braid_error(n: u64, letters: [i8], field: str, text: str) -> bool {
+    match try BraidWord.new(n, letters) {
+        .Err(Error.InvalidInput { name, reason }) => name == field && reason == text,
+        _ => false
+    }
+}
+
+test "braid words and all accessors" {
+    let w = BraidWord.new(3, [1, -2, 2])?
+    assert w.strands() == 3
+    assert w.len() == 3
+    assert !w.is_empty()
+    assert w.letters() == [1i8, -2, 2]
+    assert w.inverse().letters() == [-2i8, 2, -1]
+    assert w.inverse().inverse() == w
+    let empty: [i8; 0] = []
+    let identity = BraidWord.new(4, empty)?
+    assert identity.is_empty()
+    assert identity.len() == 0 && identity.strands() == 4
+    assert identity.letters().len() == 0
+    assert identity.inverse() == identity
+}
+
+test "braid constructor errors and check order" {
+    let empty: [i8; 0] = []
+    for n in [0u64, 1, 17, 18446744073709551615] {
+        assert braid_error(n, empty, "strands", "must be in 2..=MAX_STRANDS")
+    }
+    for l in [0i8, -3, 3, -128, 127] {
+        assert braid_error(3, [l], "letters", "each letter is +-1 ..= +-(strands - 1)")
+    }
+    assert braid_error(3, [1i8; 65], "letters", "more than MAX_LETTERS letters")
+    assert braid_error(3, [0i8; 65], "letters", "more than MAX_LETTERS letters")
+    assert braid_error(1, [0i8; 65], "strands", "must be in 2..=MAX_STRANDS")
+}
+
+test "braid strand letter and length boundaries" {
+    let w = BraidWord.new(16, [15i8; 64])?
+    assert w.strands() == MAX_STRANDS && w.len() == MAX_LETTERS
+    assert !w.is_empty()
+    assert w.letters() == [15i8; 64]
+    assert w.inverse().letters() == [-15i8; 64]
+    assert w.inverse().inverse() == w
+    let low = BraidWord.new(2, [-1])?
+    assert low.inverse().letters() == [1i8]
+}

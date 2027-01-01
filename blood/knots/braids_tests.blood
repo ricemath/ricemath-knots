@@ -1,0 +1,51 @@
+namespace ricemath_knots
+
+test "braids closure sign mirror and conjugation" {
+    let inputs: Vec<Vec<i8>> = [[1, 1, 1], [1, -2, 1, -2], [1, 2, 1, 2, 1, 2, 1, 2], [1, -2, 3, 3, -1, 2, 2], [4, 3, 2, 1, -1, -2, 3, 4, 4], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]]
+    let strands = [2u64, 3, 3, 4, 5, 16]
+    for x in 0..inputs.len() {
+        let w = BraidWord.new(strands[x], inputs[x])?
+        let pd = braid_closure(w)?
+        assert writhe(pd) == exponent_sum(w)
+        let mirror: Vec<i8> = []
+        for i in 0..inputs[x].len() { mirror.push(-inputs[x][i]) }
+        let sw = pd
+        for i in 0..pd.crossing_count() { sw = sw.switched(i)? }
+        assert braid_closure(BraidWord.new(strands[x], mirror)?)? == sw
+        let conjugate: Vec<i8> = [1]
+        for i in 0..inputs[x].len() { conjugate.push(inputs[x][i]) }
+        conjugate.push(-1)
+        let c = braid_closure(BraidWord.new(strands[x], conjugate)?)?
+        assert writhe(c) == writhe(pd)
+        assert component_count(c) == component_count(pd)
+    }
+    let trefoil = braid_closure(BraidWord.new(2, [1, 1, 1])?)?
+    assert trefoil == PdCode.new([[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]])?
+}
+
+test "braids closure refuses untouched strand positions" {
+    let inputs: Vec<Vec<i8>> = [[], [1, 1], [1, 2, 1]]
+    for x in 0..inputs.len() {
+        let w = BraidWord.new(x + 2, inputs[x])?
+        let rejected = match try braid_closure(w) {
+            .Err(Error.InvalidInput { name, reason }) => name == "b" && reason == "every strand position must take part in a letter",
+            _ => false
+        }
+        assert rejected
+    }
+}
+
+test "braids empty and maximum exponent sums" {
+    let empty: [i8; 0] = []
+    assert exponent_sum(BraidWord.new(16, empty)?) == 0
+    assert exponent_sum(BraidWord.new(3, [1, -2, 1, -2])?) == 0
+    assert exponent_sum(BraidWord.new(16, [-15i8; 64])?) == -64
+    assert exponent_sum(BraidWord.new(16, [15i8; 64])?) == 64
+    for l in [-1i8, 1] {
+        let w = BraidWord.new(2, [l; 64])?
+        let pd = braid_closure(w)?
+        assert pd.crossing_count() == 64
+        assert component_count(pd) == 2
+        assert writhe(pd) == exponent_sum(w)
+    }
+}
