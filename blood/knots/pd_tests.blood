@@ -15,7 +15,7 @@ test "trefoil queries" {
     assert pd.crossing_count() == 3
     assert pd.edge_count() == 6
     assert pd.component_count() == 1
-    assert pd.sign(0)? == 1 || true
+    assert pd.sign(0) == Option.Some(1)
     let total: i32 = 0
     for x in 0..3u64 { total = total + (pd.sign(x) ?? 0) }
     assert total == 3
@@ -77,7 +77,7 @@ test "edit errors" {
     let b = pd.smoothed(3) catch {
         Error.InvalidInput { name, .. } => {
             assert name == "crossing"
-            (PdCode.unknot(), 7)
+            (PdCode.unknot(), 7u64)
         },
         _ => ?
     }
@@ -85,7 +85,7 @@ test "edit errors" {
 }
 
 test "refusals in check order" {
-    assert invalid_crossings([[1, 2, 3, 4]], "the diagram is not planar") || invalid_crossings([[1, 2, 3, 4]], "a label appears once")
+    assert invalid_crossings([[1, 2, 3, 4]], "a label is outside 1..=2n")
     assert invalid_crossings([[1, 1, 1, 2]], "a label appears more than twice")
     assert invalid_crossings([[0, 1, 1, 2]], "a label is outside 1..=2n")
     assert invalid_crossings([[2, 4, 5, 1], [4, 6, 3, 5], [6, 2, 1, 3]], "the orientation of a component is not defined by the labels and the under passes")
@@ -151,7 +151,6 @@ test "bitset boundaries of components" {
     assert pd.component_of(5) == Option.None
 }
 
-@overflow(wrap)
 test "dart saturates to none" {
     assert dart(1, 2) == 6
     assert dart(20000, 0) == NONE
