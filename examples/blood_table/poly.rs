@@ -244,6 +244,10 @@ fn more_cases(o: &mut String) -> Result<(), Error> {
             &result(&lp(a)?.checked_mul(&lp(b)?)),
         );
     }
+    more_cases_tail(o)
+}
+
+fn more_cases_tail(o: &mut String) -> Result<(), Error> {
     let shift: [(&str, Input<'_>, i32); 6] = [
         ("normal", (-1, &[1, -1, 1]), 2),
         ("zero", (0, &[]), i32::MAX),
@@ -295,12 +299,14 @@ fn more_cases(o: &mut String) -> Result<(), Error> {
 /// Terms `c,v,z` in a list; the polynomial is built with `add_term` in order.
 fn build2(terms: &[i64]) -> Result<Poly2, Error> {
     let mut p = Poly2::zero();
-    for t in terms.chunks(3) {
-        p.add_term(
-            t[0],
-            i32::try_from(t[1]).unwrap_or(i32::MAX),
-            i32::try_from(t[2]).unwrap_or(i32::MAX),
-        )?;
+    for t in terms.chunks_exact(3) {
+        if let [c, v, z] = *t {
+            p.add_term(
+                c,
+                i32::try_from(v).unwrap_or(i32::MAX),
+                i32::try_from(z).unwrap_or(i32::MAX),
+            )?;
+        }
     }
     Ok(p)
 }
@@ -380,6 +386,10 @@ fn poly2_cases(o: &mut String) {
             &result2(&pa.checked_add(&pb)),
         );
     }
+    poly2_cases_tail(o);
+}
+
+fn poly2_cases_tail(o: &mut String) {
     let queries: [(&str, &[i64], i32, i32); 6] = [
         ("present", &[2, 3, -1], 3, -1),
         ("absent", &[2, 3, -1], 0, 0),
