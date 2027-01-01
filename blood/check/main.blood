@@ -11,7 +11,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed } {
         let text = std.sys.Fs.read_text(args[0])?
         let problems = compare_table(text)
         if problems.len() == 1 && problems[0].starts_with("OK ") {
-            std.sys.Stdio.write_out(std.bytes.of_str("compared ${problems[0].slice(3, problems[0].len())} lines\n"))?
+            std.sys.Stdio.write_out(std.bytes.of_str("compared ${problems[0][3..problems[0].len()]} lines\n"))?
         } else {
             for i in 0..problems.len() {
                 std.sys.Stdio.eprintln("ERROR: the Blood functions and the table differ: ${problems[i]}")
