@@ -67,7 +67,8 @@ PARTS = re.compile(r"tools/(?:gate\.d|language_gaps|lint)/(.+)")
 
 def read_by_language_step(name: str) -> bool:
     """Tell whether the gate text names the page, so that a step may read it."""
-    return any(language(t) and re.search(rf'(?<![\w/.-]){re.escape(name)}', b) for t, b in sections(GATE.read_text()))
+    pattern = re.compile(rf"(?<![\w/.-]){re.escape(name)}")
+    return any(language(t) and pattern.search(b) for t, b in sections(GATE.read_text()))
 
 
 def owner(name: str) -> str | None:
@@ -82,6 +83,11 @@ def owner(name: str) -> str | None:
     part = PARTS.fullmatch(name)
     if part:
         return owner_of_stem(part[1])
+    return language_of_file(name)
+
+
+def language_of_file(name: str) -> str | None:
+    """Return the language whose folder or own files hold the file, or None."""
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -186,7 +192,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or (CORE.match(title) and CORE_OWNER not in langs) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and CORE_OWNER not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
