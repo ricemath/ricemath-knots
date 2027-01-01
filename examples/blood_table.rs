@@ -14,6 +14,8 @@ mod braids;
 mod diagram;
 #[path = "blood_table/moves.rs"]
 mod moves;
+#[path = "blood_table/poly.rs"]
+mod poly;
 
 use core::fmt::Write as _;
 use ricemath_knots::{Error, MAX_CROSSINGS, PdCode, Roles};
@@ -362,6 +364,7 @@ fn table() -> Result<String, Error> {
     diagram::cases(&mut out)?;
     braids::cases(&mut out);
     moves::cases(&mut out)?;
+    poly::cases(&mut out)?;
     Ok(out)
 }
 

@@ -1,0 +1,25 @@
+namespace check
+
+test "polynomial lines compare values options lists and errors" {
+    assert compare_line("LaurentPoly.zero\tx\t-\tOk\tNone\t-") == ""
+    assert compare_line("LaurentPoly.one\tx\t-\tOk\tSome\t0\t1") == ""
+    assert compare_line("LaurentPoly.monomial\tx\t3\t-2\tOk\tSome\t-2\t3") == ""
+    assert compare_line("LaurentPoly.from_coefficients\tx\t3\t0,0,5,0\tOk\tSome\t5\t5") == ""
+    assert compare_line("LaurentPoly.coefficient\tx\t-1\t1,-1,1\t0\t-1") == ""
+    assert compare_line("LaurentPoly.checked_sub\tx\t0\t-9223372036854775808\t0\t-9223372036854775808\tErr\tNoValue\t-\tthe result or an intermediate value does not fit the integer type") == ""
+    assert compare_line("LaurentPoly.checked_add\tx\t0\t1\t0\t2\tOk\tSome\t0\t4") != ""
+    assert compare_line("LaurentPoly.high_exponent\tx\t0\t-\tSome\t0") != ""
+    assert compare_line("LaurentPoly.coefficients\tx\t0\t1,0,2\t1,2") != ""
+    assert compare_line("LaurentPoly.no_such_function\tx\t-\t0").starts_with("unknown function")
+}
+
+test "missing polynomial function and repeated cases fail closed" {
+    let problems = compare_table("LaurentPoly.zero\tempty\t-\tOk\tNone\t-\nLaurentPoly.zero\tempty\t-\tOk\tNone\t-\n")
+    let missing = false
+    let repeated = false
+    for i in 0..problems.len() {
+        if problems[i] == "ported function without a line: LaurentPoly.checked_sub" { missing = true }
+        if problems[i] == "repeated line LaurentPoly.zero/empty" { repeated = true }
+    }
+    assert missing && repeated
+}
