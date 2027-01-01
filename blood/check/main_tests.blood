@@ -1,6 +1,14 @@
 namespace check
 
-test "check entry uses native library errors" {
-    main()
+test "error message text" {
     assert ricemath_knots.Error.NoValue { reason: "r" }.message() == "no value: r"
+}
+
+test "a table line of a unit diagram is replayed" {
+    assert compare_line("PdCode.crossing_count\tkink\t1,1,2,2\t1") == ""
+    assert compare_line("PdCode.crossing_count\tkink\t1,1,2,2\t2") != ""
+}
+
+test "a line of an unknown function is refused" {
+    assert compare_line("Nothing.at_all\tx\t-\t1") == "unknown function Nothing.at_all"
 }
