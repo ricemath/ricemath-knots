@@ -4,7 +4,7 @@ use ricemath_knots::{
     BraidWord, Error, PdCode, braid_closure, component_count, linking_number, writhe,
 };
 
-const CODES: &[&[[u8; 4]]] = &[
+pub(super) const CODES: &[&[[u8; 4]]] = &[
     &[],
     &[[1, 1, 2, 2]],
     &[[1, 2, 2, 1]],
