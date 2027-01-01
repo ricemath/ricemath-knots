@@ -1,0 +1,28 @@
+namespace ricemath_knots
+
+/// The reason a function cannot return a value. Fields have no defaults, as in Rust.
+@derive(Copy, Eq, Show)
+pub enum Error {
+    InvalidInput { name: str, reason: str },
+    NoValue { reason: str }
+}
+
+/// The same diagnostic text as the Rust Display implementation.
+pub fn Error.message(error: Error) -> str {
+    match error {
+        .InvalidInput { name, reason } => "invalid input $name: $reason",
+        .NoValue { reason } => "no value: $reason"
+    }
+}
+
+priv fn invalid(name: str, reason: str) -> Error {
+    Error.InvalidInput { name, reason }
+}
+
+priv fn no_value(reason: str) -> Error {
+    Error.NoValue { reason }
+}
+
+priv fn overflow() -> Error {
+    no_value("the result or an intermediate value does not fit the integer type")
+}
