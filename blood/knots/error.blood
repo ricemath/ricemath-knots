@@ -1,7 +1,7 @@
 namespace ricemath_knots
 
 /// The reason a function cannot return a value. Fields have no defaults, as in Rust.
-@derive(Copy, Eq, Show)
+@derive(Eq, Show)
 pub enum Error {
     InvalidInput { name: str, reason: str },
     NoValue { reason: str }
@@ -16,11 +16,11 @@ pub fn Error.message(error: Error) -> str {
 }
 
 priv fn invalid(name: str, reason: str) -> Error {
-    Error.InvalidInput { name, reason }
+    Error.InvalidInput { name: name.clone(), reason: reason.clone() }
 }
 
 priv fn no_value(reason: str) -> Error {
-    Error.NoValue { reason }
+    Error.NoValue { reason: reason.clone() }
 }
 
 priv fn overflow() -> Error {

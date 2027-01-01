@@ -14,8 +14,8 @@ test "error messages match Rust" {
     assert invalid("", "").message() == "invalid input : "
 }
 
-priv fn propagate_error() fails { Error } { fail invalid("crossings", "at most 64 crossings") }
-priv fn forward_error() fails { Error } { propagate_error()? }
+priv fn propagate_error() -> Error fails { Error } { fail invalid("crossings", "at most 64 crossings") }
+priv fn forward_error() -> Error fails { Error } { propagate_error()? }
 
 test "errors propagate without changing fields" {
     let actual = forward_error() catch {

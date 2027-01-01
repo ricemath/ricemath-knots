@@ -20,16 +20,14 @@ priv fn wide_or(a: Wide, b: Wide) -> Wide {
     Wide { hi: a.hi | b.hi, lo: a.lo | b.lo }
 }
 
-priv fn wide_shl(a: Wide, bits: u32) -> Wide {
+priv fn wide_shl(a: Wide, bits: u32) -> Wide requires bits < 128 {
     // Like a checked Rust shift: callers must supply a count below 128.
-    if bits >= 128 { panic("shift_out_of_bounds") }
     if bits == 0 { return a }
     if bits >= 64 { return Wide { hi: a.lo << (bits - 64) } }
     Wide { hi: (a.hi << bits) | (a.lo >> (64 - bits)), lo: a.lo << bits }
 }
 
-priv fn wide_shr(a: Wide, bits: u32) -> Wide {
-    if bits >= 128 { panic("shift_out_of_bounds") }
+priv fn wide_shr(a: Wide, bits: u32) -> Wide requires bits < 128 {
     if bits == 0 { return a }
     if bits >= 64 { return Wide { lo: a.hi >> (bits - 64) } }
     Wide { hi: a.hi >> bits, lo: (a.lo >> bits) | (a.hi << (64 - bits)) }
