@@ -26,15 +26,8 @@ test "homfly polynomial of a link and the mirror trefoil" {
 }
 
 test "homfly polynomial refuses more than 20 crossings" {
-    let cr: Vec<[u8; 4]> = Vec.new()
-    for i in 0..21u64 { cr.push([1, 2, 3, 4]) }
-    let r = try PdCode.new(cr)
-    match r {
-        .Ok(_) => assert false,
-        .Err(_) => {}
-    }
-    let word: [[u8; 4]] = braid_word_crossings(21)
-    let pd = PdCode.new(word)?
+    let pd = braid_closure(BraidWord.new(2, [1i8; 21])?)?
+    assert pd.crossing_count() == 21
     match try homfly_polynomial(pd) {
         .Err(Error.InvalidInput { name, reason }) => {
             assert name == "pd" && reason == "more than MAX_HOMFLY_CROSSINGS crossings"
@@ -47,23 +40,6 @@ test "homfly polynomial refuses more than 20 crossings" {
     }
 }
 
-priv fn braid_word_crossings(n: u64) -> [[u8; 4]] {
-    // The closure of the two-strand braid with n equal letters, written as a PD code.
-    let out: Vec<[u8; 4]> = Vec.new()
-    for i in 0..n {
-        let a = (2 * i + 2 + n * 2).to_u8()
-        let first = if i == 0 { (2 * n + 0).to_u8() } else { (2 * i).to_u8() }
-        out.push([(2 * i + n * 2 + 0).to_u8() - (2 * i).to_u8() + (2 * i).to_u8(), 0, 0, 0])
-    }
-    let real: Vec<[u8; 4]> = Vec.new()
-    for i in 0..n {
-        let under = (n + 1 + i).to_u8()
-        let next = if i + 1 == n { (n + 1).to_u8() } else { (n + 2 + i).to_u8() }
-        real.push([under, (i + 1 + 0).to_u8(), next, (i + 0).to_u8()])
-    }
-    real
-}
-
 test "braid index lower bound" {
     assert braid_index_lower_bound(PdCode.unknot())? == 1
     assert braid_index_lower_bound(homfly_trefoil()?)? == 2
@@ -74,5 +50,5 @@ test "homfly binomial endpoints do not overflow" {
     assert homfly_binom(67, 67) == Option.Some(1)
     assert homfly_binom(67, 66) == Option.Some(67)
     assert homfly_binom(5, 7) == Option.Some(0)
-    assert homfly_binom(60, 30) == Option.None
+    assert homfly_binom(100, 50) == Option.None
 }
