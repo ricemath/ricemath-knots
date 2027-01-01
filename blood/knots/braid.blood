@@ -1,0 +1,53 @@
+namespace ricemath_knots
+
+// Direct port of src/braid.rs. Rust usize is u64; slice parameters use Blood slices.
+pub const MAX_STRANDS: u64 = 16
+pub const MAX_LETTERS: u64 = 64
+
+/// A validated, fixed-capacity word in the Artin generators. No Rust Default exists.
+@derive(Copy, Eq, Show)
+pub struct BraidWord {
+    strands: u8,
+    len: u64,
+    letters: [i8; 64]
+}
+
+/// Validate strands, length, then letters, in the Rust check order.
+pub fn BraidWord.new(strands: u64, letters: [i8]) -> BraidWord fails { Error } {
+    if strands < 2 || strands > MAX_STRANDS {
+        fail invalid("strands", "must be in 2..=MAX_STRANDS")
+    }
+    if letters.len() > MAX_LETTERS {
+        fail invalid("letters", "more than MAX_LETTERS letters")
+    }
+    for i in 0..letters.len() {
+        // Widen before negation: i8::MIN has unsigned absolute value 128 in Rust.
+        let l = letters[i].to_i32()
+        let magnitude = if l < 0 { -l } else { l }
+        if l == 0 || magnitude.to_u64() >= strands {
+            fail invalid("letters", "each letter is +-1 ..= +-(strands - 1)")
+        }
+    }
+    let w = BraidWord { strands: strands.to_u8(), len: letters.len(), letters: [0i8; 64] }
+    for i in 0..letters.len() { w.letters[i] = letters[i] }
+    w
+}
+
+/// Number of strands, including untouched positions.
+pub fn BraidWord.strands(w: BraidWord) -> u64 { w.strands.to_u64() }
+
+/// Stored letters in input order.
+pub fn BraidWord.letters(w: BraidWord) -> [i8] { w.letters[0..w.len] }
+
+/// Number of stored letters.
+pub fn BraidWord.len(w: BraidWord) -> u64 { w.len }
+
+/// Whether there are zero stored letters.
+pub fn BraidWord.is_empty(w: BraidWord) -> bool { w.len == 0 }
+
+/// Reverse and negate the letters, preserving strand count and unused storage.
+pub fn BraidWord.inverse(w: BraidWord) -> BraidWord {
+    let inverse = w
+    for i in 0..w.len { inverse.letters[i] = -w.letters[w.len - 1 - i] }
+    inverse
+}

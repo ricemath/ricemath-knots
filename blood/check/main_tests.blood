@@ -43,3 +43,39 @@ test "diagram replay refuses missing repeated and extra coverage" {
     }
     assert refused
 }
+
+test "braid replay calls all APIs and compares errors and signs" {
+    assert compare_line("BraidWord.new\tx\t3\t1,-2,2\tOk\t3\t1,-2,2") == ""
+    assert compare_line("BraidWord.strands\tx\t3\t1,-2,2\t3") == ""
+    assert compare_line("BraidWord.letters\tx\t3\t1,-2,2\t1,-2,2") == ""
+    assert compare_line("BraidWord.len\tx\t3\t1,-2,2\t3") == ""
+    assert compare_line("BraidWord.is_empty\tx\t4\t-\t1") == ""
+    assert compare_line("BraidWord.inverse\tx\t3\t1,-2,2\tOk\t3\t-2,2,-1") == ""
+    assert compare_line("exponent_sum\tx\t3\t1,-2,2\t1") == ""
+    assert compare_line("exponent_sum\tx\t3\t1,-2,2\t2") != ""
+    assert compare_line("BraidWord.new\tx\t3\t-128\tErr\tInvalidInput\tletters\teach letter is +-1 ..= +-(strands - 1)") == ""
+    assert compare_line("braid_closure\tx\t2\t-\tErr\tInvalidInput\tb\tevery strand position must take part in a letter") == ""
+    assert compare_line("braid_closure\tx\t2\t-\tErr\tInvalidInput\tb\twrong reason") != ""
+    assert compare_line("braid_closure\tx\t2") != ""
+}
+
+test "braid replay rejects missing repeated extra and unknown coverage" {
+    let line = "exponent_sum\tfixture_t2_3\t2\t1,1,1\t3\n"
+    let problems = compare_table("$line$line")
+    let repeated = false
+    let missing = false
+    let uncovered = false
+    for i in 0..problems.len() {
+        if problems[i] == "repeated line exponent_sum/fixture_t2_3" { repeated = true }
+        if problems[i] == "missing line BraidWord.new/normal_0" { missing = true }
+        if problems[i] == "ported function without a line: braid_closure" { uncovered = true }
+    }
+    assert repeated && missing && uncovered
+    let extra = compare_table("exponent_sum\tunregistered\t2\t-\t0\n")
+    let refused = false
+    for i in 0..extra.len() {
+        if extra[i] == "line not expected: exponent_sum/unregistered" { refused = true }
+    }
+    assert refused
+    assert compare_line("BraidWord.unknown\tx\t2\t-\t0") == "unknown function BraidWord.unknown"
+}

@@ -1,4 +1,4 @@
-//! The comparison table for the Blood ports of `src/pd.rs` and `src/diagram.rs`.
+//! The comparison table for the Blood ports of diagrams and braids.
 //!
 //! Each line is one case, with tab-separated fields: the function, the case name, the inputs,
 //! and the result. A result is computed here by the Rust library; no result is stored in this
@@ -8,6 +8,8 @@
 //! name (`-` for no name) and its reason text. The PD functions use no float, so there is no
 //! float field in this table.
 
+#[path = "blood_table/braids.rs"]
+mod braids;
 #[path = "blood_table/diagram.rs"]
 mod diagram;
 
@@ -356,6 +358,7 @@ fn table() -> Result<String, Error> {
     edit_cases(&mut out);
     error_cases(&mut out);
     diagram::cases(&mut out)?;
+    braids::cases(&mut out);
     Ok(out)
 }
 

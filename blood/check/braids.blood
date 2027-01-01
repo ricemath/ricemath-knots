@@ -1,0 +1,42 @@
+namespace check
+
+priv fn braid_letters(text: str) -> Vec<i8> {
+    let out: Vec<i8> = []
+    if text == "-" { return out }
+    let items = text.split(",")
+    for i in 0..items.len() {
+        let parsed: Option<i64> = try std.num.parse_i64(items[i])
+        out.push((parsed ?? 0).to_i8())
+    }
+    out
+}
+
+priv fn braid_list(items: [i8]) -> str {
+    if items.len() == 0 { return "-" }
+    let text = ""
+    for i in 0..items.len() {
+        if i > 0 { text.push(",") }
+        text.push("${items[i]}")
+    }
+    text
+}
+
+priv fn braid_fields(w: ricemath_knots.BraidWord) -> str {
+    "Ok\t${w.strands()}\t${braid_list(w.letters())}"
+}
+
+priv fn calculate_braid(function: str, inputs: Vec<str>) -> str {
+    let w = match try ricemath_knots.BraidWord.new(num(inputs[0]), braid_letters(inputs[1])) {
+        .Ok(b) => b,
+        .Err(e) => return error_fields(e)
+    }
+    if function == "BraidWord.new" { return braid_fields(w) }
+    if function == "BraidWord.strands" { return "${w.strands()}" }
+    if function == "BraidWord.letters" { return braid_list(w.letters()) }
+    if function == "BraidWord.len" { return "${w.len()}" }
+    if function == "BraidWord.is_empty" { return if w.is_empty() { "1" } else { "0" } }
+    if function == "BraidWord.inverse" { return braid_fields(w.inverse()) }
+    if function == "braid_closure" { return pd_result(try ricemath_knots.braid_closure(w)) }
+    if function == "exponent_sum" { return "${ricemath_knots.exponent_sum(w)}" }
+    "unknown braid function $function"
+}
