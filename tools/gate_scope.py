@@ -67,7 +67,7 @@ PARTS = re.compile(r"tools/(?:gate\.d|language_gaps|lint)/(.+)")
 
 def read_by_language_step(name: str) -> bool:
     """Tell whether the gate text names the page, so that a step may read it."""
-    return any(language(t) and name in b for t, b in sections(GATE.read_text()))
+    return any(language(t) and re.search(rf'(?<![\w/.-]){re.escape(name)}', b) for t, b in sections(GATE.read_text()))
 
 
 def owner(name: str) -> str | None:
@@ -246,8 +246,8 @@ def self_test() -> int:
             (["src/lib.rs"], None),
             (["AGENTS.md", "README.md"], {"rust"}),
             (["docs/unknown-page.md"], {"rust"}),
-            (["docs/c-api.md"], None),
-            (["excel/a.xlsx"], {"excel", "xll"}),
+            (["docs/c-api.md"], {"rust"}),
+            (["excel/a.xlsx"], {"excel", "xll", "wasm"}),
             (["unknown/file.bin"], None),
         )
         if kept(files) != want
