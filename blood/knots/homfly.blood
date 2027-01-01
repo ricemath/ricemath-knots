@@ -1,0 +1,182 @@
+namespace ricemath_knots
+
+// Port of src/homfly.rs: both public functions are ported.
+
+/// The most crossings homfly_polynomial accepts.
+pub const MAX_HOMFLY_CROSSINGS: u64 = 20
+
+priv const EDGE_SLOTS: u64 = 41
+
+priv const NO_CROSSING: u8 = 255
+
+/// A monomial coeff * v^v_exp * z^z_exp carried down one branch.
+priv struct Monomial { coeff: i64 = 0, v_exp: i32 = 0, z_exp: i32 = 0 }
+
+priv fn homfly_i32(value: i64) -> i32 fails { Error } {
+    if value > 2147483647 || value < -2147483648 { fail overflow() }
+    value.to_i32()
+}
+
+priv fn homfly_add(a: i32, b: i32) -> i32 fails { Error } {
+    homfly_i32(a.to_i64() + b.to_i64())?
+}
+
+priv fn homfly_mul(a: i64, b: i64) -> i64 fails { Error } {
+    poly_mul(a, signed_from_i64(b))?
+}
+
+priv fn homfly_neg(a: i64) -> i64 fails { Error } {
+    if a == -9223372036854775808 { fail overflow() }
+    0 - a
+}
+
+/// The HOMFLY-PT polynomial P(v, z) of pd, for at most 20 crossings.
+pub fn homfly_polynomial(pd: PdCode) -> Poly2 fails { Error } {
+    if pd.crossing_count() > MAX_HOMFLY_CROSSINGS {
+        fail invalid("pd", "more than MAX_HOMFLY_CROSSINGS crossings")
+    }
+    let acc = Poly2.zero()
+    homfly_descend(pd, Monomial { coeff: 1, v_exp: 0, z_exp: 0 }, 0, acc)?
+    acc
+}
+
+/// The Morton-Franks-Williams lower bound on the braid index of pd.
+pub fn braid_index_lower_bound(pd: PdCode) -> u64 fails { Error } {
+    let polynomial = homfly_polynomial(pd)?
+    let range = polynomial.v_range()
+    match range {
+        .None => fail no_value("HOMFLY-PT polynomial has no v range"),
+        .Some((vlo, vhi)) => {
+            let span = homfly_i32(vhi.to_i64() - vlo.to_i64())?
+            (span / 2).to_i64().to_u64() + 1
+        }
+    }
+}
+
+priv fn homfly_descend(pd: PdCode, term: Monomial, extra: u64, mut acc: Poly2) fails { Error } {
+    let crossing = match homfly_first_bad(pd)? {
+        .Some(c) => c,
+        .None => {
+            homfly_add_unlink(term, pd.component_count(), extra, acc)?
+            return
+        }
+    }
+    let positive = match pd.roles(crossing) {
+        .Some(r) => r.positive,
+        .None => fail overflow()
+    }
+    let switched = pd.switched(crossing)?
+    let delta = if positive { 2 } else { -2 }
+    homfly_descend(switched, homfly_shift_v(term, delta)?, extra, acc)?
+    let (smoothed, circles) = pd.smoothed(crossing)?
+    let smooth_term = if positive { homfly_shift_vz(term, 1, 1, false)? } else { homfly_shift_vz(term, -1, 1, true)? }
+    homfly_descend(smoothed, smooth_term, extra + circles, acc)?
+}
+
+priv fn homfly_shift_v(term: Monomial, delta: i32) -> Monomial fails { Error } {
+    Monomial { coeff: term.coeff, v_exp: homfly_add(term.v_exp, delta)?, z_exp: term.z_exp }
+}
+
+priv fn homfly_shift_vz(term: Monomial, dv: i32, dz: i32, negate: bool) -> Monomial fails { Error } {
+    let coeff = if negate { homfly_neg(term.coeff)? } else { term.coeff }
+    Monomial { coeff: coeff, v_exp: homfly_add(term.v_exp, dv)?, z_exp: homfly_add(term.z_exp, dz)? }
+}
+
+priv fn homfly_add_unlink(term: Monomial, components: u64, extra: u64, mut acc: Poly2) fails { Error } {
+    let circles = components + extra
+    if circles == 0 { fail overflow() }
+    let degree = circles - 1
+    if degree > 2147483647 { fail overflow() }
+    let shift = degree.to_i64().to_i32()
+    let z_exp = homfly_i32(term.z_exp.to_i64() - shift.to_i64())?
+    let sign = 1i64
+    for j in 0..(degree + 1) {
+        let choose = match homfly_binom(degree, j) {
+            .Some(c) => c,
+            .None => fail overflow()
+        }
+        let coeff = homfly_mul(homfly_mul(term.coeff, choose)?, sign)?
+        let twice = homfly_i32(j.to_i64() * 2)?
+        let v_exp = homfly_i32(homfly_add(term.v_exp, twice)?.to_i64() - shift.to_i64())?
+        acc.add_term(coeff, v_exp, z_exp)?
+        sign = homfly_neg(sign)?
+    }
+}
+
+/// binom(n, k) by the multiplicative formula; None when the value does not fit i64.
+priv fn homfly_binom(n: u64, k: u64) -> Option<i64> {
+    if k > n { return .Some(0) }
+    let m = if k < n - k { k } else { n - k }
+    let value = 1i64
+    for i in 0..m {
+        let step = (i + 1).to_i64()
+        let numerator = (n - i).to_i64()
+        let product = match try homfly_mul(value, numerator) {
+            .Ok(p) => p,
+            .Err(_) => return .None
+        }
+        let divided = product / step
+        if divided * step != product { return .None }
+        value = divided
+    }
+    .Some(value)
+}
+
+priv fn homfly_first_bad(pd: PdCode) -> Option<u64> fails { Error } {
+    if pd.crossing_count() == 0 { return .None }
+    let cross = [255u8; 41]
+    let under = [false; 41]
+    for x in 0..pd.crossing_count() {
+        let roles = match pd.roles(x) {
+            .Some(r) => r,
+            .None => fail overflow()
+        }
+        if x > 254 { fail overflow() }
+        let under_at = roles.under_in.to_u64()
+        let over_at = roles.over_in.to_u64()
+        if under_at >= EDGE_SLOTS { fail overflow() }
+        cross[under_at] = x.to_u8()
+        under[under_at] = true
+        if over_at >= EDGE_SLOTS { fail overflow() }
+        cross[over_at] = x.to_u8()
+    }
+    let seen = [false; 20]
+    for component in 0..pd.component_count() {
+        let start = homfly_component_start(pd, component)?
+        let edge = start
+        loop {
+            let at = edge.to_u64()
+            if at >= EDGE_SLOTS { fail overflow() }
+            let id = cross[at]
+            if id != NO_CROSSING {
+                if id.to_u64() >= 20 { fail overflow() }
+                if !seen[id.to_u64()] {
+                    seen[id.to_u64()] = true
+                    if under[at] { return .Some(id.to_u64()) }
+                }
+            }
+            edge = match pd.next_edge(edge) {
+                .Some(e) => e,
+                .None => fail overflow()
+            }
+            if edge == start { break }
+        }
+    }
+    .None
+}
+
+priv fn homfly_component_start(pd: PdCode, component: u64) -> u8 fails { Error } {
+    let index = 0u64
+    if pd.edge_count() > 255 { fail overflow() }
+    let last = pd.edge_count()
+    let edge = 1u64
+    loop {
+        if edge > last { break }
+        if pd.component_of(edge.to_u8()) == Option.Some(index) {
+            if index == component { return edge.to_u8() }
+            index = index + 1
+        }
+        edge = edge + 1
+    }
+    fail overflow()
+}
