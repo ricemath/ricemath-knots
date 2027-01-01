@@ -4,9 +4,83 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin:$HOME/.local/opt/gnatcheck/gate-bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-cd "$(dirname "$0")/.."
+GATE_DIR=${0%/*}
+[ "$GATE_DIR" != "$0" ] || GATE_DIR=.
+cd "$GATE_DIR/.."
+export CARGO_NET_OFFLINE=true
+export RICEMATH_REPO_TESTS=1
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
+J="-j 2"
+
+step() { printf '\n== %s\n' "$*"; }
+
+fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+missing_tool() { printf 'MISSING TOOL: %s\n' "$*" >&2; }
+require_tool() {
+  command -v "$1" >/dev/null 2>&1 || { missing_tool "$1"; exit 1; }
+}
+# Check every prerequisite before any build or generated-file write. Report all gaps together.
+require_tools() {
+  local tool target module installed cobc_version gpr_dir
+  local missing=0 aunit_found=0
+  local -a gpr_dirs
+  for tool in "$@"; do
+    command -v "$tool" >/dev/null 2>&1 || { missing_tool "$tool"; missing=1; }
+  done
+  if command -v rustup >/dev/null 2>&1; then
+    if installed=$(rustup target list --installed); then
+      for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+        case $'\n'"$installed"$'\n' in
+          *$'\n'"$target"$'\n'*) ;;
+          *) missing_tool "$target"; missing=1 ;;
+        esac
+      done
+    else
+      missing_tool "rustup target list --installed"; missing=1
+    fi
+  fi
+  if command -v perl >/dev/null 2>&1; then
+    perl -MTest2::V0 -e1 >/dev/null 2>&1 || { missing_tool "Test2::V0"; missing=1; }
+  fi
+  if command -v cobc >/dev/null 2>&1; then
+    cobc_version=$(cobc --version 2>/dev/null) || cobc_version=""
+    cobc_version=${cobc_version%%$'\n'*}
+    [[ $cobc_version =~ GnuCOBOL\)\ ([3-9]|[1-9][0-9])\. ]] || {
+      missing_tool "cobc (GnuCOBOL 3 or later)"; missing=1;
+    }
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    for module in pytest pip venv; do
+      python3 -c "import $module" >/dev/null 2>&1 || { missing_tool "$module"; missing=1; }
+    done
+  fi
+  if command -v Rscript >/dev/null 2>&1; then
+    for module in testthat codetools; do
+      Rscript -e "library($module)" >/dev/null 2>&1 || { missing_tool "$module"; missing=1; }
+    done
+  fi
+  for module in @types/node typescript-eslint; do
+    [ -d "$JS_TOOLS/node_modules/$module" ] || { missing_tool "$module"; missing=1; }
+  done
+  if command -v cargo >/dev/null 2>&1; then
+    cargo fmt --version >/dev/null 2>&1 || { missing_tool "rustfmt"; missing=1; }
+    cargo clippy --version >/dev/null 2>&1 || { missing_tool "clippy"; missing=1; }
+  fi
+  IFS=: read -r -a gpr_dirs <<< "$GPR_PROJECT_PATH"
+  for gpr_dir in "${gpr_dirs[@]}"; do
+    if [ -n "$gpr_dir" ] && [ -f "$gpr_dir/${ADA_AUNIT_PROJECT:-aunit.gpr}" ]; then aunit_found=1; break; fi
+  done
+  [ "$aunit_found" -eq 1 ] || { missing_tool "AUnit"; missing=1; }
+  [ "$missing" -eq 0 ] || exit 1
+}
+require_tools c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
+  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
+  prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier \
+  dotnet java javac javadoc jar gprbuild gnatprove gnatformat gnatcheck kotlinc php swift swiftc maturin \
+  bash dirname cat cp mv mkdir mktemp rm find sort diff grep sed awk date tar git env nice uname id readlink tail make pkg-config
+
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -18,44 +92,6 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
   fi
   unset SKYBUILD_REVIEW_BASE
 fi
-export CARGO_NET_OFFLINE=true
-export RICEMATH_REPO_TESTS=1
-J="-j 2"
-
-step() { printf '\n== %s\n' "$*"; }
-
-fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() {
-  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
-}
-require_target() {
-  local installed
-  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  case $'\n'"$installed"$'\n' in
-    *$'\n'"$1"$'\n'*) ;;
-    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
-  esac
-}
-
-for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
-  prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
-  require_tool "$tool"
-done
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
-  require_target "$target"
-done
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-cobc_version=$(cobc --version 2>/dev/null) || cobc_version=""
-cobc_version=${cobc_version%%$'\n'*}
-[[ $cobc_version =~ GnuCOBOL\)\ ([3-9]|[1-9][0-9])\. ]] || fail "required GnuCOBOL 3 or later (cobc) is missing"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
-for module in @types/node typescript-eslint; do
-  [ -d "$JS_TOOLS/node_modules/$module" ] || fail "required JavaScript module $module is missing"
-done
-cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
-cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
 
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
@@ -378,7 +414,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "no C files"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -387,7 +423,7 @@ fi
 step "JavaScript lint v1"
 JS_FILES=$(find js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then
-  echo "SKIPPED: no JavaScript files"
+  echo "no JavaScript files"
 else
   for f in $JS_FILES; do node --check "$f"; done
 fi
@@ -508,7 +544,7 @@ rm -rf "$tmp"
 
 # CSHARP STEPS BEGIN
 step "C#: dotnet build (no package source), format check, tests"
-command -v dotnet >/dev/null 2>&1 || fail "required tool dotnet is not installed"
+require_tool dotnet
 CS_LIB="$PWD/target/release/libricemath_knots_capi.so"
 test -f "$CS_LIB" || CS_LIB="$PWD/target/release/libricemath_knots_capi.dylib"
 rm -rf target/csharp
@@ -553,7 +589,7 @@ NUGETCHECK
 # JAVA STEPS BEGIN
 step "Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all"
 for tool in javac java javadoc; do
-  command -v "$tool" >/dev/null 2>&1 || fail "required tool $tool is not installed"
+  require_tool "$tool"
 done
 rm -rf target/java
 mkdir -p target/java/classes target/java/test-classes target/java/example target/java/doc
@@ -639,18 +675,19 @@ step "Ada: build with warnings as errors"
 if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -p -j2 -P ada/ricemath_knots.gpr
 else
-  echo "gate: ERROR: required tool gprbuild is not installed" >&2
+  missing_tool gprbuild
   exit 1
 fi
 step "Ada: SPARK silver proof, level 2"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
   gnatprove -P ada/ricemath_knots.gpr -j2 --level=2 --mode=silver --checks-as-errors=on --no-subprojects -U
 else
-  echo "SKIPPED: gnatprove"
+  missing_tool gnatprove
+  exit 1
 fi
 step "Ada: AUnit tests for Float and Long_Float"
 if ! command -v gprbuild >/dev/null 2>&1; then
-  echo "gate: ERROR: required tool gprbuild is not installed" >&2
+  missing_tool gprbuild
   exit 1
 fi
 aunit_found=0
@@ -659,7 +696,7 @@ for gpr_dir in "${gpr_dirs[@]}"; do
   if [ -n "$gpr_dir" ] && [ -f "$gpr_dir/${ADA_AUNIT_PROJECT:-aunit.gpr}" ]; then aunit_found=1; break; fi
 done
 if [ "$aunit_found" -ne 1 ]; then
-  echo "gate: ERROR: required tool AUnit is not installed (aunit.gpr not found on GPR_PROJECT_PATH)" >&2
+  missing_tool AUnit
   exit 1
 fi
 rm -rf "$ADA_BUILD_ROOT/test-obj" "$ADA_BUILD_ROOT/bin"
@@ -685,6 +722,7 @@ const block = readFileSync('tools/gate.sh', 'utf8')
 const runAda = (mock, suffix = '') => spawnSync('/bin/bash', ['-c', `
 set -euo pipefail
 step() { :; }
+missing_tool() { printf 'MISSING TOOL: %s\\n' "$*" >&2; }
 ${mock}
 ${block}
 ${suffix}
@@ -693,22 +731,27 @@ test('Given no gprbuild, when the Ada gate runs, then it fails and names gprbuil
   assert.ok(block);
   const run = runAda('command() { return 1; }', "printf 'GATE GREEN\\n'");
   assert.equal(run.status, 1, run.stderr);
-  assert.match(run.stderr, /required tool gprbuild is not installed/);
+  assert.match(run.stderr, /MISSING TOOL: gprbuild/);
   assert.ok(!run.stdout.includes('GATE GREEN'));
 });
 test('Given gprbuild but no AUnit project, when the Ada AUnit step runs, then it fails and names AUnit', () => {
   const run = runAda('command() { return 0; }; gprbuild() { return 0; }; export ADA_AUNIT_PROJECT=no-such-aunit.gpr; gnatformat() { return 0; }; gnatcheck() { return 0; }; gnatprove() { return 0; }');
   assert.equal(run.status, 1, run.stderr);
-  assert.match(run.stderr, /required tool AUnit is not installed/);
+  assert.match(run.stderr, /MISSING TOOL: AUnit/);
   assert.ok(!run.stdout.includes(['SKIP' + 'PED', 'AUnit'].join(': ')));
 });
 test('Given Ada lint moved to the lint script, when the gate is inspected, then proof stays in the Ada step', () => {
   const lint = readFileSync('tools/lint.sh', 'utf8');
   assert.ok(lint.includes('gnatformat --check --no-project ada/src/*.ad? ada/tests/*.adb'));
   assert.ok(lint.includes('gnatcheck -P ada/ricemath_knots.gpr -U'));
-  assert.ok(!lint.includes('SKIPPED: gnatcheck'));
-  assert.ok(block.includes('echo "SKIPPED: gnatprove"'));
+  assert.doesNotMatch(lint, /echo.*SKIP/);
+  assert.ok(block.includes('missing_tool gnatprove\n  exit 1'));
   for (const tool of ['AUnit', 'gprbuild']) assert.ok(!block.includes(['SKIP' + 'PED', tool].join(': ')));
+});
+test('Given no gnatprove, when the Ada proof step runs, then it fails and names gnatprove', () => {
+  const run = runAda('command() { [ "$2" != gnatprove ]; }; gprbuild() { return 0; }');
+  assert.equal(run.status, 1, run.stderr);
+  assert.match(run.stderr, /MISSING TOOL: gnatprove/);
 });
 test('Given a failed Ada build, when the gate runs, then it fails', () => {
   const run = runAda('command() { return 0; }; gprbuild() { return 42; }');
@@ -954,7 +997,7 @@ EXCEL_START=$(date +%s)
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
-else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
+else echo "excel/tools/addin.mjs is not present"; fi
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
@@ -974,7 +1017,7 @@ PYEXCEL
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
-else echo "SKIPPED: excel/manifest.xml is not present"; fi
+else echo "excel/manifest.xml is not present"; fi
 
 step "Excel: custom functions under Node over the wasm module"
 RICEMATH_KNOTS_WASM="$PWD/target/wasm/ricemath_knots_wasm.wasm" RICEMATH_KNOTS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
@@ -982,7 +1025,7 @@ RICEMATH_KNOTS_WASM="$PWD/target/wasm/ricemath_knots_wasm.wasm" RICEMATH_KNOTS_R
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs build target/excel/dist
-else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
+else echo "excel/tools/addin.mjs is not present"; fi
 echo "Excel steps: $(( $(date +%s) - EXCEL_START )) s"
 
 

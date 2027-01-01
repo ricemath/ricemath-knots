@@ -1,0 +1,1 @@
+- Check C number-form coverage against the shared index and explain the exact-integer exclusions in the C pages.

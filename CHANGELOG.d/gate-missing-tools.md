@@ -1,0 +1,1 @@
+- Check gate prerequisites before any build, report all missing tools together, and fail language checks when a required tool is absent.

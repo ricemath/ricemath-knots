@@ -1498,6 +1498,25 @@ for each call in progress; there is no global last-error object.
 
 ## Number types
 
+All 31 functions in the [number-form index](number-forms.tsv) have the reason
+`no real number`: their inputs and results are exact integers, diagrams, braids,
+or polynomials with integer coefficients. Their `f32`, `ratio`, and `integer`
+columns are all `-`. None has an `_f32`, `_ratio`, or `_i64` form; a `-` means
+that form does not exist. The three version and error helpers have no real
+parameters either. The C generator checks the index against the declarations.
+
+For example, `rm_knots_writhe` on an empty diagram writes the integer `0` and
+returns status `0`. A polynomial coefficient stored as `int64_t` can hold
+`9007199254740993` (2^53 + 1) exactly. Keep it as an integer: C silently converts
+an `int64_t` to `double` in a floating-point expression, which can lose precision
+above 2^53. An `int32_t` converts to `int64_t` without loss.
+
+There is no real parameter here to receive a `float`, an integer-to-ratio
+argument, a zero denominator, or a value above the range of `float`. Examples
+of those forms would call functions that do not exist. The `double` members of
+`rm_knots_error_detail` are reserved diagnostic fields, not numeric inputs or
+invariant results.
+
 These are C structs with fixed arrays, not pointers to arrays. Sizes are in bytes;
 `capi/tests/smoke.c` checks them. `uint32_t` counts and lengths are independent of
 pointer size; scalar component indices and component counts use `size_t`.

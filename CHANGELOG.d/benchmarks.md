@@ -1,0 +1,1 @@
+- Add docs/benchmarks.md: the library is exact integers, so no batch call is chosen (task point 1).
