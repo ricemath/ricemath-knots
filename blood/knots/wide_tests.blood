@@ -4,18 +4,21 @@ test "wide carry and overflow" {
     let max: u64 = 18446744073709551615
     assert wide_add(Wide { hi: 0, lo: max }, Wide { hi: 0, lo: 1 })? == Wide { hi: 1, lo: 0 }
     assert wide_add(Wide { hi: max, lo: max }, Wide {}) catch {
-        Error.NoValue { .. } => Wide {}
+        Error.NoValue { .. } => Wide { lo: 99 },
+        _ => ?
     } == Wide { hi: max, lo: max }
     let rejected = wide_add(Wide { hi: max, lo: max }, Wide { lo: 1 }) catch {
-        Error.NoValue { .. } => Wide {}
+        Error.NoValue { .. } => Wide { lo: 99 },
+        _ => ?
     }
-    assert rejected == Wide {}
+    assert rejected == Wide { lo: 99 }
 }
 
 test "wide borrow and underflow" {
     assert wide_sub(Wide { hi: 1 }, Wide { lo: 1 })? == Wide { lo: 18446744073709551615 }
     assert wide_sub(Wide {}, Wide { lo: 1 }) catch {
-        Error.NoValue { .. } => Wide { hi: 1 }
+        Error.NoValue { .. } => Wide { hi: 1 },
+        _ => ?
     } == Wide { hi: 1 }
     assert wide_sub(Wide { hi: 7, lo: 9 }, Wide { hi: 7, lo: 9 })? == Wide {}
 }
@@ -44,6 +47,7 @@ test "wide division boundaries" {
     assert wide_div_rem(Wide { lo: 3 }, Wide { hi: 1 })? == (Wide {}, Wide { lo: 3 })
     assert wide_div_rem(maximum, Wide { hi: 9223372036854775808 })? == (Wide { lo: 1 }, Wide { hi: 9223372036854775807, lo: 18446744073709551615 })
     assert wide_div_rem(Wide {}, Wide {}) catch {
-        Error.NoValue { .. } => (Wide { lo: 1 }, Wide {})
+        Error.NoValue { .. } => (Wide { lo: 1 }, Wide {}),
+        _ => ?
     } == (Wide { lo: 1 }, Wide {})
 }

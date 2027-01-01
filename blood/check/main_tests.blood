@@ -1,0 +1,6 @@
+namespace check
+
+test "check entry uses native library errors" {
+    main()
+    assert ricemath_knots.Error.NoValue { reason: "r" }.message() == "no value: r"
+}
