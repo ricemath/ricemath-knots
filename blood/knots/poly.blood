@@ -109,6 +109,26 @@ pub fn LaurentPoly.evaluate(p: LaurentPoly, t: i64) -> Int128 fails { Error } {
     Int128 { negative: r.neg, high: r.mag.hi, low: r.mag.lo }
 }
 
+/// The decimal text of an Int128, as Rust prints an i128.
+pub fn Int128.text(v: Int128) -> str fails { Error } {
+    if v.high == 0 && v.low == 0 { return "0" }
+    let digits: Vec<u64> = Vec.new()
+    let rest = Wide { hi: v.high, lo: v.low }
+    while rest != (Wide {}) {
+        let (q, r) = wide_div_rem(rest, Wide { lo: 10 })?
+        digits.push(r.lo)
+        rest = q
+    }
+    let out = ""
+    if v.negative { out.push("-") }
+    let i = digits.len()
+    while i > 0 {
+        i = i - 1
+        out.push("${digits[i]}")
+    }
+    out
+}
+
 /// A two-variable polynomial on a fixed window. Row-major: index (v - V_MIN) * 32 + (z - Z_MIN).
 @derive(Copy, Eq, Show)
 pub struct Poly2 { coeffs: [i64; 2048] = [0i64; 2048] }
