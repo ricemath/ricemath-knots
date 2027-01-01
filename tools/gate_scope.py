@@ -76,9 +76,9 @@ def owner(name: str) -> str | None:
         return ""
     if name.startswith("tests/"):
         return CORE_OWNER
-    if name in ("AGENTS.md", "README.md") or re.fullmatch(r"docs/.+\.(md|txt)", name):
-        if not read_by_language_step(name) and owner_of_stem(name) is None:
-            return CORE_OWNER
+    page = name in ("AGENTS.md", "README.md") or re.fullmatch(r"docs/.+\.(md|txt)", name)
+    if page and not read_by_language_step(name) and owner_of_stem(name) is None:
+        return CORE_OWNER
     part = PARTS.fullmatch(name)
     if part:
         return owner_of_stem(part[1])
