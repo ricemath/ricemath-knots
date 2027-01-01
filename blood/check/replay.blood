@@ -1,0 +1,254 @@
+namespace check
+
+// Replay of the Rust comparison table: each line is calculated again with the Blood functions.
+// A line is: function, case, the input fields, then the result fields (tab separated).
+// The case names below list the lines that the table must have, each one time.
+
+priv const CASES: str = "Roles.tuple/positive;Roles.switched/positive;Roles.tuple/negative;Roles.switched/negative;Roles.tuple/default;Roles.switched/default;PdCode.unknot/crossings;PdCode.unknot/component_count;PdCode.unknot/edge_count;PdCode.new/trefoil;PdCode.new/kink;PdCode.new/two_kinks;PdCode.new/empty;PdCode.new/label_outside;PdCode.new/label_thrice;PdCode.new/label_zero;PdCode.new/not_planar;PdCode.new/no_orientation;PdCode.new/too_many;PdCode.from_oriented/trefoil;PdCode.from_oriented/kink;PdCode.from_oriented/empty;PdCode.from_oriented/repeated_id;PdCode.from_oriented/zero_id;PdCode.from_oriented/too_many;PdCode.from_oriented/two_kinks;PdCode.crossings/trefoil;PdCode.crossing_count/trefoil;PdCode.edge_count/trefoil;PdCode.component_count/trefoil;PdCode.crossings/kink;PdCode.crossing_count/kink;PdCode.edge_count/kink;PdCode.component_count/kink;PdCode.crossings/two_kinks;PdCode.crossing_count/two_kinks;PdCode.edge_count/two_kinks;PdCode.component_count/two_kinks;PdCode.crossings/unknot;PdCode.crossing_count/unknot;PdCode.edge_count/unknot;PdCode.component_count/unknot;PdCode.component_of/trefoil_6;PdCode.component_of/trefoil_7;PdCode.component_of/trefoil_0;PdCode.component_of/two_kinks_3;PdCode.next_edge/trefoil_6;PdCode.next_edge/trefoil_2;PdCode.next_edge/trefoil_0;PdCode.next_edge/trefoil_7;PdCode.next_edge/two_kinks_4;PdCode.next_edge/two_kinks_1;PdCode.roles/trefoil_0;PdCode.sign/trefoil_0;PdCode.roles/trefoil_1;PdCode.sign/trefoil_1;PdCode.roles/trefoil_3;PdCode.sign/trefoil_3;PdCode.roles/kink_0;PdCode.sign/kink_0;PdCode.switched/trefoil_1;PdCode.smoothed/trefoil_1;PdCode.switched/trefoil_3;PdCode.smoothed/trefoil_3;PdCode.switched/kink_0;PdCode.smoothed/kink_0;PdCode.switched/two_kinks_1;PdCode.smoothed/two_kinks_1;PdCode.smoothed/trefoil_0;Error/InvalidInput;Error/NoValue;"
+
+priv const PORTED: str = "Roles.tuple;Roles.switched;PdCode.unknot;PdCode.new;PdCode.from_oriented;PdCode.crossings;PdCode.crossing_count;PdCode.edge_count;PdCode.component_count;PdCode.component_of;PdCode.next_edge;PdCode.roles;PdCode.sign;PdCode.switched;PdCode.smoothed;Error;"
+
+priv const BAD: u64 = 999999
+
+priv fn num(s: str) -> u64 {
+    let r = try std.num.parse_u64(s)
+    match r {
+        .Ok(v) => v,
+        _ => BAD
+    }
+}
+
+priv fn list_text(items: Vec<u64>) -> str {
+    if items.len() == 0 { return "-" }
+    let out = ""
+    for i in 0..items.len() {
+        if i > 0 { out.push(",") }
+        out.push("${items[i]}")
+    }
+    out
+}
+
+priv fn items_of(s: str) -> Vec<u64> {
+    let out: Vec<u64> = Vec.new()
+    if s == "-" { return out }
+    let parts = s.split(",")
+    for i in 0..parts.len() { out.push(num(parts[i])) }
+    out
+}
+
+priv fn roles_of(s: str) -> Roles {
+    let v = items_of(s)
+    if v.len() != 5 { return ricemath_knots.Roles {} }
+    ricemath_knots.Roles {
+        under_in: v[0].to_u8(),
+        under_out: v[1].to_u8(),
+        over_in: v[2].to_u8(),
+        over_out: v[3].to_u8(),
+        positive: v[4] == 1
+    }
+}
+
+priv fn roles_fields(r: ricemath_knots.Roles) -> str {
+    let v: Vec<u64> = Vec.new()
+    v.push(r.under_in.to_u64())
+    v.push(r.under_out.to_u64())
+    v.push(r.over_in.to_u64())
+    v.push(r.over_out.to_u64())
+    v.push(if r.positive { 1 } else { 0 })
+    list_text(v)
+}
+
+priv fn code_of(s: str) -> Vec<[u8; 4]> {
+    let v = items_of(s)
+    let out: Vec<[u8; 4]> = Vec.new()
+    let x = 0u64
+    loop {
+        if x + 4 > v.len() { break }
+        out.push([v[x].to_u8(), v[x + 1].to_u8(), v[x + 2].to_u8(), v[x + 3].to_u8()])
+        x = x + 4
+    }
+    out
+}
+
+priv fn code_text(c: [[u8; 4]]) -> str {
+    let v: Vec<u64> = Vec.new()
+    for x in 0..c.len() {
+        for k in 0..4u64 { v.push(c[x][k].to_u64()) }
+    }
+    list_text(v)
+}
+
+priv fn error_fields(e: ricemath_knots.Error) -> str {
+    match e {
+        .InvalidInput { name, reason } => "Err\tInvalidInput\t$name\t$reason",
+        .NoValue { reason } => "Err\tNoValue\t-\t$reason"
+    }
+}
+
+priv fn pd_fields(pd: ricemath_knots.PdCode) -> str {
+    let signs: Vec<u64> = Vec.new()
+    let text = ""
+    for x in 0..pd.crossing_count() {
+        if x > 0 { text.push(",") }
+        text.push("${pd.sign(x) ?? 0}")
+    }
+    if pd.crossing_count() == 0 { text = "-" }
+    "Ok\t${code_text(pd.crossings())}\t$text\t${pd.component_count()}"
+}
+
+priv fn pd_result(r: Result<ricemath_knots.PdCode, ricemath_knots.Error>) -> str {
+    match r {
+        .Ok(pd) => pd_fields(pd),
+        .Err(e) => error_fields(e)
+    }
+}
+
+priv fn diagram(s: str) -> Result<ricemath_knots.PdCode, ricemath_knots.Error> {
+    try ricemath_knots.PdCode.new(code_of(s))
+}
+
+priv fn opt_text(o: Option<str>) -> str {
+    match o {
+        .Some(t) => "Some\t$t",
+        .None => "None"
+    }
+}
+
+priv fn with_diagram(s: str, f: (ricemath_knots.PdCode) -> str) -> str {
+    match diagram(s) {
+        .Ok(pd) => f(pd),
+        .Err(e) => error_fields(e)
+    }
+}
+
+/// The result text that the Blood functions give for one table line (function, inputs).
+pub fn calculate(function: str, inputs: Vec<str>) -> str {
+    let a = if inputs.len() > 0 { inputs[0].clone() } else { "-" }
+    let n = if inputs.len() > 1 { num(inputs[1]) } else { BAD }
+    if function == "Roles.tuple" {
+        let t = roles_of(a).tuple()
+        return list_text(items_of(code_text([t])))
+    }
+    if function == "Roles.switched" { return roles_fields(roles_of(a).switched()) }
+    if function == "PdCode.unknot" { return pd_fields(ricemath_knots.PdCode.unknot()) }
+    if function == "PdCode.new" { return pd_result(diagram(a)) }
+    if function == "PdCode.from_oriented" {
+        let v = items_of(a)
+        let roles: Vec<ricemath_knots.Roles> = Vec.new()
+        let x = 0u64
+        loop {
+            if x + 5 > v.len() { break }
+            roles.push(roles_of("${v[x]},${v[x + 1]},${v[x + 2]},${v[x + 3]},${v[x + 4]}"))
+            x = x + 5
+        }
+        return pd_result(try ricemath_knots.PdCode.from_oriented(roles))
+    }
+    if function == "PdCode.crossings" { return with_diagram(a, (pd) => code_text(pd.crossings())) }
+    if function == "PdCode.crossing_count" { return with_diagram(a, (pd) => "${pd.crossing_count()}") }
+    if function == "PdCode.edge_count" { return with_diagram(a, (pd) => "${pd.edge_count()}") }
+    if function == "PdCode.component_count" { return with_diagram(a, (pd) => "${pd.component_count()}") }
+    if function == "PdCode.component_of" {
+        return with_diagram(a, (pd) => opt_text(pd.component_of(n.to_u8()).map((v) => "$v")))
+    }
+    if function == "PdCode.next_edge" {
+        return with_diagram(a, (pd) => opt_text(pd.next_edge(n.to_u8()).map((v) => "$v")))
+    }
+    if function == "PdCode.roles" {
+        return with_diagram(a, (pd) => opt_text(pd.roles(n).map((r) => roles_fields(r))))
+    }
+    if function == "PdCode.sign" {
+        return with_diagram(a, (pd) => opt_text(pd.sign(n).map((v) => "$v")))
+    }
+    if function == "PdCode.switched" {
+        return with_diagram(a, (pd) => pd_result(try pd.switched(n)))
+    }
+    if function == "PdCode.smoothed" {
+        return with_diagram(a, (pd) => match try pd.smoothed(n) {
+            .Ok((d, loops)) => "${pd_fields(d)}\t$loops",
+            .Err(e) => error_fields(e)
+        })
+    }
+    "unknown function"
+}
+
+priv fn error_case(case: str) -> str {
+    if case == "InvalidInput" {
+        let e = ricemath_knots.Error.InvalidInput { name: "crossings", reason: "r" }
+        return "${error_fields(e)}\t${e.message()}"
+    }
+    if case == "NoValue" {
+        let e = ricemath_knots.Error.NoValue { reason: "r" }
+        return "${error_fields(e)}\t${e.message()}"
+    }
+    "unknown case"
+}
+
+priv fn input_count(function: str) -> u64 {
+    if function == "PdCode.component_of" || function == "PdCode.next_edge" { return 2 }
+    if function == "PdCode.roles" || function == "PdCode.sign" { return 2 }
+    if function == "PdCode.switched" || function == "PdCode.smoothed" { return 2 }
+    1
+}
+
+/// The problems of one table line; an empty text when the Blood result equals the table.
+pub fn compare_line(line: str) -> str {
+    let f = line.split("\t")
+    if f.len() < 4 { return "malformed line: $line" }
+    let function = f[0].clone()
+    if !PORTED.contains("$function;") { return "unknown function $function" }
+    let count = input_count(function)
+    if f.len() < 2 + count + 1 { return "malformed line: $line" }
+    let inputs: Vec<str> = Vec.new()
+    for i in 0..count { inputs.push(f[2 + i].clone()) }
+    let rest: Vec<str> = Vec.new()
+    for i in (2 + count)..f.len() { rest.push(f[i].clone()) }
+    let want = std.text.join(rest, "\t")
+    let got = if function == "Error" { error_case(f[1].clone()) } else { calculate(function, inputs) }
+    if got == want { "" } else { "$function ${f[1]}: table has [$want], Blood gives [$got]" }
+}
+
+/// All problems of a table: differing lines, unknown functions, missing, repeated or extra lines.
+pub fn compare_table(text: str) -> Vec<str> {
+    let problems: Vec<str> = Vec.new()
+    let seen: Map<str, u64> = Map.new()
+    let lines = text.lines()
+    let compared = 0u64
+    for i in 0..lines.len() {
+        let line = lines[i].clone()
+        if line.is_empty() { continue }
+        let f = line.split("\t")
+        if f.len() > 1 {
+            let key = "${f[0]}/${f[1]};"
+            let before = seen.lookup(key.clone()) ?? 0
+            seen.insert(key, before + 1)
+        }
+        let p = compare_line(line)
+        if !p.is_empty() { problems.push(p) }
+        compared = compared + 1
+    }
+    let expected = CASES.split(";")
+    for i in 0..expected.len() {
+        if expected[i].is_empty() { continue }
+        let key = "${expected[i]};"
+        let n = seen.lookup(key.clone()) ?? 0
+        if n == 0 { problems.push("missing line ${expected[i]}") }
+        if n > 1 { problems.push("repeated line ${expected[i]}") }
+    }
+    let known = PORTED.split(";")
+    for i in 0..known.len() {
+        if known[i].is_empty() { continue }
+        let has = false
+        for j in 0..lines.len() {
+            if lines[j].starts_with("${known[i]}\t") { has = true }
+        }
+        if !has { problems.push("ported function without a line: ${known[i]}") }
+    }
+    for i in 0..lines.len() {
+        let f = lines[i].split("\t")
+        if f.len() > 1 && !CASES.contains("${f[0]}/${f[1]};") {
+            problems.push("line not expected: ${f[0]}/${f[1]}")
+        }
+    }
+    if problems.len() == 0 { problems.push("OK $compared") }
+    problems
+}
