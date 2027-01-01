@@ -8,8 +8,8 @@ pub const MAX_LETTERS: u64 = 64
 @derive(Copy, Eq, Show)
 pub struct BraidWord {
     strands: u8,
-    count: u64,
-    storage: [i8; 64]
+    len: u64,
+    letters: [i8; 64]
 }
 
 /// Validate strands, length, then letters, in the Rust check order.
@@ -28,8 +28,8 @@ pub fn BraidWord.new(strands: u64, letters: [i8]) -> BraidWord fails { Error } {
             fail invalid("letters", "each letter is +-1 ..= +-(strands - 1)")
         }
     }
-    let w = BraidWord { strands: strands.to_u8(), count: letters.len(), storage: [0i8; 64] }
-    for i in 0..letters.len() { w.storage[i] = letters[i] }
+    let w = BraidWord { strands: strands.to_u8(), len: letters.len(), letters: [0i8; 64] }
+    for i in 0..letters.len() { w.letters[i] = letters[i] }
     w
 }
 
@@ -37,17 +37,17 @@ pub fn BraidWord.new(strands: u64, letters: [i8]) -> BraidWord fails { Error } {
 pub fn BraidWord.strands(w: BraidWord) -> u64 { w.strands.to_u64() }
 
 /// Stored letters in input order.
-pub fn BraidWord.letters(w: BraidWord) -> [i8] { w.storage[0..w.count] }
+pub fn BraidWord.letters(w: BraidWord) -> [i8] { w.letters[0..w.len] }
 
 /// Number of stored letters.
-pub fn BraidWord.len(w: BraidWord) -> u64 { w.count }
+pub fn BraidWord.len(w: BraidWord) -> u64 { w.len }
 
 /// Whether there are zero stored letters.
-pub fn BraidWord.is_empty(w: BraidWord) -> bool { w.count == 0 }
+pub fn BraidWord.is_empty(w: BraidWord) -> bool { w.len == 0 }
 
 /// Reverse and negate the letters, preserving strand count and unused storage.
 pub fn BraidWord.inverse(w: BraidWord) -> BraidWord {
     let inverse = w
-    for i in 0..w.count { inverse.storage[i] = -w.storage[w.count - 1 - i] }
+    for i in 0..w.len { inverse.letters[i] = -w.letters[w.len - 1 - i] }
     inverse
 }

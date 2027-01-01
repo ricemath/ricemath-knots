@@ -4,3 +4,4 @@ I will run native Blood tests, workspace tests, and individual checks without th
 Read both Rust modules and existing replay; wrote native tests first, including check order and integer boundaries.
 All 34 native tests pass; added eight native APIs and embedded 138 fixture inputs in the Rust table with runtime-computed answers.
 Native APIs compile and tests pass; Blood lint reports only advisory Copy-size messages, including the existing PdCode advisory. Combined replay build is under test.
+Combined replay matches 655 lines. Initial mw-test path selection collected zero tests, so rerunning with explicit Cargo test target flags.
