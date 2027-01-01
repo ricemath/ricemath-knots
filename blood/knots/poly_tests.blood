@@ -81,3 +81,89 @@ test "laurent arithmetic errors and check order" {
     assert poly_error(try LaurentPoly.one().checked_sub(LaurentPoly.monomial(-9223372036854775808, 256)), "-", span)
     assert poly_error(try LaurentPoly.one().checked_sub(LaurentPoly.monomial(-9223372036854775808, 200)), "-", message)
 }
+
+priv fn lp(low: i32, c: [i64]) -> LaurentPoly fails { Error } { LaurentPoly.from_coefficients(low, c)? }
+
+test "laurent scale multiply shift and evaluate" {
+    let a = lp(-1, [1, -1, 1])?
+    let b = lp(0, [0, 2])?
+    assert a.checked_mul(b)? == lp(0, [2, -2, 2])?
+    assert a.checked_scale(-3)? == lp(-1, [-3, 3, -3])?
+    assert a.checked_scale(0)?.is_zero()
+    assert LaurentPoly.zero().checked_scale(-9223372036854775808)?.is_zero()
+    assert a.shifted(2)?.low_exponent() == Option.Some(1)
+    assert LaurentPoly.zero().shifted(2147483647)?.is_zero()
+    assert LaurentPoly.monomial(3, -2).shifted(2)? == LaurentPoly.monomial(3, 0)
+    assert lp(0, [1, 1])?.checked_mul(lp(0, [1, 1])?)?.coefficients() == [1i64, 2, 1]
+    assert a.checked_mul(LaurentPoly.zero())?.is_zero()
+    assert a.evaluate(-1)? == Int128 { negative: true, low: 3 }
+    assert b.evaluate(3)? == Int128 { low: 6 }
+    assert lp(0, [1, 2, 1])?.evaluate(2)? == Int128 { low: 9 }
+    assert LaurentPoly.zero().evaluate(5)? == Int128 {}
+    assert LaurentPoly.monomial(1, 2147483647).evaluate(1)? == Int128 { low: 1 }
+    assert LaurentPoly.monomial(1, 2147483647).evaluate(0)? == Int128 {}
+    assert LaurentPoly.monomial(1, 3).evaluate(-2)? == Int128 { negative: true, low: 8 }
+    assert LaurentPoly.monomial(-9223372036854775808, 0).evaluate(1)? == Int128 { negative: true, low: 9223372036854775808 }
+    assert LaurentPoly.monomial(1, 127).evaluate(-2)? == Int128 { negative: true, high: 9223372036854775808 }
+}
+
+test "laurent multiply scale shift evaluate errors" {
+    let overflow_text = "the result or an intermediate value does not fit the integer type"
+    let span = "the polynomial has more terms than LAURENT_TERMS"
+    let a = lp(-1, [1, -1, 1])?
+    assert poly_error(try LaurentPoly.monomial(-9223372036854775808, 0).checked_scale(-1), "-", overflow_text)
+    assert poly_error(try LaurentPoly.monomial(4611686018427387904, 0).checked_scale(2), "-", overflow_text)
+    assert LaurentPoly.monomial(-4611686018427387904, 0).checked_scale(2)? == LaurentPoly.monomial(-9223372036854775808, 0)
+    let half = lp(0, [1i64; 100])?
+    assert poly_error(try half.checked_mul(half), "-", span)
+    assert poly_error(try LaurentPoly.monomial(3037000500, 0).checked_mul(LaurentPoly.monomial(3037000500, 0)), "-", overflow_text)
+    assert poly_error(try LaurentPoly.monomial(1, 2147483647).checked_mul(LaurentPoly.monomial(1, 1)), "-", span)
+    assert poly_error(try LaurentPoly.monomial(1, 2147483647).shifted(1), "-", span)
+    assert poly_error(try LaurentPoly.monomial(1, -2147483648).shifted(-1), "-", span)
+    assert LaurentPoly.monomial(1, 2147483647).shifted(-2147483648)? == LaurentPoly.monomial(1, -1)
+    let e = a.evaluate(2) catch {
+        Error.InvalidInput { name, reason } => {
+            assert name == "t" && reason == "a negative exponent needs t = 1 or t = -1"
+            Int128 { low: 99 }
+        },
+        _ => ?
+    }
+    assert e == Int128 { low: 99 }
+    let big = LaurentPoly.monomial(1, 127).evaluate(2) catch { Error.NoValue { .. } => Int128 { low: 99 }, _ => ? }
+    assert big == Int128 { low: 99 }
+    let big2 = lp(0, [9223372036854775807, 9223372036854775807]).evaluate(9223372036854775807) catch { Error.NoValue { .. } => Int128 { low: 99 }, _ => ? }
+    assert big2 == Int128 { low: 99 }
+    let big3 = LaurentPoly.monomial(9223372036854775807, 2).evaluate(9223372036854775807) catch { Error.NoValue { .. } => Int128 { low: 99 }, _ => ? }
+    assert big3 == Int128 { low: 99 }
+}
+
+test "poly2 constructors terms ranges and errors" {
+    let p = Poly2.zero()
+    assert p.is_zero() && p.v_range() == Option.None && p.z_range() == Option.None
+    assert p == Poly2 {}
+    p.add_term(2, 3, -1)?
+    p.add_term(-1, -2, 4)?
+    p.add_term(0, 1000, 1000)?
+    assert p.coefficient(3, -1) == 2 && p.coefficient(-2, 4) == -1 && p.coefficient(0, 0) == 0
+    assert p.coefficient(32, 0) == 0 && p.coefficient(0, -13) == 0 && p.coefficient(-2147483648, 2147483647) == 0
+    assert p.v_range() == Option.Some((-2, 3))
+    assert p.z_range() == Option.Some((-1, 4))
+    assert !p.is_zero()
+    let q = p.checked_add(Poly2.one())?
+    assert q.coefficient(0, 0) == 1 && q.coefficient(3, -1) == 2
+    assert Poly2.one().v_range() == Option.Some((0, 0)) && Poly2.one().z_range() == Option.Some((0, 0))
+    let edge = Poly2.zero()
+    edge.add_term(5, 31, 19)?
+    edge.add_term(6, -32, -12)?
+    assert edge.v_range() == Option.Some((-32, 31)) && edge.z_range() == Option.Some((-12, 19))
+    assert edge.coefficient(31, 19) == 5 && edge.coefficient(-32, -12) == 6
+    let window = "an exponent is outside the window of Poly2"
+    for (v, z) in [(32, 0), (0, 20), (-33, 0), (0, -13)] {
+        let r = p.add_term(1, v, z) catch { Error.NoValue { reason } => { assert reason == window }, _ => ? }
+    }
+    let wrapped = p.add_term(9223372036854775807, 3, -1) catch { Error.NoValue { reason } => { assert reason == "the result or an intermediate value does not fit the integer type" }, _ => ? }
+    let big = Poly2.zero()
+    big.add_term(9223372036854775807, 0, 0)?
+    let sum = big.checked_add(big) catch { Error.NoValue { .. } => Poly2.one(), _ => ? }
+    assert sum == Poly2.one()
+}

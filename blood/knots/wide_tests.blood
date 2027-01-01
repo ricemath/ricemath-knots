@@ -73,3 +73,41 @@ test "wide division agrees with word arithmetic" {
         }
     }
 }
+
+test "wide multiplication carry and overflow" {
+    let max: u64 = 18446744073709551615
+    assert wide_mul64(max, max) == Wide { hi: 18446744073709551614, lo: 1 }
+    assert wide_mul64(4294967296, 4294967296) == Wide { hi: 1 }
+    assert wide_mul64(0, max) == Wide {}
+    assert wide_mul(Wide { lo: max }, Wide { lo: 2 })? == Wide { hi: 1, lo: 18446744073709551614 }
+    assert wide_mul(Wide { hi: 3, lo: 5 }, Wide { lo: 7 })? == Wide { hi: 21, lo: 35 }
+    assert wide_mul(wide_max(), Wide { lo: 1 })? == wide_max()
+    let over = wide_mul(Wide { hi: 1 }, Wide { hi: 1 }) catch { Error.NoValue { .. } => Wide { lo: 99 }, _ => ? }
+    assert over == Wide { lo: 99 }
+    let over2 = wide_mul(wide_max(), Wide { lo: 2 }) catch { Error.NoValue { .. } => Wide { lo: 99 }, _ => ? }
+    assert over2 == Wide { lo: 99 }
+    let over3 = wide_mul(Wide { hi: 1 }, Wide { lo: max }) catch { Error.NoValue { .. } => Wide { lo: 99 }, _ => ? }
+    assert over3 == Wide { lo: 99 }
+}
+
+test "signed range sums and powers" {
+    let min = Signed { neg: true, mag: Wide { hi: 9223372036854775808 } }
+    let top = Signed { mag: Wide { hi: 9223372036854775807, lo: 18446744073709551615 } }
+    assert signed_add(top, min)? == signed_from_i64(-1)
+    assert signed_add(min, top)? == signed_from_i64(-1)
+    assert signed_add(signed_from_i64(5), signed_from_i64(-5))? == Signed {}
+    let up = signed_add(top, signed_from_i64(1)) catch { Error.NoValue { .. } => Signed { neg: true }, _ => ? }
+    assert up == Signed { neg: true }
+    let down = signed_add(min, signed_from_i64(-1)) catch { Error.NoValue { .. } => Signed { neg: true }, _ => ? }
+    assert down == Signed { neg: true }
+    assert signed_pow(signed_from_i64(-2), 127)? == min
+    let p128 = signed_pow(signed_from_i64(2), 127) catch { Error.NoValue { .. } => Signed { neg: true }, _ => ? }
+    assert p128 == Signed { neg: true }
+    assert signed_pow(signed_from_i64(-1), 2147483648)? == signed_from_i64(1)
+    assert signed_pow(Signed {}, 0)? == signed_from_i64(1)
+    assert signed_to_i64(signed_from_i64(-9223372036854775808))? == -9223372036854775808
+    assert signed_to_i64(signed_from_i64(9223372036854775807))? == 9223372036854775807
+    let big = signed_to_i64(Signed { mag: Wide { lo: 9223372036854775808 } }) catch { Error.NoValue { .. } => 7, _ => ? }
+    assert big == 7
+    assert signed_mul(signed_from_i64(-9223372036854775808), signed_from_i64(-9223372036854775808))? == Signed { mag: Wide { hi: 4611686018427387904 } }
+}
