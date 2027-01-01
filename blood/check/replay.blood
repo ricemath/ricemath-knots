@@ -105,6 +105,7 @@ priv fn diagram(s: str) -> Result<ricemath_knots.PdCode, ricemath_knots.Error> {
 
 /// The result text that the Blood functions give for one table line (function, inputs).
 pub fn calculate(function: str, inputs: Vec<str>) -> str {
+    if function.starts_with("LaurentPoly.") { return calculate_poly(function, inputs) }
     let a = if inputs.len() > 0 { inputs[0].clone() } else { "-" }
     let n = if inputs.len() > 1 { num(inputs[1]) } else { BAD }
     if function == "Roles.tuple" {
@@ -203,6 +204,10 @@ priv fn error_case(case: str) -> str {
 }
 
 priv fn input_count(function: str) -> u64 {
+    if function == "LaurentPoly.zero" || function == "LaurentPoly.one" { return 1 }
+    if function == "LaurentPoly.checked_add" || function == "LaurentPoly.checked_sub" { return 4 }
+    if function == "LaurentPoly.coefficient" { return 3 }
+    if function.starts_with("LaurentPoly.") { return 2 }
     if function.starts_with("BraidWord.") || function == "braid_closure" || function == "exponent_sum" { return 2 }
     if function == "linking_number" { return 3 }
     if function == "PdCode.component_of" || function == "PdCode.next_edge" { return 2 }
