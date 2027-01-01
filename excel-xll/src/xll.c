@@ -125,15 +125,22 @@ DECLARE(name, (XLOPER12 *input)) { rm_knots_pd pd = {0}; rm_knots_pd out = {0}; 
 DECLARE(name, (XLOPER12 *input)) { rm_knots_braid b = {0}; static _Thread_local uint64_t work[33280]; static _Thread_local rm_knots_laurent matrix[256]; size_t written = 0; int32_t code = read_braid(input, &b); \
     if (code == 0) { code = rm_knots_##name(&b, work, 256, matrix, &written, NULL); } if (code != 0) { return error_result(code); } size_t count = 0; \
     for (size_t i = 0; i < written; ++i) { cell(count++, matrix[i].low); cell(count++, matrix[i].len); for (uint32_t j = 0; j < matrix[i].len; ++j) { cell(count++, (double)matrix[i].coeffs[j]); } } return row_result(count); }
+#define MAKE_VERSION(name) \
+DECLARE(name, (void)) { static _Thread_local XCHAR buffer[256]; const char *value = rm_knots_##name(); \
+    if (value == NULL) { return error_result(RM_KNOTS_NULL_POINTER); } size_t len = strlen(value); if (len > 255) { len = 255; } \
+    for (size_t i = 0; i < len; ++i) { buffer[i + 1] = (unsigned char)value[i]; } buffer[0] = (XCHAR)len; \
+    answer.xltype = xltypeStr; answer.val.str = buffer; return &answer; }
 #define UDF(name, id, shape, help) MAKE_##shape(name)
 #include "udf_list.h"
 #undef UDF
 static const char *type_of(const char *shape) {
+    if (strcmp(shape, "VERSION") == 0) { return "Q$"; }
     if (strcmp(shape, "PAIR") == 0) { return "QQQ$"; }
     if (strcmp(shape, "COUNT") == 0 || strcmp(shape, "MODBOOL") == 0) { return "QQB$"; }
     return strcmp(shape, "LINK") == 0 ? "QQBB$" : "QQ$";
 }
 static const char *args_of(const char *shape) {
+    if (strcmp(shape, "VERSION") == 0) { return ""; }
     if (strcmp(shape, "PAIR") == 0) { return "a,b"; }
     if (strcmp(shape, "COUNT") == 0 || strcmp(shape, "MODBOOL") == 0) { return "pd,n"; }
     if (strcmp(shape, "LINK") == 0) { return "pd,i,j"; }
