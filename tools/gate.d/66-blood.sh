@@ -7,7 +7,9 @@ step "Blood: native checks, tests, lint and replay of the Rust table (blood/)"
 require_tool blood
 
 bash tools/check_blood.sh blood Cargo.toml
-git check-ignore -q blood/.blood/x blood/knots/.blood/x blood/check/.blood/x
+for ignored in blood/.blood/x blood/knots/.blood/x blood/check/.blood/x; do
+  git check-ignore -q "$ignored" || { echo "Blood: $ignored is not ignored" >&2; exit 1; }
+done
 
 rm -rf target/blood
 mkdir -p target/blood/work

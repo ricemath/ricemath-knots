@@ -83,7 +83,6 @@ priv fn error_fields(e: ricemath_knots.Error) -> str {
 }
 
 priv fn pd_fields(pd: ricemath_knots.PdCode) -> str {
-    let signs: Vec<u64> = Vec.new()
     let text = ""
     for x in 0..pd.crossing_count() {
         if x > 0 { text.push(",") }
