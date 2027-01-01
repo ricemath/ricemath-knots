@@ -45,6 +45,15 @@ priv fn calculate_poly(function: str, inputs: Vec<str>) -> str {
     if function == "LaurentPoly.from_coefficients" { return poly_result(parsed) }
     let p = match parsed { .Ok(value) => value, .Err(e) => return error_fields(e) }
     if function == "LaurentPoly.is_zero" { return if p.is_zero() { "1" } else { "0" } }
+    if function == "LaurentPoly.checked_scale" { return poly_result(try p.checked_scale(poly_integer(inputs[2]))) }
+    if function == "LaurentPoly.shifted" { return poly_result(try p.shifted(poly_integer(inputs[2]).to_i32())) }
+    if function == "LaurentPoly.evaluate" {
+        let r = try p.evaluate(poly_integer(inputs[2]))
+        return match r {
+            .Ok(v) => match try v.text() { .Ok(t) => "Ok\t$t", .Err(e) => error_fields(e) },
+            .Err(e) => error_fields(e)
+        }
+    }
     if function == "LaurentPoly.low_exponent" { return poly_option(p.low_exponent()) }
     if function == "LaurentPoly.high_exponent" { return poly_option(p.high_exponent()) }
     if function == "LaurentPoly.coefficients" { return poly_text(p.coefficients()) }
@@ -52,7 +61,59 @@ priv fn calculate_poly(function: str, inputs: Vec<str>) -> str {
     let q = match try ricemath_knots.LaurentPoly.from_coefficients(poly_integer(inputs[2]).to_i32(), poly_list(inputs[3])) {
         .Ok(value) => value, .Err(e) => return error_fields(e)
     }
+    if function == "LaurentPoly.checked_mul" { return poly_result(try p.checked_mul(q)) }
     if function == "LaurentPoly.checked_add" { return poly_result(try p.checked_add(q)) }
     if function == "LaurentPoly.checked_sub" { return poly_result(try p.checked_sub(q)) }
+    "unknown polynomial function $function"
+}
+
+priv fn poly2_build(terms: [i64]) -> Result<ricemath_knots.Poly2, ricemath_knots.Error> {
+    let p = ricemath_knots.Poly2.zero()
+    for k in 0..(terms.len() / 3) {
+        let added = try p.add_term(terms[3 * k], terms[3 * k + 1].to_i32(), terms[3 * k + 2].to_i32())
+        match added { .Err(e) => return .Err(e), .Ok(_) => {} }
+    }
+    .Ok(p)
+}
+
+priv fn poly2_range(r: Option<(i32, i32)>) -> str {
+    match r { .Some((a, b)) => "Some\t$a\t$b", .None => "None" }
+}
+
+priv fn poly2_fields(p: ricemath_knots.Poly2) -> str {
+    let terms: Vec<i64> = []
+    for v in -32..32i64 {
+        for z in -12..20i64 {
+            let c = p.coefficient(v.to_i32(), z.to_i32())
+            if c != 0 {
+                terms.push(c)
+                terms.push(v)
+                terms.push(z)
+            }
+        }
+    }
+    "Ok\t${poly2_range(p.v_range())}\t${poly2_range(p.z_range())}\t${poly_text(terms)}"
+}
+
+priv fn poly2_result(r: Result<ricemath_knots.Poly2, ricemath_knots.Error>) -> str {
+    match r { .Ok(p) => poly2_fields(p), .Err(e) => error_fields(e) }
+}
+
+priv fn calculate_poly2(function: str, inputs: Vec<str>) -> str {
+    if function == "Poly2.zero" { return poly2_fields(ricemath_knots.Poly2.zero()) }
+    if function == "Poly2.one" { return poly2_fields(ricemath_knots.Poly2.one()) }
+    let built = poly2_build(poly_list(inputs[0]))
+    if function == "Poly2.add_term" { return poly2_result(built) }
+    let p = match built { .Ok(value) => value, .Err(e) => return error_fields(e) }
+    if function == "Poly2.is_zero" { return if p.is_zero() { "1" } else { "0" } }
+    if function == "Poly2.v_range" { return poly2_range(p.v_range()) }
+    if function == "Poly2.z_range" { return poly2_range(p.z_range()) }
+    if function == "Poly2.coefficient" {
+        return "${p.coefficient(poly_integer(inputs[1]).to_i32(), poly_integer(inputs[2]).to_i32())}"
+    }
+    if function == "Poly2.checked_add" {
+        let q = match poly2_build(poly_list(inputs[1])) { .Ok(value) => value, .Err(e) => return error_fields(e) }
+        return poly2_result(try p.checked_add(q))
+    }
     "unknown polynomial function $function"
 }

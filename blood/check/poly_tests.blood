@@ -14,6 +14,20 @@ test "polynomial lines compare values options lists and errors" {
     assert compare_line("LaurentPoly.no_such_function\tx\t-\t0").starts_with("unknown function")
 }
 
+test "second polynomial lines compare values and errors" {
+    assert compare_line("LaurentPoly.checked_scale\tx\t-1\t1,-1,1\t-3\tOk\tSome\t-1\t-3,3,-3") == ""
+    assert compare_line("LaurentPoly.shifted\tx\t-1\t1,-1,1\t2\tOk\tSome\t1\t1,-1,1") == ""
+    assert compare_line("LaurentPoly.checked_mul\tx\t0\t1,1\t0\t1,1\tOk\tSome\t0\t1,2,1") == ""
+    assert compare_line("LaurentPoly.evaluate\tx\t127\t1\t-2\tOk\t-170141183460469231731687303715884105728") == ""
+    assert compare_line("LaurentPoly.evaluate\tx\t0\t1,2,1\t2\tOk\t10") != ""
+    assert compare_line("Poly2.v_range\tx\t2,3,-1\tSome\t3\t3") == ""
+    assert compare_line("Poly2.z_range\tx\t2,3,-1,-1,-2,4\tSome\t-1\t4") == ""
+    assert compare_line("Poly2.coefficient\tx\t2,3,-1\t3\t-1\t2") == ""
+    assert compare_line("Poly2.is_zero\tx\t-\t1") == ""
+    assert compare_line("Poly2.add_term\tx\t1,32,0\tErr\tNoValue\t-\tan exponent is outside the window of Poly2") == ""
+    assert compare_line("Poly2.zero\tx\t-\tOk\tNone\tNone\t-") == ""
+}
+
 test "missing polynomial function and repeated cases fail closed" {
     let problems = compare_table("LaurentPoly.zero\tempty\t-\tOk\tNone\t-\nLaurentPoly.zero\tempty\t-\tOk\tNone\t-\n")
     let missing = false

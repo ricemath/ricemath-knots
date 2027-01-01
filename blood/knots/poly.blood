@@ -1,6 +1,7 @@
 namespace ricemath_knots
 
-// Native port of the first eleven public functions in src/poly.rs.
+// Native port of the public functions in src/poly.rs.
+// LaurentPoly.evaluate returns Int128 (sign and magnitude in two words): Blood 0.0.25 has no i128.
 pub const LAURENT_TERMS: u64 = 128
 
 /// Canonical fixed-capacity Laurent polynomial. The closed defaults match Rust Default.
@@ -56,6 +57,154 @@ pub fn LaurentPoly.checked_add(p: LaurentPoly, other: LaurentPoly) -> LaurentPol
 
 pub fn LaurentPoly.checked_sub(p: LaurentPoly, other: LaurentPoly) -> LaurentPoly fails { Error } {
     poly_combine(p, other, -1)?
+}
+
+pub const POLY2_V_MIN: i32 = -32
+pub const POLY2_V_MAX: i32 = 31
+pub const POLY2_Z_MIN: i32 = -12
+pub const POLY2_Z_MAX: i32 = 19
+
+/// The value of an i128: negative flag and magnitude words. Zero is not negative.
+@derive(Copy, Eq, Show)
+pub struct Int128 { negative: bool = false, high: u64 = 0, low: u64 = 0 }
+
+pub fn LaurentPoly.checked_scale(p: LaurentPoly, c: i64) -> LaurentPoly fails { Error } {
+    let out = [0i64; 128]
+    let factor = signed_from_i64(c)
+    for i in 0..p.len { out[i] = poly_mul(p.coeffs[i], factor)? }
+    poly_build(p.low.to_i64(), out[0..p.len])?
+}
+
+pub fn LaurentPoly.checked_mul(p: LaurentPoly, other: LaurentPoly) -> LaurentPoly fails { Error } {
+    if p.is_zero() || other.is_zero() { return LaurentPoly.zero() }
+    let out = [0i64; 256]
+    for i in 0..p.len {
+        for j in 0..other.len {
+            let t = poly_mul(p.coeffs[i], signed_from_i64(other.coeffs[j]))?
+            out[i + j] = poly_add(out[i + j], t)?
+        }
+    }
+    poly_build(p.low.to_i64() + other.low.to_i64(), out[0..(p.len + other.len - 1)])?
+}
+
+pub fn LaurentPoly.shifted(p: LaurentPoly, k: i32) -> LaurentPoly fails { Error } {
+    poly_build(p.low.to_i64() + k.to_i64(), p.coeffs[0..p.len])?
+}
+
+pub fn LaurentPoly.evaluate(p: LaurentPoly, t: i64) -> Int128 fails { Error } {
+    if p.is_zero() { return Int128 {} }
+    if p.low < 0 && t != 1 && t != -1 {
+        fail invalid("t", "a negative exponent needs t = 1 or t = -1")
+    }
+    let x = signed_from_i64(t)
+    let acc = Signed {}
+    let i = p.len
+    while i > 0 {
+        i = i - 1
+        acc = signed_add(signed_mul(acc, x)?, signed_from_i64(p.coeffs[i]))?
+    }
+    let low = p.low.to_i64()
+    let factor = signed_pow(x, if low < 0 { (-low).to_u64() } else { low.to_u64() })?
+    let r = signed_mul(acc, factor)?
+    Int128 { negative: r.neg, high: r.mag.hi, low: r.mag.lo }
+}
+
+/// The decimal text of an Int128, as Rust prints an i128.
+pub fn Int128.text(v: Int128) -> str fails { Error } {
+    if v.high == 0 && v.low == 0 { return "0" }
+    let digits: Vec<u64> = Vec.new()
+    let rest = Wide { hi: v.high, lo: v.low }
+    while rest != (Wide {}) {
+        let (q, r) = wide_div_rem(rest, Wide { lo: 10 })?
+        digits.push(r.lo)
+        rest = q
+    }
+    let out = ""
+    if v.negative { out.push("-") }
+    let i = digits.len()
+    while i > 0 {
+        i = i - 1
+        out.push("${digits[i]}")
+    }
+    out
+}
+
+/// A two-variable polynomial on a fixed window. Row-major: index (v - V_MIN) * 32 + (z - Z_MIN).
+@derive(Copy, Eq, Show)
+pub struct Poly2 { coeffs: [i64; 2048] = [0i64; 2048] }
+
+pub fn Poly2.zero() -> Poly2 { Poly2 {} }
+
+pub fn Poly2.one() -> Poly2 {
+    let p = Poly2 {}
+    p.coeffs[(0 - POLY2_V_MIN).to_i64().to_u64() * 32 + (0 - POLY2_Z_MIN).to_i64().to_u64()] = 1
+    p
+}
+
+priv fn poly2_index(v: i32, z: i32) -> Option<u64> {
+    let i = v.to_i64() + 32
+    let j = z.to_i64() + 12
+    if i < 0 || i >= 64 || j < 0 || j >= 32 { return .None }
+    .Some(i.to_u64() * 32 + j.to_u64())
+}
+
+pub fn Poly2.add_term(mut p: Poly2, coefficient: i64, v_exp: i32, z_exp: i32) fails { Error } {
+    if coefficient == 0 { return }
+    let at = match poly2_index(v_exp, z_exp) {
+        .Some(k) => k,
+        .None => fail no_value("an exponent is outside the window of Poly2")
+    }
+    p.coeffs[at] = poly_add(p.coeffs[at], coefficient)?
+}
+
+pub fn Poly2.checked_add(p: Poly2, other: Poly2) -> Poly2 fails { Error } {
+    let out = p
+    for k in 0..2048u64 { out.coeffs[k] = poly_add(out.coeffs[k], other.coeffs[k])? }
+    out
+}
+
+pub fn Poly2.coefficient(p: Poly2, v_exp: i32, z_exp: i32) -> i64 {
+    match poly2_index(v_exp, z_exp) { .Some(k) => p.coeffs[k], .None => 0 }
+}
+
+pub fn Poly2.is_zero(p: Poly2) -> bool {
+    for k in 0..2048u64 { if p.coeffs[k] != 0 { return false } }
+    true
+}
+
+pub fn Poly2.v_range(p: Poly2) -> Option<(i32, i32)> {
+    let lo = 64u64
+    let hi = 0u64
+    for i in 0..64u64 {
+        for j in 0..32u64 {
+            if p.coeffs[i * 32 + j] != 0 {
+                if i < lo { lo = i }
+                hi = i
+            }
+        }
+    }
+    if lo == 64 { return .None }
+    .Some((POLY2_V_MIN + lo.to_i32(), POLY2_V_MIN + hi.to_i32()))
+}
+
+pub fn Poly2.z_range(p: Poly2) -> Option<(i32, i32)> {
+    let lo = 32u64
+    let hi = 0u64
+    for i in 0..64u64 {
+        for j in 0..32u64 {
+            if p.coeffs[i * 32 + j] != 0 {
+                if j < lo { lo = j }
+                if j > hi { hi = j }
+            }
+        }
+    }
+    if lo == 32 { return .None }
+    .Some((POLY2_Z_MIN + lo.to_i32(), POLY2_Z_MIN + hi.to_i32()))
+}
+
+// i64 product of a coefficient and a Signed factor; the small case needs no wide step.
+priv fn poly_mul(a: i64, b: Signed) -> i64 fails { Error } {
+    signed_to_i64(signed_mul(signed_from_i64(a), b)?)?
 }
 
 priv fn poly_too_long() -> Error {

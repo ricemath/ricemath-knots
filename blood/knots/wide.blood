@@ -92,3 +92,83 @@ priv fn wide_div_rem(a: Wide, divisor: Wide) -> (Wide, Wide) fails { Error } {
     }
     (quotient, remainder)
 }
+
+// Full 64 by 64 bit product as two words, from 32-bit halves. No partial sum exceeds 64 bits.
+@overflow(wrap)
+priv fn wide_mul64(a: u64, b: u64) -> Wide {
+    let m: u64 = 4294967295
+    let a0 = a & m
+    let a1 = a >> 32
+    let b0 = b & m
+    let b1 = b >> 32
+    let p00 = a0 * b0
+    let p01 = a0 * b1
+    let p10 = a1 * b0
+    let p11 = a1 * b1
+    let mid = (p00 >> 32) + (p01 & m) + (p10 & m)
+    Wide { hi: p11 + (p01 >> 32) + (p10 >> 32) + (mid >> 32), lo: (p00 & m) | (mid << 32) }
+}
+
+// Product that must fit two words, as checked Rust multiplication of u128.
+priv fn wide_mul(a: Wide, b: Wide) -> Wide fails { Error } {
+    if a.hi != 0 && b.hi != 0 { fail overflow() }
+    let base = wide_mul64(a.lo, b.lo)
+    let cross = if a.hi != 0 { wide_mul64(a.hi, b.lo) } else { wide_mul64(a.lo, b.hi) }
+    if cross.hi != 0 { fail overflow() }
+    wide_add(base, Wide { hi: cross.lo })?
+}
+
+// An i128 as sign and magnitude. Zero is never negative. Only values of the i128 range exist.
+@derive(Copy, Eq, Show)
+priv struct Signed { neg: bool = false, mag: Wide = Wide {} }
+
+priv fn signed_fit(s: Signed) -> Signed fails { Error } {
+    let limit = if s.neg { Wide { hi: 9223372036854775808 } } else { Wide { hi: 9223372036854775807, lo: 18446744073709551615 } }
+    if wide_less(limit, s.mag) { fail overflow() }
+    if s.mag == (Wide {}) { return Signed {} }
+    s
+}
+
+priv fn signed_from_i64(c: i64) -> Signed {
+    if c >= 0 { return Signed { mag: Wide { lo: c.to_u64() } } }
+    Signed { neg: true, mag: Wide { lo: (-(c + 1)).to_u64() + 1 } }
+}
+
+priv fn signed_mul(a: Signed, b: Signed) -> Signed fails { Error } {
+    signed_fit(Signed { neg: a.neg != b.neg, mag: wide_mul(a.mag, b.mag)? })?
+}
+
+priv fn signed_add(a: Signed, b: Signed) -> Signed fails { Error } {
+    if a.neg == b.neg { return signed_fit(Signed { neg: a.neg, mag: wide_add(a.mag, b.mag)? })? }
+    if wide_less(a.mag, b.mag) { return signed_fit(Signed { neg: b.neg, mag: wide_sub(b.mag, a.mag)? })? }
+    signed_fit(Signed { neg: a.neg, mag: wide_sub(a.mag, b.mag)? })?
+}
+
+// The i64 value of a Signed, or the overflow error.
+priv fn signed_to_i64(s: Signed) -> i64 fails { Error } {
+    if s.mag.hi != 0 { fail overflow() }
+    if !s.neg {
+        if s.mag.lo > 9223372036854775807 { fail overflow() }
+        return s.mag.lo.to_i64()
+    }
+    if s.mag.lo > 9223372036854775808 { fail overflow() }
+    if s.mag.lo == 9223372036854775808 { return -9223372036854775808 }
+    -(s.mag.lo.to_i64())
+}
+
+// Rust checked_pow: square and multiply, with the same order of checks.
+priv fn signed_pow(t: Signed, exponent: u64) -> Signed fails { Error } {
+    if exponent == 0 { return Signed { mag: Wide { lo: 1 } } }
+    let base = t
+    let acc = Signed { mag: Wide { lo: 1 } }
+    let exp = exponent
+    loop {
+        if exp & 1 == 1 {
+            acc = signed_mul(acc, base)?
+            if exp == 1 { break }
+        }
+        exp = exp / 2
+        base = signed_mul(base, base)?
+    }
+    acc
+}
