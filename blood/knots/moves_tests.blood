@@ -1,0 +1,77 @@
+namespace ricemath_knots
+
+test "moves empty diagram" {
+    let pd = PdCode.unknot()
+    assert mirror(pd) == pd
+    assert seifert_circle_count(pd) == 1
+    assert is_alternating(pd)
+    assert kink_count(pd) == 0
+    assert remove_kinks(pd)? == (pd, 0u64)
+}
+
+test "moves four kink orientations" {
+    let codes: [[u8; 4]; 4] = [[1, 1, 2, 2], [1, 2, 2, 1], [2, 1, 1, 2], [2, 2, 1, 1]]
+    for x in 0..4u64 {
+        let pd = PdCode.new([codes[x]])?
+        assert mirror(mirror(pd)) == pd
+        assert writhe(mirror(pd)) == -writhe(pd)
+        assert seifert_circle_count(pd) == 2
+        assert is_alternating(pd)
+        assert kink_count(pd) == 1
+        assert remove_kinks(pd)? == (PdCode.unknot(), 0u64)
+    }
+}
+
+test "moves braid identities and alternating edge values" {
+    let words: Vec<Vec<i8>> = [[1], [1, 1], [1, 1, 1], [1, 1, 1, 1], [1, -2, 1, -2], [1, 2, 3, 1, 2, 3]]
+    let strands = [2u64, 2, 2, 2, 3, 4]
+    for x in 0..words.len() {
+        let pd = braid_closure(BraidWord.new(strands[x], words[x])?)?
+        assert mirror(mirror(pd)) == pd
+        assert writhe(mirror(pd)) == -writhe(pd)
+        assert seifert_circle_count(pd) == strands[x]
+        let negative: Vec<i8> = []
+        for i in 0..words[x].len() { negative.push(-words[x][i]) }
+        assert braid_closure(BraidWord.new(strands[x], negative)?)? == mirror(pd)
+        for i in 0..component_count(pd) {
+            for j in 0..component_count(pd) {
+                if i != j { assert linking_number(mirror(pd), i, j)? == -linking_number(pd, i, j)? }
+            }
+        }
+        let (reduced, circles) = remove_kinks(pd)?
+        assert kink_count(reduced) == 0
+        assert remove_kinks(reduced)? == (reduced, 0u64)
+        assert component_count(reduced) + circles == component_count(pd)
+    }
+    for k in 1..6u64 {
+        let positive: Vec<i8> = []
+        let alternating: Vec<i8> = []
+        for i in 0..k { positive.push(1); alternating.push(1); alternating.push(-2) }
+        assert is_alternating(braid_closure(BraidWord.new(2, positive)?)?)
+        assert is_alternating(braid_closure(BraidWord.new(3, alternating)?)?)
+    }
+    assert !is_alternating(braid_closure(BraidWord.new(3, [1, 2, 1, 2, 1, 2, 1, 2])?)?)
+}
+
+test "moves kink chains at every valid size" {
+    for n in 1..65u64 {
+        let codes: Vec<[u8; 4]> = []
+        for k in 1..(n + 1) {
+            codes.push([(2 * k - 1).to_u8(), (2 * k - 1).to_u8(), (2 * k).to_u8(), (if k == n { 1 } else { 2 * k + 1 }).to_u8()])
+        }
+        let pd = PdCode.new(codes)?
+        assert kink_count(pd) == n
+        assert seifert_circle_count(pd) == n + 1
+        assert mirror(mirror(pd)) == pd
+        assert remove_kinks(pd)? == (PdCode.unknot(), 0u64)
+    }
+}
+
+test "moves split circles and unchanged knot" {
+    let split = PdCode.new([[1, 1, 2, 2], [3, 3, 4, 4]])?
+    assert kink_count(split) == 2
+    assert remove_kinks(split)? == (PdCode.unknot(), 1u64)
+    let knot = PdCode.new([[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]])?
+    assert kink_count(knot) == 0
+    assert remove_kinks(knot)? == (knot, 0u64)
+}
