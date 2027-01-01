@@ -1,4 +1,4 @@
-//! The comparison table for the Blood port of `src/pd.rs`.
+//! The comparison table for the Blood ports of `src/pd.rs` and `src/diagram.rs`.
 //!
 //! Each line is one case, with tab-separated fields: the function, the case name, the inputs,
 //! and the result. A result is computed here by the Rust library; no result is stored in this
@@ -7,6 +7,9 @@
 //! is `1` or `0`; an absent value is `None`; an error is `Err`, its variant, the argument
 //! name (`-` for no name) and its reason text. The PD functions use no float, so there is no
 //! float field in this table.
+
+#[path = "blood_table/diagram.rs"]
+mod diagram;
 
 use core::fmt::Write as _;
 use ricemath_knots::{Error, MAX_CROSSINGS, PdCode, Roles};
@@ -344,7 +347,7 @@ fn error_cases(o: &mut String) {
     }
 }
 
-fn table() -> String {
+fn table() -> Result<String, Error> {
     let mut out = String::new();
     roles_cases(&mut out);
     construction_cases(&mut out);
@@ -352,11 +355,14 @@ fn table() -> String {
     query_cases(&mut out);
     edit_cases(&mut out);
     error_cases(&mut out);
-    out
+    diagram::cases(&mut out)?;
+    Ok(out)
 }
 
 fn main() -> ExitCode {
-    let text = table();
+    let Ok(text) = table() else {
+        return ExitCode::FAILURE;
+    };
     match std::io::stdout().lock().write_all(text.as_bytes()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(_) => ExitCode::FAILURE,
