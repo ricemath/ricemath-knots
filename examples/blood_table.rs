@@ -12,6 +12,8 @@
 mod braids;
 #[path = "blood_table/diagram.rs"]
 mod diagram;
+#[path = "blood_table/homfly.rs"]
+mod homfly;
 #[path = "blood_table/moves.rs"]
 mod moves;
 #[path = "blood_table/poly.rs"]
@@ -365,6 +367,7 @@ fn table() -> Result<String, Error> {
     braids::cases(&mut out);
     moves::cases(&mut out)?;
     poly::cases(&mut out)?;
+    homfly::cases(&mut out)?;
     Ok(out)
 }
 

@@ -36,7 +36,7 @@ pub fn homfly_polynomial(pd: PdCode) -> Poly2 fails { Error } {
         fail invalid("pd", "more than MAX_HOMFLY_CROSSINGS crossings")
     }
     let acc = Poly2.zero()
-    homfly_descend(pd, Monomial { coeff: 1, v_exp: 0, z_exp: 0 }, 0, acc)?
+    homfly_descend(pd, Monomial { coeff: 1, v_exp: 0, z_exp: 0 }, 0, mut acc)?
     acc
 }
 
@@ -57,7 +57,7 @@ priv fn homfly_descend(pd: PdCode, term: Monomial, extra: u64, mut acc: Poly2) f
     let crossing = match homfly_first_bad(pd)? {
         .Some(c) => c,
         .None => {
-            homfly_add_unlink(term, pd.component_count(), extra, acc)?
+            homfly_add_unlink(term, pd.component_count(), extra, mut acc)?
             return
         }
     }
@@ -67,10 +67,10 @@ priv fn homfly_descend(pd: PdCode, term: Monomial, extra: u64, mut acc: Poly2) f
     }
     let switched = pd.switched(crossing)?
     let delta = if positive { 2 } else { -2 }
-    homfly_descend(switched, homfly_shift_v(term, delta)?, extra, acc)?
+    homfly_descend(switched, homfly_shift_v(term, delta)?, extra, mut acc)?
     let (smoothed, circles) = pd.smoothed(crossing)?
     let smooth_term = if positive { homfly_shift_vz(term, 1, 1, false)? } else { homfly_shift_vz(term, -1, 1, true)? }
-    homfly_descend(smoothed, smooth_term, extra + circles, acc)?
+    homfly_descend(smoothed, smooth_term, extra + circles, mut acc)?
 }
 
 priv fn homfly_shift_v(term: Monomial, delta: i32) -> Monomial fails { Error } {
