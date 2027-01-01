@@ -159,9 +159,9 @@ test "poly2 constructors terms ranges and errors" {
     assert edge.coefficient(31, 19) == 5 && edge.coefficient(-32, -12) == 6
     let window = "an exponent is outside the window of Poly2"
     for (v, z) in [(32i32, 0i32), (0, 20), (-33, 0), (0, -13)] {
-        let r = p.add_term(1, v, z) catch { Error.NoValue { reason } => { assert reason == window }, _ => ? }
+        p.add_term(1, v, z) catch { Error.NoValue { reason } => { assert reason == window }, _ => ? }
     }
-    let wrapped = p.add_term(9223372036854775807, 3, -1) catch { Error.NoValue { reason } => { assert reason == "the result or an intermediate value does not fit the integer type" }, _ => ? }
+    p.add_term(9223372036854775807, 3, -1) catch { Error.NoValue { reason } => { assert reason == "the result or an intermediate value does not fit the integer type" }, _ => ? }
     let big = Poly2.zero()
     big.add_term(9223372036854775807, 0, 0)?
     let sum = big.checked_add(big) catch { Error.NoValue { .. } => Poly2.one(), _ => ? }
