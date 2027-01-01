@@ -1,0 +1,1 @@
+- Kotlin, PHP, Swift and Visual Basic gates now fail with a named missing-tool error, covered by an isolated-PATH gate check.
