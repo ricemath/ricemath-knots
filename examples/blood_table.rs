@@ -35,7 +35,7 @@ fn code(crossings: &[[u8; 4]]) -> String {
     list(crossings.iter().flatten())
 }
 
-fn role_fields(r: &Roles) -> String {
+fn role_fields(r: Roles) -> String {
     list([
         r.under_in,
         r.under_out,
@@ -48,7 +48,15 @@ fn role_fields(r: &Roles) -> String {
 fn roles_list(roles: &[Roles]) -> String {
     let flat: Vec<u8> = roles
         .iter()
-        .flat_map(|r| [r.under_in, r.under_out, r.over_in, r.over_out, u8::from(r.positive)])
+        .flat_map(|r| {
+            [
+                r.under_in,
+                r.under_out,
+                r.over_in,
+                r.over_out,
+                u8::from(r.positive),
+            ]
+        })
         .collect();
     list(flat)
 }
@@ -83,27 +91,28 @@ fn opt<T: core::fmt::Display>(v: Option<T>) -> String {
 }
 
 fn roles_of(pd: &PdCode) -> Vec<Roles> {
-    (0..pd.crossing_count()).filter_map(|x| pd.roles(x)).collect()
+    (0..pd.crossing_count())
+        .filter_map(|x| pd.roles(x))
+        .collect()
 }
 
 fn line(out: &mut String, function: &str, case: &str, inputs: &str, result: &str) {
     let _ = writeln!(out, "{function}\t{case}\t{inputs}\t{result}");
 }
 
-fn table() -> String {
-    let mut out = String::new();
-    let o = &mut out;
-    let trefoil = PdCode::new(&TREFOIL).unwrap_or_default();
-    let kink = PdCode::new(&KINK).unwrap_or_default();
-    let two = PdCode::new(&TWO_KINKS).unwrap_or_default();
-    let empty = PdCode::unknot();
-    let diagrams = [
-        ("trefoil", &trefoil, code(&TREFOIL)),
-        ("kink", &kink, code(&KINK)),
-        ("two_kinks", &two, code(&TWO_KINKS)),
-        ("unknot", &empty, code(&[])),
-    ];
+fn trefoil() -> PdCode {
+    PdCode::new(&TREFOIL).unwrap_or_default()
+}
 
+fn kink() -> PdCode {
+    PdCode::new(&KINK).unwrap_or_default()
+}
+
+fn two_kinks() -> PdCode {
+    PdCode::new(&TWO_KINKS).unwrap_or_default()
+}
+
+fn roles_cases(o: &mut String) {
     let sample = Roles {
         under_in: 1,
         under_out: 2,
@@ -120,12 +129,26 @@ fn table() -> String {
         ("negative", negative),
         ("default", Roles::default()),
     ] {
-        line(o, "Roles.tuple", case, &role_fields(&r), &list(r.tuple()));
-        line(o, "Roles.switched", case, &role_fields(&r), &role_fields(&r.switched()));
+        line(o, "Roles.tuple", case, &role_fields(r), &list(r.tuple()));
+        line(
+            o,
+            "Roles.switched",
+            case,
+            &role_fields(r),
+            &role_fields(r.switched()),
+        );
     }
+}
 
+fn construction_cases(o: &mut String) {
     for case in ["crossings", "component_count", "edge_count"] {
-        line(o, "PdCode.unknot", case, "-", &pd_result(&Ok(PdCode::unknot())));
+        line(
+            o,
+            "PdCode.unknot",
+            case,
+            "-",
+            &pd_result(&Ok(PdCode::unknot())),
+        );
     }
 
     let many: Vec<[u8; 4]> = vec![[0; 4]; MAX_CROSSINGS + 1];
@@ -138,13 +161,25 @@ fn table() -> String {
         ("label_thrice", vec![[1, 1, 1, 2]]),
         ("label_zero", vec![[0, 1, 1, 2]]),
         ("not_planar", vec![[1, 2, 1, 2]]),
-        ("no_orientation", vec![[2, 4, 5, 1], [4, 6, 3, 5], [6, 2, 1, 3]]),
+        (
+            "no_orientation",
+            vec![[2, 4, 5, 1], [4, 6, 3, 5], [6, 2, 1, 3]],
+        ),
         ("too_many", many),
     ];
     for (case, crossings) in &news {
-        line(o, "PdCode.new", case, &code(crossings), &pd_result(&PdCode::new(crossings)));
+        line(
+            o,
+            "PdCode.new",
+            case,
+            &code(crossings),
+            &pd_result(&PdCode::new(crossings)),
+        );
     }
+}
 
+fn oriented_cases(o: &mut String) {
+    let (trefoil, kink, two) = (trefoil(), kink(), two_kinks());
     let bad_ids = [Roles {
         under_in: 1,
         under_out: 1,
@@ -178,12 +213,39 @@ fn table() -> String {
             &pd_result(&PdCode::from_oriented(roles)),
         );
     }
+}
 
+fn query_cases(o: &mut String) {
+    let (trefoil, kink, two, empty) = (trefoil(), kink(), two_kinks(), PdCode::unknot());
+    let diagrams = [
+        ("trefoil", &trefoil, code(&TREFOIL)),
+        ("kink", &kink, code(&KINK)),
+        ("two_kinks", &two, code(&TWO_KINKS)),
+        ("unknot", &empty, code(&[])),
+    ];
     for (case, pd, input) in &diagrams {
         line(o, "PdCode.crossings", case, input, &code(pd.crossings()));
-        line(o, "PdCode.crossing_count", case, input, &pd.crossing_count().to_string());
-        line(o, "PdCode.edge_count", case, input, &pd.edge_count().to_string());
-        line(o, "PdCode.component_count", case, input, &pd.component_count().to_string());
+        line(
+            o,
+            "PdCode.crossing_count",
+            case,
+            input,
+            &pd.crossing_count().to_string(),
+        );
+        line(
+            o,
+            "PdCode.edge_count",
+            case,
+            input,
+            &pd.edge_count().to_string(),
+        );
+        line(
+            o,
+            "PdCode.component_count",
+            case,
+            input,
+            &pd.component_count().to_string(),
+        );
     }
 
     for (case, pd, edge) in [
@@ -193,7 +255,13 @@ fn table() -> String {
         ("two_kinks_3", &two, 3),
     ] {
         let input = format!("{}\t{edge}", code(pd.crossings()));
-        line(o, "PdCode.component_of", case, &input, &opt(pd.component_of(edge)));
+        line(
+            o,
+            "PdCode.component_of",
+            case,
+            &input,
+            &opt(pd.component_of(edge)),
+        );
     }
     for (case, pd, edge) in [
         ("trefoil_6", &trefoil, 6_u8),
@@ -204,7 +272,13 @@ fn table() -> String {
         ("two_kinks_1", &two, 1),
     ] {
         let input = format!("{}\t{edge}", code(pd.crossings()));
-        line(o, "PdCode.next_edge", case, &input, &opt(pd.next_edge(edge)));
+        line(
+            o,
+            "PdCode.next_edge",
+            case,
+            &input,
+            &opt(pd.next_edge(edge)),
+        );
     }
     for (case, pd, x) in [
         ("trefoil_0", &trefoil, 0_usize),
@@ -213,9 +287,19 @@ fn table() -> String {
         ("kink_0", &kink, 0),
     ] {
         let input = format!("{}\t{x}", code(pd.crossings()));
-        line(o, "PdCode.roles", case, &input, &opt(pd.roles(x).map(|r| role_fields(&r))));
+        line(
+            o,
+            "PdCode.roles",
+            case,
+            &input,
+            &opt(pd.roles(x).map(role_fields)),
+        );
         line(o, "PdCode.sign", case, &input, &opt(pd.sign(x)));
     }
+}
+
+fn edit_cases(o: &mut String) {
+    let (trefoil, kink, two) = (trefoil(), kink(), two_kinks());
     for (case, pd, x) in [
         ("trefoil_1", &trefoil, 1_usize),
         ("trefoil_3", &trefoil, 3),
@@ -223,7 +307,13 @@ fn table() -> String {
         ("two_kinks_1", &two, 1),
     ] {
         let input = format!("{}\t{x}", code(pd.crossings()));
-        line(o, "PdCode.switched", case, &input, &pd_result(&pd.switched(x)));
+        line(
+            o,
+            "PdCode.switched",
+            case,
+            &input,
+            &pd_result(&pd.switched(x)),
+        );
         let smoothed = match pd.smoothed(x) {
             Ok((d, loops)) => format!("{}\t{loops}", pd_fields(&d)),
             Err(e) => error_fields(&e),
@@ -234,8 +324,16 @@ fn table() -> String {
         Ok((d, loops)) => format!("{}\t{loops}", pd_fields(&d)),
         Err(e) => error_fields(&e),
     };
-    line(o, "PdCode.smoothed", "trefoil_0", &format!("{}\t0", code(&TREFOIL)), &smoothed);
+    line(
+        o,
+        "PdCode.smoothed",
+        "trefoil_0",
+        &format!("{}\t0", code(&TREFOIL)),
+        &smoothed,
+    );
+}
 
+fn error_cases(o: &mut String) {
     let invalid = Error::InvalidInput {
         name: "crossings",
         reason: "r",
@@ -244,6 +342,16 @@ fn table() -> String {
     for (case, e) in [("InvalidInput", invalid), ("NoValue", no_value)] {
         line(o, "Error", case, "-", &format!("{}\t{e}", error_fields(&e)));
     }
+}
+
+fn table() -> String {
+    let mut out = String::new();
+    roles_cases(&mut out);
+    construction_cases(&mut out);
+    oriented_cases(&mut out);
+    query_cases(&mut out);
+    edit_cases(&mut out);
+    error_cases(&mut out);
     out
 }
 
