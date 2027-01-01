@@ -79,3 +79,21 @@ test "braid replay rejects missing repeated extra and unknown coverage" {
     assert refused
     assert compare_line("BraidWord.unknown\tx\t2\t-\t0") == "unknown function BraidWord.unknown"
 }
+
+test "moves replay calls native functions and rejects wrong results" {
+    assert compare_line("mirror\tx\t-\tOk\t-\t-\t1") == ""
+    assert compare_line("seifert_circle_count\tx\t-\t1") == ""
+    assert compare_line("is_alternating\tx\t-\t1") == ""
+    assert compare_line("kink_count\tx\t1,1,2,2\t1") == ""
+    assert compare_line("remove_kinks\tx\t1,1,2,2\tOk\t-\t-\t1\t0") == ""
+    assert compare_line("remove_kinks\tx\t1,1,2,2\tOk\t-\t-\t1\t1") != ""
+    assert compare_line("mirror\tx\t0,0,1,1\tErr\tInvalidInput\tcrossings\teach label 1..=2n must occur twice") != ""
+    let problems = compare_table("kink_count\tunregistered\t-\t0\n")
+    let uncovered = false
+    let extra = false
+    for i in 0..problems.len() {
+        if problems[i] == "ported function without a line: remove_kinks" { uncovered = true }
+        if problems[i] == "line not expected: kink_count/unregistered" { extra = true }
+    }
+    assert uncovered && extra
+}
