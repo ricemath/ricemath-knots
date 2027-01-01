@@ -43,3 +43,7 @@ vb/**/obj/
 /docs/commit-msg-perl4.txt
 /r/gate.log
 /r/src/*.o
+
+# Blood workspace compiler stores
+blood/.blood/
+blood/*/.blood/

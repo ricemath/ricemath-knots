@@ -1,0 +1,49 @@
+namespace ricemath_knots
+
+test "wide carry and overflow" {
+    let max: u64 = 18446744073709551615
+    assert wide_add(Wide { hi: 0, lo: max }, Wide { hi: 0, lo: 1 })? == Wide { hi: 1, lo: 0 }
+    assert wide_add(Wide { hi: max, lo: max }, Wide {}) catch {
+        Error.NoValue { .. } => Wide {}
+    } == Wide { hi: max, lo: max }
+    let rejected = wide_add(Wide { hi: max, lo: max }, Wide { lo: 1 }) catch {
+        Error.NoValue { .. } => Wide {}
+    }
+    assert rejected == Wide {}
+}
+
+test "wide borrow and underflow" {
+    assert wide_sub(Wide { hi: 1 }, Wide { lo: 1 })? == Wide { lo: 18446744073709551615 }
+    assert wide_sub(Wide {}, Wide { lo: 1 }) catch {
+        Error.NoValue { .. } => Wide { hi: 1 }
+    } == Wide { hi: 1 }
+    assert wide_sub(Wide { hi: 7, lo: 9 }, Wide { hi: 7, lo: 9 })? == Wide {}
+}
+
+test "wide bitset boundaries" {
+    for bit in 0u32..128u32 {
+        let one = wide_shl(Wide { lo: 1 }, bit)
+        assert wide_count(one) == 1
+        assert wide_log2(one) == Option.Some(bit)
+        assert wide_shr(one, bit) == Wide { lo: 1 }
+        assert wide_and(one, wide_shr(wide_max(), 127 - bit)) == one
+    }
+    assert wide_count(wide_max()) == 128
+    assert wide_log2(Wide {}) == Option.None
+    assert wide_or(Wide { hi: 1 }, Wide { lo: 1 }) == Wide { hi: 1, lo: 1 }
+    assert wide_shl(wide_max(), 64) == Wide { hi: 18446744073709551615 }
+    assert wide_shr(wide_max(), 64) == Wide { lo: 18446744073709551615 }
+}
+
+test "wide division boundaries" {
+    let maximum = wide_max()
+    assert wide_div_rem(maximum, Wide { lo: 1 })? == (maximum, Wide {})
+    assert wide_div_rem(maximum, maximum)? == (Wide { lo: 1 }, Wide {})
+    assert wide_div_rem(Wide { hi: 1 }, Wide { lo: 2 })? == (Wide { lo: 9223372036854775808 }, Wide {})
+    assert wide_div_rem(Wide { lo: 100 }, Wide { lo: 7 })? == (Wide { lo: 14 }, Wide { lo: 2 })
+    assert wide_div_rem(Wide { lo: 3 }, Wide { hi: 1 })? == (Wide {}, Wide { lo: 3 })
+    assert wide_div_rem(maximum, Wide { hi: 9223372036854775808 })? == (Wide { lo: 1 }, Wide { hi: 9223372036854775807, lo: 18446744073709551615 })
+    assert wide_div_rem(Wide {}, Wide {}) catch {
+        Error.NoValue { .. } => (Wide { lo: 1 }, Wide {})
+    } == (Wide { lo: 1 }, Wide {})
+}

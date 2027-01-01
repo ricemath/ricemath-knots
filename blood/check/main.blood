@@ -1,0 +1,7 @@
+namespace check
+
+// Fixture replay will extend this entry point in the next port task.
+pub fn main() {
+    let error = ricemath_knots.Error.InvalidInput { name: "crossings", reason: "at most 64 crossings" }
+    let _ = error
+}

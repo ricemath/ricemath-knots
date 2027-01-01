@@ -1,0 +1,26 @@
+namespace ricemath_knots
+
+test "error builders preserve fields" {
+    assert invalid("x", "y") == Error.InvalidInput { name: "x", reason: "y" }
+    assert no_value("r") == Error.NoValue { reason: "r" }
+    assert overflow() == Error.NoValue {
+        reason: "the result or an intermediate value does not fit the integer type"
+    }
+}
+
+test "error messages match Rust" {
+    assert invalid("pd", "x").message() == "invalid input pd: x"
+    assert no_value("r").message() == "no value: r"
+    assert invalid("", "").message() == "invalid input : "
+}
+
+priv fn propagate_error() fails { Error } { fail invalid("crossings", "at most 64 crossings") }
+priv fn forward_error() fails { Error } { propagate_error()? }
+
+test "errors propagate without changing fields" {
+    let actual = forward_error() catch {
+        Error.InvalidInput { name, reason } => Error.InvalidInput { name, reason },
+        Error.NoValue { reason } => Error.NoValue { reason }
+    }
+    assert actual == invalid("crossings", "at most 64 crossings")
+}
