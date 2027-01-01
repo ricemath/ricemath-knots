@@ -1,0 +1,403 @@
+namespace ricemath_knots
+
+// The planar diagram type PdCode and the oriented crossing Roles, ported from src/pd.rs.
+// A Rust u128 bit set is the package-private Wide type. A Rust usize is u64.
+// The Rust Default implementation is not one of the 15 public functions and is not ported.
+
+/// The most crossings that a PdCode holds.
+pub const MAX_CROSSINGS: u64 = 64
+
+priv const MAX_EDGES: u64 = 128
+priv const NONE: u16 = 65535
+
+/// One oriented crossing: its four edges by role, and its sign.
+@derive(Copy, Eq, Show)
+pub struct Roles {
+    under_in: u8 = 0,
+    under_out: u8 = 0,
+    over_in: u8 = 0,
+    over_out: u8 = 0,
+    positive: bool = false
+}
+
+/// The PD tuple [a, b, c, d].
+pub fn Roles.tuple(r: Roles) -> [u8; 4] {
+    if r.positive {
+        [r.under_in, r.over_out, r.under_out, r.over_in]
+    } else {
+        [r.under_in, r.over_in, r.under_out, r.over_out]
+    }
+}
+
+/// The same crossing seen with the strands exchanged.
+pub fn Roles.switched(r: Roles) -> Roles {
+    Roles {
+        under_in: r.over_in,
+        under_out: r.over_out,
+        over_in: r.under_in,
+        over_out: r.under_out,
+        positive: !r.positive
+    }
+}
+
+/// A planar diagram code with its orientation and crossing signs.
+@derive(Copy, Eq, Show)
+pub struct PdCode {
+    crossings: [[u8; 4]; 64] = [[0u8; 4]; 64],
+    count: u64 = 0,
+    positive: u64 = 0,
+    starts: Wide = Wide {}
+}
+
+priv fn bad(reason: str) -> Error {
+    invalid("crossings", reason)
+}
+
+priv fn dart(x: u64, p: u64) -> u16 {
+    let v = 4 * x + p
+    if v > 65535 { NONE } else { v.to_u16() }
+}
+
+priv fn label_at(cr: [[u8; 4]], d: u16) -> u64 {
+    let x = (d / 4).to_u64()
+    let p = (d % 4).to_u64()
+    if x < cr.len() { cr[x][p].to_u64() } else { 0 }
+}
+
+priv fn other(occ: [[u16; 2]; 129], e: u64, d: u16) -> u16 {
+    if e >= 129 { return NONE }
+    if occ[e][0] == d { occ[e][1] } else { occ[e][0] }
+}
+
+priv fn occurrences(cr: [[u8; 4]]) -> [[u16; 2]; 129] fails { Error } {
+    let edges = 2 * cr.len()
+    let occ = [[NONE; 2]; 129]
+    for x in 0..cr.len() {
+        for p in 0..4u64 {
+            let e = cr[x][p].to_u64()
+            if e == 0 || e > edges { fail bad("a label is outside 1..=2n") }
+            if occ[e][0] == NONE {
+                occ[e][0] = dart(x, p)
+            } else if occ[e][1] == NONE {
+                occ[e][1] = dart(x, p)
+            } else {
+                fail bad("a label appears more than twice")
+            }
+        }
+    }
+    for e in 1..=edges {
+        if occ[e][1] == NONE { fail bad("a label appears once") }
+    }
+    occ
+}
+
+priv fn faces(cr: [[u8; 4]], occ: [[u16; 2]; 129]) -> u64 {
+    let seen = [false; 256]
+    let count: u64 = 0
+    for d0 in 0..4 * cr.len() {
+        if seen[d0] { continue }
+        count = count + 1
+        let d: u16 = if d0 > 65535 { NONE } else { d0.to_u16() }
+        loop {
+            let at = d.to_u64()
+            if at >= 256 { break }
+            if seen[at] { break }
+            seen[at] = true
+            let o = other(occ, label_at(cr, d), d)
+            d = (o / 4) * 4 + (o % 4 + 1) % 4
+        }
+    }
+    count
+}
+
+priv fn find_root(parent: [u8; 64], start: u64) -> u64 {
+    let a = start
+    loop {
+        if a >= 64 { break }
+        let p = parent[a].to_u64()
+        if p == a { break }
+        a = p
+    }
+    a
+}
+
+priv fn pieces(cr: [[u8; 4]], occ: [[u16; 2]; 129]) -> u64 {
+    let parent = [0u8; 64]
+    for i in 0..64u64 {
+        parent[i] = i.to_u8()
+    }
+    for k in 1..=2 * cr.len() {
+        let ra = find_root(parent, (occ[k][0] / 4).to_u64())
+        let rb = find_root(parent, (occ[k][1] / 4).to_u64())
+        if ra < 64 { parent[ra] = rb.to_u8() }
+    }
+    let roots: u64 = 0
+    for x in 0..cr.len() {
+        if find_root(parent, x) == x { roots = roots + 1 }
+    }
+    roots
+}
+
+priv fn direction(cr: [[u8; 4]], occ: [[u16; 2]; 129], m: u64, h0: u16) -> Option<u64> fails { Error } {
+    loop (e: u64 = m, h: u16 = h0, k: u64 = 1) {
+        let tail = other(occ, e, h)
+        if h % 4 == 2 || tail % 4 == 0 { return .None }
+        let next_tail = (h / 4) * 4 + (h % 4 + 2) % 4
+        let e2 = label_at(cr, next_tail)
+        let h2 = other(occ, e2, next_tail)
+        if e2 == m {
+            if k == 1 { fail bad("a component has one edge") }
+            if h2 == h0 { return .Some(k) }
+            return .None
+        }
+        if e2 != e + 1 || k > 2 * cr.len() { return .None }
+        continue(e2, h2, k + 1)
+    }
+}
+
+priv fn assign(cr: [[u8; 4]], occ: [[u16; 2]; 129], mut head: [u16; 129], m: u64, h0: u16) {
+    loop (e: u64 = m, h: u16 = h0) {
+        if e >= 129 { break }
+        if head[e] != NONE { break }
+        head[e] = h
+        let next_tail = (h / 4) * 4 + (h % 4 + 2) % 4
+        let e2 = label_at(cr, next_tail)
+        continue(e2, other(occ, e2, next_tail))
+    }
+}
+
+priv fn orient(cr: [[u8; 4]], occ: [[u16; 2]; 129]) -> ([u16; 129], Wide) fails { Error } {
+    let head = [NONE; 129]
+    let starts = Wide {}
+    for m in 1..=2 * cr.len() {
+        if head[m] != NONE { continue }
+        starts = wide_or(starts, wide_shl(Wide { lo: 1 }, (m - 1).to_u32()))
+        let o1 = occ[m][0]
+        let o2 = occ[m][1]
+        let first = direction(cr, occ, m, o1)?
+        let second = direction(cr, occ, m, o2)?
+        match (first, second) {
+            (.Some(_), .None) => assign(cr, occ, mut head, m, o1),
+            (.None, .Some(_)) => assign(cr, occ, mut head, m, o2),
+            _ => fail bad("the orientation of a component is not defined by the labels and the under passes")
+        }
+    }
+    (head, starts)
+}
+
+priv fn check_planar(cr: [[u8; 4]], occ: [[u16; 2]; 129]) -> bool {
+    cr.len() == 0 || faces(cr, occ) == cr.len() + 2 * pieces(cr, occ)
+}
+
+/// The diagram with no crossing.
+pub fn PdCode.unknot() -> PdCode {
+    PdCode {}
+}
+
+/// The diagram of a PD code, checked for the rules of the code.
+pub fn PdCode.new(crossings: [[u8; 4]]) -> PdCode fails { Error } {
+    if crossings.len() > MAX_CROSSINGS { fail bad("more than MAX_CROSSINGS crossings") }
+    let occ = occurrences(crossings)?
+    if !check_planar(crossings, occ) { fail bad("the diagram is not planar") }
+    let (head, starts) = orient(crossings, occ)?
+    let pd = PdCode.unknot()
+    for x in 0..crossings.len() {
+        pd.crossings[x] = crossings[x]
+        let d = crossings[x][3].to_u64()
+        if d < 129 && head[d] == dart(x, 3) {
+            pd.positive = pd.positive | (1u64 << x)
+        }
+    }
+    pd.count = crossings.len()
+    pd.starts = starts
+    pd
+}
+
+priv fn bad_roles(reason: str) -> Error {
+    invalid("roles", reason)
+}
+
+priv fn successors(roles: [Roles]) -> Option<[u8; 256]> {
+    let next = [0u8; 256]
+    let outs = [false; 256]
+    for x in 0..roles.len() {
+        let r = roles[x]
+        let pairs = [(r.under_in, r.under_out), (r.over_in, r.over_out)]
+        for k in 0..2u64 {
+            let (i, o) = pairs[k]
+            let slot = next[i.to_u64()]
+            if i == 0 || o == 0 || slot != 0 { return .None }
+            next[i.to_u64()] = o
+            if outs[o.to_u64()] { return .None }
+            outs[o.to_u64()] = true
+        }
+    }
+    for i in 0..256u64 {
+        if (next[i] != 0) != outs[i] { return .None }
+    }
+    .Some(next)
+}
+
+priv fn relabel(next: [u8; 256]) -> ([u8; 256], Wide) {
+    let new = [0u8; 256]
+    let label: u8 = 1
+    let starts = Wide {}
+    for id in 1..256u64 {
+        if next[id] == 0 || new[id] != 0 { continue }
+        starts = wide_or(starts, wide_shl(Wide { lo: 1 }, (label - 1).to_u32()))
+        let e = id
+        loop {
+            if new[e] != 0 { break }
+            new[e] = label
+            label = if label == 255 { 255 } else { label + 1 }
+            e = next[e].to_u64()
+        }
+    }
+    (new, starts)
+}
+
+/// The diagram of oriented crossings.
+pub fn PdCode.from_oriented(roles: [Roles]) -> PdCode fails { Error } {
+    if roles.len() > MAX_CROSSINGS { fail bad_roles("more than MAX_CROSSINGS crossings") }
+    let .Some(next) = successors(roles) else {
+        fail bad_roles("each id must be nonzero, once incoming and once outgoing")
+    }
+    let (new, starts) = relabel(next)
+    let pd = PdCode.unknot()
+    for x in 0..roles.len() {
+        let r = roles[x]
+        let relabelled = Roles {
+            under_in: new[r.under_in.to_u64()],
+            under_out: new[r.under_out.to_u64()],
+            over_in: new[r.over_in.to_u64()],
+            over_out: new[r.over_out.to_u64()],
+            positive: r.positive
+        }
+        pd.crossings[x] = relabelled.tuple()
+        if r.positive { pd.positive = pd.positive | (1u64 << x) }
+    }
+    pd.count = roles.len()
+    pd.starts = starts
+    let cr = pd.crossings()
+    let occ = try occurrences(cr)
+    let .Ok(occ) = occ else { fail bad_roles("labels") }
+    if !check_planar(cr, occ) { fail bad_roles("the diagram is not planar") }
+    pd
+}
+
+/// The PD tuples of the crossings.
+pub fn PdCode.crossings(p: PdCode) -> [[u8; 4]] {
+    p.crossings[0..p.count]
+}
+
+/// The number of crossings.
+pub fn PdCode.crossing_count(p: PdCode) -> u64 {
+    p.count
+}
+
+/// The number of edges.
+pub fn PdCode.edge_count(p: PdCode) -> u64 {
+    2 * p.count
+}
+
+/// The number of components.
+pub fn PdCode.component_count(p: PdCode) -> u64 {
+    if p.count == 0 { 1 } else { wide_count(p.starts).to_u64() }
+}
+
+/// The component that holds an edge.
+pub fn PdCode.component_of(p: PdCode, edge: u8) -> Option<u64> {
+    let e = edge.to_u32()
+    if e == 0 || edge.to_u64() > p.edge_count() { return .None }
+    let below = wide_and(p.starts, wide_shr(wide_max(), 128 - e))
+    let n = wide_count(below).to_u64()
+    if n == 0 { .None } else { .Some(n - 1) }
+}
+
+/// The edge that follows an edge along its component.
+pub fn PdCode.next_edge(p: PdCode, edge: u8) -> Option<u8> {
+    let e = edge.to_u64()
+    if e == 0 || e > p.edge_count() { return .None }
+    let starts_next = e == p.edge_count()
+        || wide_and(p.starts, wide_shl(Wide { lo: 1 }, e.to_u32())) != (Wide {})
+    if !starts_next {
+        if edge == 255 { return .None }
+        return .Some(edge + 1)
+    }
+    let below = wide_and(p.starts, wide_shr(wide_max(), 128 - e.to_u32()))
+    let .Some(first) = wide_log2(below) else { return .None }
+    if first + 1 > 255 { return .None }
+    .Some((first + 1).to_u8())
+}
+
+/// The roles of a crossing.
+pub fn PdCode.roles(p: PdCode, crossing: u64) -> Option<Roles> {
+    if crossing >= p.count { return .None }
+    let t = p.crossings[crossing]
+    let a = t[0]
+    let b = t[1]
+    let c = t[2]
+    let d = t[3]
+    let positive = p.positive & (1u64 << crossing) != 0
+    let over_in = if positive { d } else { b }
+    let over_out = if positive { b } else { d }
+    .Some(Roles { under_in: a, under_out: c, over_in, over_out, positive })
+}
+
+/// The sign of a crossing.
+pub fn PdCode.sign(p: PdCode, crossing: u64) -> Option<i32> {
+    let .Some(r) = p.roles(crossing) else { return .None }
+    .Some(if r.positive { 1 } else { -1 })
+}
+
+/// The diagram with one crossing changed.
+pub fn PdCode.switched(p: PdCode, crossing: u64) -> PdCode fails { Error } {
+    let .Some(r) = p.roles(crossing) else {
+        fail invalid("crossing", "must be below the crossing count")
+    }
+    let pd = p
+    pd.crossings[crossing] = r.switched().tuple()
+    pd.positive = pd.positive ^ (1u64 << crossing)
+    pd
+}
+
+priv fn substitute(mut roles: Vec<Roles>, old: u8, new: u8) {
+    for r in mut roles {
+        if r.under_in == old { r.under_in = new }
+        if r.under_out == old { r.under_out = new }
+        if r.over_in == old { r.over_in = new }
+        if r.over_out == old { r.over_out = new }
+    }
+}
+
+/// The diagram with one crossing smoothed, and the count of the loops that this makes.
+pub fn PdCode.smoothed(p: PdCode, crossing: u64) -> (PdCode, u64) fails { Error } {
+    let .Some(r) = p.roles(crossing) else {
+        fail invalid("crossing", "must be below the crossing count")
+    }
+    let rest: Vec<Roles> = []
+    for x in 0..p.count {
+        if x == crossing { continue }
+        let .Some(rx) = p.roles(x) else { continue }
+        rest.push(rx)
+    }
+    let oi = r.over_in
+    let uo = r.under_out
+    let loops: u64 = 0
+    if r.under_in == r.over_out {
+        loops = loops + 1
+    } else {
+        substitute(mut rest, r.over_out, r.under_in)
+        oi = if oi == r.over_out { r.under_in } else { oi }
+        uo = if uo == r.over_out { r.under_in } else { uo }
+    }
+    if oi == uo {
+        loops = loops + 1
+    } else {
+        substitute(mut rest, uo, oi)
+    }
+    if rest.len() == 0 {
+        return (PdCode.unknot(), if loops > 0 { loops - 1 } else { 0 })
+    }
+    (PdCode.from_oriented(rest)?, loops)
+}
