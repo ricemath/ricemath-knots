@@ -86,7 +86,7 @@ test "wide multiplication carry and overflow" {
     assert over == Wide { lo: 99 }
     let over2 = wide_mul(wide_max(), Wide { lo: 2 }) catch { Error.NoValue { .. } => Wide { lo: 99 }, _ => ? }
     assert over2 == Wide { lo: 99 }
-    let over3 = wide_mul(Wide { hi: 1 }, Wide { lo: max }) catch { Error.NoValue { .. } => Wide { lo: 99 }, _ => ? }
+    let over3 = wide_mul(Wide { hi: 2 }, Wide { lo: max }) catch { Error.NoValue { .. } => Wide { lo: 99 }, _ => ? }
     assert over3 == Wide { lo: 99 }
 }
 
