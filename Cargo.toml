@@ -31,6 +31,10 @@ include = [
 [lib]
 name = "ricemath_knots"
 
+[[example]]
+name = "blood_table"
+path = "examples/blood_table.rs"
+
 [features]
 default = ["std"]
 std = []

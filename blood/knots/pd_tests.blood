@@ -1,0 +1,157 @@
+namespace ricemath_knots
+
+priv fn trefoil() -> [[u8; 4]; 3] { [[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]] }
+
+priv fn invalid_crossings(code: [[u8; 4]], reason: str) -> bool {
+    let failed = try PdCode.new(code)
+    match failed {
+        .Err(Error.InvalidInput { name, reason: got }) => name == "crossings" && got == reason,
+        _ => false
+    }
+}
+
+test "trefoil queries" {
+    let pd = PdCode.new(trefoil())?
+    assert pd.crossing_count() == 3
+    assert pd.edge_count() == 6
+    assert pd.component_count() == 1
+    assert pd.sign(0) == Option.Some(1)
+    let total: i32 = 0
+    for x in 0..3u64 { total = total + (pd.sign(x) ?? 0) }
+    assert total == 3
+    assert pd.next_edge(6) == Option.Some(1u8)
+    assert pd.next_edge(2) == Option.Some(3u8)
+    assert pd.component_of(6) == Option.Some(0u64)
+    assert pd.component_of(7) == Option.None
+    assert pd.component_of(0) == Option.None
+    assert pd.next_edge(0) == Option.None
+    assert pd.next_edge(7) == Option.None
+    let r = pd.roles(0) ?? Roles {}
+    assert r.tuple() == trefoil()[0]
+    assert r.switched().switched() == r
+    assert pd.roles(3) == Option.None
+    assert pd.sign(3) == Option.None
+    assert PdCode.unknot().component_count() == 1
+    assert PdCode.unknot().crossing_count() == 0
+    assert PdCode.unknot().edge_count() == 0
+    let none: Vec<Roles> = []
+    assert PdCode.from_oriented(none)?.crossing_count() == 0
+}
+
+test "roles tuple and switched" {
+    let p = Roles { under_in: 1, under_out: 2, over_in: 3, over_out: 4, positive: true }
+    assert p.tuple() == [1, 4, 2, 3]
+    let n = Roles { under_in: 1, under_out: 2, over_in: 3, over_out: 4, positive: false }
+    assert n.tuple() == [1, 3, 2, 4]
+    assert p.switched() == Roles { under_in: 3, under_out: 4, over_in: 1, over_out: 2, positive: false }
+    assert Roles {} == Roles { under_in: 0, under_out: 0, over_in: 0, over_out: 0, positive: false }
+}
+
+test "edits" {
+    let pd = PdCode.new(trefoil())?
+    let sw = pd.switched(1)?
+    assert sw.sign(1) == Option.Some(-1)
+    assert sw.switched(1)? == pd
+    let (sm, extra) = pd.smoothed(0)?
+    assert sm.crossing_count() == 2
+    assert sm.component_count() == 2
+    assert extra == 0
+    let kink = PdCode.new([[1, 1, 2, 2]])?
+    assert kink.sign(0) == Option.Some(1)
+    let (flat, loops) = kink.smoothed(0)?
+    assert flat == PdCode.unknot()
+    assert loops == 1
+}
+
+test "edit errors" {
+    let pd = PdCode.new(trefoil())?
+    let a = pd.switched(3) catch {
+        Error.InvalidInput { name, reason } => {
+            assert name == "crossing"
+            assert reason == "must be below the crossing count"
+            PdCode.unknot()
+        },
+        _ => ?
+    }
+    assert a == PdCode.unknot()
+    let b = pd.smoothed(3) catch {
+        Error.InvalidInput { name, .. } => {
+            assert name == "crossing"
+            (PdCode.unknot(), 7u64)
+        },
+        _ => ?
+    }
+    assert b.1 == 7
+}
+
+test "refusals in check order" {
+    assert invalid_crossings([[1, 2, 3, 4]], "a label is outside 1..=2n")
+    assert invalid_crossings([[1, 1, 1, 2]], "a label appears more than twice")
+    assert invalid_crossings([[0, 1, 1, 2]], "a label is outside 1..=2n")
+    assert invalid_crossings([[2, 4, 5, 1], [4, 6, 3, 5], [6, 2, 1, 3]], "the orientation of a component is not defined by the labels and the under passes")
+}
+
+test "too many crossings is the first error" {
+    let many: Vec<[u8; 4]> = []
+    for _ in 0..65u64 { many.push([0, 0, 0, 0]) }
+    assert invalid_crossings(many, "more than MAX_CROSSINGS crossings")
+}
+
+test "from_oriented errors" {
+    let r = Roles { under_in: 1, under_out: 1, over_in: 2, over_out: 3, positive: true }
+    let rejected = PdCode.from_oriented([r]) catch {
+        Error.InvalidInput { name, reason } => {
+            assert name == "roles"
+            assert reason == "each id must be nonzero, once incoming and once outgoing"
+            PdCode.unknot()
+        },
+        _ => ?
+    }
+    assert rejected == PdCode.unknot()
+    let zero = Roles { under_in: 0, under_out: 1, over_in: 1, over_out: 0, positive: true }
+    assert successors([zero]) == Option.None
+    let many: Vec<Roles> = []
+    for _ in 0..65u64 { many.push(Roles {}) }
+    let too_many = PdCode.from_oriented(many) catch {
+        Error.InvalidInput { reason, .. } => {
+            assert reason == "more than MAX_CROSSINGS crossings"
+            PdCode.unknot()
+        },
+        _ => ?
+    }
+    assert too_many == PdCode.unknot()
+}
+
+test "internal planarity and direction" {
+    let cr = [[1u8, 2, 1, 2]]
+    let occ = occurrences(cr)?
+    assert !check_planar(cr, occ)
+    assert direction(cr, occ, 1, 2)? == Option.None
+    let kink = [[1u8, 1, 2, 2]]
+    let occ2 = occurrences(kink)?
+    assert faces(kink, occ2) == 3
+    let head = [NONE; 129]
+    assign(kink, occ2, mut head, 1, 0)
+    assert head[1] == 0
+    assert head[2] == 3
+    let rev = [[1u8, 2, 2, 1]]
+    assert direction(rev, occurrences(rev)?, 1, 3)? == Option.None
+    let rev2 = [[2u8, 1, 1, 2]]
+    assert direction(rev2, occurrences(rev2)?, 1, 2)? == Option.None
+}
+
+test "bitset boundaries of components" {
+    // Two unlinked kinks: two components, starts at edges 1 and 3.
+    let pd = PdCode.new([[1, 1, 2, 2], [3, 3, 4, 4]])?
+    assert pd.component_count() == 2
+    assert pd.component_of(2) == Option.Some(0u64)
+    assert pd.component_of(3) == Option.Some(1u64)
+    assert pd.next_edge(4) == Option.Some(3u8)
+    assert pd.next_edge(1) == Option.Some(2u8)
+    assert pd.component_of(5) == Option.None
+}
+
+test "dart saturates to none" {
+    assert dart(1, 2) == 6
+    assert dart(20000, 0) == NONE
+}
