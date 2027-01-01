@@ -251,7 +251,7 @@ def self_test() -> int:
             (["tools/gate.d/64-language-gate-tools.sh"], None),
             (["tools/lint/ruff.toml", "php/a.php"], None),
             (["tests/a.rs"], {"rust"}),
-            (["tests/a.rs", "php/a.php"], None),
+            (["tests/a.rs", "php/a.php"], {"rust", "php"}),
             (["tools/gate.d/66-blood.sh"], {"blood"}),
             (["tools/language_gaps/php.txt"], {"php"}),
             (["tools/lint/unknown.toml"], None),
