@@ -226,7 +226,7 @@ fn more_cases(o: &mut String) -> Result<(), Error> {
         ("high", (i32::MAX, &[1]), 1),
         ("low", (i32::MIN, &[1]), -1),
         ("to_min", (i32::MAX, &[1]), i32::MIN),
-        ("gap_high", (i32::MAX - 1, &[1, 0, 1]), 0),
+        ("gap_high", (i32::MAX - 2, &[1, 0, 1]), 0),
     ];
     for (case, a, k) in shift {
         let input = format!("{}\t{k}", text(a));
