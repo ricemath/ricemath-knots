@@ -7,3 +7,4 @@ Native APIs compile and tests pass; Blood lint reports only advisory Copy-size m
 Combined replay matches 655 lines. Initial mw-test path selection collected zero tests, so rerunning with explicit Cargo test target flags.
 Focused Rust targets and clippy pass; combined replay matches all 655 lines. Individual check_basics reports a README bibliography link failure outside this task; investigating generated-page setup without editing protected pages.
 Generated the ignored bibliography page through its existing generator; check_basics now passes. Fresh Blood workspace validation is running to ensure all native tests execute without cache.
+Fresh Blood validation passed: 36/36 executed uncached in 2.60 seconds; all 655 replay lines match and removed, duplicate, changed, unknown tables fail. No omissions or compiler faults were found.
