@@ -1,0 +1,99 @@
+namespace ricemath_knots
+
+// Direct port of src/moves.rs. All counts are bounded by the 64-crossing diagram.
+
+/// Switch every crossing while preserving its labels.
+pub fn mirror(pd: PdCode) -> PdCode {
+    let out = pd
+    for x in 0..out.crossing_count() {
+        match try out.switched(x) {
+            .Ok(changed) => { out = changed },
+            .Err(_) => {}
+        }
+    }
+    out
+}
+
+priv fn move_root(parent: [u8], label: u64) -> u64 {
+    let at = label
+    loop {
+        if at >= parent.len() || parent[at].to_u64() == at { return at }
+        at = parent[at].to_u64()
+    }
+}
+
+/// Count the classes of the oriented smoothing; the empty code is one circle.
+pub fn seifert_circle_count(pd: PdCode) -> u64 {
+    if pd.crossing_count() == 0 { return 1 }
+    let parent = [0u8; 129]
+    for i in 0..129u64 { parent[i] = i.to_u8() }
+    for x in 0..pd.crossing_count() {
+        match pd.roles(x) {
+            .Some(r) => {
+                let left = move_root(parent, r.under_in.to_u64())
+                let right = move_root(parent, r.over_out.to_u64())
+                parent[left] = right.to_u8()
+                let left = move_root(parent, r.over_in.to_u64())
+                let right = move_root(parent, r.under_out.to_u64())
+                parent[left] = right.to_u8()
+            },
+            .None => {}
+        }
+    }
+    let count = 0u64
+    for label in 1..(pd.edge_count() + 1) {
+        if move_root(parent, label) == label { count = count + 1 }
+    }
+    count
+}
+
+/// Every edge must have exactly one under end and one over end.
+pub fn is_alternating(pd: PdCode) -> bool {
+    let under = [0u8; 129]
+    let over = [0u8; 129]
+    let crossings = pd.crossings()
+    for x in 0..crossings.len() {
+        let c = crossings[x]
+        under[c[0]] = under[c[0]] + 1
+        over[c[1]] = over[c[1]] + 1
+        under[c[2]] = under[c[2]] + 1
+        over[c[3]] = over[c[3]] + 1
+    }
+    for edge in 1..(pd.edge_count() + 1) {
+        if under[edge] != 1 || over[edge] != 1 { return false }
+    }
+    true
+}
+
+priv fn move_is_kink(pd: PdCode, x: u64) -> bool {
+    match pd.roles(x) {
+        .Some(r) => r.under_out == r.over_in || r.over_out == r.under_in,
+        .None => false
+    }
+}
+
+/// Count crossings whose oriented strands immediately join into a kink.
+pub fn kink_count(pd: PdCode) -> u64 {
+    let count = 0u64
+    for x in 0..pd.crossing_count() {
+        if move_is_kink(pd, x) { count = count + 1 }
+    }
+    count
+}
+
+/// Smooth the first kink repeatedly, dropping its loop and retaining extra circles.
+pub fn remove_kinks(pd: PdCode) -> (PdCode, u64) fails { Error } {
+    let current = pd
+    let circles = 0u64
+    loop {
+        let x = 0u64
+        loop {
+            if x == current.crossing_count() || move_is_kink(current, x) { break }
+            x = x + 1
+        }
+        if x == current.crossing_count() { return (current, circles) }
+        let (next, extra) = current.smoothed(x)?
+        circles = circles + if extra > 0 { extra - 1 } else { 0 }
+        current = next
+    }
+}

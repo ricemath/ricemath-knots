@@ -57,7 +57,7 @@ test "moves kink chains at every valid size" {
     for n in 1..65u64 {
         let codes: Vec<[u8; 4]> = []
         for k in 1..(n + 1) {
-            codes.push([(2 * k - 1).to_u8(), (2 * k - 1).to_u8(), (2 * k).to_u8(), (if k == n { 1 } else { 2 * k + 1 }).to_u8()])
+            codes.push([(2 * k - 1).to_u8(), (2 * k).to_u8(), (2 * k).to_u8(), (if k == n { 1 } else { 2 * k + 1 }).to_u8()])
         }
         let pd = PdCode.new(codes)?
         assert kink_count(pd) == n
