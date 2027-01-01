@@ -54,7 +54,7 @@ priv fn wide_log2(a: Wide) -> Option<u32> {
     .Some(bits)
 }
 
-// Wrap only the low-word arithmetic; detect overflow before returning a result.
+// Use wrapping word arithmetic internally; reject any two-word overflow.
 @overflow(wrap)
 priv fn wide_add(a: Wide, b: Wide) -> Wide fails { Error } {
     let lo = a.lo + b.lo
