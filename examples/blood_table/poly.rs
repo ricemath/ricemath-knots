@@ -1,6 +1,8 @@
 //! Rust values for the public functions of src/poly.rs.
 use super::{error_fields, line, list, opt};
-use ricemath_knots::{Error, LaurentPoly, POLY2_V_MAX, POLY2_V_MIN, POLY2_Z_MAX, POLY2_Z_MIN, Poly2};
+use ricemath_knots::{
+    Error, LaurentPoly, POLY2_V_MAX, POLY2_V_MIN, POLY2_Z_MAX, POLY2_Z_MIN, Poly2,
+};
 
 fn fields(p: &LaurentPoly) -> String {
     format!("Ok\t{}\t{}", opt(p.low_exponent()), list(p.coefficients()))
@@ -197,7 +199,13 @@ fn more_cases(o: &mut String) -> Result<(), Error> {
     ];
     for (case, a, c) in scale {
         let input = format!("{}\t{c}", text(a));
-        line(o, "LaurentPoly.checked_scale", case, &input, &result(&lp(a)?.checked_scale(c)));
+        line(
+            o,
+            "LaurentPoly.checked_scale",
+            case,
+            &input,
+            &result(&lp(a)?.checked_scale(c)),
+        );
     }
     let mul: [(&str, Input<'_>, Input<'_>); 7] = [
         ("normal", (-1, &[1, -1, 1]), (0, &[0, 2])),
@@ -205,12 +213,22 @@ fn more_cases(o: &mut String) -> Result<(), Error> {
         ("zero_left", (0, &[]), (3, &[1])),
         ("zero_right", (3, &[1]), (0, &[])),
         ("span", (0, &[1; 100]), (0, &[1; 100])),
-        ("product_overflow", (0, &[3_037_000_500]), (0, &[3_037_000_500])),
+        (
+            "product_overflow",
+            (0, &[3_037_000_500]),
+            (0, &[3_037_000_500]),
+        ),
         ("exponent_high", (i32::MAX, &[1]), (1, &[1])),
     ];
     for (case, a, b) in mul {
         let input = format!("{}\t{}", text(a), text(b));
-        line(o, "LaurentPoly.checked_mul", case, &input, &result(&lp(a)?.checked_mul(&lp(b)?)));
+        line(
+            o,
+            "LaurentPoly.checked_mul",
+            case,
+            &input,
+            &result(&lp(a)?.checked_mul(&lp(b)?)),
+        );
     }
     let sum: [(&str, Input<'_>, Input<'_>); 2] = [
         ("sum_overflow", (0, &[i64::MAX, i64::MAX]), (0, &[1, 1])),
@@ -218,7 +236,13 @@ fn more_cases(o: &mut String) -> Result<(), Error> {
     ];
     for (case, a, b) in sum {
         let input = format!("{}\t{}", text(a), text(b));
-        line(o, "LaurentPoly.checked_mul", case, &input, &result(&lp(a)?.checked_mul(&lp(b)?)));
+        line(
+            o,
+            "LaurentPoly.checked_mul",
+            case,
+            &input,
+            &result(&lp(a)?.checked_mul(&lp(b)?)),
+        );
     }
     let shift: [(&str, Input<'_>, i32); 6] = [
         ("normal", (-1, &[1, -1, 1]), 2),
@@ -230,7 +254,13 @@ fn more_cases(o: &mut String) -> Result<(), Error> {
     ];
     for (case, a, k) in shift {
         let input = format!("{}\t{k}", text(a));
-        line(o, "LaurentPoly.shifted", case, &input, &result(&lp(a)?.shifted(k)));
+        line(
+            o,
+            "LaurentPoly.shifted",
+            case,
+            &input,
+            &result(&lp(a)?.shifted(k)),
+        );
     }
     let eval: [(&str, Input<'_>, i64); 13] = [
         ("normal_minus", (-1, &[1, -1, 1]), -1),
@@ -244,7 +274,11 @@ fn more_cases(o: &mut String) -> Result<(), Error> {
         ("odd_power", (3, &[1]), -2),
         ("pow_min", (127, &[1]), -2),
         ("pow_overflow", (127, &[1]), 2),
-        ("horner_overflow", (0, &[i64::MAX, i64::MAX, i64::MAX]), i64::MAX),
+        (
+            "horner_overflow",
+            (0, &[i64::MAX, i64::MAX, i64::MAX]),
+            i64::MAX,
+        ),
         ("factor_overflow", (2, &[i64::MAX]), i64::MAX),
     ];
     for (case, a, t) in eval {
@@ -262,7 +296,11 @@ fn more_cases(o: &mut String) -> Result<(), Error> {
 fn build2(terms: &[i64]) -> Result<Poly2, Error> {
     let mut p = Poly2::zero();
     for t in terms.chunks(3) {
-        p.add_term(t[0], i32::try_from(t[1]).unwrap_or(i32::MAX), i32::try_from(t[2]).unwrap_or(i32::MAX))?;
+        p.add_term(
+            t[0],
+            i32::try_from(t[1]).unwrap_or(i32::MAX),
+            i32::try_from(t[2]).unwrap_or(i32::MAX),
+        )?;
     }
     Ok(p)
 }
@@ -281,7 +319,12 @@ fn fields2(p: &Poly2) -> String {
             }
         }
     }
-    format!("Ok\t{}\t{}\t{}", range(p.v_range()), range(p.z_range()), list(terms))
+    format!(
+        "Ok\t{}\t{}\t{}",
+        range(p.v_range()),
+        range(p.z_range()),
+        list(terms)
+    )
 }
 
 fn result2(r: &Result<Poly2, Error>) -> String {
@@ -302,11 +345,21 @@ fn poly2_cases(o: &mut String) {
         ("zero_coefficient", &[0, 1000, 1000]),
         ("accumulate", &[5, 1, 1, 6, 1, 1]),
         ("cancel", &[5, 1, 1, -5, 1, 1]),
-        ("v_high", &[1, POLY2_V_MAX as i64 + 1, 0]),
-        ("z_low", &[1, 0, POLY2_Z_MIN as i64 - 1]),
-        ("z_high", &[1, 0, POLY2_Z_MAX as i64 + 1]),
+        ("v_high", &[1, i64::from(POLY2_V_MAX) + 1, 0]),
+        ("z_low", &[1, 0, i64::from(POLY2_Z_MIN) - 1]),
+        ("z_high", &[1, 0, i64::from(POLY2_Z_MAX) + 1]),
         ("overflow", &[big, 3, -1, 1, 3, -1]),
-        ("corners", &[5, POLY2_V_MAX as i64, POLY2_Z_MAX as i64, 6, POLY2_V_MIN as i64, POLY2_Z_MIN as i64]),
+        (
+            "corners",
+            &[
+                5,
+                i64::from(POLY2_V_MAX),
+                i64::from(POLY2_Z_MAX),
+                6,
+                i64::from(POLY2_V_MIN),
+                i64::from(POLY2_Z_MIN),
+            ],
+        ),
     ];
     for (case, t) in adds {
         line(o, "Poly2.add_term", case, &list(t), &result2(&build2(t)));
@@ -319,7 +372,13 @@ fn poly2_cases(o: &mut String) {
     ];
     for (case, a, b) in pairs {
         let (pa, pb) = (build2(a).unwrap_or_default(), build2(b).unwrap_or_default());
-        line(o, "Poly2.checked_add", case, &format!("{}\t{}", list(a), list(b)), &result2(&pa.checked_add(&pb)));
+        line(
+            o,
+            "Poly2.checked_add",
+            case,
+            &format!("{}\t{}", list(a), list(b)),
+            &result2(&pa.checked_add(&pb)),
+        );
     }
     let queries: [(&str, &[i64], i32, i32); 6] = [
         ("present", &[2, 3, -1], 3, -1),
@@ -327,21 +386,48 @@ fn poly2_cases(o: &mut String) {
         ("outside_v", &[2, 3, -1], POLY2_V_MAX + 1, 0),
         ("outside_z", &[2, 3, -1], 0, POLY2_Z_MAX + 1),
         ("far", &[2, 3, -1], i32::MIN, i32::MAX),
-        ("corner", &[7, POLY2_V_MIN as i64, POLY2_Z_MIN as i64], POLY2_V_MIN, POLY2_Z_MIN),
+        (
+            "corner",
+            &[7, i64::from(POLY2_V_MIN), i64::from(POLY2_Z_MIN)],
+            POLY2_V_MIN,
+            POLY2_Z_MIN,
+        ),
     ];
     for (case, t, v, z) in queries {
         let p = build2(t).unwrap_or_default();
-        line(o, "Poly2.coefficient", case, &format!("{}\t{v}\t{z}", list(t)), &p.coefficient(v, z).to_string());
+        line(
+            o,
+            "Poly2.coefficient",
+            case,
+            &format!("{}\t{v}\t{z}", list(t)),
+            &p.coefficient(v, z).to_string(),
+        );
     }
     let shapes: [(&str, &[i64]); 4] = [
         ("empty", &[]),
         ("normal", &[2, 3, -1, -1, -2, 4]),
         ("cancel", &[5, 1, 1, -5, 1, 1]),
-        ("corners", &[5, POLY2_V_MAX as i64, POLY2_Z_MAX as i64, 6, POLY2_V_MIN as i64, POLY2_Z_MIN as i64]),
+        (
+            "corners",
+            &[
+                5,
+                i64::from(POLY2_V_MAX),
+                i64::from(POLY2_Z_MAX),
+                6,
+                i64::from(POLY2_V_MIN),
+                i64::from(POLY2_Z_MIN),
+            ],
+        ),
     ];
     for (case, t) in shapes {
         let p = build2(t).unwrap_or_default();
-        line(o, "Poly2.is_zero", case, &list(t), &u8::from(p.is_zero()).to_string());
+        line(
+            o,
+            "Poly2.is_zero",
+            case,
+            &list(t),
+            &u8::from(p.is_zero()).to_string(),
+        );
         line(o, "Poly2.v_range", case, &list(t), &range(p.v_range()));
         line(o, "Poly2.z_range", case, &list(t), &range(p.z_range()));
     }
