@@ -1,0 +1,94 @@
+namespace ricemath_knots
+
+// Component bitsets in pd.rs need shifts, AND, OR, population count and logarithm.
+// Checked addition, subtraction and division support the later exact integer port.
+// This type and all its operations are package-private.
+@derive(Copy, Eq, Show)
+priv struct Wide { hi: u64 = 0, lo: u64 = 0 }
+
+priv fn wide_max() -> Wide { Wide { hi: 18446744073709551615, lo: 18446744073709551615 } }
+
+priv fn wide_less(a: Wide, b: Wide) -> bool {
+    a.hi < b.hi || (a.hi == b.hi && a.lo < b.lo)
+}
+
+priv fn wide_and(a: Wide, b: Wide) -> Wide {
+    Wide { hi: a.hi & b.hi, lo: a.lo & b.lo }
+}
+
+priv fn wide_or(a: Wide, b: Wide) -> Wide {
+    Wide { hi: a.hi | b.hi, lo: a.lo | b.lo }
+}
+
+priv fn wide_shl(a: Wide, bits: u32) -> Wide requires bits < 128 {
+    // Like a checked Rust shift: callers must supply a count below 128.
+    if bits == 0 { return a }
+    if bits >= 64 { return Wide { hi: a.lo << (bits - 64) } }
+    Wide { hi: (a.hi << bits) | (a.lo >> (64 - bits)), lo: a.lo << bits }
+}
+
+priv fn wide_shr(a: Wide, bits: u32) -> Wide requires bits < 128 {
+    if bits == 0 { return a }
+    if bits >= 64 { return Wide { lo: a.hi >> (bits - 64) } }
+    Wide { hi: a.hi >> bits, lo: (a.lo >> bits) | (a.hi << (64 - bits)) }
+}
+
+priv fn wide_count(a: Wide) -> u32 {
+    let value = a
+    let count: u32 = 0
+    while value != (Wide {}) {
+        count = count + (value.lo & 1).to_u32()
+        value = wide_shr(value, 1)
+    }
+    count
+}
+
+priv fn wide_log2(a: Wide) -> Option<u32> {
+    if a == (Wide {}) { return .None }
+    let value = a
+    let bits: u32 = 0
+    while value != (Wide { lo: 1 }) {
+        value = wide_shr(value, 1)
+        bits = bits + 1
+    }
+    .Some(bits)
+}
+
+// Use wrapping word arithmetic internally; reject any two-word overflow.
+@overflow(wrap)
+priv fn wide_add(a: Wide, b: Wide) -> Wide fails { Error } {
+    let lo = a.lo + b.lo
+    let carry: u64 = if lo < a.lo { 1 } else { 0 }
+    let hi = a.hi + b.hi
+    if hi < a.hi || (carry == 1 && hi == 18446744073709551615) { fail overflow() }
+    Wide { hi: hi + carry, lo }
+}
+
+@overflow(wrap)
+priv fn wide_sub(a: Wide, b: Wide) -> Wide fails { Error } {
+    if wide_less(a, b) { fail overflow() }
+    let borrow: u64 = if a.lo < b.lo { 1 } else { 0 }
+    Wide { hi: a.hi - b.hi - borrow, lo: a.lo - b.lo }
+}
+
+priv fn wide_div_rem(a: Wide, divisor: Wide) -> (Wide, Wide) fails { Error } {
+    if divisor == (Wide {}) { fail no_value("division by zero") }
+    let quotient = Wide {}
+    let remainder = a
+    // Align the divisor only when its highest bit still fits. Subtracting aligned
+    // divisors avoids a 129-bit trial remainder when the divisor's top bit is set.
+    if wide_less(a, divisor) { return (quotient, remainder) }
+    let top_a = wide_log2(a) ?? 0
+    let top_b = wide_log2(divisor) ?? 0
+    let shift = top_a - top_b
+    loop {
+        let trial = wide_shl(divisor, shift)
+        if !wide_less(remainder, trial) {
+            remainder = wide_sub(remainder, trial)?
+            quotient = wide_or(quotient, wide_shl(Wide { lo: 1 }, shift))
+        }
+        if shift == 0 { break }
+        shift = shift - 1
+    }
+    (quotient, remainder)
+}
