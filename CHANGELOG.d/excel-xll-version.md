@@ -1,1 +1,2 @@
 - Excel XLL add-in: new `KNOTS.VERSION` function returns the core version text (rm_knots_version); the version row leaves the language gap list.
+- Keep the XLL version text test separate from numeric fixture adapters so the harness passes const parameter lint checks.

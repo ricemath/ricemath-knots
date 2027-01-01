@@ -189,7 +189,9 @@ static size_t native_word(double *values, const rm_knots_braid *b) { values[0] =
 static size_t native_poly2(double *values, const rm_knots_poly2 *p) { size_t count = 0; for (int v = 0; v < 64; ++v) { for (int z = 0; z < 32; ++z) { if (p->coeffs[v][z] != 0) { values[1 + count * 3] = v - 32; values[2 + count * 3] = z - 12; values[3 + count * 3] = (double)p->coeffs[v][z]; ++count; } } } values[0] = (double)count; return 1 + count * 3; }
 #define NATIVE(name, type, invoke, encode) \
 static size_t native_##name(const native_input *input, double *values) { static type out; int32_t code = (invoke); if (code != 0) { return 0; } return (encode); }
-#define NATIVE_VERSION(n) static size_t native_##n(const native_input *input, double *values) { (void)input; (void)values; return 0; }
+/* Version has a text test, so it has no numeric fixture adapter. */
+#define native_version NULL
+#define NATIVE_VERSION(n)
 #define NATIVE_POLY(n) NATIVE(n, rm_knots_laurent, rm_knots_##n(&input->pd, &out, NULL), native_poly(values, &out))
 #define NATIVE_I32(n) NATIVE(n, int32_t, rm_knots_##n(&input->pd, &out, NULL), (values[0] = out, 1))
 #define NATIVE_U64(n) NATIVE(n, uint64_t, rm_knots_##n(&input->pd, &out, NULL), (values[0] = (double)out, 1))
@@ -233,7 +235,7 @@ static native_input native_arguments(unsigned id, const double *args, size_t cou
 static int native_matches(unsigned id, const double *args, size_t count, const double *expected, size_t length) {
     native_input input = native_arguments(id, args, count); static double values[33280];
     for (size_t i = 0; i < sizeof(native_calls) / sizeof(*native_calls); ++i) { if (strcmp(native_calls[i].name, fixture_names[id]) == 0) {
-        if (native_calls[i].call(&input, values) != length) { return 0; }
+        if (native_calls[i].call == NULL || native_calls[i].call(&input, values) != length) { return 0; }
         for (size_t j = 0; j < length; ++j) { if (double_bits(values[j]) != double_bits(expected[j])) { return 0; } } return 1;
     } } return 0;
 }
