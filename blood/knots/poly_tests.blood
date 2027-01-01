@@ -1,0 +1,83 @@
+namespace ricemath_knots
+
+priv fn poly_error(result: Result<LaurentPoly, Error>, field: str, text: str) -> bool {
+    match result {
+        .Err(Error.InvalidInput { name, reason }) => field == name && reason == text,
+        .Err(Error.NoValue { reason }) => field == "-" && reason == text,
+        _ => false
+    }
+}
+
+test "laurent constructors and all first accessors" {
+    let zero = LaurentPoly.zero()
+    assert zero == LaurentPoly {}
+    assert zero.is_zero()
+    assert zero.coefficients().len() == 0
+    assert zero.low_exponent() == Option.None
+    assert zero.high_exponent() == Option.None
+    assert zero.coefficient(-2147483648) == 0
+    let one = LaurentPoly.one()
+    assert one.coefficients() == [1i64]
+    assert one.low_exponent() == Option.Some(0)
+    assert one.high_exponent() == Option.Some(0)
+    assert one.coefficient(0) == 1 && !one.is_zero()
+    let a = LaurentPoly.from_coefficients(-1, [1, -1, 1])?
+    assert a.coefficients() == [1i64, -1, 1]
+    assert a.low_exponent() == Option.Some(-1)
+    assert a.high_exponent() == Option.Some(1)
+    assert a.coefficient(0) == -1 && a.coefficient(7) == 0
+    assert LaurentPoly.from_coefficients(3, [0, 0, 5, 0])? == LaurentPoly.monomial(5, 5)
+    assert LaurentPoly.monomial(0, 9).is_zero()
+    assert LaurentPoly.from_coefficients(2147483647, [0, 0])? == zero
+    assert LaurentPoly.from_coefficients(0, [0i64; 129])? == zero
+    assert LaurentPoly.from_coefficients(0, [1i64; 128])?.coefficients().len() == 128
+    for e in [-2147483648i32, 2147483647] {
+        let p = LaurentPoly.monomial(-9223372036854775808, e)
+        assert p.low_exponent() == Option.Some(e) && p.high_exponent() == Option.Some(e)
+        assert p.coefficient(e) == -9223372036854775808
+    }
+    assert LaurentPoly.monomial(1, -2147483648).coefficient(2147483647) == 0
+}
+
+test "laurent constructor errors after trimming" {
+    let message = "too many terms or an exponent above i32"
+    assert poly_error(try LaurentPoly.from_coefficients(0, [1i64; 129]), "coefficients", message)
+    assert poly_error(try LaurentPoly.from_coefficients(2147483647, [1, 1]), "coefficients", message)
+    assert poly_error(try LaurentPoly.from_coefficients(2147483647, [0, 1]), "coefficients", message)
+    assert LaurentPoly.from_coefficients(2147483647, [1, 0])? == LaurentPoly.monomial(1, 2147483647)
+}
+
+test "laurent addition subtraction and zero paths" {
+    let a = LaurentPoly.from_coefficients(-1, [1, -1, 1])?
+    let b = LaurentPoly.from_coefficients(0, [0, 2])?
+    assert a.checked_add(b)? == LaurentPoly.from_coefficients(-1, [1, -1, 3])?
+    assert a.checked_sub(a)? == LaurentPoly.zero()
+    assert a.checked_sub(b)? == LaurentPoly.from_coefficients(-1, [1, -1, -1])?
+    assert a.checked_add(LaurentPoly.zero())? == a
+    assert a.checked_sub(LaurentPoly.zero())? == a
+    assert LaurentPoly.zero().checked_add(a)? == a
+    assert LaurentPoly.zero().checked_sub(a)? == LaurentPoly.from_coefficients(-1, [-1, 1, -1])?
+    let edge = LaurentPoly.monomial(9223372036854775807, 2147483647)
+    assert edge.checked_add(LaurentPoly.monomial(-9223372036854775807, 2147483647))?.is_zero()
+    assert LaurentPoly.monomial(1, 0).checked_add(LaurentPoly.monomial(1, 127))?.coefficients().len() == 128
+}
+
+test "laurent arithmetic errors and check order" {
+    let message = "the result or an intermediate value does not fit the integer type"
+    let big = LaurentPoly.monomial(9223372036854775807, 0)
+    let min = LaurentPoly.monomial(-9223372036854775808, 0)
+    assert poly_error(try big.checked_add(big), "-", message)
+    assert poly_error(try min.checked_add(LaurentPoly.monomial(-1, 0)), "-", message)
+    assert poly_error(try min.checked_sub(min), "-", message)
+    assert poly_error(try LaurentPoly.zero().checked_sub(min), "-", message)
+    assert poly_error(try big.checked_sub(LaurentPoly.monomial(-1, 0)), "-", message)
+    let span = "the polynomial has more terms than LAURENT_TERMS"
+    for e in [128i32, 200, 256, 2147483647, -2147483648] {
+        let far = LaurentPoly.monomial(1, e)
+        assert poly_error(try LaurentPoly.one().checked_add(far), "-", span)
+        assert poly_error(try LaurentPoly.one().checked_sub(far), "-", span)
+    }
+    // Rust visits the first operand and checks the second slot before negation.
+    assert poly_error(try LaurentPoly.one().checked_sub(LaurentPoly.monomial(-9223372036854775808, 256)), "-", span)
+    assert poly_error(try LaurentPoly.one().checked_sub(LaurentPoly.monomial(-9223372036854775808, 200)), "-", message)
+}
