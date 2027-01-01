@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Kotlin package gate: builds the Java classes and the Kotlin layer, runs the tests and the example of the page.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-
 command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1; }
+
+cd "$(dirname "$0")/.."
 for tool in javac java; do
   command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; exit 1; }
 done
