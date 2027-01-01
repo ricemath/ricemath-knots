@@ -4,10 +4,11 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
-const tools = 'c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier'.split(' ');
+const tools = gate.match(/^require_tools ([\s\S]*?)\n\n/m)[1].replaceAll('\\', '').trim().split(/\s+/);
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function runGate(options = {}) {
@@ -17,6 +18,8 @@ function runGate(options = {}) {
     const prefix = join(root, 'js-tools');
     mkdirSync(bin);
     mkdirSync(join(root, 'tools'));
+    mkdirSync(join(root, 'gpr'));
+    if (options.missingModule !== 'AUnit') writeFileSync(join(root, 'gpr/gate-test-aunit.gpr'), '');
     writeFileSync(join(root, 'tools/gate.sh'), gate);
     for (const name of ['@types/node', 'typescript-eslint']) {
       if (options.missingModule !== name) {
@@ -26,9 +29,8 @@ function runGate(options = {}) {
     function stub(name, body) {
       writeFileSync(join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
-    stub('dirname', 'printf "%s\\n" "${1%/*}"');
     for (const name of tools) {
-      if (name === options.missingTool) continue;
+      if (name === options.missingTool || options.missingTools?.includes(name)) continue;
       stub(name, name === 'cobc' ? 'echo "cobc (GnuCOBOL) 3.2.0"' : 'exit 0');
     }
     if (options.missingTool !== 'cargo') {
@@ -43,7 +45,12 @@ exit 73`);
       stub('rustup', options.rustupFails ? 'exit 9' :
         `printf '%s\\n' ${targets.filter((target) => target !== options.missingTarget).join(' ')}`);
     }
-    if (options.missingModule === 'pytest') stub('python3', 'exit 1');
+    if (['pytest', 'pip', 'venv'].includes(options.missingModule)) {
+      stub('python3', `[[ "$2" != 'import ${options.missingModule}' ]]`);
+    }
+    if (['testthat', 'codetools'].includes(options.missingModule)) {
+      stub('Rscript', `[[ "$2" != 'library(${options.missingModule})' ]]`);
+    }
     if (options.missingModule === 'Test2::V0') stub('perl', 'exit 1');
     if (options.workflow !== undefined) {
       mkdirSync(join(root, '.github/workflows'), { recursive: true });
@@ -56,7 +63,7 @@ exit 73`);
     }
     return spawnSync('/bin/bash', ['tools/gate.sh'], {
       cwd: root,
-      env: { HOME: root, PATH: bin, RICEMATH_JS_TOOLS: prefix },
+      env: { HOME: root, PATH: bin, RICEMATH_JS_TOOLS: prefix, GPR_PROJECT_PATH: join(root, 'gpr'), ADA_AUNIT_PROJECT: 'gate-test-aunit.gpr' },
       encoding: 'utf8',
       timeout: 3000,
     });
@@ -65,41 +72,39 @@ exit 73`);
   }
 }
 
-function failure(result, message) {
+function failure(result, message, prefix = 'MISSING TOOL: ') {
   assert.equal(result.error, undefined);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(`${prefix}${message}`), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
 for (const name of tools) {
   test(`missing tool ${name} fails before Cargo`, () => {
-    failure(runGate({ missingTool: name }), `required tool ${name} is not installed`);
+    failure(runGate({ missingTool: name }), name);
   });
 }
 for (const name of targets) {
   test(`missing Rust target ${name}`, () => {
-    failure(runGate({ missingTarget: name }),
-      `required Rust target ${name} is not installed (rustup target add ${name})`);
+    failure(runGate({ missingTarget: name }), name);
   });
 }
 test('rustup failure is explicit', () => {
-  failure(runGate({ rustupFails: true }), 'cannot list installed Rust targets');
+  failure(runGate({ rustupFails: true }), 'rustup target list --installed');
 });
-for (const name of ['pytest', 'Test2::V0', '@types/node', 'typescript-eslint']) {
+for (const name of ['pytest', 'pip', 'venv', 'Test2::V0', 'testthat', 'codetools', 'AUnit', '@types/node', 'typescript-eslint']) {
   test(`missing module ${name}`, () => {
-    const language = name === 'pytest' ? 'Python' : name === 'Test2::V0' ? 'Perl' : 'JavaScript';
-    failure(runGate({ missingModule: name }), `required ${language} module ${name} is missing`);
+    failure(runGate({ missingModule: name }), name);
   });
 }
 for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
   test(`missing Rust component ${name}`, () => {
-    failure(runGate({ missingComponent: component }), `required Rust component ${name} is missing`);
+    failure(runGate({ missingComponent: component }), name);
   });
 }
 test('workflow rejects an action tag', () => {
   failure(runGate({ workflow: '    - uses: actions/checkout@v4\n' }),
-    'workflow action must use a full commit hash and tag comment');
+    'workflow action must use a full commit hash and tag comment', 'gate: ERROR: ');
 });
 for (const [name, workflow] of [
   ['no workflow folder', undefined],
@@ -115,14 +120,13 @@ for (const [name, workflow] of [
   });
 }
 
-test('only repository-file guards may skip checks', () => {
-  const skips = gate.split('\n').filter((line) => line.includes('SKIPPED') && !/SKIPPED: (?:gnatformat|gnatcheck|gnatprove|\$\{tool\})/.test(line));
-  assert.equal(skips.length, 5);
-  for (const line of skips) {
-    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|no wasm\/js JavaScript files for TypeScript checking|excel\/(?:tools\/addin\.mjs|manifest\.xml) is not present)/);
+test('Given gate scripts, when inspected, then no missing tool is skipped', () => {
+  for (const name of ['tools/gate.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh']) {
+    const text = readFileSync(new URL(`../../${name}`, import.meta.url), 'utf8');
+    const skips = text.split('\n').filter((line) => /echo.*SKIPPED/.test(line));
+    assert.deepEqual(skips, [], name);
   }
   assert.doesNotMatch(gate, /\b(?:have|have_go|xll_ready)\b|rustc --print sysroot/);
-  assert.equal(gate.match(/export PATH=/g)?.length, 1);
   assert.doesNotMatch(gate, /CGO_ENABLED=0 go test/);
 });
 
@@ -135,7 +139,7 @@ for (const action of [
 ]) {
   test(`workflow rejects invalid pin ${action}`, () => {
     failure(runGate({ workflow: `    - uses: ${action}\n` }),
-      'workflow action must use a full commit hash and tag comment');
+      'workflow action must use a full commit hash and tag comment', 'gate: ERROR: ');
   });
 }
 test('workflow accepts a pinned reusable workflow path', () => {
@@ -425,4 +429,36 @@ test('Given wheels.yml, when checked, then every wheel build stages and checks l
   assert.throws(() => checkWheelWorkflow(withoutStage), assert.AssertionError);
   const withoutCheck = workflow.replace('python tools/python/check_wheel_licences.py wheelhouse\n', '');
   assert.throws(() => checkWheelWorkflow(withoutCheck), assert.AssertionError);
+});
+
+// Given/When/Then: the preflight must collect missing programs before running any check.
+test('Given a PATH without two tools, when the gate starts, then it names both and exits 1', () => {
+  const result = runGate({ missingTools: ['c++', 'ruff'] });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /^MISSING TOOL: c[+][+]$/m);
+  assert.match(result.stderr, /^MISSING TOOL: ruff$/m);
+  assert.doesNotMatch(result.stdout + result.stderr, /GATE GREEN|unexpected cargo invocation/);
+});
+
+for (const [language, program] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+  test(`Given no ${program}, when the ${language} gate starts, then it fails and names the tool`, () => {
+    const script = fileURLToPath(new URL(`../../${language}/gate.sh`, import.meta.url));
+    const result = spawnSync('/bin/bash', ['-c', 'command() { return 1; }; source "$1"', 'test', script], {
+      encoding: 'utf8', timeout: 1000,
+    });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, new RegExp(`^MISSING TOOL: ${program}$`, 'm'));
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|nothing was tested/);
+  });
+}
+
+test('Given gate prerequisites, when inspected, then all language tools are checked before review scope', () => {
+  for (const name of ['maturin', 'dotnet', 'java', 'javac', 'javadoc', 'jar', 'gprbuild', 'gnatprove', 'gnatformat', 'gnatcheck', 'kotlinc', 'php', 'swift', 'swiftc', 'pkg-config']) {
+    assert.ok(tools.includes(name), name);
+  }
+  assert.ok(gate.indexOf('require_tools c++') < gate.indexOf('python3 -I tools/gate_scope.py'));
+  assert.ok(gate.indexOf('/.local/opt/gnatcheck/gate-bin') < gate.indexOf('require_tools c++'));
+  assert.doesNotMatch(gate.slice(0, gate.indexOf('# A review names')), /import (?:maturin|build)/);
+  assert.match(gate, /export RICEMATH_REPO_TESTS=1/);
+  assert.match(gate, /printf '\\nGATE GREEN\\n'\n$/);
 });

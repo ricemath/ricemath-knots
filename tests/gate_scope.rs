@@ -1,5 +1,10 @@
 //! The review gate scope: `tools/gate_scope.py --self-test` must pass.
-//! Skips with a message when python3 or the tool file is not there (the crate package has no tools/).
+//! Repository runs require python3 and the tool; packaged runs can omit them.
+
+#[cfg(test)]
+mod common;
+#[cfg(test)]
+mod tool_present;
 
 use std::path::Path;
 use std::process::Command;
@@ -9,17 +14,14 @@ fn gate_scope_self_test_passes() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let tool = root.join("tools/gate_scope.py");
     if !tool.exists() {
+        // A packaged crate may ship tools/gate.sh without the tool; only a repository tree has it.
         eprintln!("skipped: tools/gate_scope.py is not in this package");
         return;
     }
-    let python = match Command::new("python3").arg("--version").output() {
-        Ok(out) if out.status.success() => "python3",
-        _ => {
-            eprintln!("skipped: python3 is not installed");
-            return;
-        }
-    };
-    let out = Command::new(python)
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
+    let out = Command::new("python3")
         .args(["-I", "tools/gate_scope.py", "--self-test"])
         .current_dir(root)
         .output()
