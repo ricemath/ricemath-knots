@@ -2,24 +2,32 @@ namespace ricemath_knots
 
 test "wide carry and overflow" {
     let max: u64 = 18446744073709551615
-    assert wide_add(Wide { hi: 0, lo: max }, Wide { hi: 0, lo: 1 })? == Wide { hi: 1, lo: 0 }
-    assert wide_add(Wide { hi: max, lo: max }, Wide {}) catch {
-        Error.NoValue { .. } => Wide { lo: 99 },
-        _ => ?
-    } == Wide { hi: max, lo: max }
-    let rejected = wide_add(Wide { hi: max, lo: max }, Wide { lo: 1 }) catch {
-        Error.NoValue { .. } => Wide { lo: 99 },
+    assert wide_add(Wide { lo: max }, Wide { lo: 1 })? == Wide { hi: 1 }
+    assert wide_add(wide_max(), Wide {})? == wide_max()
+    assert wide_add(Wide { hi: 1, lo: 2 }, Wide { hi: 3, lo: 4 })? == Wide { hi: 4, lo: 6 }
+    let rejected = wide_add(wide_max(), Wide { lo: 1 }) catch {
+        Error.NoValue { reason } => {
+            assert reason == "the result or an intermediate value does not fit the integer type"
+            Wide { lo: 99 }
+        },
         _ => ?
     }
     assert rejected == Wide { lo: 99 }
+    let high_overflow = wide_add(Wide { hi: max }, Wide { hi: 1 }) catch {
+        Error.NoValue { .. } => Wide { lo: 99 },
+        _ => ?
+    }
+    assert high_overflow == Wide { lo: 99 }
 }
 
 test "wide borrow and underflow" {
     assert wide_sub(Wide { hi: 1 }, Wide { lo: 1 })? == Wide { lo: 18446744073709551615 }
-    assert wide_sub(Wide {}, Wide { lo: 1 }) catch {
+    assert wide_sub(wide_max(), Wide {})? == wide_max()
+    let rejected = wide_sub(Wide {}, Wide { lo: 1 }) catch {
         Error.NoValue { .. } => Wide { hi: 1 },
         _ => ?
-    } == Wide { hi: 1 }
+    }
+    assert rejected == Wide { hi: 1 }
     assert wide_sub(Wide { hi: 7, lo: 9 }, Wide { hi: 7, lo: 9 })? == Wide {}
 }
 
@@ -36,6 +44,7 @@ test "wide bitset boundaries" {
     assert wide_or(Wide { hi: 1 }, Wide { lo: 1 }) == Wide { hi: 1, lo: 1 }
     assert wide_shl(wide_max(), 64) == Wide { hi: 18446744073709551615 }
     assert wide_shr(wide_max(), 64) == Wide { lo: 18446744073709551615 }
+    assert wide_shl(wide_max(), 127) == Wide { hi: 9223372036854775808 }
 }
 
 test "wide division boundaries" {
@@ -46,8 +55,21 @@ test "wide division boundaries" {
     assert wide_div_rem(Wide { lo: 100 }, Wide { lo: 7 })? == (Wide { lo: 14 }, Wide { lo: 2 })
     assert wide_div_rem(Wide { lo: 3 }, Wide { hi: 1 })? == (Wide {}, Wide { lo: 3 })
     assert wide_div_rem(maximum, Wide { hi: 9223372036854775808 })? == (Wide { lo: 1 }, Wide { hi: 9223372036854775807, lo: 18446744073709551615 })
-    assert wide_div_rem(Wide {}, Wide {}) catch {
-        Error.NoValue { .. } => (Wide { lo: 1 }, Wide {}),
+    assert wide_div_rem(Wide {}, Wide { lo: 1 })? == (Wide {}, Wide {})
+    let rejected = wide_div_rem(Wide {}, Wide {}) catch {
+        Error.NoValue { reason } => {
+            assert reason == "division by zero"
+            (Wide { lo: 1 }, Wide {})
+        },
         _ => ?
-    } == (Wide { lo: 1 }, Wide {})
+    }
+    assert rejected == (Wide { lo: 1 }, Wide {})
+}
+
+test "wide division agrees with word arithmetic" {
+    for n in 0u64..128u64 {
+        for d in 1u64..17u64 {
+            assert wide_div_rem(Wide { lo: n }, Wide { lo: d })? == (Wide { lo: n / d }, Wide { lo: n % d })
+        }
+    }
 }
