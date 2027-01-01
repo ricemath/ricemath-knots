@@ -10,6 +10,7 @@ test "polynomial lines compare values options lists and errors" {
     assert compare_line("LaurentPoly.checked_add\tx\t0\t1\t0\t2\tOk\tSome\t0\t4") != ""
     assert compare_line("LaurentPoly.high_exponent\tx\t0\t-\tSome\t0") != ""
     assert compare_line("LaurentPoly.coefficients\tx\t0\t1,0,2\t1,2") != ""
+    assert compare_line("Poly.zero\tx\t-\tOk\tNone\t-") == "unknown function Poly.zero"
     assert compare_line("LaurentPoly.no_such_function\tx\t-\t0").starts_with("unknown function")
 }
 

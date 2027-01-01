@@ -221,7 +221,7 @@ pub fn compare_line(line: str) -> str {
     let f = line.split("\t")
     if f.len() < 4 { return "malformed line: $line" }
     let function = f[0].clone()
-    if !PORTED.contains("$function;") { return "unknown function $function" }
+    if !";$PORTED".contains(";$function;") { return "unknown function $function" }
     let count = input_count(function)
     if f.len() < 2 + count + 1 { return "malformed line: $line" }
     let inputs: Vec<str> = Vec.new()
@@ -271,7 +271,7 @@ pub fn compare_table(text: str) -> Vec<str> {
     }
     for i in 0..lines.len() {
         let f = lines[i].split("\t")
-        if f.len() > 1 && !CASES.contains("${f[0]}/${f[1]};") {
+        if f.len() > 1 && !";$CASES".contains(";${f[0]}/${f[1]};") {
             problems.push("line not expected: ${f[0]}/${f[1]}")
         }
     }

@@ -139,6 +139,11 @@ pub(super) fn cases(o: &mut String) -> Result<(), Error> {
     ] {
         query(o, case, low, &c, exponent)?;
     }
+    arithmetic_cases(o)?;
+    Ok(())
+}
+
+fn arithmetic_cases(o: &mut String) -> Result<(), Error> {
     for (case, a, b) in [
         ("normal", (-1, &[1_i64, -1, 1][..]), (0, &[0_i64, 2][..])),
         ("cancel", (-1, &[1, -1, 1]), (-1, &[1, -1, 1])),
