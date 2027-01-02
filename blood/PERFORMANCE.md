@@ -72,3 +72,54 @@ is_tricolorable 10521, fox_coloring_count 7426, is_fox_colorable 7010, braid_ind
 homfly_polynomial 5573, fox_coloring_count_mod 5520. All other functions are under 5000 ns.
 The Alexander-family functions (arf, conway, alexander, determinant) use `alex_determinant`, so they
 are the right place to look for the effect of change 1. No `--compare` run was made.
+
+## Speed stage (task 7C)
+
+Environment: compiler `blood 0.0.25`, Linux x86_64 (no host name). Every call ran with
+`BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1`, `ulimit -v 8388608` and `nice -n 10`. Line samples were not
+available (perf_event_paranoid is 4), so `blood profile --lines` was not run.
+
+How to repeat: copy the unchanged `blood/` to a work folder, then in `blood/bench/` run
+`blood bench --samples 10 --min-ms 20 --warmup-ms 20 --save before1` (and `before2`), change one thing in a
+second copy, copy the `.blood/bench/` folder over, run the same line with `--save after1`, `after2`,
+and `blood bench ... --compare before1`. The saved files stay out of git.
+Two runs per version, same computer, reduced sample settings (the default settings took over 9 minutes).
+
+### Table (median ns/iter, two runs each: before / after)
+
+The tested code is the library with trial 1 below (see "Tried, no gain"). It is not kept, so the after
+column is the same code as before and shows the noise of the tool. Ranges are given where the two runs
+differ by more than 10 %.
+
+| benchmark | before | after |
+|---|---|---|
+| alexander_polynomial | 9886-9918 | 9928-9939 |
+| arf_invariant | 10556-10590 | 10635-10687 |
+| conway_polynomial | 10570-10605 | 10638-10639 |
+| knot_determinant | 9989-9992 | 10076-10078 |
+| is_tricolorable | 6056-6370 | 6017-6054 |
+| fox_coloring_count | 6035-6037 | 6038-6107 |
+| is_fox_colorable | 3751-3772 | 3725-3729 |
+| fox_coloring_count_mod | 3866-3906 | 3756-3769 |
+| braid_index_lower_bound | 2789-2791 | 2750-2782 |
+| jones_polynomial | 1836-1882 | 1843-1860 |
+| homfly_polynomial | 1727-1736 | 1724-1728 |
+| kauffman_bracket | 1693-1789 | 1710-1712 |
+| all other benchmarks | each under 800 ns; runs differ by noise only (for example is_plus_adequate 409-767 before, 396-399 after, a first-run outlier) | same |
+
+### Tried, no gain
+
+1. `alex_determinant`: skip the row update when the elimination factor is zero. Result modulo P is the
+   same. `blood test` 90 of 90 passed. Alexander-family benchmarks: 9917/9886 ns before, 9928/9939 ns after
+   (alexander_polynomial), inside the noise (under 1 %). Reverted, no code kept.
+
+### Result
+
+The measurement shows no function that a change makes faster. Change 1 of the idiom stage
+(`alex_determinant` takes `mut m`) stays. No public signature changed in this task, so no user page,
+README, example or check changed. Slowdown for clearer code: none. `blood bench --compare` reports
+CHECKSUM_MISMATCH for LaurentPoly_evaluate and fox_coloring_count_mod when the run settings differ from the
+saved run, because the checksum sums over the iteration count; it is not a change of a result.
+
+Modules this task did not change: all modules under blood/knots/. Benchmark omissions stay as listed above
+(the 37 benchmarks cover all computing functions; no function was cut by a cap).
