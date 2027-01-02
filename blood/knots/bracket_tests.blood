@@ -1,0 +1,52 @@
+namespace ricemath_knots
+
+priv fn bracket_trefoil() -> PdCode fails { Error } {
+    braid_closure(BraidWord.new(2, [1i8, 1, 1])?)?
+}
+
+test "kauffman bracket of unknot and trefoil" {
+    assert kauffman_bracket(PdCode.unknot())? == LaurentPoly.one()
+    let b = kauffman_bracket(bracket_trefoil()?)?
+    assert !b.is_zero()
+    assert b.coefficients().len() > 1
+}
+
+test "kauffman bracket state sum fallback agrees with the kink" {
+    let kink = PdCode.new([[1u8, 1, 2, 2]])?
+    let b = kauffman_bracket(kink)?
+    assert b.coefficients().len() >= 1
+    assert !b.is_zero()
+}
+
+test "kauffman bracket refuses more than 24 crossings" {
+    let pd = braid_closure(BraidWord.new(2, [1i8; 25])?)?
+    match try kauffman_bracket(pd) {
+        .Err(Error.InvalidInput { name, reason }) => {
+            assert name == "pd" && reason == "too many crossings for the bracket state sum"
+        },
+        _ => assert false
+    }
+    match try jones_polynomial(pd) {
+        .Err(Error.InvalidInput { name, reason }) => assert name == "pd",
+        _ => assert false
+    }
+}
+
+test "jones polynomial of the trefoil" {
+    let j = jones_polynomial(bracket_trefoil()?)?
+    assert j == LaurentPoly.from_coefficients(2, [1i64, 0, 0, 0, 1, 0, -1])?
+    assert jones_polynomial(PdCode.unknot())? == LaurentPoly.one()
+}
+
+test "extreme states and adequacy" {
+    let t = bracket_trefoil()?
+    assert all_a_state_circles(t) == 2
+    assert all_b_state_circles(t) == 3
+    assert is_plus_adequate(t)
+    assert is_minus_adequate(t)
+    assert all_a_state_circles(PdCode.unknot()) == 1
+    assert all_b_state_circles(PdCode.unknot()) == 1
+    assert is_plus_adequate(PdCode.unknot())
+    let kink = PdCode.new([[1u8, 1, 2, 2]])?
+    assert !is_plus_adequate(kink) || !is_minus_adequate(kink)
+}

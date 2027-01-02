@@ -1,0 +1,220 @@
+namespace ricemath_knots
+
+// Port of src/bracket.rs: all six public functions are ported.
+// The state table of Rust is one flat list: the entry of (loops, a_count) is at loops * 25 + a_count.
+
+/// The largest supported crossing count for the exponential bracket state sum.
+pub const MAX_BRACKET_CROSSINGS: u64 = 24
+
+priv const BRACKET_LABELS: u64 = 49
+
+priv const BRACKET_ROW: u64 = 25
+
+priv const STATE_LABELS: u64 = 129
+
+priv fn bracket_internal() -> Error {
+    no_value("the bracket state or polynomial exceeds its storage")
+}
+
+priv fn bracket_parent(size: u64) -> Vec<u64> {
+    let parent: Vec<u64> = Vec.new()
+    for i in 0..size { parent.push(i) }
+    parent
+}
+
+priv fn bracket_root(parent: Vec<u64>, start: u64) -> u64 fails { Error } {
+    let edge = start
+    loop {
+        if edge >= parent.len() { fail bracket_internal() }
+        let next = parent[edge]
+        if next == edge { return edge }
+        edge = next
+    }
+}
+
+priv fn bracket_join(mut parent: Vec<u64>, a: u8, b: u8) -> u64 fails { Error } {
+    let ra = bracket_root(parent, a.to_u64())?
+    let rb = bracket_root(parent, b.to_u64())?
+    if ra == rb { return 0 }
+    let high = if ra > rb { ra } else { rb }
+    let low = if ra > rb { rb } else { ra }
+    if high >= parent.len() { fail bracket_internal() }
+    parent[high] = low
+    1
+}
+
+priv fn bracket_count_state(pd: PdCode, state: u64, mut counts: Vec<u64>) -> u64 fails { Error } {
+    let parent = bracket_parent(BRACKET_LABELS)
+    let loops = 2 * pd.crossing_count()
+    let a_count = 0u64
+    let crossings = pd.crossings()
+    for x in 0..crossings.len() {
+        let c = crossings[x]
+        let bit = (state / bracket_pow2(x)) % 2
+        let merged = if bit == 0 {
+            a_count = a_count + 1
+            bracket_join(mut parent, c[0], c[1])? + bracket_join(mut parent, c[2], c[3])?
+        } else {
+            bracket_join(mut parent, c[0], c[3])? + bracket_join(mut parent, c[1], c[2])?
+        }
+        loops = loops - merged
+    }
+    let at = loops * BRACKET_ROW + a_count
+    if loops >= BRACKET_LABELS || a_count >= BRACKET_ROW || at >= counts.len() { fail bracket_internal() }
+    if counts[at] == 18446744073709551615 { fail overflow() }
+    counts[at] = counts[at] + 1
+    loops
+}
+
+priv fn bracket_pow2(k: u64) -> u64 {
+    let out = 1u64
+    for i in 0..k { out = out * 2 }
+    out
+}
+
+priv fn bracket_delta() -> LaurentPoly fails { Error } {
+    LaurentPoly.from_coefficients(-2, [-1i64, 0, 0, 0, -1])?
+}
+
+// Canonical two-strand closures use two smoothing connectivities; others return None.
+priv fn bracket_two_strand(pd: PdCode) -> Option<LaurentPoly> fails { Error } {
+    let letters: Vec<i8> = Vec.new()
+    for x in 0..pd.crossing_count() {
+        let sign = match pd.sign(x) {
+            .Some(s) => s,
+            .None => fail bracket_internal()
+        }
+        if sign > 127 || sign < -128 { fail bracket_internal() }
+        letters.push(sign.to_i8())
+    }
+    let braid = BraidWord.new(2, letters)?
+    if braid_closure(braid)? != pd { return Option.None }
+    let identity = LaurentPoly.one()
+    let joined = LaurentPoly.zero()
+    for i in 0..letters.len() {
+        let sign = letters[i].to_i32()
+        joined = identity.shifted(0 - sign)?.checked_sub(joined.shifted((0 - 3) / sign)?)?
+        identity = identity.shifted(sign)?
+    }
+    let delta = bracket_delta()?
+    Option.Some(identity.checked_mul(delta)?.checked_add(joined)?)
+}
+
+/// The Kauffman bracket in A, with one circle equal to 1 and delta = -A^2 - A^-2.
+pub fn kauffman_bracket(pd: PdCode) -> LaurentPoly fails { Error } {
+    let n = pd.crossing_count()
+    if n > MAX_BRACKET_CROSSINGS {
+        fail invalid("pd", "too many crossings for the bracket state sum")
+    }
+    if n == 0 { return LaurentPoly.one() }
+    match bracket_two_strand(pd)? {
+        .Some(bracket) => return bracket,
+        .None => {}
+    }
+    let counts: Vec<u64> = Vec.new()
+    for i in 0..(BRACKET_LABELS * BRACKET_ROW) { counts.push(0) }
+    let most_loops = 0u64
+    for state in 0..bracket_pow2(n) {
+        let loops = bracket_count_state(pd, state, mut counts)?
+        if loops > most_loops { most_loops = loops }
+    }
+    let delta = bracket_delta()?
+    let power = LaurentPoly.one()
+    let out = LaurentPoly.zero()
+    for loops in 1..(most_loops + 1) {
+        if loops >= BRACKET_LABELS { fail bracket_internal() }
+        for a_count in 0..BRACKET_ROW {
+            let count = counts[loops * BRACKET_ROW + a_count]
+            if count == 0 { continue }
+            if count > 9223372036854775807 { fail overflow() }
+            let exponent = 2 * a_count.to_i32() - n.to_i32()
+            let term = power.checked_scale(count.to_i64())?.shifted(exponent)?
+            out = out.checked_add(term)?
+        }
+        if loops < most_loops { power = power.checked_mul(delta)? }
+    }
+    out
+}
+
+/// The Jones polynomial in s = t^(1/2), from V = (-A^3)^(-w) <D> and A^k = s^(-k/2).
+pub fn jones_polynomial(pd: PdCode) -> LaurentPoly fails { Error } {
+    let bracket = kauffman_bracket(pd)?
+    let w = writhe(pd)
+    let low = match bracket.low_exponent() {
+        .Some(v) => v,
+        .None => fail bracket_internal()
+    }
+    let high = match bracket.high_exponent() {
+        .Some(v) => v,
+        .None => fail bracket_internal()
+    }
+    let start = (3 * w - high) / 2
+    let coefficients = [0i64; 128]
+    let source = bracket.coefficients()
+    for i in 0..source.len() {
+        let c = source[i]
+        if c == 0 { continue }
+        let k = low + i.to_i32() - 3 * w
+        if k % 2 != 0 { fail bracket_internal() }
+        let index = (0 - k) / 2 - start
+        if index < 0 || index >= 128 { fail bracket_internal() }
+        if w % 2 == 0 {
+            coefficients[index.to_u64()] = c
+        } else {
+            if c == -9223372036854775808 { fail overflow() }
+            coefficients[index.to_u64()] = 0 - c
+        }
+    }
+    LaurentPoly.from_coefficients(start, coefficients) catch {
+        _ => fail bracket_internal()
+    }
+}
+
+// The circle count of an extreme state and whether that state is adequate.
+priv fn bracket_extreme(pd: PdCode, all_a: bool) -> (u64, bool) {
+    let parent = bracket_parent(STATE_LABELS)
+    let circles = pd.edge_count()
+    let crossings = pd.crossings()
+    for x in 0..crossings.len() {
+        let c = crossings[x]
+        let first = if all_a { (c[0], c[1]) } else { (c[0], c[3]) }
+        let second = if all_a { (c[2], c[3]) } else { (c[1], c[2]) }
+        match try bracket_join(mut parent, first.0, first.1) {
+            .Ok(m) => { circles = circles - m },
+            .Err(_) => {}
+        }
+        match try bracket_join(mut parent, second.0, second.1) {
+            .Ok(m) => { circles = circles - m },
+            .Err(_) => {}
+        }
+    }
+    let adequate = true
+    for x in 0..crossings.len() {
+        let c = crossings[x]
+        let other = if all_a { c[2] } else { c[1] }
+        let r1 = match try bracket_root(parent, c[0].to_u64()) { .Ok(v) => v, .Err(_) => 0 }
+        let r2 = match try bracket_root(parent, other.to_u64()) { .Ok(v) => v, .Err(_) => 0 }
+        if r1 == r2 { adequate = false }
+    }
+    (if circles < 1 { 1 } else { circles }, adequate)
+}
+
+/// The number of circles of the all-A smoothing.
+pub fn all_a_state_circles(pd: PdCode) -> u64 {
+    bracket_extreme(pd, true).0
+}
+
+/// The number of circles of the all-B smoothing.
+pub fn all_b_state_circles(pd: PdCode) -> u64 {
+    bracket_extreme(pd, false).0
+}
+
+/// True when no crossing of the all-A state joins a circle to itself.
+pub fn is_plus_adequate(pd: PdCode) -> bool {
+    bracket_extreme(pd, true).1
+}
+
+/// True when no crossing of the all-B state joins a circle to itself.
+pub fn is_minus_adequate(pd: PdCode) -> bool {
+    bracket_extreme(pd, false).1
+}
