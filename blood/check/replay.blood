@@ -127,6 +127,7 @@ pub fn calculate(function: str, inputs: Vec<str>) -> str {
         }
         return pd_result(try ricemath_knots.PdCode.from_oriented(roles))
     }
+    if is_dehornoy(function) { return calculate_dehornoy(function, inputs) }
     if function.starts_with("BraidWord.") || function == "braid_closure" || function == "exponent_sum" {
         return calculate_braid(function, inputs)
     }
@@ -228,6 +229,9 @@ priv fn input_count(function: str) -> u64 {
     if function == "LaurentPoly.coefficient" { return 3 }
     if function.starts_with("LaurentPoly.") { return 2 }
     if function.starts_with("BraidWord.") || function == "braid_closure" || function == "exponent_sum" { return 2 }
+    if function == "braids_equal" || function == "sigma_compare" { return 4 }
+    if function == "handle_reduce" || function == "is_trivial_braid" { return 2 }
+    if function == "burau_matrix" { return 3 }
     if function == "linking_number" { return 3 }
     if function == "PdCode.component_of" || function == "PdCode.next_edge" { return 2 }
     if function == "PdCode.roles" || function == "PdCode.sign" { return 2 }
