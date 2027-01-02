@@ -111,3 +111,18 @@ test "signed range sums and powers" {
     assert big == 7
     assert signed_mul(signed_from_i64(-9223372036854775808), signed_from_i64(-9223372036854775808))? == Signed { mag: Wide { hi: 4611686018427387904 } }
 }
+
+test "wide residues modulo the Mersenne prime agree with division" {
+    // The fold of alex_reduce and the long division give the same remainder at the largest values.
+    let p = Wide { lo: 2305843009213693951 }
+    let top = wide_sub(p, Wide { lo: 1 })?
+    let square = wide_mul(top, top)?
+    let (q, r) = wide_div_rem(square, p)?
+    assert alex_reduce(square)? == r
+    assert r == Wide { lo: 1 }
+    assert wide_mul(q, p)? == wide_sub(square, r)?
+    let (q2, r2) = wide_div_rem(wide_max(), p)?
+    assert alex_reduce(wide_max())? == r2
+    assert wide_add(wide_mul(q2, p)?, r2)? == wide_max()
+    assert alex_reduce(Wide { lo: 2305843009213693952 })? == Wide { lo: 1 }
+}

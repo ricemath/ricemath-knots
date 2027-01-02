@@ -1,0 +1,113 @@
+namespace ricemath_knots
+
+priv fn alex_trefoil() -> PdCode fails { Error } {
+    PdCode.new([[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]])?
+}
+
+priv fn alex_figure_eight() -> PdCode fails { Error } {
+    braid_closure(BraidWord.new(3, [1i8, -2, 1, -2])?)?
+}
+
+priv fn alex_signed(values: [i64]) -> Vec<Signed> {
+    let out: Vec<Signed> = Vec.new()
+    for i in 0..values.len() { out.push(signed_from_i64(values[i])) }
+    out
+}
+
+priv fn alex_matrix(entries: [(u64, u64, u64)]) -> Vec<Wide> {
+    let m: Vec<Wide> = Vec.new()
+    for i in 0..(MINOR * MINOR) { m.push(Wide {}) }
+    for i in 0..entries.len() { m[entries[i].0 * MINOR + entries[i].1] = Wide { lo: entries[i].2 } }
+    m
+}
+
+test "alexander polynomial of the unknot and the trefoil" {
+    assert alexander_polynomial(PdCode.unknot())? == LaurentPoly.one()
+    assert alexander_polynomial(alex_trefoil()?)? == LaurentPoly.from_coefficients(-1, [1i64, -1, 1])?
+    assert alexander_polynomial(alex_figure_eight()?)? == LaurentPoly.from_coefficients(-1, [-1i64, 3, -1])?
+    let five = braid_closure(BraidWord.new(2, [1i8; 5])?)?
+    assert alexander_polynomial(five)? == LaurentPoly.from_coefficients(-2, [1i64, -1, 1, -1, 1])?
+    let kink = PdCode.new([[1, 1, 2, 2]])?
+    assert alexander_polynomial(kink)? == LaurentPoly.one()
+}
+
+test "alexander polynomial refuses a link and more than 20 crossings" {
+    let hopf = PdCode.new([[3, 2, 4, 1], [2, 3, 1, 4]])?
+    match try alexander_polynomial(hopf) {
+        .Err(Error.InvalidInput { name, reason }) => {
+            assert name == "pd" && reason == "the diagram must be a knot"
+        },
+        _ => assert false
+    }
+    let big = braid_closure(BraidWord.new(2, [1i8; 21])?)?
+    match try alexander_polynomial(big) {
+        .Err(Error.InvalidInput { name, reason }) => {
+            assert name == "pd" && reason == "too many crossings for the Alexander polynomial"
+        },
+        _ => assert false
+    }
+    match try knot_determinant(big) {
+        .Err(Error.InvalidInput { name, .. }) => assert name == "pd",
+        _ => assert false
+    }
+    let limit = braid_closure(BraidWord.new(2, [1i8; 19])?)?
+    assert knot_determinant(limit)? == 19
+}
+
+test "conway polynomial determinant and arf invariant" {
+    assert conway_polynomial(PdCode.unknot())? == LaurentPoly.one()
+    assert conway_polynomial(alex_trefoil()?)? == LaurentPoly.from_coefficients(0, [1i64, 0, 1])?
+    assert conway_polynomial(alex_figure_eight()?)? == LaurentPoly.from_coefficients(0, [1i64, 0, -1])?
+    assert knot_determinant(PdCode.unknot())? == 1
+    assert knot_determinant(alex_trefoil()?)? == 3
+    assert knot_determinant(alex_figure_eight()?)? == 5
+    assert arf_invariant(PdCode.unknot())? == 0
+    assert arf_invariant(alex_trefoil()?)? == 1
+    assert arf_invariant(alex_figure_eight()?)? == 1
+    let hopf = PdCode.new([[3, 2, 4, 1], [2, 3, 1, 4]])?
+    match try arf_invariant(hopf) {
+        .Err(Error.InvalidInput { name, .. }) => assert name == "pd",
+        _ => assert false
+    }
+}
+
+test "identity minor preserves pivots" {
+    let m: Vec<Wide> = Vec.new()
+    for i in 0..(MINOR * MINOR) { m.push(Wide {}) }
+    for i in 0..MINOR { m[i * MINOR + i] = Wide { lo: 1 } }
+    assert alex_determinant(m, MINOR)? == Wide { lo: 1 }
+}
+
+test "swapped minor changes sign" {
+    let m = alex_matrix([(0, 1, 2), (1, 0, 3)])
+    assert alex_lift(alex_determinant(m, 2)?)? == signed_from_i64(-6)
+    assert alex_lift(wide_sub(alex_p(), Wide { lo: 5 })?)? == signed_from_i64(-5)
+    assert alex_lift(Wide { lo: 5 })? == signed_from_i64(5)
+    assert alex_determinant(alex_matrix([(0, 0, 1)]), 2)? == Wide {}
+}
+
+test "lift boundary is half the modulus" {
+    let half = Wide { lo: 1152921504606846975 }
+    assert alex_lift(half)? == Signed { mag: half }
+    assert alex_lift(wide_add(half, Wide { lo: 1 })?)? == Signed { neg: true, mag: half }
+    assert alex_lift(alex_p())? == Signed {}
+}
+
+test "residue helpers accept unreduced operands" {
+    // 1 - 4 = -3 and 2 * 2^-1 = 1 modulo P, also when an operand is at or above P.
+    let p = alex_p()
+    let three_p_four = wide_add(wide_mul(Wide { lo: 3 }, p)?, Wide { lo: 4 })?
+    assert alex_sub(Wide { lo: 1 }, three_p_four)? == wide_sub(p, Wide { lo: 3 })?
+    let big = wide_add(wide_shl(p, 20), Wide { lo: 2 })?
+    assert alex_mul(alex_inverse(big)?, Wide { lo: 2 })? == Wide { lo: 1 }
+    assert alex_mul(wide_sub(p, Wide { lo: 1 })?, wide_sub(p, Wide { lo: 1 })?)? == Wide { lo: 1 }
+}
+
+test "normalization discards monomial factors" {
+    let expected = LaurentPoly.from_coefficients(-1, [1i64, -1, 1])?
+    assert alex_normalize(alex_signed([0i64, 0, -1, 1, -1, 0]))? == expected
+    assert alex_normalize(alex_signed([0i64, 0, 1]))? == LaurentPoly.one()
+    match try alex_normalize(alex_signed([1i64, 1, 1])) { .Err(_) => assert true, _ => assert false }
+    match try alex_normalize(alex_signed([2i64, -1])) { .Err(_) => assert true, _ => assert false }
+    match try alex_normalize(alex_signed([0i64, 0])) { .Err(_) => assert true, _ => assert false }
+}
