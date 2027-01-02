@@ -1,0 +1,1 @@
+- Complete native Blood port of bracket with native tests and exact Rust table replay, covering bracket, Jones polynomial, extreme-state circle counts and adequacy.

@@ -1,0 +1,12 @@
+namespace check
+
+test "bracket lines compare polynomials counts and errors" {
+    assert compare_line("kauffman_bracket\tx\t-\tOk\t1,0,1") == ""
+    assert compare_line("kauffman_bracket\tx\t-\tOk\t1,0,2") != ""
+    assert compare_line("jones_polynomial\tx\t-\tOk\t1,0,1") == ""
+    assert compare_line("all_a_state_circles\tx\t-\t1") == ""
+    assert compare_line("all_b_state_circles\tx\t-\t2") != ""
+    assert compare_line("is_plus_adequate\tx\t-\t1") == ""
+    assert compare_line("is_minus_adequate\tx\t-\t1") == ""
+    assert compare_line("kauffman_bracket2\tx\t-\tOk") == "unknown function kauffman_bracket2"
+}
