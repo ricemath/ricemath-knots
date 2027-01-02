@@ -90,6 +90,11 @@ priv fn alex_determinant(mut m: Vec<Wide>, size: u64) -> Wide fails { Error } {
         let r = k + 1
         while r < size {
             let factor = alex_mul(alex_get(m, r * MINOR + k)?, scale)?
+            // A zero factor leaves the row unchanged modulo P, so the row update is skipped.
+            if factor == (Wide {}) {
+                r = r + 1
+                continue
+            }
             let j = k
             while j < size {
                 let top = alex_get(m, k * MINOR + j)?
