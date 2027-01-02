@@ -14,6 +14,8 @@ mod alexander;
 mod bracket;
 #[path = "blood_table/braids.rs"]
 mod braids;
+#[path = "blood_table/colorings.rs"]
+mod colorings;
 #[path = "blood_table/dehornoy.rs"]
 mod dehornoy;
 #[path = "blood_table/diagram.rs"]
@@ -377,6 +379,7 @@ fn table() -> Result<String, Error> {
     dehornoy::cases(&mut out);
     bracket::cases(&mut out)?;
     alexander::cases(&mut out)?;
+    colorings::cases(&mut out)?;
     Ok(out)
 }
 

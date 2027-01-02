@@ -1,0 +1,379 @@
+namespace ricemath_knots
+
+// Port of src/colorings.rs: all four public functions are ported.
+// The count of Rust is a u128; here it is a Count128 (two 64-bit words, from the private Wide
+// type). The colouring matrix is a flat list with 128 columns (MAX_EDGES) and 64 rows.
+
+priv const COLOR_EDGES: u64 = 128
+
+priv const NO_ARC: u64 = 255
+
+priv const PRIME_LIMIT: u64 = 65536
+
+/// An exact 128-bit unsigned count: the high and the low 64-bit word.
+@derive(Copy, Eq, Show)
+pub struct Count128 { hi: u64 = 0, lo: u64 = 0 }
+
+/// The decimal text of a count, as Rust prints a u128.
+pub fn Count128.text(c: Count128) -> str fails { Error } {
+    let value = Wide { hi: c.hi, lo: c.lo }
+    if value == (Wide {}) { return "0" }
+    let out = ""
+    while value != (Wide {}) {
+        let qr = wide_div_rem(value, Wide { lo: 10 })?
+        out = "${qr.1.lo}$out"
+        value = qr.0
+    }
+    out
+}
+
+priv fn count_of(w: Wide) -> Count128 { Count128 { hi: w.hi, lo: w.lo } }
+
+priv fn prime_below_limit(p: u64) -> bool {
+    if p < 2 || p >= PRIME_LIMIT { return false }
+    if p == 2 { return true }
+    if p % 2 == 0 { return false }
+    let divisor = 3u64
+    while divisor * divisor <= p {
+        if p % divisor == 0 { return false }
+        divisor = divisor + 2
+    }
+    true
+}
+
+priv fn mod_pow(base: u64, exp: u64, modulus: u64) -> u64 {
+    let acc = 1u64
+    let b = base
+    let e = exp
+    while e > 0 {
+        if e & 1 == 1 { acc = (acc * b) % modulus }
+        e = e >> 1
+        if e > 0 { b = (b * b) % modulus }
+    }
+    acc
+}
+
+// Rust checked_pow on u128: the same order of multiplications and checks.
+priv fn checked_pow(base: u64, exp: u64) -> Wide fails { Error } {
+    let acc = Wide { lo: 1 }
+    let factor = Wide { lo: base }
+    let e = exp
+    while e > 0 {
+        if e & 1 == 1 { acc = wide_mul(acc, factor)? }
+        e = e >> 1
+        if e == 0 { break }
+        factor = wide_mul(factor, factor)?
+    }
+    acc
+}
+
+priv fn owner_at(owner: Vec<u64>, at: u64) -> u64 {
+    if at < owner.len() { owner[at] } else { NO_ARC }
+}
+
+priv fn mark_opens(pd: PdCode, mut opens: Vec<bool>) {
+    for index in 0..pd.crossing_count() {
+        match pd.roles(index) {
+            .Some(roles) => {
+                let at = roles.under_out.to_u64()
+                if at < opens.len() { opens[at] = true }
+            },
+            .None => {}
+        }
+    }
+}
+
+priv fn paint(pd: PdCode, opens: Vec<bool>, mut owner: Vec<u64>, start: u8, id: u64) {
+    let edge = start
+    for i in 0..COLOR_EDGES {
+        let at = edge.to_u64()
+        if at < owner.len() && owner[at] != NO_ARC { return }
+        if at < owner.len() { owner[at] = id }
+        let next = match pd.next_edge(edge) {
+            .Some(e) => e,
+            .None => { return }
+        }
+        if next.to_u64() < opens.len() && opens[next.to_u64()] { return }
+        edge = next
+    }
+}
+
+priv fn paint_free(pd: PdCode, mut owner: Vec<u64>, start_count: u64) -> u64 {
+    let count = start_count
+    for start in 1..(pd.edge_count() + 1) {
+        if start < owner.len() && owner[start] != NO_ARC { continue }
+        let id = count
+        let edge = start.to_u8()
+        let first = edge
+        for i in 0..COLOR_EDGES {
+            if edge.to_u64() < owner.len() { owner[edge.to_u64()] = id }
+            let next = match pd.next_edge(edge) {
+                .Some(e) => e,
+                .None => { break }
+            }
+            if next == first { break }
+            edge = next
+        }
+        count = count + 1
+    }
+    count
+}
+
+// The owner list (arc of each edge label) and the number of arcs (columns).
+priv fn arc_columns(pd: PdCode) -> (Vec<u64>, u64) {
+    let owner: Vec<u64> = Vec.new()
+    let opens: Vec<bool> = Vec.new()
+    for i in 0..(COLOR_EDGES + 1) {
+        owner.push(NO_ARC)
+        opens.push(false)
+    }
+    mark_opens(pd, mut opens)
+    let count = 0u64
+    for index in 0..pd.crossing_count() {
+        match pd.roles(index) {
+            .Some(roles) => {
+                paint(pd, opens, mut owner, roles.under_out, count)
+                count = count + 1
+            },
+            .None => {}
+        }
+    }
+    let width = paint_free(pd, mut owner, count)
+    (owner, width)
+}
+
+priv fn cell(matrix: Vec<u64>, row: u64, column: u64) -> u64 {
+    let at = row * COLOR_EDGES + column
+    if at < matrix.len() { matrix[at] } else { 0 }
+}
+
+priv fn add_coeff(mut matrix: Vec<u64>, owner: Vec<u64>, index: u64, edge: u8, add: u64, p: u64) {
+    let arc = owner_at(owner, edge.to_u64())
+    if arc == NO_ARC { return }
+    let at = index * COLOR_EDGES + arc
+    if at < matrix.len() { matrix[at] = (matrix[at] + add) % p }
+}
+
+priv fn write_rows(pd: PdCode, owner: Vec<u64>, mut matrix: Vec<u64>, p: u64) {
+    let minus = p - 1
+    for index in 0..pd.crossing_count() {
+        match pd.roles(index) {
+            .Some(roles) => {
+                add_coeff(mut matrix, owner, index, roles.over_in, 2, p)
+                add_coeff(mut matrix, owner, index, roles.under_in, minus, p)
+                add_coeff(mut matrix, owner, index, roles.under_out, minus, p)
+            },
+            .None => {}
+        }
+    }
+}
+
+priv fn swap_rows(mut matrix: Vec<u64>, a: u64, b: u64) {
+    if a == b { return }
+    for c in 0..COLOR_EDGES {
+        let held = matrix[a * COLOR_EDGES + c]
+        matrix[a * COLOR_EDGES + c] = matrix[b * COLOR_EDGES + c]
+        matrix[b * COLOR_EDGES + c] = held
+    }
+}
+
+priv fn scale_row(mut matrix: Vec<u64>, index: u64, width: u64, column: u64, p: u64) {
+    let pivot = cell(matrix, index, column)
+    if pivot == 0 { return }
+    let inverse = mod_pow(pivot, p - 2, p)
+    for c in 0..width {
+        let at = index * COLOR_EDGES + c
+        matrix[at] = (matrix[at] * inverse) % p
+    }
+}
+
+priv fn clear_column(mut matrix: Vec<u64>, pivot_at: u64, height: u64, width: u64, column: u64, p: u64) {
+    for index in 0..height {
+        if index == pivot_at { continue }
+        let factor = cell(matrix, index, column)
+        if factor == 0 { continue }
+        for c in 0..width {
+            let product = (factor * cell(matrix, pivot_at, c)) % p
+            let at = index * COLOR_EDGES + c
+            matrix[at] = (matrix[at] + p - product) % p
+        }
+    }
+}
+
+priv fn matrix_rank(mut matrix: Vec<u64>, height: u64, width: u64, p: u64) -> u64 {
+    let found = 0u64
+    for column in 0..width {
+        let pivot_at = height
+        let row = found
+        while row < height {
+            if cell(matrix, row, column) != 0 {
+                pivot_at = row
+                break
+            }
+            row = row + 1
+        }
+        if pivot_at == height { continue }
+        swap_rows(mut matrix, found, pivot_at)
+        scale_row(mut matrix, found, width, column, p)
+        clear_column(mut matrix, found, height, width, column, p)
+        found = found + 1
+    }
+    found
+}
+
+priv fn empty_matrix() -> Vec<u64> {
+    let matrix: Vec<u64> = Vec.new()
+    for i in 0..(MAX_CROSSINGS * COLOR_EDGES) { matrix.push(0) }
+    matrix
+}
+
+priv fn nullity(pd: PdCode, p: u64) -> u64 {
+    let height = pd.crossing_count()
+    if height == 0 { return 1 }
+    let arcs = arc_columns(pd)
+    let owner = arcs.0
+    let width = arcs.1
+    let matrix = empty_matrix()
+    write_rows(pd, owner, mut matrix, p)
+    let found = matrix_rank(mut matrix, height, width, p)
+    if width > found { width - found } else { 0 }
+}
+
+/// The number of Fox `p`-colourings of `pd`; `p` must be a prime below 2^16.
+pub fn fox_coloring_count(pd: PdCode, p: u32) -> Count128 fails { Error } {
+    if !prime_below_limit(p.to_u64()) {
+        fail invalid("p", "must be a prime below 2^16")
+    }
+    count_of(checked_pow(p.to_u64(), nullity(pd, p.to_u64()))?)
+}
+
+/// Whether a Fox 3-colouring of `pd` uses more than one colour.
+pub fn is_tricolorable(pd: PdCode) -> bool {
+    nullity(pd, 3) >= 2
+}
+
+priv fn valuation(value: u64, prime: u64) -> u64 {
+    let v = value
+    let exponent = 0u64
+    while v != 0 && v % prime == 0 {
+        v = v / prime
+        exponent = exponent + 1
+    }
+    exponent
+}
+
+priv fn unit_inverse(value: u64, q: u64) -> u64 {
+    let a = value.to_i64()
+    let b = q.to_i64()
+    let x = 1i64
+    let y = 0i64
+    while b != 0 {
+        let quotient = a / b
+        let rest = a % b
+        a = b
+        b = rest
+        let next = x - quotient * y
+        x = y
+        y = next
+    }
+    (((x % q.to_i64()) + q.to_i64()) % q.to_i64()).to_u64()
+}
+
+// Minimum valuation pivot, then elimination; see the comment of src/colorings.rs.
+priv fn kernel_exponent(pd: PdCode, prime: u64, q: u64, exponent: u64) -> u64 {
+    let height = pd.crossing_count()
+    if height == 0 { return exponent }
+    let arcs = arc_columns(pd)
+    let owner = arcs.0
+    let width = arcs.1
+    let matrix = empty_matrix()
+    write_rows(pd, owner, mut matrix, q)
+    let rank = 0u64
+    let total = 0u64
+    let limit = if height < width { height } else { width }
+    while rank < limit {
+        let found = false
+        let best_row = 0u64
+        let best_col = 0u64
+        let best_val = 0u64
+        for r in rank..height {
+            for c in rank..width {
+                let entry = cell(matrix, r, c)
+                if entry != 0 {
+                    let v = valuation(entry, prime)
+                    if !found || v < best_val {
+                        found = true
+                        best_row = r
+                        best_col = c
+                        best_val = v
+                    }
+                }
+            }
+        }
+        if !found { break }
+        swap_rows(mut matrix, rank, best_row)
+        if best_col != rank {
+            for r in 0..MAX_CROSSINGS {
+                let held = matrix[r * COLOR_EDGES + rank]
+                matrix[r * COLOR_EDGES + rank] = matrix[r * COLOR_EDGES + best_col]
+                matrix[r * COLOR_EDGES + best_col] = held
+            }
+        }
+        let v = valuation(cell(matrix, rank, rank), prime)
+        let divisor = 1u64
+        for i in 0..v { divisor = divisor * prime }
+        let inverse = unit_inverse(cell(matrix, rank, rank) / divisor, q)
+        for c in rank..width {
+            let at = rank * COLOR_EDGES + c
+            matrix[at] = (matrix[at] * inverse) % q
+        }
+        for r in (rank + 1)..height {
+            let factor = cell(matrix, r, rank) / divisor
+            for c in rank..width {
+                let at = r * COLOR_EDGES + c
+                matrix[at] = (matrix[at] + q - (factor * cell(matrix, rank, c)) % q) % q
+            }
+        }
+        for c in (rank + 1)..width { matrix[rank * COLOR_EDGES + c] = 0 }
+        total = total + v
+        rank = rank + 1
+    }
+    total + exponent * (width - rank)
+}
+
+priv fn coloring_mod(pd: PdCode, n: u64, count: bool) -> Wide fails { Error } {
+    if n < 2 || n >= PRIME_LIMIT { fail invalid("n", "must satisfy 2 <= n < 2^16") }
+    let remaining = n
+    let prime = 2u64
+    let result = if count { Wide { lo: 1 } } else { Wide {} }
+    while remaining > 1 {
+        if prime * prime > remaining { prime = remaining }
+        let power = 1u64
+        let exponent = 0u64
+        while remaining % prime == 0 {
+            remaining = remaining / prime
+            power = power * prime
+            exponent = exponent + 1
+        }
+        if exponent != 0 {
+            let kernel = kernel_exponent(pd, prime, power, exponent)
+            if count {
+                result = wide_mul(result, checked_pow(prime, kernel)?)?
+            } else if kernel > exponent {
+                return Wide { lo: 1 }
+            }
+        }
+        prime = prime + 1
+    }
+    result
+}
+
+/// The number of Fox colourings modulo `n` (any `2 <= n < 2^16`), constant colourings included.
+pub fn fox_coloring_count_mod(pd: PdCode, n: u32) -> Count128 fails { Error } {
+    count_of(coloring_mod(pd, n.to_u64(), true)?)
+}
+
+/// Whether a Fox colouring modulo `n` uses more than one colour.
+pub fn is_fox_colorable(pd: PdCode, n: u32) -> bool fails { Error } {
+    coloring_mod(pd, n.to_u64(), false)? != (Wide {})
+}
