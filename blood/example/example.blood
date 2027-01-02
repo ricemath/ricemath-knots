@@ -1,19 +1,40 @@
 namespace example
 
-use ricemath_knots.*
-
 // The example of blood/README.md: the Alexander polynomial of a trefoil, and one error.
-pub fn main() fails { std.sys.IoError, Error } {
+priv fn say(line: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(std.bytes.of_str("$line\n"))?
+}
+
+priv fn list_text(values: [i64]) -> str {
+    let text = ""
+    for i in 0..values.len() {
+        if i > 0 { text.push(", ") }
+        text.push("${values[i]}")
+    }
+    "[$text]"
+}
+
+pub fn main() fails { std.sys.IoError } {
     provide { std.sys.Host } {
-        let trefoil = PdCode.new([[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]])?
-        let alexander = alexander_polynomial(trefoil)?
-        let coefficients = alexander.coefficients()
-        std.sys.Stdio.println("lowest power ${alexander.low_exponent().unwrap()}, coefficients ${coefficients}")
-        std.sys.Stdio.println("determinant ${knot_determinant(trefoil)?}")
-        std.sys.Stdio.println("writhe ${writhe(trefoil)}")
-        match PdCode.new([[1, 2, 3, 9]]) {
-            ok(_) => std.sys.Stdio.println("no error"),
-            err(e) => std.sys.Stdio.println("error: ${e.message()}")
+        match try ricemath_knots.PdCode.new([[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]]) {
+            .Ok(trefoil) => {
+                match try ricemath_knots.alexander_polynomial(trefoil) {
+                    .Ok(alexander) => {
+                        let low = alexander.low_exponent() ?? 0
+                        say("lowest power $low, coefficients ${list_text(alexander.coefficients())}")?
+                    },
+                    .Err(e) => say("error: ${e.message()}")?
+                }
+                match try ricemath_knots.knot_determinant(trefoil) {
+                    .Ok(d) => say("determinant $d")?,
+                    .Err(e) => say("error: ${e.message()}")?
+                }
+            },
+            .Err(e) => say("error: ${e.message()}")?
+        }
+        match try ricemath_knots.PdCode.new([[1, 2, 3, 9]]) {
+            .Ok(_) => say("no error")?,
+            .Err(e) => say("error: ${e.message()}")?
         }
     }
 }
