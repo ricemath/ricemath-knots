@@ -12,6 +12,10 @@ import re
 import sys
 
 ENDINGS = ("_ratio", "_i64", "_u", "_propagate")
+RUST_FN = r"^\s*pub (?:const )?(?:unsafe )?fn ([a-z][a-z0-9_]*)"
+BLOOD_FN = r"^pub fn (?:[A-Za-z0-9_]+\.)?([a-z][a-z0-9_]*)\("
+NOT_LISTED = "has a `Not ported` line but is not on the line `Not in this language:`"
+NOT_LEFT = "a public function of src/ that is not in blood/knots/ and not left out"
 
 
 def rust_names(root: pathlib.Path) -> set[str]:
@@ -19,7 +23,7 @@ def rust_names(root: pathlib.Path) -> set[str]:
     names: set[str] = set()
     for path in sorted((root / "src").rglob("*.rs")):
         text = path.read_text(encoding="utf-8")
-        names |= set(re.findall(r"^\s*pub (?:const )?(?:unsafe )?fn ([a-z][a-z0-9_]*)", text, re.MULTILINE))
+        names |= set(re.findall(RUST_FN, text, re.MULTILINE))
     return names
 
 
@@ -30,7 +34,7 @@ def blood_names(root: pathlib.Path) -> tuple[set[str], set[str]]:
     for path in sorted((root / "blood/knots").glob("*.blood")):
         text = path.read_text(encoding="utf-8")
         if not path.name.endswith("_tests.blood"):
-            have |= set(re.findall(r"^pub fn (?:[A-Za-z0-9_]+\.)?([a-z][a-z0-9_]*)\(", text, re.MULTILINE))
+            have |= set(re.findall(BLOOD_FN, text, re.MULTILINE))
         left |= set(re.findall(r"^// Not ported: ([a-z][a-z0-9_]*):", text, re.MULTILINE))
     return have, left
 
@@ -47,11 +51,10 @@ def check(root: pathlib.Path) -> list[str]:
         if name in have or name in named:
             continue
         if name in left:
-            errs.append(f"{name}: has a `Not ported` line but is not on the line `Not in this language:`")
+            errs.append(f"{name}: {NOT_LISTED}")
         elif not name.endswith(ENDINGS):
-            errs.append(f"{name}: a public function of src/ that is not in blood/knots/ and not left out")
-    for name in sorted(left - named):
-        errs.append(f"{name}: has a `Not ported` line but is not on the line `Not in this language:`")
+            errs.append(f"{name}: {NOT_LEFT}")
+    errs.extend(f"{name}: {NOT_LISTED}" for name in sorted(left - named))
     return errs
 
 
