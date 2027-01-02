@@ -29,7 +29,7 @@ const FIXTURE_INPUTS: &[(&str, &[[u8; 4]])] = &[
     ),
 ];
 
-fn poly_fields(r: Result<LaurentPoly, Error>) -> String {
+fn poly_fields(r: &Result<LaurentPoly, Error>) -> String {
     match r {
         Ok(p) => match p.low_exponent() {
             None => "Ok\t0".to_owned(),
@@ -39,7 +39,7 @@ fn poly_fields(r: Result<LaurentPoly, Error>) -> String {
                 list(p.coefficients().iter())
             ),
         },
-        Err(e) => error_fields(&e),
+        Err(e) => error_fields(e),
     }
 }
 
@@ -50,14 +50,14 @@ fn record(o: &mut String, case: &str, pd: &PdCode) {
         "kauffman_bracket",
         case,
         &input,
-        &poly_fields(kauffman_bracket(pd)),
+        &poly_fields(&kauffman_bracket(pd)),
     );
     line(
         o,
         "jones_polynomial",
         case,
         &input,
-        &poly_fields(jones_polynomial(pd)),
+        &poly_fields(&jones_polynomial(pd)),
     );
     line(
         o,
