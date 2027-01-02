@@ -1,0 +1,109 @@
+namespace ricemath_knots
+
+priv fn col_trefoil() -> PdCode fails { Error } {
+    PdCode.new([[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]])?
+}
+
+priv fn col_figure_eight() -> PdCode fails { Error } {
+    braid_closure(BraidWord.new(3, [1i8, -2, 1, -2])?)?
+}
+
+priv fn col_count(pd: PdCode, p: u32) -> str fails { Error } {
+    fox_coloring_count(pd, p)?.text()?
+}
+
+priv fn col_count_mod(pd: PdCode, n: u32) -> str fails { Error } {
+    fox_coloring_count_mod(pd, n)?.text()?
+}
+
+test "fox coloring count of the unknot, trefoil and figure eight" {
+    assert col_count(PdCode.unknot(), 2)? == "2"
+    assert col_count(PdCode.unknot(), 65521)? == "65521"
+    assert col_count(col_trefoil()?, 3)? == "9"
+    assert col_count(col_trefoil()?, 2)? == "2"
+    assert col_count(col_trefoil()?, 5)? == "5"
+    assert col_count(col_figure_eight()?, 5)? == "25"
+    assert col_count(col_figure_eight()?, 3)? == "3"
+    let kink = PdCode.new([[1, 1, 2, 2]])?
+    assert col_count(kink, 7)? == "7"
+}
+
+test "is tricolorable" {
+    assert !is_tricolorable(PdCode.unknot())
+    assert is_tricolorable(col_trefoil()?)
+    assert !is_tricolorable(col_figure_eight()?)
+    assert !is_tricolorable(PdCode.new([[1, 1, 2, 2]])?)
+}
+
+test "fox coloring count and colorability modulo n" {
+    assert col_count_mod(PdCode.unknot(), 12)? == "12"
+    assert col_count_mod(col_trefoil()?, 4)? == "4"
+    assert col_count_mod(col_trefoil()?, 6)? == "18"
+    assert col_count_mod(col_trefoil()?, 9)? == "27"
+    assert col_count_mod(col_figure_eight()?, 10)? == "50"
+    assert is_fox_colorable(col_trefoil()?, 3)?
+    assert is_fox_colorable(col_trefoil()?, 6)?
+    assert !is_fox_colorable(col_trefoil()?, 4)?
+    assert !is_fox_colorable(PdCode.unknot(), 12)?
+    assert is_fox_colorable(col_figure_eight()?, 5)?
+}
+
+test "colorings refuse a modulus that is out of range" {
+    for p in [0u32, 1, 4, 9, 65536, 65537, 65534] {
+        match try fox_coloring_count(PdCode.unknot(), p) {
+            .Err(Error.InvalidInput { name, reason }) => {
+                assert name == "p" && reason == "must be a prime below 2^16"
+            },
+            _ => assert false
+        }
+    }
+    for n in [0u32, 1, 65536] {
+        match try fox_coloring_count_mod(col_trefoil()?, n) {
+            .Err(Error.InvalidInput { name, reason }) => {
+                assert name == "n" && reason == "must satisfy 2 <= n < 2^16"
+            },
+            _ => assert false
+        }
+        match try is_fox_colorable(col_trefoil()?, n) {
+            .Err(Error.InvalidInput { name, .. }) => assert name == "n",
+            _ => assert false
+        }
+    }
+}
+
+test "colorings private helpers at their edge values" {
+    assert checked_pow(0, 0)? == Wide { lo: 1 }
+    assert checked_pow(2, 127)? == Wide { hi: 9223372036854775808 }
+    match try checked_pow(2, 128) {
+        .Err(Error.NoValue { .. }) => {},
+        _ => assert false
+    }
+    assert mod_pow(3, 0, 7) == 1
+    assert mod_pow(3, 6, 7) == 1
+    assert mod_pow(65536, 1, 7) == 2
+    for composite in [6u64, 10, 14, 22, 26, 65534] {
+        assert !prime_below_limit(composite)
+    }
+    assert prime_below_limit(2) && prime_below_limit(3) && prime_below_limit(65521)
+    assert !prime_below_limit(1) && !prime_below_limit(65537)
+    assert valuation(81, 3) == 4
+    assert valuation(72, 2) == 3
+    assert valuation(0, 3) == 0
+    assert unit_inverse(3, 7) == 5
+    assert unit_inverse(1, 9) == 1
+}
+
+test "a free component is painted once" {
+    let pd = PdCode.new([[1, 1, 2, 2]])?
+    let owner: Vec<u64> = Vec.new()
+    for i in 0..3 { owner.push(NO_ARC) }
+    assert paint_free(pd, mut owner, 2) == 3
+    assert owner[0] == NO_ARC && owner[1] == 2 && owner[2] == 2
+}
+
+test "count text has all digits of a 128-bit value" {
+    assert Count128 {}.text()? == "0"
+    assert Count128 { lo: 18446744073709551615 }.text()? == "18446744073709551615"
+    assert Count128 { hi: 1 }.text()? == "18446744073709551616"
+    assert Count128 { hi: 18446744073709551615, lo: 18446744073709551615 }.text()? == "340282366920938463463374607431768211455"
+}
