@@ -138,7 +138,22 @@ fn record(o: &mut String, case: &str, pd: &PdCode) {
 
 pub(super) fn cases(o: &mut String) -> Result<(), Error> {
     for (case, crossings) in FIXTURE_INPUTS {
-        record(o, case, &PdCode::new(crossings)?);
+        match PdCode::new(crossings) {
+            Ok(pd) => record(o, case, &pd),
+            Err(e) => {
+                // A diagram that PdCode::new refuses: the replay builds it the same way and
+                // compares the error of the construction.
+                let input = code(crossings);
+                for function in [
+                    "alexander_polynomial",
+                    "conway_polynomial",
+                    "knot_determinant",
+                    "arf_invariant",
+                ] {
+                    line(o, function, case, &input, &error_fields(&e));
+                }
+            }
+        }
     }
     // Edge values: a link (hopf), 21 crossings (over the limit), the limit of 20 crossings, the
     // unknot, and a knot with 19 crossings.
