@@ -19,6 +19,14 @@ if [ -f "$pkg" ]; then
   if code "$pkg" | grep -Eq '\b(deps|test_deps)\b'; then bad "$pkg" "has deps or test_deps"; fi
 fi
 
+bpkg="$root/bench/package.blood"
+if [ ! -f "$bpkg" ]; then bad "$bpkg" "missing"; fi
+if [ -f "$bpkg" ]; then
+  code "$bpkg" | grep -Eq 'caps: \[\]' || bad "$bpkg" "lacks caps: []"
+  code "$bpkg" | grep -Fq 'Dep { name: "ricemath_knots" }' || bad "$bpkg" "lacks the ricemath_knots dependency"
+  if code "$bpkg" | grep -Eq '\b(version|test_deps)\b'; then bad "$bpkg" "has a version or test_deps"; fi
+fi
+
 ws="$root/workspace.blood"
 if [ ! -f "$ws" ] || ! code "$ws" | grep -Fq 'toolchain: "0.0.25"'; then
   bad "$ws" "lacks toolchain: \"0.0.25\""

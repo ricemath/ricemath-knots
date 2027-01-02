@@ -7,7 +7,7 @@ step "Blood: native checks, tests, lint and replay of the Rust table (blood/)"
 require_tool blood
 
 bash tools/check_blood.sh blood Cargo.toml
-for ignored in blood/.blood/x blood/knots/.blood/x blood/check/.blood/x; do
+for ignored in blood/.blood/x blood/knots/.blood/x blood/check/.blood/x blood/bench/.blood/x; do
   git check-ignore -q "$ignored" || { echo "Blood: $ignored is not ignored" >&2; exit 1; }
 done
 
@@ -18,6 +18,8 @@ tar -C blood --exclude=.blood -cf - . | tar -C target/blood/work -xf -
 blood_run() { (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood "$@"); }
 
 blood_run check
+# The benchmarks of blood/bench/ are compiled here only: none runs and no time is compared.
+blood_run check bench
 blood_run lint
 
 wanted=$(grep -rhE '^[[:space:]]*test "' blood --include='*.blood' | wc -l)
