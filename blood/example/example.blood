@@ -1,0 +1,19 @@
+namespace example
+
+use ricemath_knots.*
+
+// The example of blood/README.md: the Alexander polynomial of a trefoil, and one error.
+pub fn main() fails { std.sys.IoError, Error } {
+    provide { std.sys.Host } {
+        let trefoil = PdCode.new([[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]])?
+        let alexander = alexander_polynomial(trefoil)?
+        let coefficients = alexander.coefficients()
+        std.sys.Stdio.println("lowest power ${alexander.low_exponent().unwrap()}, coefficients ${coefficients}")
+        std.sys.Stdio.println("determinant ${knot_determinant(trefoil)?}")
+        std.sys.Stdio.println("writhe ${writhe(trefoil)}")
+        match PdCode.new([[1, 2, 3, 9]]) {
+            ok(_) => std.sys.Stdio.println("no error"),
+            err(e) => std.sys.Stdio.println("error: ${e.message()}")
+        }
+    }
+}
