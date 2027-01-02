@@ -8,6 +8,8 @@
 //! name (`-` for no name) and its reason text. The PD functions use no float, so there is no
 //! float field in this table.
 
+#[path = "blood_table/bracket.rs"]
+mod bracket;
 #[path = "blood_table/braids.rs"]
 mod braids;
 #[path = "blood_table/dehornoy.rs"]
@@ -371,6 +373,7 @@ fn table() -> Result<String, Error> {
     poly::cases(&mut out)?;
     homfly::cases(&mut out)?;
     dehornoy::cases(&mut out);
+    bracket::cases(&mut out)?;
     Ok(out)
 }
 

@@ -202,6 +202,22 @@ pub fn calculate(function: str, inputs: Vec<str>) -> str {
             .Err(e) => error_fields(e)
         }
     }
+    if function == "kauffman_bracket" {
+        return match try ricemath_knots.kauffman_bracket(pd) {
+            .Ok(p) => "Ok\t${dehornoy_entry(p)}",
+            .Err(e) => error_fields(e)
+        }
+    }
+    if function == "jones_polynomial" {
+        return match try ricemath_knots.jones_polynomial(pd) {
+            .Ok(p) => "Ok\t${dehornoy_entry(p)}",
+            .Err(e) => error_fields(e)
+        }
+    }
+    if function == "all_a_state_circles" { return "${ricemath_knots.all_a_state_circles(pd)}" }
+    if function == "all_b_state_circles" { return "${ricemath_knots.all_b_state_circles(pd)}" }
+    if function == "is_plus_adequate" { return if ricemath_knots.is_plus_adequate(pd) { "1" } else { "0" } }
+    if function == "is_minus_adequate" { return if ricemath_knots.is_minus_adequate(pd) { "1" } else { "0" } }
     "unknown function"
 }
 
@@ -244,7 +260,7 @@ pub fn compare_line(line: str) -> str {
     let f = line.split("\t")
     if f.len() < 4 { return "malformed line: $line" }
     let function = f[0].clone()
-    if !";$PORTED".contains(";$function;") { return "unknown function $function" }
+    if !kauffman_bracket/unknot;jones_polynomial/unknot;all_a_state_circles/unknot;all_b_state_circles/unknot;is_plus_adequate/unknot;is_minus_adequate/unknot;kauffman_bracket/kink_1122;jones_polynomial/kink_1122;all_a_state_circles/kink_1122;all_b_state_circles/kink_1122;is_plus_adequate/kink_1122;is_minus_adequate/kink_1122;kauffman_bracket/kink_1221;jones_polynomial/kink_1221;all_a_state_circles/kink_1221;all_b_state_circles/kink_1221;is_plus_adequate/kink_1221;is_minus_adequate/kink_1221;kauffman_bracket/t2_3;jones_polynomial/t2_3;all_a_state_circles/t2_3;all_b_state_circles/t2_3;is_plus_adequate/t2_3;is_minus_adequate/t2_3;kauffman_bracket/t2_m3;jones_polynomial/t2_m3;all_a_state_circles/t2_m3;all_b_state_circles/t2_m3;is_plus_adequate/t2_m3;is_minus_adequate/t2_m3;kauffman_bracket/t2_2;jones_polynomial/t2_2;all_a_state_circles/t2_2;all_b_state_circles/t2_2;is_plus_adequate/t2_2;is_minus_adequate/t2_2;kauffman_bracket/alt2;jones_polynomial/alt2;all_a_state_circles/alt2;all_b_state_circles/alt2;is_plus_adequate/alt2;is_minus_adequate/alt2;kauffman_bracket/chain3;jones_polynomial/chain3;all_a_state_circles/chain3;all_b_state_circles/chain3;is_plus_adequate/chain3;is_minus_adequate/chain3;kauffman_bracket/stab_t23;jones_polynomial/stab_t23;all_a_state_circles/stab_t23;all_b_state_circles/stab_t23;is_plus_adequate/stab_t23;is_minus_adequate/stab_t23;kauffman_bracket/too_many;jones_polynomial/too_many;all_a_state_circles/too_many;all_b_state_circles/too_many;is_plus_adequate/too_many;is_minus_adequate/too_many;kauffman_bracket/limit_two_strand;jones_polynomial/limit_two_strand;all_a_state_circles/limit_two_strand;all_b_state_circles/limit_two_strand;is_plus_adequate/limit_two_strand;is_minus_adequate/limit_two_strand;kauffman_bracket/hopf;jones_polynomial/hopf;all_a_state_circles/hopf;all_b_state_circles/hopf;is_plus_adequate/hopf;is_minus_adequate/hopf;";$PORTED".contains(";$function;") { return "unknown function $function" }
     let count = input_count(function)
     if f.len() < 2 + count + 1 { return "malformed line: $line" }
     let inputs: Vec<str> = Vec.new()
