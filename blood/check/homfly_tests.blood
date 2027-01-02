@@ -1,0 +1,11 @@
+namespace check
+
+test "homfly lines compare polynomials indexes and errors" {
+    assert compare_line("homfly_polynomial\tx\t-\tOk\tSome\t0\t0\tSome\t0\t0\t1,0,0") == ""
+    assert compare_line("homfly_polynomial\tx\t4,2,5,1,2,6,3,5,6,4,1,3\tOk\tSome\t2\t4\tSome\t0\t2\t2,2,0,1,2,2,-1,4,0") == ""
+    assert compare_line("braid_index_lower_bound\tx\t4,2,5,1,2,6,3,5,6,4,1,3\tOk\t2") == ""
+    assert compare_line("braid_index_lower_bound\tx\t-\tOk\t1") == ""
+    assert compare_line("braid_index_lower_bound\tx\t-\tOk\t2") != ""
+    assert compare_line("homfly_polynomial\tx\t-\tOk\tSome\t0\t0\tSome\t0\t0\t2,0,0") != ""
+    assert compare_line("homfly_polynomial2\tx\t-\tOk") == "unknown function homfly_polynomial2"
+}
