@@ -1,0 +1,1 @@
+- Offline Blood benchmarks in blood/bench/ (37 bench_ functions), compiled with `blood check` in the Blood gate step; none is run and no time is compared.
