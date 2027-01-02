@@ -237,8 +237,8 @@ pub fn calculate(function: str, inputs: Vec<str>) -> str {
         }
     }
     if function == "fox_coloring_count" || function == "fox_coloring_count_mod" {
-        let count = if function == "fox_coloring_count" { ricemath_knots.fox_coloring_count(pd, n.to_u32()) } else { ricemath_knots.fox_coloring_count_mod(pd, n.to_u32()) }
-        return match try count {
+        let count = if function == "fox_coloring_count" { try ricemath_knots.fox_coloring_count(pd, n.to_u32()) } else { try ricemath_knots.fox_coloring_count_mod(pd, n.to_u32()) }
+        return match count {
             .Ok(c) => match try c.text() {
                 .Ok(t) => "Ok\t$t",
                 .Err(e) => error_fields(e)
