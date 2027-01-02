@@ -18,9 +18,417 @@ priv fn kinked() -> ricemath_knots.PdCode {
     }
 }
 
-priv fn word() -> ricemath_knots.BraidWord {
-    match try ricemath_knots.BraidWord.new(3, [1, -2, 1, -2]) {
-        .Ok(w) => w,
-        .Err(_) => ricemath_knots.BraidWord.new(1, []) ?? ricemath_knots.BraidWord.new(1, []) ?? word_fallback()
+priv fn link() -> ricemath_knots.PdCode {
+    match try ricemath_knots.PdCode.new([[3, 2, 4, 1], [2, 3, 1, 4]]) {
+        .Ok(p) => p,
+        .Err(_) => ricemath_knots.PdCode.unknot()
     }
 }
+
+priv fn word() -> ricemath_knots.BraidWord {
+    let letters: [i8] = [1, -2, 1, -2]
+    match try ricemath_knots.BraidWord.new(3, letters) {
+        .Ok(w) => w,
+        .Err(_) => ricemath_knots.BraidWord { strands: 3u8, len: 0u64, letters: [0i8; 64] }
+    }
+}
+
+priv fn poly_a() -> ricemath_knots.LaurentPoly {
+    let c: [i64] = [1, -1, 1]
+    match try ricemath_knots.LaurentPoly.from_coefficients(-1, c) {
+        .Ok(p) => p,
+        .Err(_) => ricemath_knots.LaurentPoly.one()
+    }
+}
+
+priv fn flag(x: bool) -> u64 { if x { 1u64 } else { 0u64 } }
+
+priv fn order(o: ricemath_knots.Ordering) -> u64 {
+    match o {
+        .Less => 0u64,
+        .Equal => 1u64,
+        .Greater => 2u64
+    }
+}
+
+pub fn bench_alexander_polynomial(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.alexander_polynomial(trefoil()) {
+            .Ok(v) => { acc = acc.wrapping_add(v.coefficients().len()) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_conway_polynomial(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.conway_polynomial(trefoil()) {
+            .Ok(v) => { acc = acc.wrapping_add(v.coefficients().len()) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_knot_determinant(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.knot_determinant(trefoil()) {
+            .Ok(v) => { acc = acc.wrapping_add(v) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_arf_invariant(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.arf_invariant(trefoil()) {
+            .Ok(v) => { acc = acc.wrapping_add(v.to_u64()) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_kauffman_bracket(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.kauffman_bracket(trefoil()) {
+            .Ok(v) => { acc = acc.wrapping_add(v.coefficients().len()) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_jones_polynomial(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.jones_polynomial(trefoil()) {
+            .Ok(v) => { acc = acc.wrapping_add(v.coefficients().len()) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_all_a_state_circles(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_knots.all_a_state_circles(trefoil())
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_all_b_state_circles(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_knots.all_b_state_circles(trefoil())
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_is_plus_adequate(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_knots.is_plus_adequate(trefoil())
+        acc = acc.wrapping_add(flag(v))
+    }
+    acc
+}
+
+pub fn bench_is_minus_adequate(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_knots.is_minus_adequate(trefoil())
+        acc = acc.wrapping_add(flag(v))
+    }
+    acc
+}
+
+pub fn bench_fox_coloring_count(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.fox_coloring_count(trefoil(), 3) {
+            .Ok(v) => { acc = acc.wrapping_add(v.hi.wrapping_add(v.lo)) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_is_tricolorable(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_knots.is_tricolorable(trefoil())
+        acc = acc.wrapping_add(flag(v))
+    }
+    acc
+}
+
+pub fn bench_fox_coloring_count_mod(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.fox_coloring_count_mod(trefoil(), 5) {
+            .Ok(v) => { acc = acc.wrapping_add(v.hi.wrapping_add(v.lo)) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_is_fox_colorable(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.is_fox_colorable(trefoil(), 5) {
+            .Ok(v) => { acc = acc.wrapping_add(flag(v)) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_component_count(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_knots.component_count(trefoil())
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_writhe(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_knots.writhe(trefoil())
+        acc = acc.wrapping_add(v.to_u64())
+    }
+    acc
+}
+
+pub fn bench_linking_number(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.linking_number(link(), 0, 1) {
+            .Ok(v) => { acc = acc.wrapping_add(v.to_u64()) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_homfly_polynomial(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.homfly_polynomial(trefoil()) {
+            .Ok(v) => { acc = acc.wrapping_add(v.coefficient(0, 0).to_u64()) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_braid_index_lower_bound(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.braid_index_lower_bound(trefoil()) {
+            .Ok(v) => { acc = acc.wrapping_add(v) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_mirror(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_knots.mirror(trefoil())
+        acc = acc.wrapping_add(v.crossing_count())
+    }
+    acc
+}
+
+pub fn bench_seifert_circle_count(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_knots.seifert_circle_count(trefoil())
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_is_alternating(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_knots.is_alternating(trefoil())
+        acc = acc.wrapping_add(flag(v))
+    }
+    acc
+}
+
+pub fn bench_kink_count(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_knots.kink_count(kinked())
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_remove_kinks(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.remove_kinks(kinked()) {
+            .Ok(v) => { acc = acc.wrapping_add(v.1.wrapping_add(v.0.crossing_count())) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_PdCode_new(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.PdCode.new([[4, 2, 5, 1], [2, 6, 3, 5], [6, 4, 1, 3]]) {
+            .Ok(v) => { acc = acc.wrapping_add(v.crossing_count()) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_PdCode_switched(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try trefoil().switched(0) {
+            .Ok(v) => { acc = acc.wrapping_add(v.crossing_count()) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_PdCode_smoothed(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try trefoil().smoothed(0) {
+            .Ok(v) => { acc = acc.wrapping_add(v.1.wrapping_add(v.0.crossing_count())) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_braid_closure(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.braid_closure(word()) {
+            .Ok(v) => { acc = acc.wrapping_add(v.crossing_count()) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_exponent_sum(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_knots.exponent_sum(word())
+        acc = acc.wrapping_add(v.to_u64())
+    }
+    acc
+}
+
+pub fn bench_handle_reduce(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.handle_reduce(word()) {
+            .Ok(v) => { acc = acc.wrapping_add(v.len()) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_is_trivial_braid(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.is_trivial_braid(word()) {
+            .Ok(v) => { acc = acc.wrapping_add(flag(v)) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_braids_equal(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.braids_equal(word(), word()) {
+            .Ok(v) => { acc = acc.wrapping_add(flag(v)) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_sigma_compare(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.sigma_compare(word(), word()) {
+            .Ok(v) => { acc = acc.wrapping_add(order(v)) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_BraidWord_new(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try ricemath_knots.BraidWord.new(3, [1, -2, 1, -2]) {
+            .Ok(v) => { acc = acc.wrapping_add(v.len()) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_BraidWord_inverse(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = word().inverse()
+        acc = acc.wrapping_add(v.len())
+    }
+    acc
+}
+
+pub fn bench_LaurentPoly_checked_mul(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try poly_a().checked_mul(poly_a()) {
+            .Ok(v) => { acc = acc.wrapping_add(v.coefficients().len()) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
+pub fn bench_LaurentPoly_evaluate(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        match try poly_a().evaluate(3) {
+            .Ok(v) => { acc = acc.wrapping_add(v.high.wrapping_add(v.low)) },
+            .Err(_) => { acc = acc.wrapping_add(1u64) }
+        }
+    }
+    acc
+}
+
