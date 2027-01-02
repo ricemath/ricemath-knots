@@ -1,0 +1,1 @@
+- Blood has a user page (blood/README.md), a tested example (blood/example/) and a check that every public name of src/ is in the package or on the page.
