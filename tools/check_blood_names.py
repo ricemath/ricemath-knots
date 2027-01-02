@@ -19,7 +19,7 @@ def rust_names(root: pathlib.Path) -> set[str]:
     names: set[str] = set()
     for path in sorted((root / "src").rglob("*.rs")):
         text = path.read_text(encoding="utf-8")
-        names |= set(re.findall(r"^\s*pub (?:const )?(?:unsafe )?fn ([a-z][a-z0-9_]*)", text, re.M))
+        names |= set(re.findall(r"^\s*pub (?:const )?(?:unsafe )?fn ([a-z][a-z0-9_]*)", text, re.MULTILINE))
     return names
 
 
@@ -30,8 +30,8 @@ def blood_names(root: pathlib.Path) -> tuple[set[str], set[str]]:
     for path in sorted((root / "blood/knots").glob("*.blood")):
         text = path.read_text(encoding="utf-8")
         if not path.name.endswith("_tests.blood"):
-            have |= set(re.findall(r"^pub fn (?:[A-Za-z0-9_]+\.)?([a-z][a-z0-9_]*)\(", text, re.M))
-        left |= set(re.findall(r"^// Not ported: ([a-z][a-z0-9_]*):", text, re.M))
+            have |= set(re.findall(r"^pub fn (?:[A-Za-z0-9_]+\.)?([a-z][a-z0-9_]*)\(", text, re.MULTILINE))
+        left |= set(re.findall(r"^// Not ported: ([a-z][a-z0-9_]*):", text, re.MULTILINE))
     return have, left
 
 
@@ -39,7 +39,7 @@ def check(root: pathlib.Path) -> list[str]:
     """Return one error text for each public name that is in neither place."""
     page = (root / "blood/README.md").read_text(encoding="utf-8")
     named: set[str] = set()
-    for found in re.finditer(r"^Not in this language:(.*)$", page, re.M):
+    for found in re.finditer(r"^Not in this language:(.*)$", page, re.MULTILINE):
         named |= set(re.findall(r"[a-z][a-z0-9_]*", found.group(1)))
     have, left = blood_names(root)
     errs = []
