@@ -10,6 +10,8 @@
 
 #[path = "blood_table/braids.rs"]
 mod braids;
+#[path = "blood_table/dehornoy.rs"]
+mod dehornoy;
 #[path = "blood_table/diagram.rs"]
 mod diagram;
 #[path = "blood_table/homfly.rs"]
@@ -368,6 +370,7 @@ fn table() -> Result<String, Error> {
     moves::cases(&mut out)?;
     poly::cases(&mut out)?;
     homfly::cases(&mut out)?;
+    dehornoy::cases(&mut out);
     Ok(out)
 }
 
