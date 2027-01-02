@@ -10,12 +10,12 @@
 
 #[path = "blood_table/alexander.rs"]
 mod alexander;
-#[path = "blood_table/colorings.rs"]
-mod colorings;
 #[path = "blood_table/bracket.rs"]
 mod bracket;
 #[path = "blood_table/braids.rs"]
 mod braids;
+#[path = "blood_table/colorings.rs"]
+mod colorings;
 #[path = "blood_table/dehornoy.rs"]
 mod dehornoy;
 #[path = "blood_table/diagram.rs"]

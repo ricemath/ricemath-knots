@@ -1,6 +1,6 @@
 //! Rust values for the public functions of src/colorings.rs.
-//! The PD inputs and the primes are copied mechanically from the fox_coloring_count and
-//! is_tricolorable lines of exact.tsv; results come from Rust. A count is `Ok` and a decimal;
+//! The PD inputs and the primes are copied mechanically from the `fox_coloring_count` and
+//! `is_tricolorable` lines of exact.tsv; results come from Rust. A count is `Ok` and a decimal;
 //! a yes or no answer is `1` or `0`, or `Ok` and `1` or `0` when the function can fail.
 use super::{error_fields, line};
 use ricemath_knots::{
@@ -191,7 +191,7 @@ const FIXTURE_INPUTS: &[Fixture] = &[
     (
         "chain4",
         "3,2,4,1,2,5,1,4,7,6,8,5,6,9,3,8,11,10,12,9,10,11,7,12",
-        &[2, 3, 5, 7, 11, 13, 1, 4, 65537, 4294967295, 0, 65521],
+        &[2, 3, 5, 7, 11, 13, 1, 4, 65537, 4_294_967_295, 0, 65521],
         true,
     ),
     (
