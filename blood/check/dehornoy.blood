@@ -1,0 +1,75 @@
+namespace check
+
+priv fn is_dehornoy(function: str) -> bool {
+    function == "handle_reduce" || function == "is_trivial_braid" || function == "braids_equal"
+        || function == "sigma_compare" || function == "burau_matrix"
+}
+
+priv fn dehornoy_entry(p: ricemath_knots.LaurentPoly) -> str {
+    match p.low_exponent() {
+        .None => "0",
+        .Some(low) => "${p.coefficients().len()},$low,${braid_list_i64(p.coefficients())}"
+    }
+}
+
+priv fn braid_list_i64(items: [i64]) -> str {
+    let text = ""
+    for i in 0..items.len() {
+        if i > 0 { text.push(",") }
+        text.push("${items[i]}")
+    }
+    text
+}
+
+priv fn dehornoy_word(n: str, letters: str) -> Result<ricemath_knots.BraidWord, ricemath_knots.Error> {
+    try ricemath_knots.BraidWord.new(num(n), braid_letters(letters))
+}
+
+/// The result text of the dehornoy functions for the inputs of one table line.
+priv fn calculate_dehornoy(function: str, inputs: Vec<str>) -> str {
+    let first = match dehornoy_word(inputs[0], inputs[1]) {
+        .Ok(b) => b,
+        .Err(e) => return error_fields(e)
+    }
+    if function == "handle_reduce" {
+        return match try ricemath_knots.handle_reduce(first) {
+            .Ok(w) => braid_fields(w),
+            .Err(e) => error_fields(e)
+        }
+    }
+    if function == "is_trivial_braid" {
+        return match try ricemath_knots.is_trivial_braid(first) {
+            .Ok(v) => if v { "1" } else { "0" },
+            .Err(e) => error_fields(e)
+        }
+    }
+    if function == "burau_matrix" {
+        let out: Vec<ricemath_knots.LaurentPoly> = Vec.new()
+        for i in 0..num(inputs[2]) { out.push(ricemath_knots.LaurentPoly.zero()) }
+        return match try ricemath_knots.burau_matrix(first, mut out) {
+            .Ok(count) => {
+                let text = ""
+                for i in 0..count {
+                    if i > 0 { text.push(",") }
+                    text.push(dehornoy_entry(out[i]))
+                }
+                "Ok\t$count\t$text"
+            },
+            .Err(e) => error_fields(e)
+        }
+    }
+    let second = match dehornoy_word(inputs[2], inputs[3]) {
+        .Ok(b) => b,
+        .Err(e) => return error_fields(e)
+    }
+    if function == "braids_equal" {
+        return match try ricemath_knots.braids_equal(first, second) {
+            .Ok(v) => if v { "1" } else { "0" },
+            .Err(e) => error_fields(e)
+        }
+    }
+    match try ricemath_knots.sigma_compare(first, second) {
+        .Ok(o) => if o == ricemath_knots.Ordering.Less { "-1" } else if o == ricemath_knots.Ordering.Equal { "0" } else { "1" },
+        .Err(e) => error_fields(e)
+    }
+}

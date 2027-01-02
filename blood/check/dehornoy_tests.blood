@@ -1,0 +1,16 @@
+namespace check
+
+test "dehornoy lines compare words flags orders matrices and errors" {
+    assert compare_line("handle_reduce\tx\t3\t1,2,-1\tOk\t3\t-2,1,2") == ""
+    assert compare_line("handle_reduce\tx\t3\t1,2,-1\tOk\t3\t1,2") != ""
+    assert compare_line("is_trivial_braid\tx\t3\t1,-1\t1") == ""
+    assert compare_line("is_trivial_braid\tx\t2\t1,1,1\t1") != ""
+    assert compare_line("braids_equal\tx\t3\t1,2,1\t3\t2,1,2\t1") == ""
+    assert compare_line("braids_equal\tx\t2\t1\t3\t1\tErr\tInvalidInput\tb\tmust have the strands of a") == ""
+    assert compare_line("sigma_compare\tx\t2\t-\t2\t1\t-1") == ""
+    assert compare_line("sigma_compare\tx\t2\t1\t2\t-\t1") == ""
+    assert compare_line("sigma_compare\tx\t2\t1\t2\t-\t0") != ""
+    assert compare_line("burau_matrix\tx\t2\t1\t4\tOk\t4\t2,0,1,-1,1,1,1,1,0,1,0") == ""
+    assert compare_line("burau_matrix\tx\t2\t1\t3\tErr\tInvalidInput\tout\tthe matrix needs strands squared entries") == ""
+    assert compare_line("burau_matrix\tx\t2\t1\t4\tOk\t4\t0") != ""
+}
