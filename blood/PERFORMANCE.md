@@ -61,3 +61,14 @@ Not done: a full `blood bench --compare before` pair, and the replay of the Rust
 claimed for them. Line samples were not available (perf_event_paranoid is 4). The two `.clone()` calls
 in `error.blood` copy borrowed `str` into owned enum fields and stay. Unsuccessful trials: none.
 Untouched modules: all others (no non-conforming code was found in them).
+
+### One run of `blood bench --save before` (median ns/iter)
+
+One run only (9 min 34 s wall time; the run was started before change 1 and the edit was made while it
+ran, so it is not proven to be the unchanged code). Other work ran on the same computer at the same time,
+so treat the values as rough, not as a baseline with a range. Slowest: arf_invariant 37399,
+conway_polynomial 20410, alexander_polynomial 19142, knot_determinant 18777 (p95 24318),
+is_tricolorable 10521, fox_coloring_count 7426, is_fox_colorable 7010, braid_index_lower_bound 5593,
+homfly_polynomial 5573, fox_coloring_count_mod 5520. All other functions are under 5000 ns.
+The Alexander-family functions (arf, conway, alexander, determinant) use `alex_determinant`, so they
+are the right place to look for the effect of change 1. No `--compare` run was made.
