@@ -1,7 +1,7 @@
 //! Rust values for the public functions of src/dehornoy.rs.
 //! The braid words are copied mechanically from the dehornoy lines of exact.tsv, plus edge
 //! values; every result comes from Rust. A pair function has the inputs `n1 l1 n2 l2`;
-//! burau_matrix has `n letters out_len` and lists each entry as `0` (zero) or
+//! `burau_matrix` has `n letters out_len` and lists each entry as `0` (zero) or
 //! `len,low,coefficients...`.
 use super::{error_fields, line, list};
 use core::cmp::Ordering;
@@ -28,7 +28,13 @@ type Pair = (&'static str, usize, &'static [i8], usize, &'static [i8]);
 const PAIRS: &[Pair] = &[
     ("empty3|free", 3, &[], 3, &[1, -1]),
     ("t23|relation", 2, &[1, 1, 1], 3, &[1, 2, 1, -2, -1, -2]),
-    ("relation_b|far", 3, &[2, 1, 2, -1, -2, -1], 4, &[1, 3, -1, -3]),
+    (
+        "relation_b|far",
+        3,
+        &[2, 1, 2, -1, -2, -1],
+        4,
+        &[1, 3, -1, -3],
+    ),
     ("s1|empty", 2, &[1], 2, &[]),
     ("empty|s1", 2, &[], 2, &[1]),
     ("s1|s2", 3, &[1], 3, &[2]),
@@ -62,16 +68,17 @@ fn flag(r: Result<bool, Error>) -> String {
 }
 
 fn order(r: Result<Ordering, Error>) -> String {
-    r.map_or_else(
-        |e| error_fields(&e),
-        |v| (v as i8).to_string(),
-    )
+    r.map_or_else(|e| error_fields(&e), |v| (v as i8).to_string())
 }
 
 fn entry(p: &LaurentPoly) -> String {
     match p.low_exponent() {
         None => "0".to_owned(),
-        Some(low) => format!("{},{low},{}", p.coefficients().len(), list(p.coefficients())),
+        Some(low) => format!(
+            "{},{low},{}",
+            p.coefficients().len(),
+            list(p.coefficients())
+        ),
     }
 }
 
@@ -107,7 +114,7 @@ pub(super) fn cases(o: &mut String) {
     for (case, n, a, m, b) in PAIRS {
         let input = format!("{n}\t{}\t{m}\t{}", list(a.iter()), list(b.iter()));
         let both = word(*n, a).and_then(|x| word(*m, b).map(|y| (x, y)));
-        let equal = both.clone().and_then(|(x, y)| braids_equal(&x, &y));
+        let equal = both.and_then(|(x, y)| braids_equal(&x, &y));
         line(o, "braids_equal", case, &input, &flag(equal));
         line(
             o,
@@ -119,6 +126,12 @@ pub(super) fn cases(o: &mut String) {
     }
     for (case, n, letters, out_len) in BURAU {
         let input = format!("{n}\t{}\t{out_len}", list(letters.iter()));
-        line(o, "burau_matrix", case, &input, &burau_result(*n, letters, *out_len));
+        line(
+            o,
+            "burau_matrix",
+            case,
+            &input,
+            &burau_result(*n, letters, *out_len),
+        );
     }
 }
