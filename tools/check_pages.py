@@ -34,6 +34,7 @@ LANGS = [
     ("PHP", B + "php/README.md"),
     ("Swift", B + "swift/README.md"),
     ("Visual Basic", B + "vb/README.md"),
+    ("Blood", B + "blood/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in LANGS)
 FOOTER = (
@@ -50,7 +51,7 @@ BANNED = [
 PAGES = [
     "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "java/README.md",
     "csharp/README.md", "fortran/README.md", "cobol/README.md", "docs/*.md", "docs/pages/*.md",
-    "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
+    "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md", "blood/README.md",
 ]
 PREP = "<!-- package: in preparation -->"
 SPECIAL = ("docs/pages/functions.md", "docs/pages/under-construction.md")

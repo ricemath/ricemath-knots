@@ -37,6 +37,26 @@ replay=$(target/blood/check target/blood/table.tsv)
 printf '%s\n' "$replay"
 [ "$replay" = "compared $lines lines" ] || { echo "Blood: the replay did not compare every table line" >&2; exit 1; }
 
+# Every public name of src/ is in blood/knots/ or on the line `Not in this language:` of the page.
+python3 -I tools/check_blood_names.py
+
+# The example of blood/example/ is built and run; its code and output must be on the page.
+blood_run build example.main -o "$PWD/target/blood/example"
+target/blood/example > target/blood/example.out
+python3 -I - blood/README.md blood/example/example.blood target/blood/example.out <<'PAGECHECK'
+import re, sys
+page = open(sys.argv[1], encoding="utf-8").read()
+code = open(sys.argv[2], encoding="utf-8").read().rstrip()
+out = open(sys.argv[3], encoding="utf-8").read().rstrip()
+blocks = {}
+for kind, body in re.findall(r"```(blood|text)\n(.*?)```", page, re.DOTALL):
+    blocks.setdefault(kind, body)
+if blocks.get("blood", "").rstrip() != code:
+    sys.exit("Blood: blood/README.md does not show blood/example/example.blood")
+if blocks.get("text", "").rstrip() != out:
+    sys.exit("Blood: blood/README.md does not show the output of the example")
+PAGECHECK
+
 # Three variants of the table must fail: a removed line, a repeated line, a changed bit.
 sed 5d target/blood/table.tsv > target/blood/removed.tsv
 { cat target/blood/table.tsv; sed -n 5p target/blood/table.tsv; } > target/blood/repeated.tsv
