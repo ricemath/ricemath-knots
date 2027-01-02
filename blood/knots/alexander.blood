@@ -37,7 +37,7 @@ priv fn alex_sub(a: Wide, b: Wide) -> Wide fails { Error } {
 
 priv fn alex_inverse(value: Wide) -> Wide fails { Error } {
     let base = alex_reduce(value)?
-    let exponent = P_WORD - 1
+    let exponent = P_WORD - 2
     let result = Wide { lo: 1 }
     while exponent > 0 {
         if exponent & 1 == 1 {
