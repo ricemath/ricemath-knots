@@ -40,3 +40,24 @@ Int128.text, Error.message.
 Line samples were not available on the computers of this work (the kernel setting
 perf_event_paranoid is 4), so `blood profile --lines` was not run. No change of the library
 was made in this task: the benchmarks measure the original port.
+
+## Idiom stage (effects and ownership)
+
+Environment: compiler `blood 0.0.25`, Linux x86_64 (no host name). Every call ran with
+`BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1`, `ulimit -v 8388608` and `nice -n 10`.
+
+Review of the library against `blood guide effects`, `ownership`, `style`, `naming`: the functions that
+can fail already use `fails { Error }` with `?` and `fail`; no hand-made status value was found.
+The only `.clone()` of a parameter in the library code was in `alex_determinant` (private).
+
+Change 1 (ownership): `alex_determinant` takes `mut m: Vec<Wide>` instead of a read parameter plus
+`matrix.clone()`. The only caller in `alexander.blood` does not use the matrix afterwards; the three
+tests pass it with `mut`. This removes one copy of a matrix of MINOR squared values per Alexander
+polynomial. Effect on time: not separated from noise (the baseline run of `blood bench --save before`
+took over 9 minutes of CPU on this computer, so no second pair of full runs fitted in the session).
+`blood test`: 90 of 90 passed after the change. No public signature changed.
+
+Not done: a full `blood bench --compare before` pair, and the replay of the Rust table; no numbers are
+claimed for them. Line samples were not available (perf_event_paranoid is 4). The two `.clone()` calls
+in `error.blood` copy borrowed `str` into owned enum fields and stay. Unsuccessful trials: none.
+Untouched modules: all others (no non-conforming code was found in them).

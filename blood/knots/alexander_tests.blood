@@ -75,15 +75,15 @@ test "identity minor preserves pivots" {
     let m: Vec<Wide> = Vec.new()
     for i in 0..(MINOR * MINOR) { m.push(Wide {}) }
     for i in 0..MINOR { m[i * MINOR + i] = Wide { lo: 1 } }
-    assert alex_determinant(m, MINOR)? == Wide { lo: 1 }
+    assert alex_determinant(mut m, MINOR)? == Wide { lo: 1 }
 }
 
 test "swapped minor changes sign" {
     let m = alex_matrix([(0, 1, 2), (1, 0, 3)])
-    assert alex_lift(alex_determinant(m, 2)?)? == signed_from_i64(-6)
+    assert alex_lift(alex_determinant(mut m, 2)?)? == signed_from_i64(-6)
     assert alex_lift(wide_sub(alex_p(), Wide { lo: 5 })?)? == signed_from_i64(-5)
     assert alex_lift(Wide { lo: 5 })? == signed_from_i64(5)
-    assert alex_determinant(alex_matrix([(0, 0, 1)]), 2)? == Wide {}
+    assert alex_determinant(mut alex_matrix([(0, 0, 1)]), 2)? == Wide {}
 }
 
 test "lift boundary is half the modulus" {

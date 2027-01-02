@@ -63,8 +63,7 @@ priv fn alex_get(values: Vec<Wide>, index: u64) -> Wide fails { Error } {
     values[index]
 }
 
-priv fn alex_determinant(matrix: Vec<Wide>, size: u64) -> Wide fails { Error } {
-    let m = matrix.clone()
+priv fn alex_determinant(mut m: Vec<Wide>, size: u64) -> Wide fails { Error } {
     let result = Wide { lo: 1 }
     for k in 0..size {
         let pivot_row = size
@@ -164,7 +163,7 @@ priv fn alex_sample(pd: PdCode, arcs: Vec<u64>, t: Wide) -> Wide fails { Error }
         alex_add_cell(mut m, x, arcs, r.under_in, under_in_value, size)?
         alex_add_cell(mut m, x, arcs, r.under_out, under_out_value, size)?
     }
-    alex_determinant(m, size)?
+    alex_determinant(mut m, size)?
 }
 
 /// The symmetric Alexander polynomial `Delta(t)`, normalized by `Delta(1) = 1`.
