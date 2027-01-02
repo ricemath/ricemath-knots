@@ -60,18 +60,18 @@ test "sigma_compare orders braids and checks the strands" {
 
 test "burau_matrix gives the matrix and refuses a short output" {
     let out = [LaurentPoly.zero(); 9]
-    assert burau_matrix(dh_word(3, [])?, out)? == 9
+    assert burau_matrix(dh_word(3, [])?, mut out)? == 9
     assert out[0] == LaurentPoly.one() && out[4] == LaurentPoly.one() && out[8] == LaurentPoly.one()
     assert out[1].is_zero() && out[3].is_zero()
     let out2 = [LaurentPoly.zero(); 4]
-    assert burau_matrix(dh_word(2, [1])?, out2)? == 4
+    assert burau_matrix(dh_word(2, [1])?, mut out2)? == 4
     assert out2[0] == LaurentPoly.one().checked_sub(LaurentPoly.monomial(1, 1))?
-    assert out2[1] == LaurentPoly.one()
-    assert out2[2] == LaurentPoly.monomial(1, 1)
+    assert out2[1] == LaurentPoly.monomial(1, 1)
+    assert out2[2] == LaurentPoly.one()
     assert out2[3].is_zero()
     let short = [LaurentPoly.zero(); 3]
     let failed = false
-    match try burau_matrix(dh_word(2, [1])?, short) {
+    match try burau_matrix(dh_word(2, [1])?, mut short) {
         .Ok(v) => { failed = false },
         .Err(e) => { failed = e == Error.InvalidInput { name: "out", reason: "the matrix needs strands squared entries" } }
     }
