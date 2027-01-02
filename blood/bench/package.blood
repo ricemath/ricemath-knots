@@ -1,0 +1,6 @@
+Package {
+    name: "bench"
+    entry: "bench.bench_pd_invariants"
+    deps: [Dep { name: "ricemath_knots" }]
+    caps: []
+}
