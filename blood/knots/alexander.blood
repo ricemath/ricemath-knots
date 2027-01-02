@@ -1,0 +1,278 @@
+namespace ricemath_knots
+
+// Port of src/alexander.rs: all four public functions are ported.
+// The 128-bit residues of Rust are Wide values (two 64-bit words); a matrix is a flat list
+// with the row length MINOR. The modulus P = 2^61 - 1 reduces by folding the bits above 61.
+
+/// The maximum number of crossings accepted by the knot invariants in this module.
+pub const MAX_ALEXANDER_CROSSINGS: u64 = 20
+
+priv const MINOR: u64 = 19
+
+priv const P_WORD: u64 = 2305843009213693951
+
+priv const P_LIMIT: u64 = 2305843009213693952
+
+priv fn alex_p() -> Wide { Wide { lo: P_WORD } }
+
+// The remainder of a value modulo P: 2^61 is 1 modulo P, so high bits fold onto the low bits.
+priv fn alex_reduce(x: Wide) -> Wide fails { Error } {
+    let v = x
+    loop {
+        if v.hi == 0 && v.lo < P_LIMIT { break }
+        v = wide_add(Wide { lo: v.lo & P_WORD }, wide_shr(v, 61))?
+    }
+    if v.lo == P_WORD { return Wide {} }
+    v
+}
+
+priv fn alex_mul(a: Wide, b: Wide) -> Wide fails { Error } {
+    alex_reduce(wide_mul(a, b)?)?
+}
+
+priv fn alex_sub(a: Wide, b: Wide) -> Wide fails { Error } {
+    let sum = wide_add(a, alex_p())?
+    alex_reduce(wide_sub(sum, alex_reduce(b)?)?)?
+}
+
+priv fn alex_inverse(value: Wide) -> Wide fails { Error } {
+    let base = alex_reduce(value)?
+    let exponent = P_WORD - 1
+    let result = Wide { lo: 1 }
+    while exponent > 0 {
+        if exponent & 1 == 1 {
+            result = alex_mul(result, base)?
+        }
+        base = alex_mul(base, base)?
+        exponent = exponent >> 1
+    }
+    result
+}
+
+// The residue as the integer in (-P/2, P/2].
+priv fn alex_lift(value: Wide) -> Signed fails { Error } {
+    let v = alex_reduce(value)?
+    if v.lo > 1152921504606846975 {
+        return Signed { neg: true, mag: wide_sub(alex_p(), v)? }
+    }
+    Signed { mag: v }
+}
+
+priv fn alex_get(values: Vec<Wide>, index: u64) -> Wide fails { Error } {
+    if index >= values.len() { fail overflow() }
+    values[index]
+}
+
+priv fn alex_determinant(matrix: Vec<Wide>, size: u64) -> Wide fails { Error } {
+    let m = matrix.clone()
+    let result = Wide { lo: 1 }
+    for k in 0..size {
+        let pivot_row = size
+        let i = k
+        while i < size {
+            if alex_get(m, i * MINOR + k)? != (Wide {}) {
+                pivot_row = i
+                break
+            }
+            i = i + 1
+        }
+        if pivot_row == size { return Wide {} }
+        if pivot_row != k {
+            for c in 0..MINOR {
+                let held = m[k * MINOR + c]
+                m[k * MINOR + c] = m[pivot_row * MINOR + c]
+                m[pivot_row * MINOR + c] = held
+            }
+            result = alex_sub(Wide {}, result)?
+        }
+        let pivot = alex_get(m, k * MINOR + k)?
+        result = alex_mul(result, pivot)?
+        let scale = alex_inverse(pivot)?
+        let r = k + 1
+        while r < size {
+            let factor = alex_mul(alex_get(m, r * MINOR + k)?, scale)?
+            let j = k
+            while j < size {
+                let top = alex_get(m, k * MINOR + j)?
+                m[r * MINOR + j] = alex_sub(alex_get(m, r * MINOR + j)?, alex_mul(factor, top)?)?
+                j = j + 1
+            }
+            r = r + 1
+        }
+    }
+    result
+}
+
+// The arc number of each edge label; an arc starts at each under_out edge.
+priv fn alex_arcs(pd: PdCode) -> Vec<u64> fails { Error } {
+    let starts: Vec<bool> = Vec.new()
+    let result: Vec<u64> = Vec.new()
+    for i in 0..41 {
+        starts.push(false)
+        result.push(0)
+    }
+    for x in 0..pd.crossing_count() {
+        let role = match pd.roles(x) {
+            .Some(r) => r,
+            .None => fail overflow()
+        }
+        let at = role.under_out.to_u64()
+        if at >= 41 { fail overflow() }
+        starts[at] = true
+    }
+    let arc = 0u64
+    for start in 1..(2 * pd.crossing_count() + 1) {
+        if start >= 41 { fail overflow() }
+        if !starts[start] { continue }
+        let edge = start.to_u8()
+        loop {
+            result[edge.to_u64()] = arc
+            edge = match pd.next_edge(edge) {
+                .Some(e) => e,
+                .None => fail overflow()
+            }
+            if edge.to_u64() >= 41 { fail overflow() }
+            if starts[edge.to_u64()] { break }
+        }
+        arc = arc + 1
+    }
+    result
+}
+
+priv fn alex_add_cell(mut m: Vec<Wide>, row: u64, arcs: Vec<u64>, edge: u8, value: Wide, size: u64) fails { Error } {
+    if edge.to_u64() >= arcs.len() { fail overflow() }
+    let column = arcs[edge.to_u64()]
+    if column < size {
+        let at = row * MINOR + column
+        m[at] = alex_reduce(wide_add(m[at], value)?)?
+    }
+}
+
+priv fn alex_sample(pd: PdCode, arcs: Vec<u64>, t: Wide) -> Wide fails { Error } {
+    let size = pd.crossing_count() - 1
+    let m: Vec<Wide> = Vec.new()
+    for i in 0..(MINOR * MINOR) { m.push(Wide {}) }
+    let minus_one = wide_sub(alex_p(), Wide { lo: 1 })?
+    for x in 0..size {
+        let r = match pd.roles(x) {
+            .Some(r) => r,
+            .None => fail overflow()
+        }
+        let under_in_value = if r.positive { t } else { minus_one }
+        let under_out_value = if r.positive { minus_one } else { t }
+        alex_add_cell(mut m, x, arcs, r.over_in, alex_sub(Wide { lo: 1 }, t)?, size)?
+        alex_add_cell(mut m, x, arcs, r.under_in, under_in_value, size)?
+        alex_add_cell(mut m, x, arcs, r.under_out, under_out_value, size)?
+    }
+    alex_determinant(m, size)?
+}
+
+/// The symmetric Alexander polynomial `Delta(t)`, normalized by `Delta(1) = 1`.
+pub fn alexander_polynomial(pd: PdCode) -> LaurentPoly fails { Error } {
+    if pd.component_count() != 1 {
+        fail invalid("pd", "the diagram must be a knot")
+    }
+    if pd.crossing_count() > MAX_ALEXANDER_CROSSINGS {
+        fail invalid("pd", "too many crossings for the Alexander polynomial")
+    }
+    if pd.crossing_count() == 0 {
+        return LaurentPoly.one()
+    }
+    let size = pd.crossing_count() - 1
+    let arcs = alex_arcs(pd)?
+    let differences: Vec<Wide> = Vec.new()
+    for i in 0..MAX_ALEXANDER_CROSSINGS { differences.push(Wide {}) }
+    for k in 0..(size + 1) {
+        differences[k] = alex_sample(pd, arcs, Wide { lo: k })?
+    }
+    for order in 1..(size + 1) {
+        let scale = alex_inverse(Wide { lo: order })?
+        let j = size
+        while j >= order {
+            let gap = alex_sub(differences[j], differences[j - 1])?
+            differences[j] = alex_mul(gap, scale)?
+            j = j - 1
+        }
+    }
+    let modular: Vec<Wide> = Vec.new()
+    for i in 0..MAX_ALEXANDER_CROSSINGS { modular.push(Wide {}) }
+    modular[0] = differences[size]
+    let k = size
+    while k > 0 {
+        k = k - 1
+        let node = Wide { lo: k }
+        let previous = Wide {}
+        for c in 0..MAX_ALEXANDER_CROSSINGS {
+            let old = modular[c]
+            modular[c] = alex_sub(previous, alex_mul(old, node)?)?
+            previous = old
+        }
+        modular[0] = alex_reduce(wide_add(modular[0], differences[k])?)?
+    }
+    let coefficients: Vec<Signed> = Vec.new()
+    for c in 0..MAX_ALEXANDER_CROSSINGS { coefficients.push(alex_lift(modular[c])?) }
+    alex_normalize(coefficients)?
+}
+
+priv fn alex_normalize(coefficients: Vec<Signed>) -> LaurentPoly fails { Error } {
+    let zero = Signed {}
+    let first = coefficients.len()
+    let last = 0u64
+    let found = false
+    for i in 0..coefficients.len() {
+        if coefficients[i] != zero {
+            if !found { first = i }
+            last = i
+            found = true
+        }
+    }
+    if !found { fail overflow() }
+    let sum = Signed {}
+    for i in 0..coefficients.len() { sum = signed_add(sum, coefficients[i])? }
+    let unit = Wide { lo: 1 }
+    if sum.mag != unit || (last - first) % 2 != 0 {
+        fail no_value("the Alexander minor cannot be normalized")
+    }
+    let out: Vec<i64> = Vec.new()
+    for i in 0..MAX_ALEXANDER_CROSSINGS { out.push(0) }
+    let at = 0u64
+    while at < MAX_ALEXANDER_CROSSINGS && first + at <= last {
+        out[at] = signed_to_i64(signed_mul(coefficients[first + at], sum)?)?
+        at = at + 1
+    }
+    let low = -(((last - first) / 2).to_i32())
+    LaurentPoly.from_coefficients(low, out[0..MAX_ALEXANDER_CROSSINGS])?
+}
+
+/// The Conway polynomial `nabla(z)`, where `Delta(t) = nabla(t^(1/2) - t^(-1/2))`.
+pub fn conway_polynomial(pd: PdCode) -> LaurentPoly fails { Error } {
+    let delta = alexander_polynomial(pd)?
+    let u = LaurentPoly.from_coefficients(0, [2i64, 0, 1])?
+    let previous = LaurentPoly.monomial(2, 0)
+    let current = u
+    let result = LaurentPoly.monomial(delta.coefficient(0), 0)
+    let high = delta.high_exponent() ?? 0
+    let k = 1
+    while k <= high {
+        result = result.checked_add(current.checked_scale(delta.coefficient(k))?)?
+        let next = u.checked_mul(current)?.checked_sub(previous)?
+        previous = current
+        current = next
+        k = k + 1
+    }
+    result
+}
+
+/// The knot determinant `|Delta(-1)|` as an exact unsigned integer.
+pub fn knot_determinant(pd: PdCode) -> u64 fails { Error } {
+    let value = alexander_polynomial(pd)?.evaluate(-1)?
+    if value.negative && value.high == 9223372036854775808 && value.low == 0 { fail overflow() }
+    if value.high != 0 { fail overflow() }
+    value.low
+}
+
+/// The Arf invariant of a knot, the Conway coefficient of `z^2` modulo 2.
+pub fn arf_invariant(pd: PdCode) -> u8 fails { Error } {
+    let coefficient = conway_polynomial(pd)?.coefficient(2)
+    if coefficient % 2 == 0 { 0 } else { 1 }
+}
